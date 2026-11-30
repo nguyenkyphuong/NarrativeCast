@@ -1,0 +1,37 @@
+{
+  "evaluation_filter": [
+    "is_target_defined == True",
+    "is_eligible_origin == True"
+  ],
+  "feature_columns": [
+    "historical_post_count",
+    "historical_total_posts",
+    "historical_prominence",
+    "historical_prev_post_count",
+    "historical_growth_momentum",
+    "historical_cumulative_posts",
+    "candidate_age_days",
+    "candidate_confirmed_at_origin",
+    "historical_confirmed_post_count",
+    "historical_provisional_post_count",
+    "has_complete_previous_window"
+  ],
+  "fit_policy": "TRAIN only",
+  "forecasting_authorized": false,
+  "historical_confirmation_policy": "Confirmed counts refer to confidence at each observation. Candidate confidence uses evidence available at the forecast origin.",
+  "identifier_columns": [
+    "forecast_origin_utc",
+    "candidate_id",
+    "split"
+  ],
+  "previous_window_policy": "The first origin has no complete previous observation window. Zero-filled previous counts are accompanied by has_complete_previous_window.",
+  "target_columns": [
+    "future_post_count",
+    "future_total_posts",
+    "target_prominence",
+    "target_rank",
+    "target_top1_hit",
+    "target_top3_hit",
+    "is_target_defined"
+  ]
+}

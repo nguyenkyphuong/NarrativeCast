@@ -1,0 +1,184 @@
+{
+  "allow_test_parameter_tuning": false,
+  "artifact_fingerprints": {
+    "candidate_freeze_manifest_ver1.json": "ef94ca3e98330fd4d72206c2268a9e433cf25367351df5a79a572c41e6c94e1c",
+    "validation_clustering_causal_audit_ver1.csv": "21be135d94f5ce6e93fb698cdf82567646ae053b457cc0edbeaba2e2148592b7",
+    "validation_local_assignments_ver1.parquet": "0902598a67843aada57cf0f9b9978be6a25ef75f712bcf8a0caaa6ed1ea89612",
+    "validation_tracking_assignments_ver1.parquet": "dc1d5b3618aa194c79e737cc9fc17b92e4cd5d988502f228524d29088b02fd93",
+    "validation_tracking_observations_ver1.parquet": "20b2bacb614ac759adc7357558ac6e60d9a465ff3438bc762db0abe8a25ce2bc",
+    "validation_tracking_prefix_audit_ver1.csv": "c36e9dbfb842866b6753fa849a24cb4439fe86688f39bd31e296f7b0e034c1e1",
+    "validation_tracking_summary_ver1.csv": "ac94233bd08b367359c8c19e868eb67e7f1c9876aaec5a39da2bbc32454ab5b6"
+  },
+  "candidate_freeze_hash": "ef94ca3e98330fd4d72206c2268a9e433cf25367351df5a79a572c41e6c94e1c",
+  "causal_audit": {
+    "all_passed": true,
+    "clustering_prefix_tests": 6,
+    "future_embedding_tests": 1,
+    "future_semantic_tests": 1,
+    "validation_tracking_prefix_tests": 4
+  },
+  "common_config": {
+    "embedding": {
+      "dimension": 384,
+      "max_seq_length": 256,
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "normalize": true
+    },
+    "local_semantic_models": {
+      "bidirectional": true,
+      "candidate_cosine_gate": 0.5,
+      "clip_fusion_score": [
+        0.0,
+        1.0
+      ],
+      "fusion": {
+        "contradiction_max": -0.1,
+        "cosine": 0.4,
+        "entailment_max": 0.2,
+        "sts_mean": 0.4
+      },
+      "nli": {
+        "model": "cross-encoder/nli-deberta-v3-small",
+        "revision": "fa2804872c3b4bd748f38c0185cc85775361e735"
+      },
+      "sts": {
+        "model": "cross-encoder/stsb-roberta-base",
+        "revision": "d576534b67143e2c70ee9966d7fdbf5835728d13"
+      }
+    },
+    "tracking": {
+      "anchor_memory": "first_observation",
+      "availability": "week_end",
+      "confidence_confirmation": {
+        "min_observed_weeks": 2,
+        "min_posts": 3,
+        "operator": "OR"
+      },
+      "ema_alpha": 0.3,
+      "expiration": false,
+      "history_memory": "all_assigned_posts",
+      "hybrid_weights": {
+        "adaptive": 0.4,
+        "anchor_max": 0.2,
+        "history_top3": 0.4
+      },
+      "method": "many_to_one",
+      "new_identity": "immediate",
+      "registry_max_prototypes": 3,
+      "registry_update": "standard_ema",
+      "retroactive_confirmation": false,
+      "same_week_registry_updates": false
+    }
+  },
+  "comparison_candidate": {
+    "FN": 3,
+    "FP": 4,
+    "TN": 109,
+    "TP": 6,
+    "candidate": "V1",
+    "clustering": "complete_cosine_0.60",
+    "config_id": "complete_cosine_0.60__prototype_max__adaptive__0.65",
+    "confirmed_coverage": 0.8882988139,
+    "confirmed_narratives": 216,
+    "cross_FN": 2,
+    "cross_FP": 1,
+    "cross_TN": 82,
+    "cross_TP": 1,
+    "cross_f1": 0.4,
+    "f1": 0.6315789474,
+    "matching_score": "adaptive",
+    "max_narrative_size": 210,
+    "name": "Lightweight Adaptive Tracking",
+    "narratives": 605,
+    "precision": 0.6,
+    "recall": 0.6666666667,
+    "representation": "prototype_max",
+    "selection_reason": "Efficient adaptive control with strong cross-week precision on TRAIN.",
+    "threshold": 0.65
+  },
+  "limitations": [
+    "No independent semantic labels are available on VALIDATION.",
+    "Only three positive cross-week TRAIN review pairs are available.",
+    "Selection is an engineering decision, not a statistically established semantic optimum.",
+    "Coverage and narrative counts do not establish semantic correctness.",
+    "CONFIRMED indicates evidence quantity, not human semantic verification.",
+    "Clustering tests reuse cached embedding and semantic scores.",
+    "Tracking prefix tests reuse precomputed local representations.",
+    "Upstream embedding provenance and forecast feature causality require separate verification."
+  ],
+  "local_clustering": {
+    "candidate_cosine_gate": 0.5,
+    "linkage": "average",
+    "similarity": "full_hybrid",
+    "threshold": 0.35,
+    "tie_breaking": "stable_post_id_order",
+    "unknown_distance": 2.0
+  },
+  "selected_candidate": {
+    "FN": 2,
+    "FP": 5,
+    "TN": 108,
+    "TP": 7,
+    "candidate": "V2",
+    "clustering": "penalized_average_full_hybrid_0.35",
+    "config_id": "penalized_average_full_hybrid_0.35__prototype_max__adaptive__0.65",
+    "confirmed_coverage": 0.9031687024,
+    "confirmed_narratives": 175,
+    "cross_FN": 2,
+    "cross_FP": 2,
+    "cross_TN": 81,
+    "cross_TP": 1,
+    "cross_f1": 0.3333333333,
+    "f1": 0.6666666667,
+    "matching_score": "adaptive",
+    "max_narrative_size": 326,
+    "name": "Semantic Adaptive Tracking",
+    "narratives": 517,
+    "precision": 0.5833333333,
+    "recall": 0.7777777778,
+    "representation": "prototype_max",
+    "selection_reason": "Strong overall pairwise F1 and lower narrative count on TRAIN.",
+    "threshold": 0.65
+  },
+  "selection_basis": [
+    "V2 has the highest overall TRAIN F1 among the four frozen candidates.",
+    "V2 maintains higher local grouping coverage than Complete Cosine.",
+    "V2 has the highest confirmed coverage on VALIDATION.",
+    "V2 produces fewer new narrative IDs than the frozen hybrid-memory candidates.",
+    "V1 is retained as a lightweight comparison and has stronger TRAIN cross-week F1 than V2."
+  ],
+  "status": "LOCKED_BEFORE_TEST_EVALUATION",
+  "temporal_protocol": {
+    "forecast_horizon_days": 7,
+    "interval": "left_closed_right_open",
+    "observation_days": 7,
+    "protocol": "nd4_temporal_split_v1",
+    "purged_boundary_week": {
+      "end_exclusive": "2019-01-07",
+      "start": "2018-12-31",
+      "state_update_after_freeze": true,
+      "use_for_selection": false,
+      "use_for_test_metrics": false
+    },
+    "test": {
+      "end_exclusive": "2020-12-28",
+      "start": "2019-01-01"
+    },
+    "timezone": "UTC",
+    "train": {
+      "end_exclusive": "2018-01-01",
+      "start": "2014-01-06"
+    },
+    "validation": {
+      "end_exclusive": "2019-01-01",
+      "start": "2018-01-01"
+    }
+  },
+  "test_references": [
+    "V2",
+    "V1",
+    "original_baseline"
+  ],
+  "test_used_for_selection": false,
+  "version": "production_selection_ver1"
+}

@@ -1,0 +1,33 @@
+# Documentation of locked configuration; modules implement these fixed values.
+production_sha256: 16785eb4728f2d4f734e240c780d33a2dd58bbe14a5534631553d660cb0b8f06
+candidate: V2
+comparison: V1
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  dimension: 384
+  max_seq_length: 256
+  normalize: true
+semantic:
+  gate: 0.50
+  max_length: 512
+  precision: float16
+  bidirectional: true
+  sts_revision: d576534b67143e2c70ee9966d7fdbf5835728d13
+  nli_revision: fa2804872c3b4bd748f38c0185cc85775361e735
+  fusion: {cosine: 0.4, sts_mean: 0.4, entailment_max: 0.2, contradiction_max: -0.1}
+clustering:
+  V1: {linkage: complete, similarity: cosine, threshold: 0.60}
+  V2: {linkage: average, similarity: full_hybrid, threshold: 0.35}
+  unknown_distance: 2.0
+tracking:
+  representation: prototype_max
+  matching_score: adaptive
+  method: many_to_one
+  threshold: 0.65
+  ema_alpha: 0.30
+  max_prototypes: 3
+  confirmation: {min_posts: 3, min_observed_weeks: 2, operator: OR}
+  availability: week_end
+  retroactive_confirmation: false
+  same_week_registry_updates: false
+  expiration: false

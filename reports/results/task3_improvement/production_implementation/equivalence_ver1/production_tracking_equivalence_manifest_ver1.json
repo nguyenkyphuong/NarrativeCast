@@ -1,0 +1,49 @@
+{
+  "all_checks_passed": true,
+  "artifact_fingerprints": {
+    "production_registry_summary_ver1.parquet": "28815c71a192af86734c2e42dd044a1620b965408aeec04e14694e8d030b2578",
+    "production_stream_assignments_ver1.parquet": "ece8b38965a9e530158d080c8be22f2affa3c6aba8dee54296373f86a74fcf46",
+    "production_stream_lifecycle_ver1.parquet": "0f7530c82a54ed36e0cbb024026ca1aef99764d48ceb13f4b1e4bfde1e30ce19",
+    "production_stream_observations_ver1.parquet": "6dbdf0b16e5f8b3c0bf5e74d77f9b90789923d2efe9895f26dee49df818c4d1c",
+    "production_tracking_equivalence_ver1.parquet": "8e6eaedf0303bd49035c38b05f075087d5e5f79d637ef142279a838c5a013e22",
+    "production_tracking_prefix_audit_ver1.parquet": "f2820b4e1b18c55bb7cec2a567d6ec645b74feffef707400e5ad32d0b8027261"
+  },
+  "cached_semantic_scores_used": true,
+  "checks": {
+    "All 7331 posts processed": true,
+    "All lifecycle events reproduced": true,
+    "All observations reproduced": true,
+    "All registry summaries reproduced": true,
+    "All six production prefix tests passed": true,
+    "Both production architectures completed": true,
+    "Complete observation accounting": true,
+    "Complete registry accounting": true,
+    "No retrospective confirmation": true,
+    "Production lock unchanged": true,
+    "Unique output post IDs": true,
+    "V1 contains exactly 722 narratives": true,
+    "V2 contains exactly 630 narratives": true,
+    "Zero confirmed identity mismatches": true,
+    "Zero narrative identity mismatches": true
+  },
+  "comparison_candidate": "V1",
+  "confirmed_mismatches": 0,
+  "identity_mismatches": 0,
+  "model_inference_performed": false,
+  "posts": 7331,
+  "production_hash": "16785eb4728f2d4f734e240c780d33a2dd58bbe14a5534631553d660cb0b8f06",
+  "selected_candidate": "V2",
+  "source_fingerprints": {
+    "configs/tracking_ver2.yaml": "1bff3bbbf3f89c6373fdba94b5cb32fadebc74a6ac2cf3d4550af90b6b360e94",
+    "src/narrative/discover_narratives_ver2.py": "9b1421a1d2932d72526ec0fc2fa4876dfc7fc9ef2424ccc983b36e69221d3f0b",
+    "src/narrative/narrative_representation_ver2.py": "c74849004de2889adca328dffa0a5c6cb981d6ef630ffc05c9c2cac80c2f649e",
+    "src/narrative/semantic_scoring_ver2.py": "540c26af5fa344781ef98ede72618ff4cabda852323fca2fbd13bb41e6517e1d",
+    "src/tracking/build_assignments_ver2.py": "ca4d9c7e7c9c3d5da798e6f59b7f9f1db016081a98ff32b5c5783965c90577bd",
+    "src/tracking/track_narratives_ver2.py": "2c392d7217132f35aeb2796a2bb68351dc0dfa6b3d415ae2fcc8c5504bd280eb"
+  },
+  "v1_local_clusters": 3462,
+  "v1_narratives": 722,
+  "v2_local_clusters": 2857,
+  "v2_narratives": 630,
+  "version": "production_tracking_equivalence_ver1"
+}

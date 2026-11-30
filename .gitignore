@@ -41,3 +41,12 @@ logs/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+# NarrativeCast V2 local artifacts
+*.npz
+*.npy
+**/semantic_score_cache/
+**/checkpoints/
+**/source_snapshot_ver1/
+*.tmp.parquet
+.env.*
+!.env.example
