@@ -1,0 +1,73 @@
+{
+  "all_checks_passed": true,
+  "artifact_fingerprints": {
+    "narrative_assignments_task3_ver2.parquet": "77654b4186a6f178e8459c16fe1fc79edffb4fedd9820226415df182a29598ca",
+    "narrative_calendar_task3_ver2.parquet": "5e0a2a084ddfc5952df7747c0ac8a5d5832772633fd1095de8dff1a34cf68cb8",
+    "narrative_lifecycle_task3_ver2.parquet": "34f6e9ad6c4a04e3163b9c51ccf7035e61dfd0a08fb16975ed143c53024ed216",
+    "narrative_observations_task3_ver2.parquet": "5867842fefdf5b5e6444068f8341bfeca1df71f210d847393edbe2e126a47c84"
+  },
+  "boundary_posts": 9,
+  "calendar_weeks": 364,
+  "candidate_policy": {
+    "availability_column": "available_at",
+    "candidate_birth_condition": "first_evidence_at <= forecast_origin",
+    "candidate_membership_fixed_at_origin": true,
+    "first_seen_column": "first_evidence_at",
+    "include_confirmed": true,
+    "include_provisional": true,
+    "retroactive_confirmation": false
+  },
+  "checks": {
+    "All 23 empty weeks retained": true,
+    "All 2857 observations preserved": true,
+    "All 364 calendar weeks retained": true,
+    "All 630 V2 identities preserved": true,
+    "All 7331 posts retained": true,
+    "All lifecycle records preserved": true,
+    "Baseline and forecasting files unchanged": true,
+    "Boundary posts retained for history": true,
+    "Candidate birth matches first availability": true,
+    "Complete valid-post denominator": true,
+    "Confirmed count preserved": true,
+    "No retrospective confirmation": true,
+    "Original forecasting schema supported": true,
+    "Production lock unchanged": true,
+    "Provisional count preserved": true,
+    "Unique post IDs": true,
+    "Weekly availability enforced": true
+  },
+  "confirmed_posts_at_observation": 6668,
+  "empty_weeks": 23,
+  "forecasting_status": {
+    "forecasting_authorized": false,
+    "forecasting_causality_verified": false,
+    "next_step": "26.4c",
+    "schema_compatible": true
+  },
+  "local_observations": 2857,
+  "model_version": "nd4_semantic_adaptive_ver2",
+  "narratives": 630,
+  "posts": 7331,
+  "production_equivalence_verified": true,
+  "production_hash": "16785eb4728f2d4f734e240c780d33a2dd58bbe14a5534631553d660cb0b8f06",
+  "provisional_posts_at_observation": 663,
+  "selected_candidate": "V2",
+  "target_policy": {
+    "denominator": "all_valid_in_scope_posts",
+    "drop_provisional_posts": false,
+    "include_comments": false,
+    "numerator": "future_posts_assigned_to_origin_candidate",
+    "zero_denominator": "NaN"
+  },
+  "version": "task3_handoff_ver2",
+  "warnings": [
+    "Assignment score is temporal matching score, not a calibrated probability or baseline cosine.",
+    "Birth observations may have missing match scores.",
+    "CONFIRMED indicates evidence sufficiency, not human semantic correctness.",
+    "Identity and confidence are available at week end.",
+    "Boundary posts are retained for history, not standalone evaluation.",
+    "Do not use final registry aggregates as historical forecasting features.",
+    "Do not use future_* or target_* columns as model input features.",
+    "Forecasting causality must be verified separately."
+  ]
+}

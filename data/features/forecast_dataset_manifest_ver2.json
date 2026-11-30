@@ -1,0 +1,63 @@
+{
+  "all_checks_passed": true,
+  "artifact_fingerprints": {
+    "data/features/forecast_dataset_ver2.parquet": "810688ac7f5f65ed3a06b10e4e7e7332bc25b3f62b748b3cf1fe060866c3624d",
+    "data/features/forecast_feature_contract_ver2.json": "032727616aff0bf44f4a263209691a7788a1b21afc576b84a259fe2d606e2562",
+    "data/features/forecast_origin_calendar_ver2.parquet": "5c2685cd4b4bc231f791e39d0ae6f08ac5f630bf928bdc6ef28a45952b9d27aa",
+    "reports/results/task3_improvement/production_implementation/forecasting_handoff_audit_ver1/forecast_future_perturbation_ver2.parquet": "0b907b0dbbf9d2453d0f5604773a796201f470426fb5aa71829513ee7c92b4c6",
+    "reports/results/task3_improvement/production_implementation/forecasting_handoff_audit_ver1/forecast_origin_audit_ver2.parquet": "8de30a932b2ffe637d25bc9c1985400752ad442398ff20e340bb34e690ad4403",
+    "reports/results/task3_improvement/production_implementation/forecasting_handoff_audit_ver1/forecast_prefix_audit_ver2.parquet": "4538d06aae860db8192ceab46c9ca55969b78cfe2bc9a8b5991d9ea487faf328",
+    "reports/results/task3_improvement/production_implementation/forecasting_handoff_audit_ver1/forecast_summary_ver2.parquet": "58e68beab3639d3f82fc44c6d95ef9965cc6bdb8599b927ef39e8c612407c56c"
+  },
+  "checks": {
+    "All 23 empty future weeks preserved": true,
+    "All candidate availability audits passed": true,
+    "All confidence availability audits passed": true,
+    "All defined targets within valid range": true,
+    "All five future perturbation audits passed": true,
+    "All five prefix audits passed": true,
+    "All forecast origin counts match protocol": true,
+    "All handoff posts preserved": true,
+    "All historical feature audits passed": true,
+    "All narrative identities preserved": true,
+    "All target accounting audits passed": true,
+    "Baseline and original configs unchanged": true,
+    "Exactly 361 included origins": true,
+    "Exactly two boundary origins purged": true,
+    "No future columns in feature allowlist": true,
+    "No incomplete final horizon": true,
+    "Strict TRAIN boundary": true,
+    "Strict VALIDATION boundary": true,
+    "Undefined targets remain NaN": true,
+    "Unique origin-candidate pairs": true
+  },
+  "empty_future_weeks": 23,
+  "forecast_dataset_causality_verified": true,
+  "forecast_module_hash": "bb0096a5cd29554174183deea73422d5f3b219a36fc6b5c2d6d72386df4a370c",
+  "forecast_rows": 150634,
+  "forecasting_authorized": false,
+  "handoff_manifest_hash": "d90a97d407f05dd1745a492d42ba1c0d649c71d7c11c2435978a3446639d39ab",
+  "included_origins": 361,
+  "input_posts": 7331,
+  "limitations": [
+    "Causality tests are conditional on the supplied Task 3 assignments and their verified availability.",
+    "Upstream scope selection and pretrained embedding provenance are not independently validated here.",
+    "Task 3 semantic scores were reused from cache.",
+    "No independent TEST semantic labels are available.",
+    "Only the primary 7-day forecasting protocol was validated.",
+    "TEST assignments are retrospective weekly observations, not live online predictions.",
+    "No forecasting model or preprocessing transformer was fitted.",
+    "Original project forecasting authorization remains unchanged."
+  ],
+  "model_training_performed": false,
+  "origin_counts_by_split": {
+    "test": 103,
+    "train": 206,
+    "validation": 52
+  },
+  "parameter_tuning_performed": false,
+  "production_hash": "16785eb4728f2d4f734e240c780d33a2dd58bbe14a5534631553d660cb0b8f06",
+  "purged_origins": 2,
+  "split_config_hash": "a7564b36b6b4140ec0c0bfdfafdee1e9aca88a6a52a9bf48b8bb9b01508353f6",
+  "version": "forecast_causality_audit_ver2"
+}
