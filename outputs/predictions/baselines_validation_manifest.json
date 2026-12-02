@@ -1,0 +1,67 @@
+{
+  "created_at_utc": "2026-12-02T01:51:56.217355+00:00",
+  "config": {
+    "ma_window": 4,
+    "target_split": "validation",
+    "official_baselines": [
+      "persistence",
+      "moving_average_share",
+      "growth_momentum"
+    ],
+    "excluded_redundant_baselines": [
+      "popularity"
+    ],
+    "score_names": {
+      "persistence": "historical_prominence_share",
+      "moving_average_share": "moving_average_share_w4",
+      "growth_momentum": "growth_momentum_index"
+    },
+    "is_probability_score": false
+  },
+  "integrity_checks": {
+    "popularity_vs_persistence": {
+      "checked_rows": 29534,
+      "rank_identical": true,
+      "policy": "popularity_excluded_as_redundant_with_persistence"
+    },
+    "same_candidate_origin_horizon_across_all_models": true,
+    "target_split_rows_per_model": 29534,
+    "target_split_origins": 52,
+    "total_output_rows": 88602,
+    "all_scores_finite": true,
+    "all_timestamps_utc": true,
+    "cutoff_verified": true
+  },
+  "validation_metrics": {
+    "persistence": {
+      "score_name": "historical_prominence_share",
+      "evaluated_origins": 51,
+      "evaluated_rows": 28931,
+      "mae_prominence_share": 0.0027878283315914795,
+      "mean_spearman_rho": 0.21165705366857804,
+      "top1_accuracy": 0.0784313725490196,
+      "hit_at_3": 0.21568627450980393,
+      "ndcg_at_3": 0.2444547581589011
+    },
+    "moving_average_share": {
+      "score_name": "moving_average_share_w4",
+      "evaluated_origins": 51,
+      "evaluated_rows": 28931,
+      "mae_prominence_share": 0.00299291620749168,
+      "mean_spearman_rho": 0.20917871596801446,
+      "top1_accuracy": 0.058823529411764705,
+      "hit_at_3": 0.19607843137254902,
+      "ndcg_at_3": 0.18593636118504459
+    },
+    "growth_momentum": {
+      "score_name": "growth_momentum_index",
+      "evaluated_origins": 51,
+      "evaluated_rows": 28931,
+      "mae_prominence_share": null,
+      "mean_spearman_rho": 0.060967678609254984,
+      "top1_accuracy": 0.058823529411764705,
+      "hit_at_3": 0.09803921568627451,
+      "ndcg_at_3": 0.18880468608621867
+    }
+  }
+}
