@@ -1,0 +1,93 @@
+{
+  "version": "emerging_ver1",
+  "configuration_id": "D3_K3_D0.1_M2",
+  "created_at_utc": "2026-12-03T05:58:13.377625+00:00",
+  "definition_frozen_nd5_3": true,
+  "project_freeze_completed": false,
+  "nd5_1_alignment_confirmed": false,
+  "decision": "CONDITIONAL_GO_CLASSIFIER_RESEARCH",
+  "parameters": {
+    "K": 3,
+    "delta": 0.1,
+    "min_support": 2,
+    "require_absolute_growth": false,
+    "comparison_tolerance": 1e-12,
+    "observation_days": 7,
+    "horizon_days": 7,
+    "timezone": "UTC",
+    "tie_breaking": "count_descending_id_ascending"
+  },
+  "candidate_policy": "known_at_origin",
+  "ranking_universe": "origin_candidate_set",
+  "future_assignment_policy": "rolling_weekly_v2",
+  "forecast_dataset_sha256": "810688ac7f5f65ed3a06b10e4e7e7332bc25b3f62b748b3cf1fe060866c3624d",
+  "assignment_sha256": "77654b4186a6f178e8459c16fe1fc79edffb4fedd9820226415df182a29598ca",
+  "identifier_columns": [
+    "forecast_origin_utc",
+    "candidate_id",
+    "split"
+  ],
+  "target_column": "target_emerging",
+  "diagnostic_columns": [
+    "historical_top3_hit",
+    "tie_robust_positive"
+  ],
+  "feature_allowlist": [
+    "historical_post_count",
+    "historical_total_posts",
+    "historical_prominence",
+    "historical_prev_post_count",
+    "historical_growth_momentum",
+    "historical_cumulative_posts",
+    "candidate_age_days",
+    "candidate_confirmed_at_origin",
+    "historical_confirmed_post_count",
+    "historical_provisional_post_count",
+    "has_complete_previous_window"
+  ],
+  "feature_contract_modified": false,
+  "splits": [
+    "TRAIN",
+    "VALIDATION"
+  ],
+  "total_rows": 86420,
+  "positive_rows": 329,
+  "negative_rows": 73561,
+  "undefined_rows": 12530,
+  "support_summary": [
+    {
+      "split": "TRAIN",
+      "rows": 56886,
+      "positive": 230,
+      "negative": 44729,
+      "undefined": 11927,
+      "positive_origins": 126,
+      "positive_narratives": 70,
+      "tie_robust_positive": 200
+    },
+    {
+      "split": "VALIDATION",
+      "rows": 29534,
+      "positive": 99,
+      "negative": 28832,
+      "undefined": 603,
+      "positive_origins": 48,
+      "positive_narratives": 58,
+      "tie_robust_positive": 86
+    }
+  ],
+  "artifact_fingerprints": {
+    "src/datasets/build_emerging_labels_ver1.py": "bc83a1f2e023970d51f15f1c6a8876a0fd616769c5eee93dd3cbc69697603527",
+    "tests/test_emerging_labels_ver1.py": "33e68e545c2a3d33722b964abba203368613b819ccef78dcd45212403178162e",
+    "data/features/emerging_labels_ver1.parquet": "207aba7d488b413ff4ac38bfd44a083214adfc15c5246990cc2c45e045ec8d31",
+    "docs/target_definition.md": "c20174d75dc1dbd59de86a6f8e7bc232bebcf33bf7a114d83b9f9a4fcf8a5b5a"
+  },
+  "research_evidence_fingerprints": {
+    "reports/results/nd5_3/exploratory_train_ver1_20261203T041805152440Z.json": "aae8d51f4bb0d7f3dcf7b8dd70a00df4ab32ae2ef77561dcfb593d9be3c63406",
+    "reports/results/nd5_3/sensitivity_train_validation_ver1_20261203T052254044196Z.json": "412e3dd6000a8702e403f485d3287451803a0ac7deb00b05b9b5f9d685a1abc6",
+    "reports/results/nd5_3/future_unknown_audit_ver1_20261203T053704089329Z.json": "f2ee9fa9466243dea55b96a11ec396aab70516a3ecd1d35d547a627e0a441ad0"
+  },
+  "forecasting_authorized": false,
+  "test_analyzed": false,
+  "model_training_performed": false
+}
