@@ -1,72 +1,66 @@
-# NarrativeCast — ND4 Task 1
-status: PROTOCOL_SPECIFIED
-forecasting_authorized: false
-decision: EXPAND_CONDITIONALLY
+﻿# NarrativeCast Forecasting Configuration
+# STATUS: DRAFT - DO NOT MODIFY OR ENABLE TRAINING UNTIL GROUP APPROVES DATA CONTRACT
+
+protocol:
+  version: "v2.0"
+  contract_doc: "docs/forecast_data_contract.md"
+  training_gate: false  # MUST remain false until group GO/NO-GO sign-off
+  allow_test_tuning: false
 
 data:
-  corpus: data/processed/reddit_technology_clean.parquet
-  post_registry: data/interim/post_registry.csv
-  scope_baseline: reports/results/nd3_task4b/scope_v2_ai_approved.csv
-  scope_expanded: data/D4/net_neutrality_scope_expanded_v1.csv
-  scope_version: expanded_v1
-  scope_status: PROVISIONAL_AI_ASSISTED
-  baseline_posts: 7244
-  expanded_posts: 7331
-  added_lexical_posts: 44
-  added_semantic_posts: 43
-  human_verified: false
-
-comment_policy:
-  source: direct_parent_link
-  require_usable_text: true
-  max_parent_lag_days: 7
-  use_as_context_only: true
-  primary_target_includes_comments: false
-  per_parent_week_cap_sensitivity: 20
-  raw_count_comparator: true
-  log_thread_activity: true
-
-time:
-  timezone: UTC
-  unit: week
-  week_start: MONDAY
-  interval_convention: half_open
-  observation_days: 7
-  observation_sensitivity_days: [14, 28]
-  horizon_days: 7
-  extension_horizon_days: [3, 14]
-  first_complete_week: '2014-01-06'
-  last_complete_week: '2020-12-21'
-
-split:
-  train_years: [2014, 2015, 2016, 2017]
-  validation_years: [2018]
-  test_years: [2019, 2020]
-  shuffle: false
-  fit_future_data: false
-  rolling_origin_past_only: true
-
-candidate_policy:
-  candidate_set_at_origin: past_only
-  historical_nd3_full_period_clusters_allowed: false
-  retrospective_nd3_cluster_count: 24
-  candidate_generation_validated: false
-  allow_new_candidates_from_past: true
-  future_based_candidate_naming: false
+  manifest_version: "v2"
+  time_granularity: "1W"
+  lookback_weeks: 4
+  horizon_weeks: 1
+  eligibility:
+    min_active_narratives_per_origin: 5
+    min_posts_per_narrative: 3
+    exclude_future_unknown: true
+  splits:
+    train_ratio: 0.65
+    val_ratio: 0.15
+    test_eligible_origins: 23  # Locked; verified in data contract
 
 target:
-  name: post_based_narrative_prominence
-  numerator: future_posts_assigned_to_candidate
-  denominator: all_valid_in_scope_future_posts
-  include_noise_in_denominator: true
-  include_unassigned_in_denominator: true
-  zero_denominator: undefined
-  candidate_membership_fixed_at_origin: true
+  type: "rolling_weekly"  # Replaces frozen_registry; calibrated on TRAIN/VAL only
+  top_k_primary: 3
+  top_k_secondary: 5
+  dominance_metric: "volume_author_composite"
+  tie_breaking:
+    - "unique_authors_desc"
+    - "total_engagement_desc"
+    - "narrative_id_asc"
 
-gates:
-  corpus_integrity: PASS
-  scope_expansion: PROVISIONAL
-  comment_linkage: PASS
-  retrospective_cluster_coverage: PASS
-  candidate_leakage: NOT_VERIFIED
-  forecasting: NO_GO_PENDING_CANDIDATE_VALIDATION
+features:
+  mvp_set:
+    temporal_volume:
+      - "post_count_t"
+      - "volume_delta_1w"
+      - "volume_delta_2w"
+      - "volume_acceleration"
+    author_dynamics:
+      - "unique_authors_t"
+      - "author_growth_rate_1w"
+      - "author_post_ratio"
+    semantic_trajectory:
+      - "centroid_cosine_shift_1w"
+      - "intra_cluster_dispersion"
+      - "semantic_novelty_score"
+    lifecycle:
+      - "narrative_age_weeks"
+      - "active_platform_count"
+
+evaluation:
+  primary_metrics:
+    - "ndcg@3"
+    - "precision@3"
+    - "map@3"
+  secondary_metrics:
+    - "ndcg@5"
+    - "precision@5"
+    - "mrr"
+  baselines:
+    - "persistence_last_week"
+    - "momentum_linear_extrapolation"
+    - "logistic_regression_mvp"
+    - "lightgbm_ranker_mvp"
