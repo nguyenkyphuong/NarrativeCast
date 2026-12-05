@@ -16,7 +16,17 @@
     "historical_provisional_post_count",
     "has_complete_previous_window"
   ],
+  "feature_definitions": {
+    "historical_growth_momentum": {
+      "formula": "(historical_post_count - historical_prev_post_count) / (historical_prev_post_count + 1)",
+      "recent_window_days": 7,
+      "previous_window_days": 7,
+      "description": "Smoothed relative change in candidate post counts between adjacent weekly observation windows; the +1 denominator means this is not an unsmoothed percentage growth rate.",
+      "incomplete_previous_window": "historical_prev_post_count is zero-filled and has_complete_previous_window indicates the missing window."
+    }
+  },
   "fit_policy": "TRAIN only",
+  "feature_version": "forecast_feature_contract_ver2",
   "forecasting_authorized": false,
   "historical_confirmation_policy": "Confirmed counts refer to confidence at each observation. Candidate confidence uses evidence available at the forecast origin.",
   "identifier_columns": [
@@ -33,5 +43,9 @@
     "target_top1_hit",
     "target_top3_hit",
     "is_target_defined"
-  ]
+  ],
+  "target_aliases": {
+    "future_share": "target_prominence"
+  },
+  "target_protocol": "rolling_weekly_past_only"
 }
