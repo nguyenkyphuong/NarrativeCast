@@ -1,0 +1,31 @@
+{
+  "stage": "ND5.3_CELL_06",
+  "status": "ND5_3_TECHNICAL_ACCEPTANCE_PASS",
+  "created_at_utc": "2026-12-03T05:58:13.377625+00:00",
+  "checks": {
+    "Cell 05 scalar edge cases passed": true,
+    "Reusable unit tests passed": true,
+    "All development rows preserved": true,
+    "Evaluated labels reproduced": true,
+    "Positive count correct": true,
+    "NA labels preserved": true,
+    "Original forecast dataset unchanged": true,
+    "Original assignment data unchanged": true,
+    "Feature contract unchanged": true,
+    "No TEST rows exported": true,
+    "Forecasting authorization remains false": true
+  },
+  "all_checks_passed": true,
+  "configuration_id": "D3_K3_D0.1_M2",
+  "decision": "CONDITIONAL_GO_CLASSIFIER_RESEARCH",
+  "definition_frozen_nd5_3": true,
+  "pending_project_actions": [
+    "ND5.1 target semantics alignment",
+    "ND5.9 project-level freeze and approval",
+    "Notebook consolidation for clean execution"
+  ],
+  "label_manifest_sha256": "c3470bac1462c67048d2f473ddfa747b1e6aa7dc6ad949f9d622c906d104e710",
+  "forecasting_authorized": false,
+  "test_analyzed": false,
+  "model_training_performed": false
+}
