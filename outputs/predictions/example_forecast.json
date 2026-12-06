@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "cutoff_utc": "2018-05-07T00:00:00+00:00",
+  "observed_until": "2018-05-07T00:00:00+00:00",
+  "horizon_days": 7,
+  "top_k": 3,
+  "n_candidates_scored": 556,
+  "historical_total_posts": 20,
+  "model_version": "forecast_forecaster_v5+600a13bcf1d6",
+  "score_type": "predicted_future_share",
+  "is_probability_score": false,
+  "exploratory": true,
+  "forecasting_authorized": false,
+  "predictions": [
+    {
+      "narrative_id": "V2_N000353",
+      "label": "fcc / senators / senate / vote (42 posts)",
+      "score_type": "predicted_future_share",
+      "score": 0.05809033,
+      "rank": 1,
+      "model_version": "forecast_forecaster_v5+600a13bcf1d6",
+      "observed_until": "2018-05-07T00:00:00+00:00",
+      "examples": [
+        {
+          "post_id": "21d240cf-8665-5305-a5af-d6a2e2beaf24",
+          "timestamp_utc": "2018-05-06T14:50:52+00:00",
+          "excerpt": "Here’s what you can do if both your Senators already support net neutrality"
+        },
+        {
+          "post_id": "430d4f87-4024-5a16-ae18-467c7b9ddfaa",
+          "timestamp_utc": "2018-05-06T13:29:56+00:00",
+          "excerpt": "Dems push to restore net neutrality rules"
+        }
+      ]
+    },
+    {
+      "narrative_id": "V2_N000442",
+      "label": "dead / officially / fcc / april (28 posts)",
+      "score_type": "predicted_future_share",
+      "score": 0.04107753,
+      "rank": 2,
+      "model_version": "forecast_forecaster_v5+600a13bcf1d6",
+      "observed_until": "2018-05-07T00:00:00+00:00",
+      "examples": [
+        {
+          "post_id": "bcd3a866-ad5b-5410-9862-6522e08a246f",
+          "timestamp_utc": "2018-04-25T14:06:47+00:00",
+          "excerpt": "No, Net Neutrality Isn't Officially Dead (Yet), And The FCC Is Stalling For A Reason"
+        },
+        {
+          "post_id": "fdad85db-d46b-5180-9118-25d3cf5032ec",
+          "timestamp_utc": "2018-04-25T11:08:12+00:00",
+          "excerpt": "FCC’s net neutrality rules officially end, but 18 ISPs promise to stay honest"
+        }
+      ]
+    },
+    {
+      "narrative_id": "V2_N000065",
+      "label": "fcc / internet / verizon / congress (67 posts)",
+      "score_type": "predicted_future_share",
+      "score": 0.03792869,
+      "rank": 3,
+      "model_version": "forecast_forecaster_v5+600a13bcf1d6",
+      "observed_until": "2018-05-07T00:00:00+00:00",
+      "examples": [
+        {
+          "post_id": "b7eceedc-ebdc-54c4-a837-0fec5a9f5bf4",
+          "timestamp_utc": "2018-05-02T13:33:53+00:00",
+          "excerpt": "California net neutrality bill that AT&T hates is coming to New York, too | Ars Technica"
+        },
+        {
+          "post_id": "216843e4-5fef-5033-97bc-0d94e10d8aa7",
+          "timestamp_utc": "2018-05-01T20:57:34+00:00",
+          "excerpt": "California net neutrality bill that AT&T hates is coming to New York, too."
+        }
+      ]
+    }
+  ]
+}
