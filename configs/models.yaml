@@ -1,0 +1,193 @@
+version: "forecast_forecaster_v5"
+
+gate:
+  approved: false
+  approval_responsible_party: "Person designated by the group at formal sign-off"
+  # Required after group approval:
+  # approval:
+  #   approver: "Full name"
+  #   date: "YYYY-MM-DD"
+  #   target_protocol_confirmed: true
+  approval: null
+
+protocol_agreement:
+  status: "group_confirmed"
+  target_protocol: "rolling_weekly_past_only"
+  agreed_on: "2026-10-29"
+  record: "docs/forecast_data_contract.md"
+
+data:
+  dataset: "data/features/forecast_dataset_ver2.parquet"
+  contract: "data/features/forecast_feature_contract_ver2.json"
+  manifest: "data/features/forecast_dataset_manifest_ver2.json"
+  window_config: "configs/splits.yaml"
+
+training:
+  seed: 42
+  total_budget_seconds: 300
+  max_validation_runs: 16
+
+target:
+  protocol: "rolling_weekly_past_only"
+  column: "target_prominence"
+  alias: "future_share"
+
+leakage:
+  forbidden_feature_prefixes: ["future_", "target_"]
+  require_contract_allowlist: true
+
+feature_sets:
+  temporal:
+    - "historical_post_count"
+    - "historical_total_posts"
+    - "historical_prominence"
+    - "historical_prev_post_count"
+    - "historical_growth_momentum"
+    - "historical_cumulative_posts"
+    - "candidate_age_days"
+    - "has_complete_previous_window"
+  temporal_plus_confidence:
+    - "historical_post_count"
+    - "historical_total_posts"
+    - "historical_prominence"
+    - "historical_prev_post_count"
+    - "historical_growth_momentum"
+    - "historical_cumulative_posts"
+    - "candidate_age_days"
+    - "candidate_confirmed_at_origin"
+    - "historical_confirmed_post_count"
+    - "historical_provisional_post_count"
+    - "has_complete_previous_window"
+
+ridge:
+  alphas: [1000.0, 10000.0, 100000.0, 1000000.0]
+
+boosting:
+  kind: "hist_gradient_boosting"
+  early_stopping: false
+  configurations:
+    - learning_rate: 0.05
+      max_iter: 50
+      max_leaf_nodes: 15
+      l2_regularization: 1.0
+    - learning_rate: 0.05
+      max_iter: 100
+      max_leaf_nodes: 15
+      l2_regularization: 1.0
+    - learning_rate: 0.10
+      max_iter: 50
+      max_leaf_nodes: 15
+      l2_regularization: 1.0
+    - learning_rate: 0.10
+      max_iter: 100
+      max_leaf_nodes: 15
+      l2_regularization: 1.0
+
+baselines:
+  baseline_zero_mae:
+    kind: "constant"
+    value: 0.0
+    scope: "mae_only"
+  baseline_persistence:
+    kind: "feature"
+    feature: "historical_prominence"
+    clip: [0.0, 1.0]
+    scope: "full"
+  baseline_cumulative_popularity:
+    kind: "feature"
+    feature: "historical_cumulative_posts"
+    scope: "rank_only"
+  baseline_growth_1w_momentum:
+    kind: "growth_projection"
+    share_feature: "historical_prominence"
+    momentum_feature: "historical_growth_momentum"
+    recent_window_days: 7
+    comparison_window_days: 7
+    formula: "clip(share * (1 + one_week_vs_previous_one_week_momentum), 0, 1)"
+    scope: "full"
+  # A multi-week moving average is omitted: the contract has only one prior-week
+  # candidate count, not the weekly totals needed to construct an average share.
+
+selection:
+  metric: "ndcg_at_3"
+  baseline: "baseline_persistence"
+  zero_baseline: "baseline_zero_mae"
+  multiplicity_adjustment: "bootstrap_max_abs"
+  report_alpha: 0.05
+  paired_test: "circular_moving_block"
+  decision_rule: "adjusted_ci_and_noninferiority"
+  lock_only_if_beats_persistence: true
+  non_inferiority_metrics:
+    - "precision_at_3"
+  non_inferiority_margin:
+    precision_at_3: 0.05
+  report_only_metrics:
+    - "hit_at_3"
+  policy_adjustment:
+    updated_after_validation_review: true
+    test_data_consulted: false
+    reason: >-
+      Hit@3 is binary per origin and validation contains only 51 origins.
+      A 0.05 non-inferiority margin would require evidence finer than this
+      validation sample can reliably resolve; keep Hit@3 as a paired diagnostic,
+      not a selection gate. This change is recorded after reviewing validation
+      and before any TEST access.
+  simplicity_order:
+    model: ["ridge", "hist_gradient_boosting"]
+
+ablation:
+  multiplicity_adjustment: "bootstrap_max_abs"
+  correction_scope: "within_model_family"
+  reported_correction_scopes:
+    - "across_all_families"
+    - "within_model_family"
+  families: ["ridge", "hist_gradient_boosting"]
+  adjusted_metric: "ndcg_at_3"
+  secondary_metrics_unadjusted: ["precision_at_3", "hit_at_3"]
+  inference_status: "exploratory_non_confirmatory"
+  policy_adjustment:
+    updated_after_validation_review: true
+    previous_correction_scope: "across_all_families"
+    current_correction_scope: "within_model_family"
+    test_data_consulted: false
+    reason: >-
+      The correction scope changed after reviewing validation results. A
+      within-family analysis answers the conditional ablation question for each
+      model family, but this rationale and scope were not fixed before seeing
+      validation. The change materially affects apparent significance, so
+      report both the pooled correction across all eight comparisons and the
+      within-family corrections. Treat the within-family result as exploratory
+      and non-confirmatory; do not present it alone as validated evidence.
+  pairs:
+    - reference: "temporal"
+      comparison: "temporal_plus_confidence"
+
+model_family_comparison:
+  metric: "ndcg_at_3"
+  families: ["ridge", "hist_gradient_boosting"]
+  feature_sets: ["temporal", "temporal_plus_confidence"]
+  within_family_selection: "highest_validation_metric_then_simple_candidate_key"
+  interval: "circular_moving_block"
+  inference: "descriptive_conditional_on_validation_selected_configs"
+  multiplicity_adjustment: "none"
+  policy_adjustment:
+    added_after_validation_review: true
+    test_data_consulted: false
+    reason: >-
+      The paired Ridge-versus-boosting comparison was added after reviewing
+      validation because it addresses the direct model-family question. The
+      best configurations are selected on those same validation data, so this
+      comparison and its intervals are descriptive and exploratory, not
+      confirmatory.
+
+evaluation:
+  bootstrap_method: "circular_moving_block"
+  bootstrap_samples: 2000
+  block_size: 4
+  ci_level: 0.95
+  tie_breakers:
+    - column: "historical_cumulative_posts"
+      ascending: false
+    - column: "candidate_id"
+      ascending: true
+  test_tuning: false
