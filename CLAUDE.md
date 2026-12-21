@@ -1,0 +1,56 @@
+# NarrativeCast — luật chung cho mọi agent (Claude Code, Codex, Antigravity)
+
+Đồ án môn Khai thác dữ liệu truyền thông xã hội, mục tiêu **điểm 10** với hội đồng là giảng viên khó tính.
+Đề gốc: `DE_TAI.txt` — *NarrativeCast: Predicting Emerging Narratives in Social Media Using Temporal Semantic Representations*.
+
+File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa chọn kỹ thuật (dữ liệu, định nghĩa cụ thể, phương pháp, baseline, mô hình, đặc trưng, chỉ số, ngưỡng) là việc của bạn: tự nghiên cứu, tự quyết, ghi lý do và nguồn vào `docs/DECISIONS.md`. Không có lựa chọn nào được áp sẵn.
+
+## 0. Quy trình mỗi session (tiết kiệm token)
+1. Đầu session: đọc `CLAUDE.md`, `docs/HANDOFF.md` và mục giai đoạn hiện tại trong `docs/PLAN.md`. Không đọc lan man cả repo.
+2. Mỗi session làm một giai đoạn tới tiêu chí "Done khi", rồi chạy skill `/handoff`.
+3. Lệnh chạy lâu: chạy bằng script, log vào `logs/`, chỉ đọc phần cuối log (hoặc giao subagent `runner`). Không in dữ liệu lớn ra màn hình.
+4. Việc tốn token mà không cần Claude: tự giao ra ngoài bằng skill `/delegate` → Codex CLI, Antigravity CLI, hoặc ChatGPT/Gemini web qua Chrome (skill `/web-llm`). Không bắt người dùng dán tay. Kết quả về `docs/external/`, và phải được kiểm tra lại.
+5. Tự quyết định, không hỏi người dùng. Chỉ dừng khi cần tài khoản, tiền, hoặc bị chặn đăng nhập.
+6. `docs/PLAN.md` là kế hoạch khởi đầu, không phải ràng buộc: được phép viết lại các giai đoạn sau khi nghiên cứu cho thấy cách tốt hơn (ghi lý do vào DECISIONS.md).
+
+## 1. Yêu cầu từ đề (bắt buộc)
+- **Input**: chuỗi bài đăng mạng xã hội theo thời gian, mỗi bài có text, timestamp và metadata nếu dataset có; dữ liệu chia thành các khoảng thời gian liên tiếp.
+- **Output**: narrative có khả năng nổi bật trong tương lai, kèm xác suất hoặc độ tin cậy, horizon dự đoán (đề gợi ý 3, 7, 14 ngày), và Top‑K nếu được.
+- **Pipeline theo đề**: tiền xử lý → embedding → phát hiện narrative → theo dõi narrative theo thời gian → đặc trưng ngữ nghĩa và thời gian → mô hình dự đoán.
+- **Kiểm chứng được**: sau khi horizon kết thúc, phải xác định được dự đoán đúng hay sai.
+- **Chủ đề và nền tảng dữ liệu tự chọn**: "AI in Education" trong đề chỉ là ví dụ minh họa, không phải phạm vi. Chọn chủ đề, nền tảng, dataset nào giúp đồ án mạnh nhất (đủ dài, đủ dày, có biến động narrative rõ, có thể kiểm chứng), có lý do trong DECISIONS.md.
+
+## 2. Những điểm đề còn bỏ ngỏ — bạn phải tự định nghĩa, có dẫn chứng
+"Narrative" là gì, "nổi bật" đo thế nào, tập narrative ứng viên tại thời điểm T, cách xử lý narrative chưa xuất hiện, độ dài cửa sổ, cách đánh giá. Mỗi định nghĩa cần: phát biểu hình thức, lý do, tài liệu tham khảo hoặc lập luận, và phương án đã loại.
+
+## 3. Tài liệu tham khảo
+- **Ưu tiên công trình mới, từ 2023 trở đi** (càng gần hiện tại càng tốt), vì phương pháp trong lĩnh vực này thay đổi nhanh.
+- Chỉ dùng công trình cũ hơn khi đó là nền tảng không thể thiếu (bài gốc của phương pháp hoặc dataset đang dùng) và ghi rõ lý do; không dựa phần lớn tổng quan vào bài cũ.
+- Mỗi trích dẫn phải kiểm tra được bằng DOI/arXiv/link. Không bịa.
+
+## 4. Nguyên tắc không được vi phạm (giảng viên sẽ soi)
+- **Không rò rỉ thông tin tương lai**: mọi thứ được học, gom, chuẩn hóa, chọn ngưỡng hay chọn siêu tham số tại thời điểm T chỉ dùng dữ liệu đến T. Có test tự động chứng minh điều này.
+- **Đánh giá theo thời gian**: không trộn ngẫu nhiên quá khứ và tương lai; tập test nằm sau tập train.
+- **Không chọn gì trên tập test.**
+- **Trung thực**: không bịa số. Nếu phương pháp chính không thắng, báo cáo đúng và phân tích vì sao.
+
+## 5. Tiêu chuẩn chất lượng "điểm 10" (cách đạt là do bạn chọn)
+- Phương pháp và baseline được chọn **dựa trên tổng quan tài liệu gần đây**, so sánh với các cách làm đã công bố cho bài toán gần nhất.
+- Có nhiều baseline hợp lý, từ đơn giản tới mạnh, và mô hình chính được so sánh công bằng với chúng.
+- Kết quả có độ bất định (khoảng tin cậy hoặc kiểm định thống kê), xét nhiều horizon.
+- Có ablation chứng minh giá trị của thành phần ngữ nghĩa so với chỉ dùng thời gian (luận điểm của tên đề tài).
+- Có kiểm tra chất lượng và độ ổn định của narrative tìm được, phân tích lỗi, case study trên dữ liệu thật.
+- Chạy lại được từ đầu bằng một lệnh, seed cố định, phiên bản thư viện khóa.
+- Demo tương tác cho thấy Top‑K, xác suất, horizon và "dự đoán so với thực tế".
+- Báo cáo dạng bài báo (tiếng Việt), slide, bộ câu hỏi vấn đáp kèm trả lời.
+- Đạo đức dữ liệu: ẩn danh người dùng, ghi rõ nguồn và điều khoản dữ liệu.
+
+## 6. Quy ước repo (để các agent và session phối hợp được)
+- Code chính trong `src/narrativecast/`, test trong `tests/`, cấu hình trong `configs/`, kết quả trong `reports/` (bảng `reports/tables/`, hình `reports/figures/`).
+- Dữ liệu trong `data/`, log trong `logs/`, không commit.
+- Mọi quyết định vào `docs/DECISIONS.md`; bàn giao vào `docs/HANDOFF.md`.
+- Không đưa API key vào repo; không gửi dữ liệu cá nhân ra dịch vụ ngoài.
+- Commit nhỏ sau mỗi bước có ý nghĩa.
+
+## Compact instructions
+Khi compact, giữ: giai đoạn hiện tại, quyết định đã chốt, lệnh đang chạy, file đã sửa, lỗi chưa giải quyết. Bỏ: output log, nội dung file đã đọc.

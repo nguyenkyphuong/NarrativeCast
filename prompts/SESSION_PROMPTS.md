@@ -1,0 +1,29 @@
+# Câu lệnh mở đầu cho từng session Claude Code
+
+Cách dùng: mở terminal trong thư mục dự án → `claude --chrome` (hoặc `/clear` nếu đang mở) → dán một khối bên dưới.
+S1, S2, S4, S5, S6 dùng **Opus** (`/model`), còn lại Sonnet. Hoặc chạy tự động: `./scripts/run_all.sh S0 S10`.
+
+## Mẫu chung (dùng cho mọi giai đoạn, chỉ đổi số)
+```
+Bắt đầu giai đoạn S<n>. Đọc CLAUDE.md, docs/HANDOFF.md và mục S<n> trong docs/PLAN.md.
+Tự chọn cách làm tốt nhất để đạt tiêu chí "Done khi" và tiêu chuẩn ở CLAUDE.md; ghi lý do và nguồn vào docs/DECISIONS.md.
+Tự dùng Codex, Antigravity, ChatGPT/Gemini web (/delegate, /web-llm) khi chúng giúp tiết kiệm token hoặc cho kết quả tốt hơn. Không dừng chờ tôi.
+Lệnh dài giao subagent runner. Xong thì /handoff.
+```
+
+## S1 — Tổng quan tài liệu & phát biểu bài toán (Opus)
+```
+Bắt đầu giai đoạn S1. Đọc CLAUDE.md, DE_TAI.txt, docs/HANDOFF.md và mục S1 trong docs/PLAN.md.
+Nghiên cứu các công trình gần đây (ưu tiên từ 2023, bài cũ hơn chỉ khi là nền tảng) sát nhất với bài toán. Dùng /web-llm nhờ Gemini Deep Research và ChatGPT mở rộng tìm kiếm và phản biện, tự kiểm tra từng paper có thật.
+Từ đó tự chọn định nghĩa, dữ liệu, phương pháp, baseline, cách đánh giá; viết docs/01_literature.md, docs/01_problem.md, DECISIONS.md, refs.bib, và viết lại S2–S10 trong PLAN.md cho cụ thể.
+Xong thì /handoff.
+```
+
+## S4, S6 — giai đoạn khó (Opus)
+Thêm vào mẫu chung: `Vào plan mode trước, trình bày thiết kế ngắn rồi mới làm. Cuối giai đoạn gọi subagent leakage-auditor và sửa mọi lỗi nghiêm trọng.`
+
+## S9 — Báo cáo
+Thêm vào mẫu chung: `Viết docs/report_facts.md trước (mọi con số + đường dẫn bảng/hình) làm nguồn sự thật duy nhất. Có thể nhờ ChatGPT/Gemini viết văn qua /web-llm, nhưng phải đối chiếu từng con số.`
+
+## S10 — Kiểm toán cuối
+Thêm vào mẫu chung: `Clone sạch ra thư mục tạm, chạy lại toàn bộ. Dùng leakage-auditor, /code-review và nhờ Codex review chéo. Tick docs/GRADING_CHECKLIST.md.`

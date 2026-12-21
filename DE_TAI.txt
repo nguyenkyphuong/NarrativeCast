@@ -1,0 +1,156 @@
+<PARSED TEXT FOR PAGE: 1 / 4>
+🎯 Phát biểu bài toán — NarrativeCast
+Tên đề tài
+
+NarrativeCast: Predicting Emerging Narratives in Social Media Using Temporal Semantic
+Representations
+
+Bài toán
+
+Trên mạng xã hội, các cuộc thảo luận về một chủ đề không ngừng thay đổi theo thời gian. Một
+narrative mới có thể bắt đầu từ một nhóm nhỏ các bài đăng, sau đó dần phát triển và trở thành
+narrative chi phối cuộc thảo luận.
+
+Các phương pháp phân tích truyền thống thường tập trung vào việc xác định những gì đang
+được thảo luận dựa trên tần suất từ khóa hoặc mức độ phổ biến hiện tại. Tuy nhiên, chúng
+chưa trực tiếp trả lời được câu hỏi:
+
+      Từ những diễn biến hiện tại, narrative nào có khả năng trở thành narrative
+      nổi bật trong tương lai?
+
+Vì vậy, đề tài NarrativeCast tập trung vào bài toán dự đoán narrative trong tương lai dựa
+trên sự thay đổi về ngữ nghĩa và xu hướng phát triển theo thời gian của các cuộc thảo luận
+trên mạng xã hội.
+
+
+
+
+1. Input
+Hệ thống nhận vào chuỗi các bài đăng trên mạng xã hội theo thời gian.
+
+Mỗi bài đăng có thể bao gồm:
+
+Post = {
+  text,
+  timestamp,
+  metadata
+}
+
+Trong đó:
+
+   ●​ Text: nội dung bài đăng.
+   ●​ Timestamp: thời gian đăng.
+<PARSED TEXT FOR PAGE: 2 / 4>
+   ●​ Metadata: hashtag, số lượt tương tác,... nếu dataset cung cấp.
+
+Dữ liệu được chia thành các khoảng thời gian liên tiếp:
+
+T1 → T2 → T3 → ... → Tn
+
+Hệ thống sử dụng dữ liệu ở các thời điểm trước đó để học cách narrative phát triển theo thời
+gian.
+
+
+
+
+2. Output
+Hệ thống đưa ra dự đoán về narrative có khả năng trở nên nổi bật trong tương lai.
+
+Ví dụ:
+
+Current discussion
+     ↓
+┌────────────────────────────┐
+│ AI in Education       │
+│                   │
+
+                                          🔮
+│ Narrative A: 52%       │
+│ Narrative B: 28% ────────┼──→
+│ Narrative C: 12%       │
+└────────────────────────────┘
+             ↓
+       Predicted Future
+             ↓
+┌────────────────────────────┐
+│ Emerging Narrative:     │
+│ AI Dependency Concerns │
+│                   │
+│ Probability: 78%      │
+│ Horizon: Next 7 days    │
+└────────────────────────────┘
+
+Output chính gồm:
+
+   ●​    Predicted Narrative: narrative được dự đoán sẽ nổi bật.
+   ●​    Probability/Confidence: xác suất hoặc độ tin cậy của dự đoán.
+   ●​    Prediction Horizon: khoảng thời gian dự đoán, ví dụ 3, 7 hoặc 14 ngày.
+   ●​    Top-K predictions: một số narrative có xác suất cao nhất nếu mô hình cho phép.
+<PARSED TEXT FOR PAGE: 3 / 4>
+3. Ví dụ thực tế
+Giả sử trong 3 tuần đầu, hệ thống quan sát được:
+
+Tuần 1:
+AI giúp sinh viên học tập
+     ↓
+Tuần 2:
+Lo ngại sinh viên phụ thuộc AI
+     ↓
+Tuần 3:
+Thảo luận về việc quản lý AI
+
+Tại cuối tuần 3, hệ thống phải nhìn vào lịch sử này và dự đoán:
+
+      🔮 Dự đoán: Narrative “AI regulation in education” có khả năng trở thành narrative
+      nổi bật trong tuần tiếp theo.
+
+Sau khi tuần tiếp theo kết thúc:
+
+Prediction
+   ↓
+"AI regulation"
+   ↓
+Actual data
+   ↓
+"AI regulation" became dominant
+   ↓
+✓ Correct Prediction
+
+Như vậy dự án có thể đánh giá được dự đoán đúng hay sai, thay vì chỉ đưa ra một phân tích
+chủ quan.
+
+
+
+
+4. Process tổng quát
+       SOCIAL MEDIA DATA
+            │
+            ▼
+       Text Preprocessing
+            │
+            ▼
+        Text Embedding
+            │
+<PARSED TEXT FOR PAGE: 4 / 4>
+         ▼
+    Narrative Discovery
+         │
+         ▼
+  Temporal Narrative Tracking
+         │
+         ▼
+ Extract Semantic + Temporal
+     Features
+         │
+         ▼
+   Prediction Model
+         │
+
+      🔮
+         ▼
+
+   FUTURE NARRATIVE
+           │
+   ┌──────────┴──────────┐
+   ▼          ▼
+Probability  Time Horizon

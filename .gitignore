@@ -1,0 +1,12 @@
+data/
+logs/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+.DS_Store
+*.npy
+*.parquet
+mlruns/
+.ipynb_checkpoints/
