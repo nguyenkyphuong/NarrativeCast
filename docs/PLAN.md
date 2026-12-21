@@ -11,10 +11,10 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - Mục tiêu: môi trường Python tái lập được, khung repo theo CLAUDE.md §6, lệnh chạy test.
 - [x] **Done khi**: test rỗng chạy xanh, commit đầu tiên.
 
-## S1 — Tổng quan tài liệu & phát biểu bài toán · **Opus**
+## S1 — Tổng quan tài liệu & phát biểu bài toán · **Opus** ✅
 - Mục tiêu: hiểu các nghiên cứu **gần đây (ưu tiên từ 2023)** sát nhất với bài toán, rồi **tự chọn** định nghĩa, dữ liệu cần có, phương pháp, baseline và cách đánh giá dựa trên đó.
 - Gợi ý: nhờ Gemini Deep Research và ChatGPT (suy luận cao) qua `/web-llm` để mở rộng tìm kiếm và phản biện; tự kiểm tra từng paper có thật và đúng năm.
-- **Done khi**:
+- [x] **Done khi**:
   - `docs/01_literature.md`: các công trình liên quan (đa số từ 2023 trở đi; bài cũ hơn chỉ khi là nền tảng, có ghi lý do), mỗi cái có nguồn kiểm tra được, và bảng "họ làm gì / dùng được gì cho đề tài".
   - `docs/01_problem.md`: phát biểu hình thức mọi điểm ở CLAUDE.md §2, kèm lý do và nguồn.
   - `docs/DECISIONS.md`: các lựa chọn chính kèm nguồn và phương án đã loại.
@@ -22,29 +22,59 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
   - `reports/refs.bib`.
 
 ## S2 — Dữ liệu · **Opus**
-- Mục tiêu: chọn chủ đề, nền tảng và dataset (không giới hạn ở ví dụ trong đề), tải, làm sạch và khám phá dữ liệu đáp ứng yêu cầu rút ra ở S1.
-- **Done khi**: dữ liệu chuẩn hóa tải lại được bằng script, báo cáo khám phá dữ liệu kèm hình, nguồn và điều khoản ghi rõ, lý do chọn trong DECISIONS.md.
+- Phạm vi: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–21/08/2026 (`docs/01_problem.md` §0–1). Không mở rộng chủ đề.
+- [ ] Script tải `open-index/hacker-news` theo tháng, chỉ lấy cột được phép; ghi revision và mã băm. Bỏ `score`, `descendants`, `kids`, `dead`, `deleted`.
+- [ ] Dựng thread gốc từ `parent`; làm sạch HTML; băm tác giả bằng khóa bí mật không commit.
+- [ ] Bộ lọc chủ đề chỉ nhìn văn bản và tổ tiên của nó. Đo precision trên 200 văn bản và ước lượng phần bị bỏ sót.
+- [ ] Kiểm tra độ đầy đủ từng ngày, bản trùng, văn bản dài/ngắn, tập trung theo tác giả và thread.
+- [ ] Quyết định có nối dữ liệu 22/08–12/2026 từ API chính thức không, **trước khi** xem bất kỳ kết quả nào.
+- [ ] Khám phá nội dung chỉ trên dữ liệu tới 06/2025; với 2026 chỉ xem số lượng và độ đầy đủ.
+- **Done khi**: qua cổng **G1**; dữ liệu tải lại được bằng một lệnh; `docs/02_data.md` có hình, nguồn, điều khoản, hạn chế.
 
 ## S3 — Tiền xử lý & biểu diễn văn bản · Sonnet
-- **Done khi**: bước này chạy lại được bằng một lệnh, kết quả trung gian được lưu để không tính lại.
+- [ ] So hai đơn vị văn bản: cả bình luận, và câu/đoạn chứa ý kiến.
+- [ ] So 3 mô hình embedding: MiniLM (2021, mốc chống rò rỉ), EmbeddingGemma-300M, Qwen3-Embedding-0.6B; thêm phương án nhận biết lập trường.
+- [ ] Bộ kiểm tra nhỏ trên dữ liệu train: cặp cùng mệnh đề, cặp trái lập trường, cặp khác mệnh đề. Chọn theo khả năng tách ba loại này.
+- [ ] Lưu embedding theo tháng kèm mã băm của mô hình và văn bản; ghi ngày phát hành từng mô hình.
+- **Done khi**: chạy lại bằng một lệnh, có cache, có bảng so sánh, lựa chọn ghi vào DECISIONS.md.
 
 ## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus**
-- **Done khi**: có narrative theo từng thời điểm và quan hệ giữa chúng qua thời gian, có hình minh họa, có đánh giá chất lượng và độ ổn định, có test tự động chứng minh không rò rỉ tương lai, subagent `leakage-auditor` không còn lỗi nghiêm trọng.
+- [ ] Kho narrative bền vững: khởi tạo 01–03/2023, cập nhật mỗi thứ Hai, có bán kính, ngưỡng từ chối, sinh, ngủ, tách, nhập.
+- [ ] So ít nhất 3 cách: gom lại + ghép (đối chứng), k-means khởi động ấm, và gom theo mật độ hoặc ngưỡng bán kính; thử đồng thuận nhiều seed để nâng độ ổn định.
+- [ ] LLM viết câu mệnh đề từ bằng chứng trước T; mô hình thứ hai chấm: đúng mệnh đề, lẫn lập trường, narrative hay chỉ là topic. Mẫu khoảng 500 cặp, ghi rõ ai/mô hình nào chấm và độ đồng thuận.
+- [ ] Độ phủ ứng viên cho narrative mới (§6).
+- [ ] Test xóa/xáo trộn dữ liệu từ T trở đi.
+- **Done khi**: qua **G2, G3, G5**; có hình dòng thời gian narrative; `leakage-auditor` không còn lỗi nghiêm trọng.
 
 ## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus**
-- **Done khi**: nhãn đúng định nghĩa ở S1, khung đánh giá theo thời gian, kết quả các baseline đã chọn trong `reports/tables/`.
+- [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10 và W = 14/28/56.
+- [ ] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
+- [ ] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
+- [ ] Các baseline ở §7, kể cả quay về trung bình và BERTrend phỏng theo.
+- [ ] Bootstrap theo khối tuần; tính MDE; rồi **khóa** định nghĩa và giả thuyết bằng một commit có tag.
+- **Done khi**: qua **G4**; bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
 
 ## S6 — Mô hình chính · **Opus**
-- **Done khi**: kết quả mô hình chính so với baseline theo các horizon, có độ bất định, xác suất đầu ra được kiểm tra là có ý nghĩa, `leakage-auditor` không còn lỗi nghiêm trọng.
+- [ ] Đặc trưng ngữ nghĩa tầng S, theo thứ tự ưu tiên: lan tỏa qua thread, đà láng giềng, độ mới, biến động lập trường, độ trôi/gắn kết.
+- [ ] Cùng bộ học và ngân sách tinh chỉnh cho T, T+X, T+X+S; hiệu chuẩn bằng dự đoán ngoài mẫu trong quá khứ.
+- [ ] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
+- [ ] Chấm lại H1 bằng nhãn từ bộ gán độc lập.
+- **Done khi**: bảng kết quả h = 3/7/14 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet
-- **Done khi**: ablation trả lời câu hỏi "ngữ nghĩa có giúp không", phân tích lỗi, case study trên dữ liệu thật đã chọn, minh họa kiểu "diễn biến qua các tuần → dự đoán → kiểm chứng" như ví dụ trong đề, `docs/07_analysis.md`.
+- [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding; đổi K và W.
+- [ ] Lỗi theo tuổi, kích thước, loại narrative; tách "sự kiện bên ngoài bất ngờ" và "lỗi gán".
+- [ ] 3 case study trên test: một đúng, một báo động giả, một bỏ sót, theo dạng "các tuần → dự đoán → kiểm chứng" như trong đề.
+- **Done khi**: `docs/07_analysis.md` trả lời "ngữ nghĩa có giúp không, khi nào".
 
 ## S8 — Demo · Sonnet
-- **Done khi**: demo tương tác chạy bằng một lệnh, hiển thị đúng output đề yêu cầu và "dự đoán so với thực tế", có ảnh chụp màn hình.
+- [ ] Chọn tuần và horizon; Top-K, xác suất, câu mệnh đề, văn bản bằng chứng đã ẩn danh; bật/tắt "thực tế sau đó".
+- **Done khi**: chạy bằng một lệnh từ kết quả đã lưu, có ảnh chụp màn hình.
 
 ## S9 — Báo cáo, slide, vấn đáp · Sonnet
-- **Done khi**: báo cáo PDF dạng bài báo, slide, `reports/QA.md`; mọi con số trong báo cáo khớp `reports/tables/`.
+- [ ] Đọc toàn văn mọi bài dùng làm luận cứ chính (hiện nhiều bài mới ở mức tóm tắt).
+- [ ] `reports/QA.md` gồm 10 câu hỏi khó trong `docs/external/s1_critique_chatgpt.md`.
+- **Done khi**: báo cáo PDF dạng bài báo, slide, QA; mọi con số khớp `reports/tables/`.
 
 ## S10 — Kiểm toán cuối · Sonnet
 - **Done khi**: clone sạch chạy lại được, review độc lập (subagent + agent ngoài) không còn lỗi nghiêm trọng, README hoàn chỉnh, `docs/GRADING_CHECKLIST.md` tick đủ.

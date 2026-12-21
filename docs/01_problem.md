@@ -1,0 +1,144 @@
+# S1 — Phát biểu bài toán
+
+Nguồn trích theo `docs/01_literature.md`. Số liệu thử nghiệm: `reports/tables/s1_feasibility.md`.
+Tham số ghi *(dự kiến)* được khóa trên dữ liệu phát triển ở S4–S5, **trước khi mở test**.
+
+## 0. Phạm vi: một cuộc tranh luận cụ thể
+
+> **Tranh luận của cộng đồng Hacker News về việc dùng AI để viết phần mềm** (trợ lý và agent lập trình), từ 01/2023 đến 21/08/2026.
+
+Không phải "AI" nói chung, cũng không phải "công nghệ". Ví dụ narrative: "AI giúp lập trình viên giỏi nhanh hơn", "code do AI sinh ra tạo nợ kỹ thuật", "AI làm mất việc của lập trình viên mới vào nghề", "dự án nguồn mở bị ngập đóng góp do AI viết".
+
+**Câu hỏi nghiên cứu.** Vào mỗi thứ Hai, narrative nào trong cuộc tranh luận này, hiện chưa nổi bật, sẽ lọt vào nhóm nổi bật nhất trong 3, 7 hoặc 14 ngày tới? Biểu diễn ngữ nghĩa theo thời gian có giúp dự đoán tốt hơn chỉ dùng tần suất và tín hiệu xã hội không?
+
+**Vì sao chủ đề này.** Hẹp nhưng đủ dày. Đếm trên cùng nguồn, văn bản nói về AI và:
+
+| Chủ đề | 06/2024 | 06/2025 | 07/2026 |
+|---|---|---|---|
+| **viết phần mềm** | 2.263 | **6.318** | **9.132** |
+| việc làm | 1.017 | 2.077 | 2.778 |
+| bản quyền | 590 | 960 | 1.273 |
+| giáo dục | 457 | 789 | 1.017 |
+| năng lượng | 352 | 413 | 1.189 |
+
+Các chủ đề còn lại chỉ có khoảng 12–90 văn bản/ngày, quá mỏng khi chia cho hàng chục narrative và horizon 3 ngày. Ngoài ra, cộng đồng Hacker News chính là người trong cuộc của chủ đề này.
+
+## 1. Dữ liệu vào
+
+Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả đã băm một chiều, thread gốc r. Gồm cả story và bình luận, vì lập luận nằm chủ yếu ở bình luận.
+
+- **Lọc chủ đề**: văn bản phải khớp cả nhóm từ "AI" và nhóm từ "viết phần mềm". Danh sách tổng quát và cố định, **không chứa** tên xuất hiện về sau ("vibe coding", "Claude Code"...), vì chọn từ khóa theo hiểu biết hiện tại là rò rỉ. Mỗi văn bản được xét theo chính nội dung của nó hoặc của tổ tiên đăng trước nó, không bao giờ theo phản hồi đăng sau.
+- **Trường bị cấm**: `score`, `descendants`, `kids`, `dead`, `deleted`. Đây là giá trị tại lúc thu thập, không phải tại T.
+- **Hạn chế**: nội dung có thể đã bị sửa hoặc xóa sau khi đăng; kho dữ liệu không lưu lịch sử sửa.
+
+## 2. Thời gian
+
+- Origin T: 00:00 UTC mỗi thứ Hai. Hệ thống chỉ thấy văn bản có t < T.
+- Cửa sổ quan sát W = 28 ngày *(dự kiến; độ nhạy 14 và 56)*. Tiền lệ: DEEP cũng dùng 28 ngày.
+- Horizon h ∈ {3, 7, 14} ngày; **h = 7 là chính**. Cửa sổ tương lai là [T, T+h).
+
+| Tập | Origin | Dùng để |
+|---|---|---|
+| Khởi động | 01–03/2023 | Khởi tạo kho narrative |
+| Train | 04/2023 – 06/2025 | Học mô hình, thử thiết kế |
+| Validation | 07/2025 – 12/2025 | Chọn siêu tham số, khóa định nghĩa |
+| **Test (khóa)** | 05/01/2026 – 08/2026 | Chấm một lần: 33 / 32 / 31 origin cho h = 3 / 7 / 14 |
+
+Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'. Origin có nhãn vắt qua ranh giới tập bị loại khỏi tập trước. Trong test, mô hình được cập nhật cuốn chiếu theo đúng luật này; thiết kế và siêu tham số giữ nguyên.
+
+## 3. Narrative
+
+**Định nghĩa.** Narrative là một **mệnh đề có lập trường** về đối tượng trong phạm vi, được **nhiều tác giả độc lập lặp lại** qua thời gian. Bộ ba: (đối tượng, mệnh đề, lập trường).
+
+- "AI viết code" là **topic**. "Code do AI sinh ra làm tăng nợ kỹ thuật" là **narrative**. Ý ngược lại là narrative khác.
+- Cơ sở: SemEval-2025 Task 10 coi narrative là tầng mịn hơn topic; Upravitelev và cs. (2026) coi là khuôn diễn giải lặp lại; Chua và cs. (2026) dùng cặp thực thể–đánh giá vì embedding chỉ bắt nghĩa bề mặt.
+
+**Cách đo.** Tại T, kho narrative G_T gồm các phần tử i = (tâm ngữ nghĩa c_i, bán kính ρ_i, câu mệnh đề, văn bản làm bằng chứng, ngày sinh). Kho **bền vững**: tuần sau thừa hưởng tuần trước, cập nhật chậm, cho phép sinh, ngủ, tách, nhập. Văn bản d được gán vào i gần nhất nếu độ tương đồng đạt ρ_i và cách biệt đủ với tâm thứ hai; nếu không thì là **"chưa khớp"**.
+
+**Vì sao kho bền vững.** Gom lại từ đầu mỗi tuần không đủ ổn định: ARI giữa hai seed chỉ 0,25–0,37 trong phép thử. Kho bền vững đạt ARI khoảng 0,92 giữa hai tuần, nhưng giữa hai seed vẫn chỉ 0,41–0,51. Đây là việc phải giải quyết ở S4.
+
+**LLM** chỉ đặt câu mệnh đề từ văn bản bằng chứng đăng trước T và hỗ trợ chấm chất lượng. Đầu ra LLM **không** vào đặc trưng hay nhãn, vì LLM có thể đã biết tương lai (Zhang & Stadie 2026).
+
+**Đã loại:** topic LDA hoặc từ khóa (không có lập trường); danh mục narrative soạn tay (thiên lệch nhìn lại); gom cụm toàn bộ dữ liệu một lần (rò rỉ); LLM gán từng văn bản (chi phí, khó tái lập).
+
+## 4. Mức nổi bật
+
+**A_i(a, b)** = số **tác giả khác nhau** có ít nhất một văn bản thuộc narrative i trong [a, b).
+Đếm tác giả thay vì bình luận để một thread dài hoặc một người nói nhiều không tạo ra "xu hướng".
+
+Narrative **nổi bật** trong [a, b) nếu đồng thời:
+1. xếp hạng theo A_i không quá **K = 10** *(dự kiến; độ nhạy K = 5)*;
+2. có ít nhất **5 tác giả** và **3 thread** *(dự kiến)*.
+
+Hòa hạng được phân xử bằng A_i trong 28 ngày trước T, rồi mã narrative. Tất cả đều biết tại T.
+
+**Đã loại:** điểm vote (không có mốc thời gian); số bình luận thô (phụ thuộc trong thread); ngưỡng tuyệt đối (tổng lưu lượng tăng khoảng 4 lần từ 2024 đến 2026).
+
+## 5. Ứng viên, nhãn và đầu ra
+
+**Ứng viên** C_T = {i ∈ G_T : có văn bản trong 28 ngày qua và **chưa** nổi bật trong 28 ngày qua}. Loại narrative đang nổi bật để mô hình không được điểm nhờ đoán "cái đang nổi sẽ còn nổi". Dùng 28 ngày thay vì 7 ngày để không ưu tiên những narrative vừa tụt hạng ngẫu nhiên.
+
+**Nhãn chính (emergence)**
+y_i(T, h) = 1 nếu i ∈ C_T và i nổi bật trong [T, T+h); ngược lại 0.
+
+**Nhãn phụ, khai báo trước**
+- *Emergence chặt*: y = 1 và thị phần tác giả ≥ 1,5 lần thị phần 28 ngày trước. Loại trường hợp chỉ nhích từ hạng 11 lên 10.
+- *Burst*: tăng bất thường so với chính nó theo mô hình beta-binomial. Chỉ để phân tích.
+
+**Đầu ra tại T:** với mỗi h, danh sách Top-5 ứng viên kèm câu mệnh đề, bằng chứng, xác suất p̂_i(T, h) đã hiệu chuẩn. Phiếu dự đoán được ghi file kèm mã băm trước khi tính nhãn, theo tinh thần *Sealed bets*.
+
+**Kiểm chứng.** Tâm và bán kính được **đóng băng tại T**; văn bản tương lai được gán bằng đúng luật đó rồi đếm. Vì vậy nhãn là phép tính xác định, không cần phán xét sau. Thiên lệch có thể có: narrative đổi cách diễn đạt bị đếm thiếu. Kiểm tra bằng bộ gán thứ hai (mô hình embedding khác) và mẫu gán nhãn độc lập.
+
+**Đã loại:** hồi quy số lượng tương lai (không trực tiếp trả lời "có nổi bật không"); nhãn v1 "vượt ngưỡng cũ + kiểm định nhị thức": vượt ngưỡng cũ không đồng nghĩa lọt Top-K tương lai, và kiểm định giả định bình luận độc lập là sai.
+
+## 6. Narrative chưa xuất hiện
+
+Hệ thống **không** đoán nội dung của narrative chưa có văn bản nào; đoán như vậy không kiểm chứng được một cách công bằng. Thay vào đó:
+- vùng "chưa khớp" sinh narrative non với ngưỡng thấp hơn, và chúng là ứng viên ngay tuần đó;
+- báo cáo **độ phủ ứng viên**: chạy phát hiện độc lập trên cửa sổ tương lai (chỉ để chấm), rồi tính tỉ lệ narrative nổi bật nằm ngoài G_T, tách "hoàn toàn mới" và "có từ trước nhưng bị bỏ sót".
+
+## 7. Mô hình và so sánh
+
+Mỗi dòng dữ liệu là (i, T); một bộ phân loại cho mỗi h. Ba tầng đặc trưng lồng nhau, **cùng bộ học và cùng ngân sách tinh chỉnh**:
+
+| Tầng | Đặc trưng |
+|---|---|
+| **T** – thời gian | mức, đà, gia tốc, tuổi, thứ hạng, khoảng cách tới hạng K, độ biến động |
+| **T+X** – thêm xã hội | tác giả mới, số thread, độ tập trung theo thread và tác giả |
+| **T+X+S** – thêm ngữ nghĩa (*NarrativeCast*) | lan tỏa ngữ nghĩa qua các thread; đà của láng giềng ngữ nghĩa; độ mới so với kho cũ; biến động lập trường; độ trôi và độ gắn kết |
+
+Bộ học: hồi quy logistic có phạt và gradient boosting; chọn trên validation.
+
+**Baseline** (đơn giản đến mạnh): tỉ lệ nền → mức hiện tại → đà → quay về trung bình / EWMA → Poisson–Gamma → điểm kiểu BERTrend → logistic tầng T → boosting tầng T → TabPFN tầng T → Chronos-2 zero-shot. Chronos-2 cho phân vị theo ngày, không cho phân phối đồng thời của thứ hạng, nên chỉ dùng tổng dự báo làm **điểm xếp hạng** rồi hiệu chuẩn.
+
+## 8. Đánh giá
+
+- **Chỉ số chính**: Average Precision ở h = 7, gộp mọi dòng test. Lý do: người dùng xem một danh sách ngắn, nên cần chính xác ở đầu danh sách. *Không* viện dẫn "dữ liệu lệch thì AUPRC tốt hơn", vì McDermott và cs. (2024) đã bác bỏ.
+- **Phụ**: AUROC, Precision@5, Brier skill so với tỉ lệ nền, biểu đồ hiệu chuẩn; kết quả ở h = 3 và 14.
+- **Giả thuyết chính H1**: AP(T+X+S) > AP(T+X) ở h = 7. Chỉ một phép kiểm định chính.
+- **Độ bất định**: bootstrap ghép cặp theo khối tuần (giữ nguyên mọi ứng viên của một tuần; khối 4 tuần, độ nhạy 2 và 6). Các so sánh phụ hiệu chỉnh Holm.
+- **Lực thống kê**: test chỉ có 32 thời điểm ở h = 7, dù có hàng nghìn dòng. S5 phải ước lượng mức chênh nhỏ nhất phát hiện được (MDE, lực 80%) trên dữ liệu phát triển và công bố **trước** khi mở test. Nếu H1 không đạt ý nghĩa, báo cáo khoảng tin cậy và MDE, không kết luận "không có tác dụng".
+
+## 9. Cổng chất lượng: đủ tốt mới được dự báo
+
+Không qua cổng thì sửa ở giai đoạn đó, không đi tiếp. Ngưỡng là lựa chọn của nhóm, đặt trước khi đo; mọi lần sửa ngưỡng phải ghi vào DECISIONS.md.
+
+| Cổng | Điều kiện | Giai đoạn |
+|---|---|---|
+| **G1 Dữ liệu** | Không thiếu ngày nào; bộ lọc chủ đề có precision ≥ 0,85 trên mẫu 200 văn bản | S2 |
+| **G2 Narrative** | Văn bản khớp đúng mệnh đề ≥ 0,80; lẫn lập trường ≤ 0,15; ít nhất 80% phần tử của kho là narrative thật, không phải topic | S4 |
+| **G3 Ổn định** | ARI giữa hai tuần ≥ 0,80 và giữa hai seed ≥ 0,60 | S4 |
+| **G4 Tín hiệu** | Số nhãn dương ≥ 3 lần mô phỏng "thị phần không đổi" có phụ thuộc theo thread; baseline tầng T hơn tỉ lệ nền với khoảng tin cậy 95% không chứa 0 | S5 |
+| **G5 Chống rò rỉ** | Xóa hoặc xáo trộn mọi dữ liệu từ T trở đi thì kho, đặc trưng và dự đoán tại T không đổi một bit | S4–S6 |
+
+**Bằng chứng ban đầu:** trên narrative thô, K = 10, hồi quy logistic chỉ dùng tần suất đạt AP 0,33 / 0,35 / 0,43 ở h = 3 / 7 / 14, so với tỉ lệ nền 0,066 / 0,044 / 0,039. Bài toán có tín hiệu. Ba phép đo thô về ngữ nghĩa (độ gắn kết trước và sau, độ trôi) **chưa** cho thấy lợi ích; đó là câu hỏi mà đồ án phải trả lời, không phải điều được giả định.
+
+## 10. Rủi ro đã biết
+
+| Rủi ro | Xử lý |
+|---|---|
+| Ngữ nghĩa vừa tạo nhãn vừa làm đặc trưng, nên có thể thắng "ảo" | Chấm lại H1 bằng nhãn từ bộ gán độc lập |
+| Embedding biết trước ngôn ngữ của giai đoạn train | Mô hình chính phát hành trước 01/01/2026; chạy lại với mô hình 2021 (MiniLM). Bảo đảm chỉ áp dụng cho test, không cho train |
+| Hồi quy về trung bình | Baseline riêng, mô phỏng null |
+| Hacker News không đại diện cho mọi lập trình viên | Giới hạn kết luận trong cộng đồng này |
+| Test ngắn | Báo cáo MDE; S2 xem xét nối thêm dữ liệu 08–12/2026, quyết định trước khi xem kết quả |
