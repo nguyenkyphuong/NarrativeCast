@@ -6,6 +6,7 @@ bài thuộc nhóm nào. `report` tính precision, recall và khoảng tin cậy
 
 from __future__ import annotations
 
+import itertools
 import sys
 
 import numpy as np
@@ -13,9 +14,11 @@ import polars as pl
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import month_epoch
-from narrativecast.data.labeling import write_batches
+from narrativecast.data.labeling import read_labels, write_batches
+from narrativecast.data.quality import markdown
 
 N_KEPT, N_DROPPED = 200, 300
+RATERS = ["claude", "agy", "codex"]
 
 
 def load_pool(cfg: dict) -> pl.DataFrame:
@@ -72,28 +75,55 @@ def run_sample(name: str, seed: int) -> None:
     print(ids.group_by("kept").len())
 
 
+def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
+    chance = a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean())
+    return float(((a == b).mean() - chance) / (1 - chance))
+
+
+def run_collect(name: str) -> None:
+    """Gộp nhãn của ba bên gán mù; nhãn cuối theo đa số. Chỉ ghi id và nhãn."""
+    cfg = load_config()
+    folder = cfg["paths"]["interim"] / "s2_labels" / name
+    df = pl.read_parquet(folder / "sample.parquet").select("i", "id", pl.col("kept").cast(pl.Int8))
+    for rater in RATERS:
+        df = df.join(read_labels(folder, rater), on="i")
+    if len(df) != N_KEPT + N_DROPPED:
+        raise ValueError(f"Chỉ có {len(df)} bài đủ ba nhãn")
+    df = df.with_columns(y=(pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8))
+    df.drop("i").sort("id").write_csv(ROOT / cfg["topic"]["eval_labels"])
+
+
 def run_report() -> None:
-    """Đọc nhãn cuối ở `topic.eval_labels` (id, kept, claude, agy, y)."""
+    """Bảng precision, recall và mức đồng thuận từ nhãn đã commit."""
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     n = dict(load_pool(cfg).group_by("kept").len().collect().iter_rows())
-    kept = lab.filter(pl.col("kept") == 1)["y"].to_numpy()
-    dropped = lab.filter(pl.col("kept") == 0)["y"].to_numpy()
-    lo, hi = wilson(kept.sum(), len(kept))
-    r, rlo, rhi = recall_interval(kept, dropped, n[True], n[False], cfg["seed"])
+    kept, dropped = lab.filter(pl.col("kept") == 1), lab.filter(pl.col("kept") == 0)
+    k, m = kept["y"].to_numpy(), dropped["y"].to_numpy()
+    lo, hi = wilson(k.sum(), len(k))
+    r, rlo, rhi = recall_interval(k, m, n[True], n[False], cfg["seed"])
+    rows = [
+        (
+            f"**Precision** ({len(k)} bài được giữ, nhãn đa số)",
+            f"{k.mean():.3f}",
+            f"{lo:.3f}–{hi:.3f}",
+        ),
+        (f"Recall trong tập ứng viên ({len(m)} bài bị loại)", f"{r:.3f}", f"{rlo:.3f}–{rhi:.3f}"),
+    ]
+    for rater in RATERS:
+        p = kept[rater].to_numpy()
+        lo, hi = wilson(p.sum(), len(p))
+        rows.append((f"Precision nếu chỉ theo {rater}", f"{p.mean():.3f}", f"{lo:.3f}–{hi:.3f}"))
+    for a, b in itertools.combinations(RATERS, 2):
+        rows.append(
+            (f"Kappa {a}–{b}", f"{cohen_kappa(lab[a].to_numpy(), lab[b].to_numpy()):.3f}", "")
+        )
     text = "# S2 — Chất lượng bộ lọc chủ đề\n\nSinh tự động bởi `narrativecast.data.topic_eval`. "
-    text += "Giai đoạn 04/2023–06/2025, sau kỳ gán nhãn huấn luyện.\n\n"
-    text += "| Đại lượng | Giá trị | KTC 95% |\n|---|---|---|\n"
-    text += f"| Precision ({len(kept)} bài được giữ) | {kept.mean():.3f} | {lo:.3f}–{hi:.3f} |\n"
-    text += f"| Recall trong tập ứng viên | {r:.3f} | {rlo:.3f}–{rhi:.3f} |\n"
-    both = lab.filter(pl.col("claude").is_not_null() & pl.col("agy").is_not_null())
-    agree = (both["claude"] == both["agy"]).mean()
-    a, b = both["claude"].mean(), both["agy"].mean()
-    kappa = (agree - (e := a * b + (1 - a) * (1 - b))) / (1 - e)
-    text += f"| Đồng thuận Claude–Gemini ({len(both)} bài) | {agree:.3f}, kappa {kappa:.3f} | |\n"
-    for rater in ("claude", "agy"):
-        only = lab.filter(pl.col("kept") == 1)[rater].mean()
-        text += f"| Precision nếu chỉ theo {rater} | {only:.3f} | |\n"
+    text += (
+        "Mẫu mới của giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba mô hình ngôn ngữ "
+    )
+    text += "(Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ.\n\n"
+    text += markdown(rows, ["Đại lượng", "Giá trị", "KTC 95%"])
     (cfg["paths"]["tables"] / "s2_topic_filter.md").write_text(text, encoding="utf-8")
     print(text)
 
@@ -101,5 +131,7 @@ def run_report() -> None:
 if __name__ == "__main__":
     if sys.argv[1] == "sample":
         run_sample(sys.argv[2], int(sys.argv[3]))
+    elif sys.argv[1] == "collect":
+        run_collect(sys.argv[2])
     else:
         run_report()
