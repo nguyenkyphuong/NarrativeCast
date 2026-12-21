@@ -9,18 +9,7 @@ import polars as pl
 from narrativecast.config import load_config
 from narrativecast.data.topic import load_threshold
 
-COLUMNS = [
-    "id",
-    "type",
-    "t",
-    "author",
-    "root",
-    "parent",
-    "root_title",
-    "text",
-    "quote",
-    "topic_score",
-]
+COLUMNS = ["id", "type", "t", "author", "root", "parent", "root_title", "text", "quote"]
 
 
 def drop_repeats(df: pl.DataFrame, min_chars: int = 40) -> pl.DataFrame:

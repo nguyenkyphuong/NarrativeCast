@@ -5,7 +5,14 @@ import polars as pl
 import pytest
 
 from narrativecast.config import ROOT, load_config
-from narrativecast.data.candidates import AI, CODE, select_candidates
+from narrativecast.data.candidates import (
+    AI,
+    CODE,
+    ai_pattern,
+    expand_vocabulary,
+    select_candidates,
+    token_counts,
+)
 from narrativecast.data.clean import clean_text, find_roots, repair_times, split_quotes
 from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
@@ -163,3 +170,13 @@ def test_pick_threshold_takes_highest_recall_meeting_target():
     assert got["held_precision"] == pytest.approx(0.8)
     assert got["held_recall"] == 1.0
     assert (p >= got["threshold"]).sum() == 125
+
+
+def test_vocabulary_grows_only_from_past_counts():
+    old = token_counts(pl.Series(["zorbot writes AI code"] * 8 + ["garden code"] * 8))
+    words = expand_vocabulary([old], min_docs=5, min_share=0.6)
+    assert "zorbot" in words and "garden" not in words and "code" not in words
+    assert expand_vocabulary([], 5, 0.6) == []
+    df = pl.DataFrame([post(1, title="Zorbot refactors code")])
+    assert select_candidates(df, df).is_empty()
+    assert len(select_candidates(df, df, ai_pattern(words))) == 1

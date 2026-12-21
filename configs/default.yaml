@@ -35,3 +35,7 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
   eval_labels: configs/topic_eval_labels.csv
   labels: configs/topic_labels.csv
   label_end_epoch: 1680307200 # 2023-04-01 00:00 UTC: nhãn huấn luyện phải đăng trước mốc này
+  vocabulary:                 # tự mở rộng nhóm từ "AI" từ các tháng đã qua
+    months: 3
+    min_docs: 300
+    min_share: 0.40
