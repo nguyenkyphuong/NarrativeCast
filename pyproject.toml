@@ -1,0 +1,33 @@
+[project]
+name = "narrativecast"
+version = "0.1.0"
+description = "NarrativeCast: Predicting Emerging Narratives in Social Media Using Temporal Semantic Representations"
+readme = "README.md"
+requires-python = "==3.12.*"
+# Chỉ phần nền dùng chung; thư viện cho từng phương pháp được thêm bằng `uv add` khi giai đoạn đó chọn xong.
+dependencies = [
+    "numpy>=2.5.5",
+    "pyyaml>=6.0.5",
+]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = ["slow: test chạy lâu, bỏ qua bằng -m 'not slow'"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "NPY"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

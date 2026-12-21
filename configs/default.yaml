@@ -1,0 +1,9 @@
+# Cấu hình dùng chung. Tham số của từng phương pháp được thêm ở giai đoạn tương ứng.
+seed: 42
+paths:
+  raw: data/raw
+  interim: data/interim
+  processed: data/processed
+  logs: logs
+  tables: reports/tables
+  figures: reports/figures

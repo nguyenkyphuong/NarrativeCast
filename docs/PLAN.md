@@ -7,9 +7,9 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 
 ---
 
-## S0 — Môi trường & khung repo · Sonnet
+## S0 — Môi trường & khung repo · Sonnet ✅
 - Mục tiêu: môi trường Python tái lập được, khung repo theo CLAUDE.md §6, lệnh chạy test.
-- **Done khi**: test rỗng chạy xanh, commit đầu tiên.
+- [x] **Done khi**: test rỗng chạy xanh, commit đầu tiên.
 
 ## S1 — Tổng quan tài liệu & phát biểu bài toán · **Opus**
 - Mục tiêu: hiểu các nghiên cứu **gần đây (ưu tiên từ 2023)** sát nhất với bài toán, rồi **tự chọn** định nghĩa, dữ liệu cần có, phương pháp, baseline và cách đánh giá dựa trên đó.
