@@ -64,7 +64,10 @@ def plot(all_t: pl.Series, topic_t: pl.Series, cfg: dict, path: Path) -> None:
                 ax.axvline(x, color=MUTED, lw=0.8, ls=(0, (3, 3)))
             if ax is axes[0]:
                 y = ax.get_ylim()[1] * 0.97
-                ax.annotate(name, (x, y), (4, 0), textcoords="offset points", va="top",
+                # Nhãn của đoạn khởi động nằm bên trái vạch Train, các nhãn khác bên phải vạch.
+                at, dx, ha = (splits[1][1], -4, "right") if when == lo else (when, 4, "left")
+                x = pl.from_epoch(pl.Series([at])).item()
+                ax.annotate(name, (x, y), (dx, 0), textcoords="offset points", va="top", ha=ha,
                             fontsize=8, color=MUTED)  # fmt: skip
     fig.tight_layout()
     fig.savefig(path, dpi=180)
@@ -104,6 +107,8 @@ def run() -> None:
     )["s"]
     active = windows.group_by("w").agg(pl.col("author").n_unique())["author"]
     dead = topic.select("id").join(audit, on="id", how="left")["dead"].mean()
+    status = posts.join(audit.select("id", "dead"), on="id", how="left")
+    dead_all = status["dead"].mean()
     top1 = per_author.head(max(1, len(per_author) // 100)).sum() / per_author.sum()
     dup = topic.filter(pl.col("text").str.len_chars() >= 40)["text"].is_duplicated().mean()
 
@@ -126,19 +131,17 @@ def run() -> None:
          f"{thread_share.median():.1%} / {thread_share.max():.1%}"),
         ("Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất)",
          f"{active.min()} / {active.median():.0f} / {active.max()}"),
-        ("Bài sau này bị Hacker News ẩn (`dead`), chỉ để kiểm toán", f"{dead:.1%}"),
+        ("Bài bị Hacker News ẩn (`dead`): toàn HN / tập cuối", f"{dead_all:.1%} / {dead:.3%}"),
     ]  # fmt: skip
     month = pl.from_epoch("t").dt.strftime("%Y-%m").alias("m")
     by_month = (
-        topic.join(audit.select("id", "dead"), on="id", how="left")
-        .group_by(month)
+        topic.group_by(month)
         .agg(
             pl.len().alias("n"),
             pl.col("author").n_unique().alias("authors"),
             pl.col("root").n_unique().alias("threads"),
-            pl.col("dead").mean(),
         )
-        .join(posts.group_by(month).len("all"), on="m")
+        .join(status.group_by(month).agg(pl.len().alias("all"), pl.col("dead").mean()), on="m")
         .sort("m")
     )
     rows = [
@@ -146,7 +149,7 @@ def run() -> None:
          f"{r['threads']:,}", f"{r['dead']:.1%}")
         for r in by_month.iter_rows(named=True)
     ]  # fmt: skip
-    head = ["Tháng", "Toàn HN", "Đúng chủ đề", "Tỉ lệ", "Tác giả", "Thread", "Bị ẩn sau đó"]
+    head = ["Tháng", "Toàn HN", "Đúng chủ đề", "Tỉ lệ", "Tác giả", "Thread", "Bị ẩn (toàn HN)"]
     text = "# S2 — Chất lượng dữ liệu\n\nSinh tự động bởi `narrativecast.data.quality`.\n\n"
     text += markdown(summary, ["Đại lượng", "Giá trị"]) + "\n## Theo tháng\n" + markdown(rows, head)
     p["tables"].mkdir(parents=True, exist_ok=True)

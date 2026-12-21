@@ -21,17 +21,20 @@ N_KEPT, N_DROPPED = 200, 300
 RATERS = ["claude", "agy", "codex"]
 
 
-def load_pool(cfg: dict) -> pl.DataFrame:
+def load_pool(cfg: dict) -> pl.LazyFrame:
+    """Ứng viên của giai đoạn phát triển chưa từng được dùng làm nhãn huấn luyện.
+
+    Cùng một tổng thể cho cả rút mẫu lẫn trọng số khi suy ra recall.
+    """
     interim, topic = cfg["paths"]["interim"], cfg["topic"]
     scores = pl.scan_parquet(interim / "topic_scores" / "*.parquet")
+    used = pl.read_csv(ROOT / topic["labels"])["id"]
+    start = month_epoch(topic["periods"][0])
     return (
         pl.scan_parquet(interim / "candidates" / "*.parquet")
         .join(scores, on="id")
-        .filter(
-            pl.col("t").is_between(
-                month_epoch(topic["periods"][0]), cfg["data"]["dev_end_epoch"], closed="left"
-            )
-        )
+        .filter(pl.col("t").is_between(start, cfg["data"]["dev_end_epoch"], closed="left"))
+        .filter(~pl.col("id").is_in(used.implode()))
     )
 
 
@@ -62,8 +65,7 @@ def recall_interval(
 def run_sample(name: str, seed: int) -> None:
     cfg = load_config()
     pool = load_pool(cfg)
-    used = pl.read_csv(ROOT / cfg["topic"]["labels"])["id"]
-    ids = pool.select("id", "kept").filter(~pl.col("id").is_in(used.implode())).collect().sort("id")
+    ids = pool.select("id", "kept").collect().sort("id")
     pick = pl.concat(
         [
             ids.filter(pl.col("kept")).sample(N_KEPT, seed=seed),
@@ -97,7 +99,11 @@ def run_report() -> None:
     """Bảng precision, recall và mức đồng thuận từ nhãn đã commit."""
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
-    n = dict(load_pool(cfg).group_by("kept").len().collect().iter_rows())
+    pool = load_pool(cfg).select("id", "kept").collect()
+    now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
+    if not now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False):
+        raise ValueError("Mẫu đánh giá được rút từ một bộ lọc khác bộ lọc hiện tại: rút mẫu mới")
+    n = dict(pool.group_by("kept").len().iter_rows())
     kept, dropped = lab.filter(pl.col("kept") == 1), lab.filter(pl.col("kept") == 0)
     k, m = kept["y"].to_numpy(), dropped["y"].to_numpy()
     lo, hi = wilson(k.sum(), len(k))

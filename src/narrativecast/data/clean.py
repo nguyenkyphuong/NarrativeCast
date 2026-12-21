@@ -73,16 +73,31 @@ def find_roots(ids: np.ndarray, parents: np.ndarray) -> tuple[np.ndarray, np.nda
     return np.where(top_parent > 0, top_parent, ids[jump]), (top_parent == 0) & ~moved[jump]
 
 
-def repair_times(links: pl.DataFrame, window: int = 21, tolerance: int = 600) -> pl.DataFrame:
+def repair_times(links: pl.DataFrame, window: int = 20, tolerance: int = 14_400) -> pl.DataFrame:
     """Khôi phục giờ đăng của bài bị Hacker News đổi giờ khi đẩy lại lên trang chủ.
 
-    id tăng theo thứ tự tạo, nên bài lệch quá `tolerance` giây so với trung vị của các id lân cận
-    được trả về trung vị đó. `links` phải sắp theo id.
+    id tăng theo thứ tự tạo, nên bài lệch quá `tolerance` giây so với trung vị giờ của `window` id
+    liền TRƯỚC nó được trả về trung vị đó. Chỉ nhìn id trước, nên giờ của một bài không phụ thuộc
+    vào bài đăng sau. Ngưỡng 4 giờ: thấp hơn thì bắt nhầm bài đăng ngay sau một lần Hacker News
+    sập (chúng trễ thật so với id trước). Bài bị đẩy lại ít hơn 4 giờ giữ giờ muộn, nghĩa là chỉ
+    hiện ra muộn hơn thực tế, không bao giờ sớm hơn. `links` phải sắp theo id.
     """
-    med = pl.col("t").rolling_median(window, center=True, min_samples=1).cast(pl.Int64)
-    return links.with_columns(
-        t=pl.when((pl.col("t") - med).abs() > tolerance).then(med).otherwise(pl.col("t"))
-    )
+    med = pl.col("t").rolling_median(window, min_samples=1).shift(1).cast(pl.Int64)
+    off = (pl.col("t") - med).abs() > tolerance
+    return links.with_columns(t=pl.when(off.fill_null(False)).then(med).otherwise(pl.col("t")))
+
+
+def thread_links(links: pl.DataFrame) -> pl.DataFrame:
+    """Bảng id → parent đã làm sạch, giờ đã sửa, bài gốc. Mỗi id chỉ được có một bản."""
+    if links["id"].is_duplicated().any():
+        raise ValueError("Một id xuất hiện ở nhiều file nguồn")
+    links = links.sort("id")
+    fixed = repair_times(links)
+    root, known = find_roots(links["id"].to_numpy(), links["parent"].to_numpy())
+    # Liên kết tới bài đăng sau (bình luận bị chuyển thread) bị xóa ngay ở đây, để mọi khâu sau
+    # chỉ thấy cha đăng trước con.
+    parent = pl.when(pl.col("parent") < pl.col("id")).then(pl.col("parent")).otherwise(0)
+    return links.select("id", parent=parent, t=fixed["t"], root=root, root_known=known)
 
 
 def run() -> None:
@@ -93,18 +108,16 @@ def run() -> None:
     files = sorted(raw.glob("*.parquet"))
 
     links = pl.concat([pl.read_parquet(f, columns=["id", "parent", "t"]) for f in files])
-    links = links.unique("id").sort("id")
-    fixed = repair_times(links)
-    print("bài được sửa giờ:", int((fixed["t"] != links["t"]).sum()))
+    roots = thread_links(links)
+    print("bài được sửa giờ:", int((roots["t"] != links.sort("id")["t"]).sum()))
     print("bình luận bị chuyển thread:", int((links["parent"] >= links["id"]).sum()))
-    root, known = find_roots(links["id"].to_numpy(), links["parent"].to_numpy())
-    roots = pl.DataFrame({"id": links["id"], "t": fixed["t"], "root": root, "root_known": known})
+    known = roots["root_known"].to_numpy()
     print("bài:", len(links), "| biết bài gốc:", round(float(known.mean()), 5), flush=True)
 
     for f in files:
         df = pl.read_parquet(f).filter(pl.col("author").is_not_null())
         df = df.with_columns(clean_text("text"), clean_text("title"))
-        df = split_quotes(df).drop("url", "t").join(roots, on="id", how="left")
+        df = split_quotes(df).drop("url", "t", "parent").join(roots, on="id", how="left")
         df.filter((pl.col("text") != "") | (pl.col("title") != "")).write_parquet(out / f.name)
 
 

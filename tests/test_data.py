@@ -13,7 +13,13 @@ from narrativecast.data.candidates import (
     select_candidates,
     token_counts,
 )
-from narrativecast.data.clean import clean_text, find_roots, repair_times, split_quotes
+from narrativecast.data.clean import (
+    clean_text,
+    find_roots,
+    repair_times,
+    split_quotes,
+    thread_links,
+)
 from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
 from narrativecast.data.quality import daily_counts
@@ -95,9 +101,29 @@ def test_repair_times_only_touches_redated_posts():
     broken = t.copy()
     broken[50] += 90_000  # bài được đẩy lại trang chủ một ngày sau
     out = repair_times(pl.DataFrame({"id": np.arange(100), "t": broken}))["t"].to_numpy()
-    assert abs(out[50] - t[50]) <= 20
+    assert abs(out[50] - t[50]) <= 200
     keep = np.arange(100) != 50
     assert np.array_equal(out[keep], t[keep])
+
+
+def test_repair_times_ignores_later_posts():
+    rng = np.random.default_rng(0)
+    t = np.sort(rng.integers(0, 10_000, 300))
+    t[[40, 120, 200]] += 50_000
+    full = repair_times(pl.DataFrame({"id": np.arange(300), "t": t}))["t"].to_numpy()
+    for cut in (41, 121, 150, 201):
+        part = repair_times(pl.DataFrame({"id": np.arange(cut), "t": t[:cut]}))["t"].to_numpy()
+        assert np.array_equal(part, full[:cut])
+
+
+def test_thread_links_drop_links_to_later_posts():
+    links = pl.DataFrame({"id": [1, 2, 3, 4], "parent": [0, 1, 9, 3], "t": [0, 5, 10, 15]})
+    out = thread_links(links)
+    assert out["parent"].to_list() == [0, 1, 0, 3]
+    assert (out["parent"] < out["id"]).all()
+    assert out.filter(pl.col("id") == 4)["root_known"].item() is False
+    with pytest.raises(ValueError):
+        thread_links(pl.concat([links, links.head(1)]))
 
 
 def test_candidates_use_only_earlier_context():
@@ -191,3 +217,12 @@ def test_vocabulary_grows_only_from_past_counts():
     df = pl.DataFrame([post(1, title="Zorbot refactors code")])
     assert select_candidates(df, df).is_empty()
     assert len(select_candidates(df, df, ai_pattern(words))) == 1
+
+
+def test_pick_threshold_cuts_only_between_distinct_scores():
+    # 60 bài đúng điểm 0.9, rồi 60 bài cùng điểm 0.5 (nửa sai): không được cắt giữa nhóm 0.5.
+    p = np.r_[np.full(60, 0.9), np.full(60, 0.5)]
+    y = np.r_[np.ones(60), np.tile([1, 0], 30)]
+    out = pick_threshold(y, p, np.ones(120), 0.8)
+    kept = p >= out["threshold"]
+    assert (y[kept].mean() >= 0.8) and out["threshold"] == 0.9

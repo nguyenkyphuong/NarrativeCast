@@ -11,6 +11,7 @@ mức lọc không nhảy bậc giữa các kỳ. Xác suất này chỉ để l
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -40,6 +41,28 @@ def encode(tokenizer, df: pl.DataFrame, max_length: int):
         )
     ).to_series()
     return tokenizer(own, context.to_list(), truncation="longest_first", max_length=max_length)
+
+
+def input_hash(df: pl.DataFrame) -> pl.Series:
+    """Mã băm đúng phần văn bản mô hình đọc (sau khi cắt), để biết khi nào phải chấm lại."""
+    parts = df.select(
+        pl.col("own").str.slice(0, 1200),
+        pl.col("root_title").str.slice(0, 200),
+        pl.col("parent_text").str.slice(0, 350),
+    ).rows()
+    digest = [hashlib.sha1("\x1f".join(r).encode()).hexdigest()[:16] for r in parts]
+    return pl.Series("h", digest)
+
+
+def fingerprint(*parts) -> str:
+    """Dấu vân tay của mọi thứ quyết định một mô hình: nhãn, văn bản, tham số, mô hình trước."""
+    h = hashlib.sha256()
+    for part in parts:
+        if isinstance(part, pl.DataFrame):
+            h.update(part.write_csv().encode())
+        else:
+            h.update(json.dumps(part, sort_keys=True, default=str).encode())
+    return h.hexdigest()[:20]
 
 
 def batches(enc, order: np.ndarray, size: int, tokenizer):
@@ -131,26 +154,35 @@ def split_labels(df: pl.DataFrame, start: int, previous: int, replay: int, seed:
 
 
 def run_train() -> None:
-    """Huấn luyện lần lượt từng kỳ (kỳ sau tiếp nối kỳ trước), rồi hiệu chuẩn."""
+    """Huấn luyện lần lượt từng kỳ (kỳ sau tiếp nối kỳ trước), rồi hiệu chuẩn.
+
+    Mô hình đã có chỉ được dùng lại khi dấu vân tay (nhãn, văn bản, tham số, mô hình kỳ trước)
+    khớp; đổi bất cứ thứ gì thì kỳ đó và mọi kỳ sau được huấn luyện lại.
+    """
     cfg = load_config()
     params, seed = cfg["topic"], cfg["seed"]
     df = load_training(cfg)
+    df = df.with_columns(input_hash(df))
     root = cfg["paths"]["interim"] / "topic_model"
     starts = [cfg["data"]["start_epoch"], *(month_epoch(m) for m in params["periods"])]
+    keys = ["id", "y", "weight", "h"]
     for name, spec in params["models"].items():
         spec = params | spec
-        before = None
+        before, prev = None, ""
         for i, month in enumerate(params["periods"]):
             out = root / month / name
-            if not (out / "held.csv").exists():
-                train, held = split_labels(df, starts[i + 1], starts[i], params["replay"], seed)
+            train, held = split_labels(df, starts[i + 1], starts[i], params["replay"], seed)
+            fp = fingerprint(train.select(keys), held.select(keys), spec, seed, prev)
+            stamp = out / "fingerprint.txt"
+            if not stamp.exists() or stamp.read_text() != fp:
                 model, tokenizer = fine_tune(train, spec, seed, before)
                 p = predict(model.half(), tokenizer, held, spec["max_length"])
                 model.float().save_pretrained(out)
                 tokenizer.save_pretrained(out)
                 held.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
+                stamp.write_text(fp)
                 print(name, month, len(train), len(held), flush=True)
-            before = out
+            before, prev = out, fp
     run_calibrate(cfg)
 
 
@@ -201,9 +233,14 @@ def pick_threshold(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -
     order = np.argsort(-p, kind="stable")
     hit, all_ = np.cumsum((y * w)[order]), np.cumsum(w[order])
     precision, recall = hit / all_, hit / (y * w).sum()
-    ap = float(np.sum(np.diff(recall, prepend=0) * precision))
+    ends = np.flatnonzero(np.r_[p[order][1:] != p[order][:-1], True])
+    ap = float(np.sum(np.diff(recall[ends], prepend=0) * precision[ends]))
     # Bỏ vài điểm đầu, nơi precision ước lượng từ quá ít bài.
-    ok = np.flatnonzero((precision >= target) & (np.arange(len(p)) >= min(50, len(p) - 1)))
+    # Chỉ cắt sau phần tử cuối của mỗi nhóm điểm bằng nhau, vì luật giữ là p >= ngưỡng.
+    ps = p[order]
+    group_end = np.r_[ps[1:] != ps[:-1], True]
+    enough = np.arange(len(p)) >= min(50, len(p) - 1)
+    ok = np.flatnonzero((precision >= target) & enough & group_end)
     if not len(ok):
         raise ValueError("Không ngưỡng nào đạt precision yêu cầu")
     i = ok[-1]
@@ -226,32 +263,54 @@ def load_model(folder: Path):
 
 
 def run_score() -> None:
-    """Chấm mọi file ứng viên; bỏ qua file đã chấm đúng các bài đó."""
+    """Chấm mọi file ứng viên.
+
+    Điểm thô của từng bài được lưu kèm mã băm văn bản và dấu vân tay mô hình; lần chạy sau chỉ chấm
+    lại bài có văn bản hoặc mô hình đã đổi. Hiệu chuẩn và ngưỡng luôn được áp lại từ đầu.
+    """
     cfg = load_config()
     params, root = cfg["topic"], cfg["paths"]["interim"]
-    out = root / "topic_scores"
+    out, cache = root / "topic_scores", root / "topic_raw"
     out.mkdir(exist_ok=True)
+    cache.mkdir(exist_ok=True)
     info = json.loads((root / "topic_model" / "calibration.json").read_text())
-    loaded, models = None, {}
+    loaded: dict = {}  # chỉ giữ mô hình của một kỳ trong bộ nhớ
     for f in sorted((root / "candidates").glob("*.parquet")):
         period = period_of(f.stem, params["periods"])
-        cal = info[period]
+        cal, folder = info[period], root / "topic_model" / period
+        fps = {n: (folder / n / "fingerprint.txt").read_text() for n in params["models"]}
         df = pl.read_parquet(f, columns=["id", "own", "parent_text", "root_title"])
-        done = out / f.name
-        if done.exists() and pl.read_parquet(done, columns=["id"])["id"].equals(df["id"]):
-            continue
-        if loaded != period:
-            names = params["models"]
-            models = {n: load_model(root / "topic_model" / period / n) for n in names}
-            loaded = period
-        score = predict(*models["small"], df, params["models"]["small"]["max_length"])
-        passed = np.flatnonzero(apply_calibration(score, cal["small"]) >= params["min_first"])
-        big = predict(*models["big"], df[passed], params["models"]["big"]["max_length"], 64)
-        prob = np.zeros(len(df))
-        prob[passed] = apply_calibration(score[passed] + big, cal["sum"])
+        df = df.with_columns(input_hash(df))
+        raw = df.select("id", "h", small=pl.lit(None, pl.Float64), big=pl.lit(None, pl.Float64))
+        old_path = cache / f.name
+        if old_path.exists():
+            old = pl.read_parquet(old_path)
+            for n in params["models"]:
+                same = old.filter(pl.col(f"fp_{n}") == fps[n]).select("id", "h", n)
+                raw = raw.drop(n).join(same, on=["id", "h"], how="left")
+        lengths = {n: params["models"][n]["max_length"] for n in params["models"]}
+        small = raw["small"].to_numpy(allow_copy=True).copy()
+        todo = np.flatnonzero(np.isnan(small))
+        if len(todo):
+            models = loaded.get(period) or {m: load_model(folder / m) for m in fps}
+            loaded = {period: models}
+            small[todo] = predict(*models["small"], df[todo], lengths["small"])
+        passed = apply_calibration(small, cal["small"]) >= params["min_first"]
+        big = raw["big"].to_numpy(allow_copy=True).copy()
+        need = np.flatnonzero(passed & np.isnan(big))
+        if len(need):
+            models = loaded.get(period) or {m: load_model(folder / m) for m in fps}
+            loaded = {period: models}
+            big[need] = predict(*models["big"], df[need], lengths["big"], 64)
+        raw.select("id", "h", small=pl.Series(small), big=pl.Series(big)).with_columns(
+            fp_small=pl.lit(fps["small"]), fp_big=pl.lit(fps["big"])
+        ).write_parquet(old_path)
+        prob = np.where(passed, apply_calibration(small + np.nan_to_num(big), cal["sum"]), 0.0)
         kept = prob >= cal["limit"]
-        df.select("id", topic_score=pl.Series(prob), kept=pl.Series(kept)).write_parquet(done)
-        print(f.stem, period, len(df), len(passed), int(kept.sum()), flush=True)
+        scores = df.select("id", topic_score=pl.Series(prob), kept=pl.Series(kept))
+        scores.write_parquet(out / f.name)
+        print(f.stem, period, len(df), int(passed.sum()), int(kept.sum()), "chấm mới",
+              len(todo) + len(need), flush=True)  # fmt: skip
 
 
 if __name__ == "__main__":
