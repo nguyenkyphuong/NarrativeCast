@@ -9,7 +9,21 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
 1. Đầu session: đọc `CLAUDE.md`, `docs/HANDOFF.md` và mục giai đoạn hiện tại trong `docs/PLAN.md`. Không đọc lan man cả repo.
 2. Mỗi session làm một giai đoạn tới tiêu chí "Done khi", rồi chạy skill `/handoff`.
 3. Lệnh chạy lâu: chạy bằng script, log vào `logs/`, chỉ đọc phần cuối log (hoặc giao subagent `runner`). Không in dữ liệu lớn ra màn hình.
-4. Việc tốn token mà không cần Claude: tự giao ra ngoài bằng skill `/delegate` → Codex CLI, Antigravity CLI, hoặc ChatGPT/Gemini web qua Chrome (skill `/web-llm`). Không bắt người dùng dán tay. Kết quả về `docs/external/`, và phải được kiểm tra lại.
+4. **Dùng công cụ nào mạnh nhất cho từng việc**, kể cả chính Claude. Tự chọn và tự giao, không bắt người dùng dán tay. Gợi ý (được đổi khi có lý do):
+
+   | Việc | Ưu tiên |
+   |---|---|
+   | Thiết kế phương pháp, quyết định, tích hợp code khó, soát rò rỉ, tổng hợp cuối | Claude Code (session chính) |
+   | Việc tách riêng được: soát độc lập với context sạch, tìm trong repo, đọc tài liệu dài, chạy lệnh ồn | Subagent Claude (`leakage-auditor`, `runner`, `Explore`, `general-purpose`), chọn model vừa đủ: Haiku/Sonnet cho việc đơn giản, Opus cho việc khó |
+   | Code có spec rõ, unit test, refactor cơ học, review chéo | Codex CLI |
+   | Nghiên cứu web, xử lý văn bản hàng loạt | Antigravity CLI |
+   | Phản biện phương pháp, suy luận toán | ChatGPT web (`/web-llm`) |
+   | Tìm tài liệu diện rộng | Gemini Deep Research (`/web-llm`); chậm, nên gửi sớm và làm việc khác trong lúc chờ |
+
+   - Được phép tự gọi subagent Claude khi có lợi, không cần hỏi. Việc nhỏ thì làm thẳng, vì giao việc cũng tốn token.
+   - Kết quả quan trọng cần ít nhất một mô hình **khác họ** với bên làm ra nó kiểm tra lại.
+   - Kết quả ngoài lưu ở `docs/external/` và phải được kiểm chứng; session chính chịu trách nhiệm cuối. Cách giao: skill `/delegate`.
+   - Không kết thúc giai đoạn khi còn việc đã giao chưa trả kết quả, trừ khi kênh đó bị chặn.
 5. Tự quyết định, không hỏi người dùng. Chỉ dừng khi cần tài khoản, tiền, hoặc bị chặn đăng nhập.
 6. `docs/PLAN.md` là kế hoạch khởi đầu, không phải ràng buộc: được phép viết lại các giai đoạn sau khi nghiên cứu cho thấy cách tốt hơn (ghi lý do vào DECISIONS.md).
 
