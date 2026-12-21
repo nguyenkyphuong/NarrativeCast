@@ -1,8 +1,8 @@
 """Vòng lọc rộng: chọn bài có dấu vết của cả "AI" lẫn "viết phần mềm".
 
-Dấu vết được tìm trong lời của chính tác giả, đoạn được trích, bài cha và tiêu đề bài gốc. Tất cả đều
-có trước khi bài được đăng; không bao giờ dùng phản hồi đăng sau. Danh sách chỉ gồm từ tổng quát và
-tên đã tồn tại trước 01/2023, để không chọn mẫu theo hiểu biết về sau.
+Dấu vết được tìm trong lời của chính tác giả, đoạn được trích, bài cha và tiêu đề bài gốc. Tất cả
+đều có trước khi bài được đăng; không bao giờ dùng phản hồi đăng sau. Danh sách chỉ gồm từ tổng quát
+và tên đã tồn tại trước 01/2023, để không chọn mẫu theo hiểu biết về sau.
 """
 
 from __future__ import annotations

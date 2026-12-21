@@ -4,10 +4,14 @@ import numpy as np
 import polars as pl
 import pytest
 
-from narrativecast.config import load_config
+from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import AI, CODE, select_candidates
 from narrativecast.data.clean import clean_text, find_roots, repair_times, split_quotes
+from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
+from narrativecast.data.quality import daily_counts
+from narrativecast.data.topic import pick_threshold
+from narrativecast.data.topic_eval import recall_interval
 
 
 def post(i, parent=0, root=None, title="", text="", quote=""):
@@ -116,3 +120,46 @@ def test_word_lists_have_no_names_born_after_2022():
 def test_label_period_ends_before_first_train_origin():
     cfg = load_config()
     assert cfg["topic"]["label_end_epoch"] <= 1680480000  # 03/04/2023, origin train đầu tiên
+
+
+def test_drop_repeats_keeps_first_and_other_authors():
+    long = "AI generated code needs the same review as any other code"
+    df = pl.DataFrame(
+        {
+            "id": [1, 2, 3, 4, 5],
+            "t": [1, 2, 3, 4, 5],
+            "author": ["a", "a", "b", "a", "a"],
+            "text": [long, long.upper(), long, "short", "short"],
+        }
+    )
+    assert drop_repeats(df)["id"].to_list() == [1, 3, 4, 5]
+    assert drop_repeats(df.head(3)).equals(drop_repeats(df).head(2))
+
+
+def test_daily_counts_reports_empty_days():
+    got = daily_counts(pl.Series([0, 1, 2 * 86_400]), 0, 4 * 86_400)
+    assert got["n"].to_list() == [2, 0, 1, 0]
+
+
+def test_recall_from_stratified_samples():
+    kept, dropped = np.array([1] * 9 + [0]), np.array([1] + [0] * 9)
+    point, lo, hi = recall_interval(kept, dropped, 100, 100, seed=0)
+    assert point == pytest.approx(0.9)
+    assert lo <= point <= hi
+
+
+def test_committed_labels_are_from_warm_up():
+    """Mọi nhãn huấn luyện có id nhỏ hơn bài đầu tiên của 04/2023."""
+    labels = pl.read_csv(ROOT / load_config()["topic"]["labels"])
+    assert labels["id"].max() < 35_395_444
+    assert labels["id"].is_unique().all()
+    assert set(labels.columns) == {"id", "y", "weight", "batch"}
+
+
+def test_pick_threshold_takes_highest_recall_meeting_target():
+    p = np.linspace(1, 0, 200)
+    y = (np.arange(200) < 100).astype(int)
+    got = pick_threshold(y, p, np.ones(200), 0.8)
+    assert got["held_precision"] == pytest.approx(0.8)
+    assert got["held_recall"] == 1.0
+    assert (p >= got["threshold"]).sum() == 125

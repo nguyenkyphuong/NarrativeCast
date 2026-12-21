@@ -112,7 +112,7 @@ def run() -> None:
         ("Bài qua vòng lọc rộng", f"{n_cand:,}"),
         ("**Bài đúng chủ đề (tập cuối)**", f"{len(topic):,}"),
         ("Tác giả / thread trong tập cuối", f"{len(per_author):,} / {topic['root'].n_unique():,}"),
-        ("Số ngày / số ngày không có bài (toàn HN)", f"{len(all_days)} / {(all_days['n'] == 0).sum()}"),
+        ("Số ngày, số ngày trống (HN)", f"{len(all_days)} / {(all_days['n'] == 0).sum()}"),
         ("Ngày ít bài nhất (toàn HN)", f"{all_days['n'].min():,}"),
         ("Số ngày không có bài đúng chủ đề / ngày ít nhất",
          f"{(top_days['n'] == 0).sum()} / {top_days['n'].min()}"),

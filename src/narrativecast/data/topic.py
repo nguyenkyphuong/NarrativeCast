@@ -44,7 +44,7 @@ def batches(enc, order: np.ndarray, size: int, tokenizer):
 
 
 def predict(model, tokenizer, df: pl.DataFrame, max_length: int, size: int = 128) -> np.ndarray:
-    """Xác suất đúng chủ đề; xếp theo độ dài để ít phần đệm."""
+    """Điểm logit đúng chủ đề; xếp theo độ dài để ít phần đệm."""
     model.eval()
     out = np.empty(len(df), dtype=np.float32)
     for s in range(0, len(df), 20_000):
@@ -53,7 +53,7 @@ def predict(model, tokenizer, df: pl.DataFrame, max_length: int, size: int = 128
         with torch.inference_mode():
             for idx, b in batches(enc, order, size, tokenizer):
                 logits = model(**b.to(model.device)).logits.float()
-                out[s + idx] = (logits[:, 1] - logits[:, 0]).sigmoid().cpu().numpy()
+                out[s + idx] = (logits[:, 1] - logits[:, 0]).cpu().numpy()
     return out
 
 
@@ -108,11 +108,45 @@ def run_train() -> None:
     df = load_training(cfg)
     if df["t"].max() >= params["label_end_epoch"]:
         raise ValueError("Nhãn huấn luyện phải đăng trước origin train đầu tiên")
-    model, tokenizer = fine_tune(df, df["y"].to_numpy(), params, cfg["seed"])
-    out = Path(cfg["paths"]["interim"]) / "topic_model"
-    model.save_pretrained(out)
+    held = (df["root"] % 10 == 0).to_numpy()  # tách theo thread để không lộ ngữ cảnh chung
+    train, test = df.filter(~held), df.filter(held)
+    model, tokenizer = fine_tune(train, train["y"].to_numpy(), params, cfg["seed"])
+    p = predict(model.half(), tokenizer, test, params["max_length"])
+    info = pick_threshold(
+        test["y"].to_numpy(), p, test["weight"].to_numpy(), params["target_precision"]
+    )
+    info |= {"n_train": len(train), "n_held": len(test)}
+    out = cfg["paths"]["interim"] / "topic_model"
+    model.float().save_pretrained(out)
     tokenizer.save_pretrained(out)
-    (out / "train_info.json").write_text(json.dumps({"n": len(df), "pos": int(df["y"].sum())}))
+    (out / "train_info.json").write_text(json.dumps(info))
+    test.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
+    print(info, flush=True)
+
+
+def pick_threshold(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -> dict:
+    """Ngưỡng thấp nhất mà từ đó precision có trọng số đạt `target` (lấy recall cao nhất)."""
+    order = np.argsort(-p, kind="stable")
+    hit, all_ = np.cumsum((y * w)[order]), np.cumsum(w[order])
+    precision, recall = hit / all_, hit / (y * w).sum()
+    ap = float(np.sum(np.diff(recall, prepend=0) * precision))
+    # Bỏ vài điểm đầu, nơi precision ước lượng từ quá ít bài.
+    ok = np.flatnonzero((precision >= target) & (np.arange(len(p)) >= min(50, len(p) - 1)))
+    if not len(ok):
+        raise ValueError("Không ngưỡng nào đạt precision yêu cầu")
+    i = ok[-1]
+    return {
+        "threshold": float(p[order][i]),
+        "held_precision": float(precision[i]),
+        "held_recall": float(recall[i]),
+        "held_ap": ap,
+    }
+
+
+def load_threshold(cfg: dict) -> float:
+    return json.loads((cfg["paths"]["interim"] / "topic_model" / "train_info.json").read_text())[
+        "threshold"
+    ]
 
 
 def run_score() -> None:
@@ -129,7 +163,7 @@ def run_score() -> None:
             continue
         df = pl.read_parquet(f, columns=["id", "own", "parent_text", "root_title"])
         p = predict(model, tokenizer, df, cfg["topic"]["max_length"])
-        df.select("id", p_topic=pl.Series(p)).write_parquet(out / f.name)
+        df.select("id", topic_score=pl.Series(p)).write_parquet(out / f.name)
         print(f.stem, len(df), flush=True)
 
 

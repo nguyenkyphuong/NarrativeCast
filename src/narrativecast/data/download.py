@@ -1,7 +1,7 @@
 """Tải Hacker News về `data/raw/`, băm tác giả ngay khi tải.
 
 Nguồn chính là `open-index/hacker-news` ở một revision cố định, vốn là bản sao của API chính thức.
-Phần sau revision đó và các dải id mà kho này bỏ sót được lấy thẳng từ API chính thức của Hacker News.
+Phần sau revision đó và các dải id mà kho này bỏ sót được lấy thẳng từ API chính thức.
 
 Các cột score, descendants, kids không bao giờ được tải. `dead` và `deleted` là trạng thái lúc
 thu thập nên chỉ ghi vào `data/audit/`, tách khỏi dữ liệu mà pipeline đọc.

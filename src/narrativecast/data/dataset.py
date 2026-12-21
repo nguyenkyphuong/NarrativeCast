@@ -7,8 +7,20 @@ from pathlib import Path
 import polars as pl
 
 from narrativecast.config import load_config
+from narrativecast.data.topic import load_threshold
 
-COLUMNS = ["id", "type", "t", "author", "root", "parent", "root_title", "text", "quote", "p_topic"]
+COLUMNS = [
+    "id",
+    "type",
+    "t",
+    "author",
+    "root",
+    "parent",
+    "root_title",
+    "text",
+    "quote",
+    "topic_score",
+]
 
 
 def drop_repeats(df: pl.DataFrame, min_chars: int = 40) -> pl.DataFrame:
@@ -24,7 +36,7 @@ def drop_repeats(df: pl.DataFrame, min_chars: int = 40) -> pl.DataFrame:
 
 
 def build(cand: pl.DataFrame, scores: pl.DataFrame, threshold: float) -> pl.DataFrame:
-    df = cand.join(scores, on="id").filter(pl.col("p_topic") >= threshold)
+    df = cand.join(scores, on="id").filter(pl.col("topic_score") >= threshold)
     return drop_repeats(df.rename({"own": "text"})).select(COLUMNS)
 
 
@@ -33,11 +45,11 @@ def run() -> None:
     interim = Path(cfg["paths"]["interim"])
     cand = pl.scan_parquet(interim / "candidates" / "*.parquet").drop("parent_text")
     scores = pl.scan_parquet(interim / "topic_scores" / "*.parquet")
-    keep = scores.filter(pl.col("p_topic") >= cfg["topic"]["threshold"]).collect().unique("id")
+    keep = scores.filter(pl.col("topic_score") >= load_threshold(cfg)).collect().unique("id")
     df = build(
         cand.filter(pl.col("id").is_in(keep["id"].implode())).collect().unique("id"),
         keep,
-        cfg["topic"]["threshold"],
+        load_threshold(cfg),
     )
     out = Path(cfg["paths"]["processed"])
     out.mkdir(parents=True, exist_ok=True)
