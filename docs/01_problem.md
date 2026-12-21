@@ -109,13 +109,16 @@ Mỗi dòng dữ liệu là (i, T); một bộ phân loại cho mỗi h. Ba tầ
 
 Bộ học: hồi quy logistic có phạt và gradient boosting; chọn trên validation.
 
-**Baseline** (đơn giản đến mạnh): tỉ lệ nền → mức hiện tại → đà → quay về trung bình / EWMA → Poisson–Gamma → điểm kiểu BERTrend → logistic tầng T → boosting tầng T → TabPFN tầng T → Chronos-2 zero-shot. Chronos-2 cho phân vị theo ngày, không cho phân phối đồng thời của thứ hạng, nên chỉ dùng tổng dự báo làm **điểm xếp hạng** rồi hiệu chuẩn.
+**Baseline** (đơn giản đến mạnh): tỉ lệ nền → mức hiện tại → cùng kỳ tuần trước → đà → quay về trung bình / EWMA → Poisson–Gamma → điểm kiểu BERTrend → logistic tầng T → boosting tầng T → TabPFN tầng T → Chronos-2 zero-shot. Chronos-2 cho phân vị theo ngày, không cho phân phối đồng thời của thứ hạng, nên chỉ dùng tổng dự báo làm **điểm xếp hạng** rồi hiệu chuẩn.
 
 ## 8. Đánh giá
 
 - **Chỉ số chính**: Average Precision ở h = 7, gộp mọi dòng test. Lý do: người dùng xem một danh sách ngắn, nên cần chính xác ở đầu danh sách. *Không* viện dẫn "dữ liệu lệch thì AUPRC tốt hơn", vì McDermott và cs. (2024) đã bác bỏ.
 - **Phụ**: AUROC, Precision@5, Brier skill so với tỉ lệ nền, biểu đồ hiệu chuẩn; kết quả ở h = 3 và 14.
 - **Giả thuyết chính H1**: AP(T+X+S) > AP(T+X) ở h = 7. Chỉ một phép kiểm định chính.
+- **Đối chứng hiệu chuẩn**: mọi tầng và mọi baseline được hiệu chuẩn bằng cùng một quy trình, để cải thiện Brier không bị nhầm là công của ngữ nghĩa (Lin và cs. 2026).
+- **Trôi tỉ lệ nền**: báo cáo số ca dương và tỉ lệ nền theo từng tháng của test.
+- **Ablation khâu theo dõi**: nối bằng độ tương đồng đơn thuần so với độ tương đồng + độ phủ hai chiều (BERTilda).
 - **Độ bất định**: bootstrap ghép cặp theo khối tuần (giữ nguyên mọi ứng viên của một tuần; khối 4 tuần, độ nhạy 2 và 6). Các so sánh phụ hiệu chỉnh Holm.
 - **Lực thống kê**: test chỉ có 32 thời điểm ở h = 7, dù có hàng nghìn dòng. S5 phải ước lượng mức chênh nhỏ nhất phát hiện được (MDE, lực 80%) trên dữ liệu phát triển và công bố **trước** khi mở test. Nếu H1 không đạt ý nghĩa, báo cáo khoảng tin cậy và MDE, không kết luận "không có tác dụng".
 

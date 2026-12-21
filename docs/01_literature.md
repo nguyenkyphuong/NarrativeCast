@@ -39,7 +39,8 @@ Các khẳng định bên dưới không vượt quá mức đã đọc. Trướ
 
 | Công trình | Đọc | Điểm chính | Dùng được gì |
 |---|---|---|---|
-| Oliveira & Figueira 2026, *BERTilda* (ECML PKDD), [2608.18101](https://arxiv.org/abs/2608.18101) | A | Nối topic giữa các cửa sổ bằng độ tương đồng **và** độ phủ hai chiều; nhận ra tách/nhập | Không ép ghép một–một |
+| Oliveira & Figueira 2026, *BERTilda* (ECML PKDD), [2608.18101](https://arxiv.org/abs/2608.18101) | P (một phần) | Nối topic bằng độ tương đồng (≥ 0,70) **và** độ phủ tài liệu hai chiều (≥ 0,30); nhận ra tách/nhập. Precision vòng đời 0,775, so với 0,571 khi chỉ dùng độ tương đồng | Luật tách/nhập cho kho narrative; ablation khâu theo dõi |
+| Granese và cs. 2025, *StreamETM* (ECML PKDD), [2504.07711](https://arxiv.org/abs/2504.07711); James và cs. 2025, *CoNTM*, [2508.15612](https://arxiv.org/abs/2508.15612) | A | Mô hình topic trực tuyến: gộp bằng optimal transport; học liên tục có trí nhớ dài hạn | Ủng hộ kho bền vững, cập nhật bằng dữ liệu quá khứ |
 | Zve và cs. 2025, 2026, [2509.22030](https://arxiv.org/abs/2509.22030), [2603.18358](https://arxiv.org/abs/2603.18358) | A | Outlier có thể là tín hiệu sớm của topic mới | Giữ vùng "chưa khớp" làm tín hiệu yếu |
 | Rahimi và cs. 2023, *ANTM*, [2302.01501](https://arxiv.org/abs/2302.01501) | A | Cửa sổ trượt chồng lấp để căn chỉnh cụm | Lý do dùng cửa sổ chồng lấp |
 | James và cs. 2023, [2309.08627](https://arxiv.org/abs/2309.08627); Onah và cs. 2025, [2508.00710](https://arxiv.org/abs/2508.00710) | A | Độ đo chất lượng và tính nhất quán theo thời gian của topic | Bộ chỉ số chất lượng ở S4 |
@@ -56,6 +57,9 @@ Các khẳng định bên dưới không vượt quá mức đã đọc. Trướ
 | Adler và cs. 2026 (ICLR), [2510.16060](https://arxiv.org/abs/2510.16060); Michael và cs. 2026 (ADBIS), [2609.25788](https://arxiv.org/abs/2609.25788) | A | Hiệu chuẩn của mô hình nền chuỗi thời gian: bài đầu thấy tốt, bài sau thấy đánh đổi | Phải tự kiểm tra hiệu chuẩn |
 | Tan và cs. 2024 (NeurIPS), [2406.16964](https://arxiv.org/abs/2406.16964) | A | Bỏ LLM khỏi bộ dự báo chuỗi thường không làm kém đi | Không dùng LLM để dự báo số |
 | Brigato và cs. 2025 (TMLR), [2502.14045](https://arxiv.org/abs/2502.14045); Shchur và cs. 2025, *fev-bench*, [2509.26468](https://arxiv.org/abs/2509.26468) | A | Thay đổi nhỏ trong thiết lập làm đổi bảng xếp hạng; cần khoảng tin cậy bootstrap | Mọi so sánh phải có độ bất định |
+| **Utushkin & D'yakonov 2026** (NeurIPS 2026), [trang bài](https://neurips.cc/virtual/2026/poster/175143) | A | Xếp hạng 20 nghìn mục mới theo tương tác 1/3/7 ngày tới: không mô hình nền chuỗi thời gian nào hơn cách lấy số đếm gần nhất quá 0,003 NDCG@100 | "Mức hiện tại" là baseline rất khó thắng; loại narrative đang nổi bật khỏi ứng viên |
+| Upadhyay 2026, [2611.12141](https://arxiv.org/abs/2611.12141) | A | Đánh giá đăng ký trước, tập mù mở một lần: 0/160 ô thắng dự báo "không đổi"; luật quay về trung bình tầm thường vẫn tạo ra điểm xếp hạng trông có vẻ tốt | Baseline quay về trung bình, mô phỏng null, mở test một lần |
+| **Lin và cs. 2026**, [2611.04354](https://arxiv.org/abs/2611.04354) | A | Thêm đặc trưng văn bản từ LLM vào boosting: chưa xác lập được lợi ích; phần cải thiện chủ yếu đến từ **hiệu chuẩn lại**; tỉ lệ nền tụt từ 14,0% xuống 1,56% ở tập giữ lại, quá ít ca dương để kết luận | Hai cảnh báo trực tiếp cho H1: phải hiệu chuẩn như nhau ở mọi tầng, và phải theo dõi số ca dương trong test |
 | *Nền tảng gần*: Ng và cs. 2021 (ASONAM), [10.1145/3487351.3488344](https://doi.org/10.1145/3487351.3488344) | M | Dự báo hoạt động theo topic trên Twitter | Tiền lệ trực tiếp của dự báo mức topic |
 | *Nền tảng*: Kleinberg 2003, [10.1023/A:1024940629314](https://doi.org/10.1023/A:1024940629314) | M | Mô hình burst kinh điển | Gốc của khái niệm bùng phát |
 
@@ -65,7 +69,7 @@ Các khẳng định bên dưới không vượt quá mức đã đọc. Trướ
 |---|---|---|---|
 | Hewamalage và cs. 2023 (DMKD), [10.1007/s10618-022-00894-5](https://doi.org/10.1007/s10618-022-00894-5) | A | Các bẫy khi đánh giá dự báo | Rolling-origin, baseline đơn giản |
 | Kapoor & Narayanan 2023 (*Patterns*), [10.1016/j.patter.2023.100804](https://doi.org/10.1016/j.patter.2023.100804) | M | Rò rỉ dữ liệu và khủng hoảng tái lập | Bảng rà soát rò rỉ |
-| Zhang & Stadie 2026 (TMLR), [2608.02985](https://arxiv.org/abs/2608.02985); Paleka và cs. 2025, [2506.00723](https://arxiv.org/abs/2506.00723); Gao và cs. 2025, [2512.23847](https://arxiv.org/abs/2512.23847); He và cs. 2025, [2502.21206](https://arxiv.org/abs/2502.21206) | A | LLM có thể đã biết tương lai; chỉ so điểm trước/sau mốc huấn luyện là **không đủ** để loại trừ | Không đưa đầu ra LLM vào đặc trưng; mô hình embedding phải phát hành trước tập test |
+| Zhang & Stadie 2026 (TMLR), [2608.02985](https://arxiv.org/abs/2608.02985); Paleka và cs. 2025, [2506.00723](https://arxiv.org/abs/2506.00723); Gao và cs. 2025, [2512.23847](https://arxiv.org/abs/2512.23847); He và cs. 2025, [2502.21206](https://arxiv.org/abs/2502.21206); Kelly và cs. 2026, [2607.11889](https://arxiv.org/abs/2607.11889) | A | LLM có thể đã biết tương lai; chỉ so điểm trước/sau mốc huấn luyện là **không đủ** để loại trừ | Không đưa đầu ra LLM vào đặc trưng; mô hình embedding phải phát hành trước tập test |
 | McDermott và cs. 2024 (NeurIPS), [2401.06091](https://arxiv.org/abs/2401.06091) | A | **Bác bỏ** quan niệm "lớp lệch thì AUPRC luôn hơn AUROC" | Chọn AP vì mục đích sử dụng, và báo cáo cả AUROC, Brier |
 
 ## 6. Tổng hợp
@@ -79,4 +83,7 @@ Các khẳng định bên dưới không vượt quá mức đã đọc. Trướ
 
 **Đóng góp dự kiến:** một giao thức dự báo mức narrative, kiểm chứng được, chống rò rỉ, và câu trả lời trung thực cho câu hỏi "ngữ nghĩa có giúp không".
 
-**Nguồn ngoài đã dùng:** `docs/external/s1_literature_agy.md` (Antigravity, Gemini Neon High; 21/21 mã arXiv kiểm tra ở nhóm đầu đều có thật) và `docs/external/s1_critique_chatgpt.md`. Khác ý kiến Antigravity: họ đề xuất Reddit, ta chọn Hacker News (lý do ở DECISIONS.md).
+**Nguồn ngoài đã dùng**
+- `docs/external/s1_literature_agy.md` (Antigravity, Gemini Neon High): 21/21 mã arXiv kiểm tra đều có thật. Đề xuất Reddit.
+- `docs/external/s1_literature_gemini.md` (Gemini Deep Research): 13/13 mã arXiv mới đem kiểm tra đều có thật; nhiều bài về tài chính và điện không liên quan nên không đưa vào. Xếp kho Hacker News là lựa chọn số 1, trùng với quyết định của ta.
+- `docs/external/s1_critique_chatgpt.md` (GPT-6.3 Astra): phản biện thiết kế.

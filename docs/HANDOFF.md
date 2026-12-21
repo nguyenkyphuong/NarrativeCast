@@ -19,7 +19,7 @@
 - Cài đặt: `make setup`; kiểm tra: `make check`. Pipeline chính: chưa có.
 - Dữ liệu: `data/interim/s1_probe/` chỉ là phép thử (05/2024–06/2025), không dùng cho kết quả.
 - Con số chính: `reports/tables/s1_feasibility.md`. AP logistic chỉ tần suất 0,33/0,35/0,43 (h = 3/7/14) so với nền 0,066/0,044/0,039, trên narrative thô.
-- Tài liệu: `docs/01_literature.md`, `reports/refs.bib` (52 mục, lấy tự động từ nguồn gốc).
+- Tài liệu: `docs/01_literature.md`, `reports/refs.bib` (58 mục, chỉ 1 mục nhập tay).
 
 ## Việc dở dang / lỗi đã biết
 - Độ ổn định giữa hai seed còn thấp (ARI 0,41–0,51 với kho bền vững; cổng G3 đòi 0,60): việc chính của S4.
@@ -29,7 +29,7 @@
 
 ## Đang chờ từ công cụ ngoài
 WAITING_FOR_USER: no
-- Báo cáo Gemini Deep Research đang được viết; không chặn S2. Nếu có, nằm ở `docs/external/s1_literature_gemini.md`.
+- (không). Cả ba kênh ngoài đã xong và đã đối chiếu.
 
 ## Ghi chú cho session sau
 - Máy: Apple M4, RAM 16 GB, torch dùng MPS. MiniLM: 48 nghìn văn bản (cắt 160 token) mất khoảng 90 giây.

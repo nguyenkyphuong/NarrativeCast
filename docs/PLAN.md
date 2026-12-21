@@ -40,6 +40,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 
 ## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus**
 - [ ] Kho narrative bền vững: khởi tạo 01–03/2023, cập nhật mỗi thứ Hai, có bán kính, ngưỡng từ chối, sinh, ngủ, tách, nhập.
+- [ ] Ablation nối narrative: chỉ độ tương đồng, so với thêm độ phủ hai chiều.
 - [ ] So ít nhất 3 cách: gom lại + ghép (đối chứng), k-means khởi động ấm, và gom theo mật độ hoặc ngưỡng bán kính; thử đồng thuận nhiều seed để nâng độ ổn định.
 - [ ] LLM viết câu mệnh đề từ bằng chứng trước T; mô hình thứ hai chấm: đúng mệnh đề, lẫn lập trường, narrative hay chỉ là topic. Mẫu khoảng 500 cặp, ghi rõ ai/mô hình nào chấm và độ đồng thuận.
 - [ ] Độ phủ ứng viên cho narrative mới (§6).

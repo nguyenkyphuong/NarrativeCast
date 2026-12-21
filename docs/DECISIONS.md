@@ -24,3 +24,6 @@
 2026-12-21 | S1 | Bootstrap theo khối tuần; công bố MDE trước khi mở test | Chỉ có 32 origin ở h = 7, các dòng cùng tuần phụ thuộc nhau | Kiểm định coi mỗi dòng là độc lập
 2026-12-21 | S1 | Đặt 5 cổng chất lượng G1–G5 (docs/01_problem.md §9) | Người dùng nhấn mạnh chất lượng phải đủ để dự báo được; ChatGPT: "điểm yếu lớn nhất nằm ở biến mục tiêu" | Đi thẳng tới mô hình rồi mới xem chất lượng
 2026-12-21 | S1 | Phép thử khả thi chỉ dùng 05/2024–06/2025. Với 2026 mới xem số lượng văn bản và độ đầy đủ | Không chọn gì theo kết quả trên test | Thử trên toàn bộ dữ liệu
+2026-12-21 | S1 | Hiệu chuẩn mọi tầng đặc trưng và baseline bằng cùng quy trình; theo dõi số ca dương trong test | Lin 2026: cải thiện từ đặc trưng văn bản chủ yếu do hiệu chuẩn lại, và tập giữ lại có quá ít ca dương | Chỉ hiệu chuẩn mô hình chính
+2026-12-21 | S1 | Thêm ablation khâu theo dõi (chỉ độ tương đồng so với thêm độ phủ hai chiều) | BERTilda 2026: precision 0,775 so với 0,571 | Chỉ ablation đặc trưng
+2026-12-21 | S1 | Giữ nguyên lựa chọn Hacker News sau khi có báo cáo Gemini | Gemini Deep Research độc lập xếp hạng 1; ghi nhận rủi ro pháp lý và gỡ dữ liệu của Reddit (chưa tự kiểm chứng) | Thêm Reddit để kiểm chứng chéo nền tảng (đề xuất của Gemini): vượt phạm vi hẹp
