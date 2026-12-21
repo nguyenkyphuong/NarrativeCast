@@ -2,8 +2,34 @@
 seed: 42
 paths:
   raw: data/raw
+  audit: data/audit          # dead/deleted: chỉ để kiểm toán, pipeline không được đọc
+  author_key: data/.author_key
   interim: data/interim
   processed: data/processed
   logs: logs
   tables: reports/tables
   figures: reports/figures
+data:
+  hf_repo: open-index/hacker-news
+  hf_revision: c54ced5973b95d80cd934b8921f44ec8d87c3cd1
+  first_month: "2022-12"      # tháng đệm: chỉ để tìm bài gốc của bình luận đầu 2023
+  hf_last_month: "2026-08"    # file cuối của revision trên, dừng ở 21/08/2026
+  live_ids: [49395221, 50983470]  # 22/08 đến 20/12/2026: lấy từ API chính thức
+  start_epoch: 1672531200     # 2023-01-01 00:00 UTC
+  end_epoch: 1797811200       # 2026-12-21 00:00 UTC (thứ Hai), không gồm mốc này
+  dev_end_epoch: 1751328000   # 2025-07-01 00:00 UTC: chỉ được xem nội dung trước mốc này
+  manifest: configs/data_manifest.json
+  gaps:                       # dải id thiếu ở cả hai nguồn, bù từ API chính thức
+    - [35347662, 35357662]
+    - [36295103, 36305103]
+    - [38349612, 38359612]
+    - [46352728, 46352824]
+topic:                        # bộ phân loại chủ đề (vòng lọc hẹp)
+  base: sentence-transformers/all-MiniLM-L6-v2
+  revision: main
+  max_length: 256
+  batch_size: 32
+  epochs: 3
+  lr: 1.0e-4
+  labels: configs/topic_labels.csv
+  label_end_epoch: 1680307200 # 2023-04-01 00:00 UTC: nhãn huấn luyện phải đăng trước mốc này

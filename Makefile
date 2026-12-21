@@ -1,12 +1,23 @@
 export PYTHONHASHSEED := 0
 
-.PHONY: help setup test lint format check
+PY := uv run --locked python -m
+
+.PHONY: data help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST)
 
 setup:   ## Tạo môi trường đúng theo uv.lock
 	uv sync --locked
+
+data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp được nếu bị ngắt)
+	$(PY) narrativecast.data.download
+	$(PY) narrativecast.data.clean
+	$(PY) narrativecast.data.candidates
+	$(PY) narrativecast.data.topic train
+	$(PY) narrativecast.data.topic score
+	$(PY) narrativecast.data.dataset
+	$(PY) narrativecast.data.quality
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest
