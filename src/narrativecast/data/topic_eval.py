@@ -12,8 +12,8 @@ import numpy as np
 import polars as pl
 
 from narrativecast.config import ROOT, load_config
+from narrativecast.data.candidates import month_epoch
 from narrativecast.data.labeling import write_batches
-from narrativecast.data.topic import load_threshold
 
 N_KEPT, N_DROPPED = 200, 300
 
@@ -26,10 +26,9 @@ def load_pool(cfg: dict) -> pl.DataFrame:
         .join(scores, on="id")
         .filter(
             pl.col("t").is_between(
-                topic["label_end_epoch"], cfg["data"]["dev_end_epoch"], closed="left"
+                month_epoch(topic["periods"][0]), cfg["data"]["dev_end_epoch"], closed="left"
             )
         )
-        .with_columns(kept=pl.col("topic_score") >= load_threshold(cfg))
     )
 
 
@@ -60,7 +59,8 @@ def recall_interval(
 def run_sample(name: str, seed: int) -> None:
     cfg = load_config()
     pool = load_pool(cfg)
-    ids = pool.select("id", "kept").collect().sort("id")
+    used = pl.read_csv(ROOT / cfg["topic"]["labels"])["id"]
+    ids = pool.select("id", "kept").filter(~pl.col("id").is_in(used.implode())).collect().sort("id")
     pick = pl.concat(
         [
             ids.filter(pl.col("kept")).sample(N_KEPT, seed=seed),
@@ -73,7 +73,7 @@ def run_sample(name: str, seed: int) -> None:
 
 
 def run_report() -> None:
-    """Đọc nhãn cuối ở `topic.eval_labels` (id, kept, codex, agy, y)."""
+    """Đọc nhãn cuối ở `topic.eval_labels` (id, kept, claude, agy, y)."""
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     n = dict(load_pool(cfg).group_by("kept").len().collect().iter_rows())
@@ -86,12 +86,12 @@ def run_report() -> None:
     text += "| Đại lượng | Giá trị | KTC 95% |\n|---|---|---|\n"
     text += f"| Precision ({len(kept)} bài được giữ) | {kept.mean():.3f} | {lo:.3f}–{hi:.3f} |\n"
     text += f"| Recall trong tập ứng viên | {r:.3f} | {rlo:.3f}–{rhi:.3f} |\n"
-    both = lab.filter(pl.col("codex").is_not_null() & pl.col("agy").is_not_null())
-    agree = (both["codex"] == both["agy"]).mean()
-    a, b = both["codex"].mean(), both["agy"].mean()
+    both = lab.filter(pl.col("claude").is_not_null() & pl.col("agy").is_not_null())
+    agree = (both["claude"] == both["agy"]).mean()
+    a, b = both["claude"].mean(), both["agy"].mean()
     kappa = (agree - (e := a * b + (1 - a) * (1 - b))) / (1 - e)
-    text += f"| Đồng thuận Codex–Gemini ({len(both)} bài) | {agree:.3f}, kappa {kappa:.3f} | |\n"
-    for rater in ("codex", "agy"):
+    text += f"| Đồng thuận Claude–Gemini ({len(both)} bài) | {agree:.3f}, kappa {kappa:.3f} | |\n"
+    for rater in ("claude", "agy"):
         only = lab.filter(pl.col("kept") == 1)[rater].mean()
         text += f"| Precision nếu chỉ theo {rater} | {only:.3f} | |\n"
     (cfg["paths"]["tables"] / "s2_topic_filter.md").write_text(text, encoding="utf-8")

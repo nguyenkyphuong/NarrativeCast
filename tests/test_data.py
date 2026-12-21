@@ -17,7 +17,7 @@ from narrativecast.data.clean import clean_text, find_roots, repair_times, split
 from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
 from narrativecast.data.quality import daily_counts
-from narrativecast.data.topic import pick_threshold
+from narrativecast.data.topic import period_of, pick_threshold, split_labels
 from narrativecast.data.topic_eval import recall_interval
 
 
@@ -124,11 +124,6 @@ def test_word_lists_have_no_names_born_after_2022():
     assert not df["w"].str.contains(CODE).any()
 
 
-def test_label_period_ends_before_first_train_origin():
-    cfg = load_config()
-    assert cfg["topic"]["label_end_epoch"] <= 1680480000  # 03/04/2023, origin train đầu tiên
-
-
 def test_drop_repeats_keeps_first_and_other_authors():
     long = "AI generated code needs the same review as any other code"
     df = pl.DataFrame(
@@ -155,12 +150,29 @@ def test_recall_from_stratified_samples():
     assert lo <= point <= hi
 
 
-def test_committed_labels_are_from_warm_up():
-    """Mọi nhãn huấn luyện có id nhỏ hơn bài đầu tiên của 04/2023."""
+def test_committed_labels_carry_no_text():
     labels = pl.read_csv(ROOT / load_config()["topic"]["labels"])
-    assert labels["id"].max() < 35_395_444
     assert labels["id"].is_unique().all()
     assert set(labels.columns) == {"id", "y", "weight", "batch"}
+
+
+def test_topic_model_of_a_period_sees_only_earlier_labels():
+    n = 400
+    df = pl.DataFrame({"id": range(n), "root": [i // 3 for i in range(n)], "t": range(n)})
+    train, held = split_labels(df, start=300, previous=200, replay=2, seed=0)
+    assert max(train["t"].max(), held["t"].max()) < 300
+    assert held["t"].min() >= 200
+    assert not set(train["root"]) & set(held["root"])
+    # Đổi hay xóa nhãn từ `start` trở đi thì hai tập không đổi.
+    train2, held2 = split_labels(df.filter(pl.col("t") < 300), 300, 200, 2, 0)
+    assert train.equals(train2) and held.equals(held2)
+
+
+def test_each_month_is_scored_by_a_model_trained_before_it():
+    periods = load_config()["topic"]["periods"]
+    assert period_of("2023-02", periods) == "2023-04"  # quý khởi động
+    for month in months("2023-04", "2026-12"):
+        assert period_of(month, periods) <= month
 
 
 def test_pick_threshold_takes_highest_recall_meeting_target():

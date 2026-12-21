@@ -1,8 +1,9 @@
 """Vòng lọc hẹp: bộ phân loại "văn bản có nói về việc dùng AI để làm phần mềm không?".
 
-Mô hình nền phát hành năm 2021 và chỉ học nhãn của bài đăng trước origin train đầu tiên
-(04/2023), nên quyết định chọn mẫu không bao giờ dùng thông tin sau origin. Chỉ lọc chủ đề; xác suất
-của nó không được dùng làm đặc trưng dự báo.
+Cách nói về AI đổi nhanh, nên mô hình được cập nhật theo kỳ: bài của kỳ bắt đầu lúc S được chấm bởi
+mô hình chỉ học nhãn của các bài đăng TRƯỚC S (quý 1/2023 là kỳ khởi động, không có origin nào).
+Mô hình nền phát hành năm 2021. Vì vậy khâu chọn mẫu không bao giờ dùng thông tin sau origin.
+Điểm chủ đề chỉ để lọc, không được dùng làm đặc trưng dự báo.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from narrativecast.config import ROOT, load_config
+from narrativecast.data.candidates import month_epoch
 from narrativecast.seed import seed_everything
 
 
@@ -57,23 +59,28 @@ def predict(model, tokenizer, df: pl.DataFrame, max_length: int, size: int = 128
     return out
 
 
-def fine_tune(df: pl.DataFrame, y: np.ndarray, params: dict, seed: int):
-    """Tinh chỉnh mô hình nền trên nhãn đã cho; trả về (model, tokenizer)."""
+def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = None):
+    """Tinh chỉnh trên cột y, từ mô hình nền hoặc từ mô hình kỳ trước (`start`)."""
     rng = seed_everything(seed)
     torch.manual_seed(seed)
-    tokenizer = AutoTokenizer.from_pretrained(params["base"], revision=params["revision"])
-    model = AutoModelForSequenceClassification.from_pretrained(
-        params["base"], revision=params["revision"], num_labels=2
-    ).to(device())
+    source = {"pretrained_model_name_or_path": params["base"], "revision": params["revision"]}
+    if start is not None:
+        source = {"pretrained_model_name_or_path": start}
+    tokenizer = AutoTokenizer.from_pretrained(**source)
+    model = AutoModelForSequenceClassification.from_pretrained(**source, num_labels=2)
+    model = model.to(device())
     enc = encode(tokenizer, df, params["max_length"])
-    size, epochs = params["batch_size"], params["epochs"]
+    size = params["batch_size"]
+    epochs, lr = params["epochs"], params["lr"]
+    if start is not None:
+        epochs, lr = params["update_epochs"], params["update_lr"]
     steps = epochs * int(np.ceil(len(df) / size))
-    opt = torch.optim.AdamW(model.parameters(), lr=params["lr"], weight_decay=0.01)
+    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     warm = max(1, steps // 10)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda i: min((i + 1) / warm, max(0.0, (steps - i) / (steps - warm)))
     )
-    target = torch.tensor(y, dtype=torch.long)
+    target = torch.tensor(df["y"].to_numpy(), dtype=torch.long)
     model.train()
     for _ in range(epochs):
         for idx, b in batches(enc, rng.permutation(len(df)), size, tokenizer):
@@ -102,26 +109,46 @@ def load_training(cfg: dict) -> pl.DataFrame:
     return df
 
 
+def split_labels(df: pl.DataFrame, start: int, previous: int, replay: int, seed: int):
+    """Chia nhãn cho mô hình của kỳ bắt đầu lúc `start`, chỉ từ các bài đăng trước đó.
+
+    Trả về (train, held). Nhãn mới là của kỳ liền trước [previous, start). Mỗi thread chỉ nằm ở một
+    phía. Tập train thêm tối đa `replay` lần nhãn cũ để mô hình không quên.
+    """
+    past = df.filter(pl.col("t") < start)
+    is_held = pl.col("root") % 4 == 0
+    recent = past.filter(pl.col("t") >= previous)
+    old = past.filter((pl.col("t") < previous) & ~is_held)
+    fresh = recent.filter(~is_held)
+    old = old.sample(min(len(old), replay * len(fresh)), seed=seed)
+    return pl.concat([fresh, old]).sort("id"), recent.filter(is_held)
+
+
 def run_train() -> None:
+    """Huấn luyện lần lượt mô hình của từng kỳ; kỳ sau tiếp nối kỳ trước."""
     cfg = load_config()
-    params = cfg["topic"]
+    params, seed = cfg["topic"], cfg["seed"]
     df = load_training(cfg)
-    if df["t"].max() >= params["label_end_epoch"]:
-        raise ValueError("Nhãn huấn luyện phải đăng trước origin train đầu tiên")
-    held = (df["root"] % 10 == 0).to_numpy()  # tách theo thread để không lộ ngữ cảnh chung
-    train, test = df.filter(~held), df.filter(held)
-    model, tokenizer = fine_tune(train, train["y"].to_numpy(), params, cfg["seed"])
-    p = predict(model.half(), tokenizer, test, params["max_length"])
-    info = pick_threshold(
-        test["y"].to_numpy(), p, test["weight"].to_numpy(), params["target_precision"]
-    )
-    info |= {"n_train": len(train), "n_held": len(test)}
-    out = cfg["paths"]["interim"] / "topic_model"
-    model.float().save_pretrained(out)
-    tokenizer.save_pretrained(out)
-    (out / "train_info.json").write_text(json.dumps(info))
-    test.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
-    print(info, flush=True)
+    root = cfg["paths"]["interim"] / "topic_model"
+    starts = [cfg["data"]["start_epoch"], *(month_epoch(m) for m in params["periods"])]
+    before = None
+    for i, month in enumerate(params["periods"]):
+        out = root / month
+        if not (out / "info.json").exists():
+            train, held = split_labels(df, starts[i + 1], starts[i], params["replay"], seed)
+            model, tokenizer = fine_tune(train, params, seed, before)
+            model.half()
+            p = predict(model, tokenizer, held, params["max_length"])
+            info = pick_threshold(
+                held["y"].to_numpy(), p, held["weight"].to_numpy(), params["target_precision"]
+            )
+            info |= {"n_train": len(train), "n_held": len(held), "t_max": int(train["t"].max())}
+            model.float().save_pretrained(out)
+            tokenizer.save_pretrained(out)
+            held.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
+            (out / "info.json").write_text(json.dumps(info))
+            print(month, info, flush=True)
+        before = out
 
 
 def pick_threshold(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -> dict:
@@ -143,28 +170,37 @@ def pick_threshold(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -
     }
 
 
-def load_threshold(cfg: dict) -> float:
-    return json.loads((cfg["paths"]["interim"] / "topic_model" / "train_info.json").read_text())[
-        "threshold"
-    ]
+def period_of(month: str, periods: list[str]) -> str:
+    """Kỳ chấm cho một tháng; các tháng khởi động dùng mô hình đầu tiên."""
+    return max((p for p in periods if p <= month), default=periods[0])
 
 
 def run_score() -> None:
-    """Chấm mọi file ứng viên; bỏ qua file đã chấm."""
+    """Chấm mọi file ứng viên; bỏ qua file đã chấm đúng các bài đó bằng đúng mô hình đó."""
     cfg = load_config()
-    root = Path(cfg["paths"]["interim"])
+    root = cfg["paths"]["interim"]
     out = root / "topic_scores"
     out.mkdir(exist_ok=True)
-    tokenizer = AutoTokenizer.from_pretrained(root / "topic_model")
-    model = AutoModelForSequenceClassification.from_pretrained(root / "topic_model")
-    model = model.to(device()).half()
+    loaded = None
     for f in sorted((root / "candidates").glob("*.parquet")):
-        if (out / f.name).exists():
-            continue
+        period = period_of(f.stem, cfg["topic"]["periods"])
+        folder = root / "topic_model" / period
+        limit = json.loads((folder / "info.json").read_text())["threshold"]
         df = pl.read_parquet(f, columns=["id", "own", "parent_text", "root_title"])
-        p = predict(model, tokenizer, df, cfg["topic"]["max_length"])
-        df.select("id", topic_score=pl.Series(p)).write_parquet(out / f.name)
-        print(f.stem, len(df), flush=True)
+        done = out / f.name
+        if done.exists():
+            old = pl.read_parquet(done)
+            if old["id"].equals(df["id"]) and (old["threshold"] == limit).all():
+                continue
+        if loaded != period:
+            tokenizer = AutoTokenizer.from_pretrained(folder)
+            model = AutoModelForSequenceClassification.from_pretrained(folder)
+            model, loaded = model.to(device()).half(), period
+        score = pl.Series(predict(model, tokenizer, df, cfg["topic"]["max_length"]))
+        df.select(
+            "id", topic_score=score, threshold=pl.lit(limit), kept=score >= limit
+        ).write_parquet(done)
+        print(f.stem, period, len(df), int((score >= limit).sum()), flush=True)
 
 
 if __name__ == "__main__":

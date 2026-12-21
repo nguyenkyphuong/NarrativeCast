@@ -124,7 +124,8 @@ def run() -> None:
                 .collect()
             )
             cand = select_candidates(df, context, ai_pattern(words))
-            cand.write_parquet(out / f"{name}.parquet")
+            cand.write_parquet(out / f"{name}.tmp")
+            (out / f"{name}.tmp").replace(out / f"{name}.parquet")
             print(name, len(df), len(cand), "từ thêm:", len(words), flush=True)
         own = df.select(pl.concat_str("title", "text", separator="\n")).to_series()
         past = [*past, token_counts(own)][-params["months"] :]

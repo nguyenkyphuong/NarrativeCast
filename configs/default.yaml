@@ -34,7 +34,11 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
   target_precision: 0.90      # trên phần nhãn giữ lại; cao hơn cổng G1 (0,85) để có biên an toàn
   eval_labels: configs/topic_eval_labels.csv
   labels: configs/topic_labels.csv
-  label_end_epoch: 1680307200 # 2023-04-01 00:00 UTC: nhãn huấn luyện phải đăng trước mốc này
+  # Kỳ bắt đầu ở tháng nào thì mô hình chỉ học nhãn của bài đăng trước tháng đó.
+  periods: ["2023-04", "2023-07", "2024-01", "2024-07", "2025-01", "2025-07", "2026-01"]
+  update_epochs: 2
+  update_lr: 5.0e-5
+  replay: 2                   # số nhãn cũ học lại cho mỗi nhãn mới
   vocabulary:                 # tự mở rộng nhóm từ "AI" từ các tháng đã qua
     months: 3
     min_docs: 300
