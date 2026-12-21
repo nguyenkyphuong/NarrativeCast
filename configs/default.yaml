@@ -25,12 +25,21 @@ data:
     - [38349612, 38359612]
     - [46352728, 46352824]
 topic:                        # bộ phân loại chủ đề (vòng lọc hẹp)
-  base: sentence-transformers/all-MiniLM-L6-v2
-  revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
-  max_length: 256
+  models:                     # đều phát hành năm 2021, trước toàn bộ dữ liệu
+    small:
+      base: sentence-transformers/all-MiniLM-L6-v2
+      revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      max_length: 256
+      epochs: 3
+      lr: 1.0e-4
+    big:
+      base: sentence-transformers/all-distilroberta-v1
+      revision: 842eaed40bee4d61673a81c92d5689a8fed7a09f
+      max_length: 192
+      epochs: 2
+      lr: 5.0e-5
   batch_size: 32
-  epochs: 3
-  lr: 1.0e-4
+  min_first: 0.05             # tầng một chỉ loại bài có xác suất đúng chủ đề dưới mức này
   target_precision: 0.90      # trên phần nhãn giữ lại; cao hơn cổng G1 (0,85) để có biên an toàn
   eval_labels: configs/topic_eval_labels.csv
   labels: configs/topic_labels.csv

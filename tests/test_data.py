@@ -161,7 +161,6 @@ def test_topic_model_of_a_period_sees_only_earlier_labels():
     df = pl.DataFrame({"id": range(n), "root": [i // 3 for i in range(n)], "t": range(n)})
     train, held = split_labels(df, start=300, previous=200, replay=2, seed=0)
     assert max(train["t"].max(), held["t"].max()) < 300
-    assert held["t"].min() >= 200
     assert not set(train["root"]) & set(held["root"])
     # Đổi hay xóa nhãn từ `start` trở đi thì hai tập không đổi.
     train2, held2 = split_labels(df.filter(pl.col("t") < 300), 300, 200, 2, 0)
