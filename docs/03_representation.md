@@ -79,11 +79,13 @@ Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 
 - Cùng mệnh đề: trong 20 cặp AI cho là S, người đồng ý 17, một cặp là M, hai cặp là D.
 - Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. Khi đọc lại, vài cặp trong số này còn tranh cãi được (chẳng hạn hai bài cùng nói AI thay thế lập trình viên nhưng có vẻ khác chiều), nên không kết luận AI khắt khe quá hay người dễ tính quá. Nhãn của người được giữ nguyên, không sửa sau khi so.
 
-Mẫu lấy theo tầng nên 84% là độ khớp trên mẫu này, không phải trên mọi cặp.
+Gemini cũng gán mù 150 cặp chọn ngẫu nhiên từ 572 cặp trộn ở trên, để có họ mô hình thứ ba: khớp Codex 86,7% (κ = 0,76). Ở 68 cặp mà Codex và Claude cùng một nhãn, Gemini đồng ý 88%; chỗ lệch chủ yếu là Gemini cho D khi hai bên kia cho S (7 cặp), nên S@1 tuyệt đối có thể hơi cao nếu tính theo Gemini.
+
+Mẫu người kiểm lấy theo tầng nên 84% là độ khớp trên mẫu này, không phải trên mọi cặp.
 
 ## 5. Điều đáng biết cho giai đoạn sau
 
-- **Độ tương đồng cao chưa phải là cùng ý.** Với `qwen_stance/comment`, tỉ lệ S của bài đứng đầu tăng theo cosine: 24% ở nhóm thấp nhất (0,73–0,82) và 45% ở nhóm cao nhất (0,86–0,92). Cặp ngẫu nhiên có trung vị 0,65.
+- **Độ tương đồng cao chưa phải là cùng ý.** Với `qwen4b_stance/comment`, tỉ lệ S của bài đứng đầu tăng theo cosine: 32% ở tứ phân vị thấp nhất (0,79–0,87), 36%, 49%, và 64% ở nhóm cao nhất (0,91–0,95). Cặp ngẫu nhiên có trung vị 0,72, nên ngưỡng cosine phải đặt theo từng mô hình (bản 0.6B: trung vị 0,65; S từ 24% đến 45%). Tính lại bằng `python -m narrativecast.embed.confirm cosine`.
 - **NLI theo cặp giúp tách lập trường** ở vòng 1 (`qwen_stance/opinion`: AUC S>O từ 0,565 lên 0,628 trên nửa báo cáo). Đây là gợi ý, chưa được xác nhận trên bài neo mới. Kênh cực (`+cực`) gần như không có tác dụng.
 - **Cắt ngắn vector** xuống 256 chiều gần như không mất gì ở vòng 1, dùng được nếu gom cụm quá chậm.
 
@@ -93,7 +95,7 @@ Mẫu lấy theo tầng nên 84% là độ khớp trên mẫu này, không phả
 
 ## 7. Giới hạn
 
-- Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận chỉ có Codex và Claude vì Gemini hết quota.
+- Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D. Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
 - Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
 - Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.

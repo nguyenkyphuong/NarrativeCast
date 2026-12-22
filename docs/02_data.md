@@ -65,6 +65,8 @@ Mẫu rút mới từ bộ lọc cuối: 200 bài được giữ và 300 bài b�
 | Precision nếu chỉ theo từng bên (Claude / Gemini / Codex) | 0,88 / 0,88 / 0,93 | |
 | κ giữa các cặp người gán | 0,86 / 0,84 / 0,93 | |
 
+**Người kiểm chứng.** Một người chấm mù 80 bài của mẫu này (40 bài được giữ, 40 bài bị loại, rút ngẫu nhiên), không thấy nhãn AI hay quyết định của bộ lọc (`reports/tables/s2_human.md`). Người và đa số AI khớp 75/80 bài (94%), κ = 0,87 (KTC 95% 0,76–0,97). Theo người, 38/40 bài được giữ là đúng chủ đề: precision 0,95 (KTC 0,83–0,99), phù hợp với 0,905 đo bằng AI. Năm bài lệch chia hai chiều (3 bài người cho là đúng, 2 bài người cho là ngoài), không thấy lệch hệ thống. Nhãn của người được giữ nguyên và không dùng để chỉnh bộ lọc.
+
 Lần đo trước đó, trên bộ lọc trước khi sửa rò rỉ, ra precision 0,940 và recall 0,463 (eval2, có trong lịch sử git). Mẫu đó không được dùng lại vì nó được rút từ bộ lọc cũ.
 
 Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Trong 200 bài ngoài ứng viên lấy từ các thread có bài được giữ, chỉ 1 bài đúng chủ đề.
@@ -95,7 +97,7 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 25–110 bài đúng ch
 
 ## 6. Giới hạn
 
-- **Nhãn chủ đề do LLM gán**, không do người. Bù lại có ba họ mô hình độc lập, đồng thuận κ 0,84–0,93, cùng codebook công khai.
+- **Nhãn chủ đề do LLM gán.** Người chỉ kiểm 80 bài, do một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,84–0,93, cùng codebook công khai.
 - **Recall khoảng 0,38** trong tập ứng viên (KTC 0,33–0,45). Narrative nhỏ có thể bị thiếu bài; mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,83–1,65). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 01/2024, 07/2025 và 01/2026.
 - **Thread lớn chi phối tuần**: có tuần một thread chiếm 57% số bài. 1% tác giả viết khoảng 20% số bài.

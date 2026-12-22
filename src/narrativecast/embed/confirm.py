@@ -5,6 +5,8 @@
   second  ghi lô cho người gán thứ hai (sau khi Codex gán xong)
   merge   gộp nhãn thành configs/embedding_confirm.csv (chỉ có id và nhãn)
   mixed, mixed_report  gán lại trộn lẫn để kiểm tra lệch giữa các lượt gán
+  gemini  độ khớp của Gemini (bên gán thứ ba) trên 5 lô trộn đầu, ghi configs/embedding_gemini.csv
+  cosine  tỉ lệ S của bài đứng đầu theo tứ phân vị cosine
   report  tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
 
 Mọi bài đứng đầu đều được gán nhãn nên phép đo không phụ thuộc cách gộp cặp.
@@ -16,6 +18,7 @@ import sys
 
 import numpy as np
 import polars as pl
+from sklearn.metrics import cohen_kappa_score
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.embed.pairs import (
@@ -29,6 +32,7 @@ from narrativecast.embed.pairs import (
 )
 
 CONFIRM = ROOT / "configs" / "embedding_confirm.csv"
+GEMINI = ROOT / "configs" / "embedding_gemini.csv"
 NEW = 100_000  # số thứ tự của các cặp thêm cho đối thủ bắt đầu từ đây
 RATERS = {"codex": "confirm", "claude": "confirm/second"}
 
@@ -204,6 +208,41 @@ def run_report(cfg: dict) -> None:
     print("\n".join(lines[2:]))
 
 
+def run_gemini(cfg: dict) -> None:
+    where = folder(cfg) / "confirm" / "mixed" / "gemini"
+    if where.exists():
+        read_rater(where, "agy").rename({"agy": "gemini"}).sort("i").write_csv(GEMINI)
+    pairs = pl.read_csv(CONFIRM).join(pl.read_csv(GEMINI), on="i")
+    same = (pairs["codex"] == pairs["gemini"]).mean()
+    kappa = cohen_kappa_score(pairs["codex"].to_list(), pairs["gemini"].to_list())
+    print(f"Codex–Gemini: {len(pairs)} cặp, khớp {same:.3f}, kappa {kappa:.3f}")
+    both = pairs.drop_nulls("label")
+    print(f"Cặp Codex và Claude đồng ý: {len(both)}, Gemini theo ", end="")
+    print(f"{(both['label'] == both['gemini']).mean():.3f}")
+
+
+def run_cosine(cfg: dict) -> None:
+    ids = pl.read_parquet(folder(cfg) / "posts.parquet")["id"].to_list()
+    at = {post: k for k, post in enumerate(ids)}
+    rng = np.random.default_rng(cfg["seed"])
+    i, j = rng.integers(0, len(ids), (2, 200_000))
+    i, j = i[i != j], j[i != j]
+    long = pl.read_csv(CONFIRM).with_columns(pl.col("system").str.split(" ")).explode("system")
+    for name in MIXED:
+        system, top = System(cfg, *name.split("/"), ids), long.filter(pl.col("system") == name)
+        cos = [system.unit_scores(at[a], at[b]).max() for a, b in top.select("a", "b").iter_rows()]
+        same = (top["label"] == "S").fill_null(False).to_numpy()
+        edges = np.quantile(cos, [0, 0.25, 0.5, 0.75, 1])
+        group = np.digitize(cos, edges[1:-1])
+        print(
+            name,
+            "| trung vị cặp ngẫu nhiên",
+            round(np.median((system.x[i] * system.x[j]).sum(1)), 3),
+        )
+        for k in range(4):
+            print(f"  {edges[k]:.2f}–{edges[k + 1]:.2f}: S = {same[group == k].mean():.2f}")
+
+
 if __name__ == "__main__":
     steps = {
         "build": run_build,
@@ -211,6 +250,8 @@ if __name__ == "__main__":
         "second": run_second,
         "merge": run_merge,
         "report": run_report,
+        "gemini": run_gemini,
+        "cosine": run_cosine,
         "mixed": run_mixed,
         "mixed_report": run_mixed_report,
     }
