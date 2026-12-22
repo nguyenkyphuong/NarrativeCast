@@ -77,7 +77,7 @@ Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một 
 Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91).
 - Trái lập trường: cả 10 cặp AI cho là O, người cũng cho là O.
 - Cùng mệnh đề: trong 20 cặp AI cho là S, người đồng ý 17, một cặp là M, hai cặp là D.
-- Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. AI có xu hướng khắt khe hơn người, nên S@1 nhiều khả năng bị ước lượng thấp chứ không cao.
+- Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. Khi đọc lại, vài cặp trong số này còn tranh cãi được (chẳng hạn hai bài cùng nói AI thay thế lập trình viên nhưng có vẻ khác chiều), nên không kết luận AI khắt khe quá hay người dễ tính quá. Nhãn của người được giữ nguyên, không sửa sau khi so.
 
 Mẫu lấy theo tầng nên 84% là độ khớp trên mẫu này, không phải trên mọi cặp.
 
