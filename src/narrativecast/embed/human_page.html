@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gán nhãn 50 cặp bình luận</title>
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--ink:#1d1f21;--sub:#63676b;--line:#d9d9d3;--acc:#1f5fa8}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--card:#212427;--ink:#e9e9e6;--sub:#a3a8ac;--line:#3a3e42;--acc:#7db3ee}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 20px 150px}h1{font-size:25px;margin:.2em 0}h2{font-size:19px;margin:1.4em 0 .4em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.pair{grid-template-columns:1fr}}
+.card,.ex{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}.ex{margin:10px 0}
+.who{font-weight:700}.thread{color:var(--sub);font-size:14px;margin-bottom:8px}.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.en{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--sub)}.hide .en{display:none}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc)}button.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px}
+.row{max-width:1060px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row{margin-top:8px}.grow{flex:1}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="guide">
+<h1>Gán nhãn 50 cặp bình luận</h1>
+<p>Bạn sẽ đọc từng cặp bình luận về AI trong lập trình, của hai người khác nhau, rồi trả lời: <b>hai người này có nói cùng một ý không?</b> Mất khoảng 30–40 phút, nghỉ giữa chừng được vì trang tự lưu trên trình duyệt này.</p>
+<h2>Cách làm mỗi cặp</h2>
+<ol><li>Đọc A, tự hỏi: người này <b>khẳng định</b> điều gì?</li><li>Đọc B, hỏi câu tương tự.</li><li>Chọn một trong bốn nút:</li></ol>
+<table><tr><th>Nút</th><th>Chọn khi</th></tr>
+<tr><td><b>1. Cùng ý</b></td><td>Có ít nhất một ý cụ thể mà <b>cả hai đều nói ra</b> và cùng chiều. Khác từ ngữ, khác công cụ, khác ví dụ vẫn được.</td></tr>
+<tr><td><b>2. Trái ý</b></td><td>Cùng một vấn đề, nhưng B khẳng định điều ngược lại với A, và không có ý nào chung.</td></tr>
+<tr><td><b>3. Vừa cùng vừa trái</b></td><td>Có một ý chung, đồng thời có một ý trái nhau.</td></tr>
+<tr><td><b>4. Khác ý</b></td><td>Còn lại: nói về hai điều khác nhau, hoặc có bài chỉ hỏi, chỉ kể, không khẳng định gì.</td></tr></table>
+<h2>Mẹo khi phân vân</h2>
+<ul><li>Thử viết <b>một câu cụ thể</b> mà cả A và B đều đã nói. Viết được là “Cùng ý”, không viết được là “Khác ý”.</li>
+<li>Cùng khen AI hoặc cùng chê AI <b>chưa đủ</b> là cùng ý. “AI hữu ích” là quá chung, trừ khi cả hai bài chỉ nói đúng như vậy.</li>
+<li>Chỉ xét điều tác giả nói. Tiêu đề thread chỉ giúp hiểu bối cảnh.</li>
+<li>Để ý câu mỉa mai: ý thật có thể ngược với câu chữ.</li>
+<li>Bản dịch do AI làm. Chỗ nào lạ thì xem bản gốc tiếng Anh ngay bên dưới; nếu hai bản khác nhau, tin bản gốc.</li>
+<li>Vẫn phân vân thì chọn phương án gần nhất rồi đánh dấu “Không chắc”.</li></ul>
+<h2>Ví dụ (tự soạn, không nằm trong 50 cặp)</h2>
+<div class="ex"><b>A:</b> Copilot viết mấy đoạn code lặp lại nhanh hơn tôi nhiều.<br><b>B:</b> Tôi giao hết phần boilerplate cho ChatGPT, đỡ tốn cả buổi.<br>→ <b>Cùng ý</b>: AI giúp viết code lặp lại nhanh hơn. Khác công cụ không sao.</div>
+<div class="ex"><b>A:</b> Code do AI viết toàn lỗi ngầm, sửa còn lâu hơn tự viết.<br><b>B:</b> Code AI đưa ra gần như chạy được ngay, tôi hiếm khi phải sửa.<br>→ <b>Trái ý</b>: cùng nói về chất lượng code AI, kết luận ngược nhau.</div>
+<div class="ex"><b>A:</b> AI viết test rất tốt, nhưng thiết kế hệ thống thì vô dụng.<br><b>B:</b> AI viết test tốt thật, và nó cũng giúp tôi thiết kế hệ thống tốt hơn.<br>→ <b>Vừa cùng vừa trái</b>: cùng ý về test, trái ý về thiết kế.</div>
+<div class="ex"><b>A:</b> AI sẽ làm người mới vào nghề khó xin việc.<br><b>B:</b> AI hay bịa ra hàm không tồn tại.<br>→ <b>Khác ý</b>: cùng chê AI, nhưng là hai chuyện khác nhau.</div>
+<h2>Để kết quả có giá trị</h2>
+<ul><li>Tự làm một mình, không hỏi AI và không nhờ người khác.</li><li>Không cần đoán AI đã chọn gì, cũng không cần chia đều các nút. Bất đồng với AI là thông tin có ích.</li></ul>
+<h2>Làm xong thì sao?</h2>
+<p>Bấm <b>Tải kết quả</b>. File <code>nhan_nguoi.csv</code> sẽ nằm trong thư mục Tải về (Downloads). Nhắn Claude “gán xong rồi” là đủ.</p>
+<p><button class="primary" id="start">Bắt đầu</button></p>
+</main>
+<main id="work" hidden><h1 id="title" tabindex="-1"></h1><div class="pair" id="pair"></div></main>
+<footer id="bar" hidden>
+<div class="row" id="choices"></div>
+<div class="row"><button id="prev">← Trước</button><button id="next">Sau →</button><label><input type="checkbox" id="unsure"> Không chắc</label>
+<label><input type="checkbox" id="en" checked> Hiện bản tiếng Anh</label><span class="grow"></span><span id="count" role="status"></span>
+<button id="help">Hướng dẫn</button><button id="save" class="primary">Tải kết quả</button></div></footer>
+<script>
+const DATA=__DATA__,KEY="nc-s3-human",L=[["S","1. Cùng ý"],["O","2. Trái ý"],["M","3. Vừa cùng vừa trái"],["D","4. Khác ý"]];
+const $=id=>document.getElementById(id);let st={at:0,ans:{},unsure:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+for(const [k,t] of L){const b=document.createElement("button");b.textContent=t;b.dataset.k=k;b.onclick=()=>pick(k);$("choices").append(b)}
+function card(name,r,s){const c=el("card","");c.append(el("who","Người "+name),el("thread","Thread: "+r.vi["title_"+s]),el("text",r.vi["text_"+s]));
+const e=el("en","");e.append(el("thread",r.en["title_"+s]),el("text",r.en["text_"+s]));e.lang="en";c.append(e);return c}
+function draw(){const r=DATA[st.at];$("title").textContent="Cặp "+(st.at+1)+" / "+DATA.length;$("pair").replaceChildren(card("A",r,"a"),card("B",r,"b"));mark();scrollTo(0,0)}
+function mark(){const i=DATA[st.at].i;for(const b of $("choices").children){const on=st.ans[i]===b.dataset.k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+$("unsure").checked=!!st.unsure[i];$("count").textContent="Đã gán "+Object.keys(st.ans).length+"/"+DATA.length;$("prev").disabled=st.at===0;$("next").disabled=st.at===DATA.length-1;keep()}
+function pick(k){st.ans[DATA[st.at].i]=k;mark()}
+function go(d){st.at=Math.min(DATA.length-1,Math.max(0,st.at+d));draw()}
+function show(work){$("guide").hidden=work;$("work").hidden=$("bar").hidden=!work;if(work)draw();else scrollTo(0,0)}
+$("start").onclick=()=>show(true);$("help").onclick=()=>{$("start").textContent="Quay lại gán nhãn";show(false)};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("unsure").onchange=e=>{st.unsure[DATA[st.at].i]=e.target.checked;keep()};
+$("en").onchange=e=>$("work").classList.toggle("hide",!e.target.checked);
+$("save").onclick=()=>{const miss=DATA.findIndex(r=>!st.ans[r.i]);if(miss>=0){st.at=miss;draw();$("count").textContent="Còn "+(DATA.length-Object.keys(st.ans).length)+" cặp chưa gán, đây là cặp đầu tiên";return}
+const csv="i,human,unsure\n"+DATA.map(r=>r.i+","+st.ans[r.i]+","+(st.unsure[r.i]?1:0)).join("\n")+"\n";
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="nhan_nguoi.csv";a.click();$("count").textContent="Đã tải nhan_nguoi.csv"};
+addEventListener("keydown",e=>{if($("work").hidden||e.ctrlKey||e.metaKey||e.altKey)return;if("1234".includes(e.key))pick(L[e.key-1][0]);else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+if(Object.keys(st.ans).length)$("start").textContent="Làm tiếp";
+</script></body></html>
