@@ -88,15 +88,12 @@ fi
 
 # --- Không chắc: chỉ báo, không bao giờ tự xóa ---
 echo "== Không chắc, giữ lại (người dùng quyết định)"
-# Người dùng đã quyết định giữ (2026-12-22), không hỏi lại.
-KEEP=" s2_ctx_dev.parquet s2_holdout.csv topic_model_m0 topic_scores_m0 "
 UNSURE=0
 for p in ${UNVERIFIED[@]+"${UNVERIFIED[@]}"}; do
   UNSURE=1; echo "  $(du -sh "$p" | cut -f1 | tr -d ' ')  $p   (checkpoint chưa có dấu .verified)"
 done
 for p in data/interim/*; do
   [ -e "$p" ] || continue
-  [[ "$KEEP" != *" $(basename "$p") "* ]] || continue
   if ! grep -rqF --include='*.py' --include='*.yaml' --include='*.sh' --include=Makefile -- "$(basename "$p")" src configs scripts Makefile; then
     UNSURE=1; echo "  $(du -sh "$p" | cut -f1 | tr -d ' ')  $p   (không code nào nhắc tới)"
   fi
