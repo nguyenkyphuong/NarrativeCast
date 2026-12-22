@@ -2,7 +2,8 @@
 
   build   lấy bài đứng đầu của mỗi phương án cho từng bài neo, ghi lô cho người gán
   second  ghi lô cho người gán thứ hai (sau khi Codex gán xong)
-  report  gộp nhãn, tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
+  merge   gộp nhãn thành configs/embedding_confirm.csv (chỉ có id và nhãn)
+  report  tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
 
 Mọi bài đứng đầu đều được gán nhãn nên phép đo không phụ thuộc cách gộp cặp.
 """
@@ -90,9 +91,12 @@ def net_score(label: pl.Series) -> np.ndarray:
     ).to_numpy()
 
 
+def run_merge(cfg: dict) -> None:
+    merge(cfg).write_csv(CONFIRM)
+
+
 def run_report(cfg: dict) -> None:
-    pairs = merge(cfg)
-    pairs.write_csv(CONFIRM)
+    pairs = pl.read_csv(CONFIRM)
     systems = cfg["embedding"]["eval"]["finalists"]
     top = outcomes(pairs, systems)
     net = {s: net_score(t["label"]) for s, t in top.items()}
@@ -131,5 +135,5 @@ def run_report(cfg: dict) -> None:
 
 
 if __name__ == "__main__":
-    steps = {"build": run_build, "second": run_second, "report": run_report}
+    steps = {"build": run_build, "second": run_second, "merge": run_merge, "report": run_report}
     steps[sys.argv[1]](load_config())

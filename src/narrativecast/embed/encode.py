@@ -7,7 +7,7 @@ Tháng nào có mã băm khớp thì được bỏ qua, nên lệnh chạy lại
 từ dữ liệu (không chuẩn hóa theo tập, không giảm chiều), nên vector của tháng m không phụ thuộc
 tháng khác.
 
-Chạy: python -m narrativecast.embed.encode --models qwen --kinds opinion
+Chạy: python -m narrativecast.embed.encode [--models qwen --kinds comment]
 """
 
 from __future__ import annotations
@@ -208,19 +208,31 @@ def load_embeddings(folder: Path, units: pl.DataFrame, spec: dict, max_length: i
     return np.concatenate(parts)
 
 
+def corpus_embeddings(cfg: dict, role: str = "main") -> tuple[pl.DataFrame, np.ndarray]:
+    """Bảng đơn vị và vector của tập chính. `role` là một mục trong `embedding.chosen`."""
+    e = cfg["embedding"]
+    model, kind = e["chosen"][role].split("/")
+    units = pl.read_parquet(Path(cfg["paths"]["processed"]) / "units" / f"{kind}.parquet")
+    folder = Path(cfg["paths"]["embeddings"]) / model / kind
+    return units, load_embeddings(folder, units, e["models"][model], e["max_length"])
+
+
 def run() -> None:
     cfg = load_config()
     params = cfg["embedding"]
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", nargs="+", default=list(params["models"]))
-    ap.add_argument("--kinds", nargs="+", default=["opinion"])
+    ap.add_argument("--models", nargs="+", help="mặc định: các phương án trong embedding.chosen")
+    ap.add_argument("--kinds", nargs="+")
     ap.add_argument("--units", default=str(cfg["paths"]["processed"] / "units"))
     ap.add_argument("--out", default=str(cfg["paths"]["embeddings"]))
     args = ap.parse_args()
-    for name in args.models:
-        for kind in args.kinds:
-            units = pl.read_parquet(Path(args.units) / f"{kind}.parquet")
-            encode_months(units, name, params["models"][name], params, Path(args.out) / name / kind)
+    if args.models:
+        jobs = [(m, k) for m in args.models for k in args.kinds]
+    else:
+        jobs = [tuple(v.split("/")) for v in params["chosen"].values()]
+    for name, kind in jobs:
+        units = pl.read_parquet(Path(args.units) / f"{kind}.parquet")
+        encode_months(units, name, params["models"][name], params, Path(args.out) / name / kind)
 
 
 if __name__ == "__main__":

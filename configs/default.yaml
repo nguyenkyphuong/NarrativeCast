@@ -56,6 +56,10 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
 embedding:                    # S3: biểu diễn văn bản
   batch_tokens: 16384         # số token tối đa mỗi lô (đã đệm)
   max_length: 512             # chỉ khoảng 1% bài dài hơn mức này
+  chosen:                     # kết quả S3 (docs/03_representation.md)
+    main: qwen_stance/comment
+    split: qwen_stance/passage   # dự phòng cho bài nói nhiều ý
+    leak_check: minilm/comment   # chạy lại kết luận với mô hình ra đời trước dữ liệu
   # released: ngày phát hành công khai; revision khóa đúng bản trọng số.
   models:
     minilm:                   # mốc chống rò rỉ: ra đời trước toàn bộ dữ liệu

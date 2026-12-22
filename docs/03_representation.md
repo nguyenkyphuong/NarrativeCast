@@ -1,0 +1,85 @@
+# S3 — Tiền xử lý và biểu diễn văn bản
+
+Tái lập: `make embed` (cắt đơn vị, nhúng) và `make embed-eval` (dựng lại hai bảng so sánh từ nhãn đã commit).
+Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_confirm.md` (vòng xác nhận).
+
+## 1. Kết luận
+
+**Biểu diễn chính: Qwen3-Embedding-0.6B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen_stance/comment`, 1.024 chiều).
+
+- Trên 300 bài neo mới, bài gần nhất do phương án này tìm ra cùng mệnh đề ở 35,0% và trái lập trường ở 4,3% trường hợp.
+- Hiệu S@1 − O@1 là 0,307 (KTC 95% 0,243–0,370). MiniLM đạt 0,233; mô hình tinh chỉnh lập trường của Ghafouri và cs. đạt 0,230.
+- Cắt thành đoạn đạt 0,333, nhưng KTC của chênh lệch (−0,027 đến 0,080) chứa 0. Theo luật ghi trước, chọn đơn vị rẻ hơn.
+
+**Giới hạn quan trọng cho S4:** ngay cả phương án tốt nhất cũng chỉ có khoảng một phần ba bài gần nhất thật sự cùng mệnh đề. Độ gần trong không gian embedding **không đủ** để kết luận hai bài thuộc cùng một narrative.
+
+## 2. Đơn vị văn bản
+
+| Đơn vị | Cách cắt | Số đơn vị | Mỗi bài |
+|---|---|---|---|
+| comment | cả bài | 189.691 | 1,00 |
+| passage | các câu liền nhau, khoảng 60 từ, không chồng lấn | 296.918 | 1,57 |
+| sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 802.468 | 4,23 |
+| opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 499.300 | 2,63 |
+
+Đoạn trích lời người khác đã được tách từ S2 nên không được nhúng. Bảng từ dùng cho `opinion` là bảng của tháng đăng, chỉ học từ các tháng trước.
+
+## 3. Mô hình
+
+| Tên | Mô hình | Phát hành | Vai trò |
+|---|---|---|---|
+| minilm | all-MiniLM-L6-v2 | 08/2021 | mốc chống rò rỉ: có trước toàn bộ dữ liệu |
+| mpnet | all-mpnet-base-v2 | 08/2021 | nền của `stance`, tách riêng tác dụng tinh chỉnh |
+| stance | StanceAware-SBERT (EMNLP 2024) | 10/2024 | tinh chỉnh để phân biệt ủng hộ và phản đối |
+| gemma | EmbeddingGemma-300M | 09/2025 | bản sao công khai `unsloth/embeddinggemma-300m`, vì bản gốc của Google đòi duyệt quyền |
+| qwen | Qwen3-Embedding-0.6B | 06/2025 | không chỉ dẫn |
+| **qwen_stance** | cùng trọng số | 06/2025 | thêm chỉ dẫn: xác định khẳng định và việc tác giả ủng hộ hay phản đối |
+
+Ngoài ra có hai cách thêm lập trường bằng NLI (DeBERTa, 12/2021): trừ điểm khi hai câu có cực khác nhau (`+cực`), và trừ điểm theo xác suất mâu thuẫn của cặp câu (`+nli`).
+
+**Về rò rỉ.** Vector của mỗi bài chỉ phụ thuộc vào chính bài đó và mô hình đã đóng băng; không có bước nào học từ tập dữ liệu (không chuẩn hóa theo tập, không giảm chiều). Qwen3 ra đời 06/2025, trước validation và test: file trọng số được nộp ngày 03/06/2025, các lần sửa sau đó trên Hugging Face (gồm revision đang khóa, 04/2026) không đổi trọng số. Với các origin train trước 06/2025, mô hình có thể đã biết ngôn ngữ của giai đoạn đó, nên kết luận chính phải được chạy lại với MiniLM (`embedding.chosen.leak_check`). Gemma phát hành sau mốc 06/2025 nên chỉ là so sánh hồi cứu; nó không thắng ở vòng 1 và không vào chung kết.
+
+## 4. Cách so sánh
+
+**Đơn vị đánh giá là cặp bình luận**, khác tác giả và khác thread, lấy từ 15.012 bình luận 04/2023–06/2025. Điểm của cặp là cosine lớn nhất giữa các đơn vị của hai bài, nên mọi cách cắt được chấm trên cùng nhãn. Sổ tay gán nhãn: `docs/03_codebook_pairs.md` (S cùng mệnh đề, O trái lập trường, D khác, M lẫn).
+
+### Vòng 1: 24 phương án, 2.542 cặp
+Cặp gộp từ bài đứng đầu của mọi phương án, cộng cặp ngẫu nhiên và cặp có cực trái nhau. Codex gán mọi cặp. Gemini gán 2.102 cặp rồi hết quota; hai bên khớp 86,4% (κ = 0,73). Claude Sonnet gán mù 725 cặp: chỗ hai bên bất đồng và chỗ Gemini chưa gán. Kết quả theo đa số: 725 S, 152 O, 1.510 D, 34 M, 121 không có đa số (bị loại).
+
+Tiêu chí ghi trước là trung bình AUC(S>O) và AUC(S>D). Mọi phương án chỉ đạt khoảng 0,53–0,63 trên nửa báo cáo, và `stance/sentence` đứng đầu nửa chọn. Hai điều khiến kết quả này không dùng để chốt được:
+
+1. Gộp cặp chỉ lấy đầu danh sách nên dải điểm bị cắt cụt, AUC bị nén về 0,5.
+2. `stance` phân biệt lập trường tốt (AUC S>O 0,627) nhưng lại thuộc nhóm kém nhất khi tìm bài cùng mệnh đề (S@1 0,29 so với 0,42 của `qwen_stance`). Sparacino và cs. (2026) mô tả đúng hiện tượng này: tinh chỉnh lập trường làm mô hình bám vào từ chỉ cực và quên nội dung.
+
+### Vòng xác nhận: 5 phương án, 300 bài neo mới, 1.291 cặp
+Vì hai nửa của vòng 1 đều đã được xem, chỉ số mới (S@1 − O@1) và luật chọn được ghi vào DECISIONS.md trước khi gán nhãn trên bài neo mới. Chỉ số này không phụ thuộc cách gộp cặp vì mọi bài đứng đầu đều được gán. S và O chỉ được tính khi Codex và Claude cùng gán.
+
+| Phương án | S@1 | O@1 | S@1 − O@1 (KTC 95%) |
+|---|---|---|---|
+| qwen_stance/passage | 0,360 | 0,027 | 0,333 (0,273–0,393) |
+| **qwen_stance/comment** | 0,350 | 0,043 | 0,307 (0,243–0,370) |
+| qwen_stance/opinion | 0,317 | 0,017 | 0,300 (0,243–0,357) |
+| minilm/opinion | 0,267 | 0,033 | 0,233 (0,177–0,290) |
+| stance/sentence | 0,250 | 0,020 | 0,230 (0,180–0,283) |
+
+## 5. Điều đáng biết cho giai đoạn sau
+
+- **Độ tương đồng cao chưa phải là cùng ý.** Với `qwen_stance/comment`, tỉ lệ S của bài đứng đầu tăng theo cosine: 24% ở nhóm thấp nhất (0,73–0,82) và 45% ở nhóm cao nhất (0,86–0,92). Cặp ngẫu nhiên có trung vị 0,65.
+- **NLI theo cặp giúp tách lập trường** ở vòng 1 (`qwen_stance/opinion`: AUC S>O từ 0,565 lên 0,628 trên nửa báo cáo). Đây là gợi ý, chưa được xác nhận trên bài neo mới. Kênh cực (`+cực`) gần như không có tác dụng.
+- **Cắt ngắn vector** xuống 256 chiều gần như không mất gì ở vòng 1, dùng được nếu gom cụm quá chậm.
+
+## 6. Lưu trữ
+
+`data/embeddings/<mô hình>/<đơn vị>/<tháng>.npy` (float16, đã chuẩn hóa) kèm `<tháng>.json`: mã băm trọng số, revision, ngày phát hành, câu dẫn, mã băm văn bản theo thứ tự, phiên bản thư viện, kiểu số. Khi đọc, hàm `corpus_embeddings(cfg, "main")` đối chiếu lại mã băm văn bản và mô hình rồi báo lỗi nếu lệch.
+
+## 7. Giới hạn
+
+- Nhãn do ba họ LLM gán, không do người. Vòng xác nhận chỉ có Codex và Claude vì Gemini hết quota.
+- Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D. Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
+- Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
+- Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.
+- Nhúng trên GPU khác nhau cho sai số số học nhỏ; kiểu số và thiết bị được ghi trong từng file JSON.
+
+## 8. Soát chéo
+
+Codex soát toàn bộ code S3 (`docs/external/s3_review_codex.md`). Đã sửa: hàm đọc cache không đối chiếu mô hình; ghi cache không an toàn khi bị ngắt; tháng xen kẽ làm lệch dòng; KTC của chênh lệch từng tính trên nửa báo cáo; id bài được gửi kèm lên Colab. Mục pool thiên vị được xử lý bằng vòng xác nhận.

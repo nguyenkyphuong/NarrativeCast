@@ -3,7 +3,7 @@
 # Dùng: s3_colab.sh <thư mục đơn vị> <thư mục ra> "<mô hình...>" "<đơn vị...>" ["GPU theo thứ tự thử"]
 # Chỉ gửi mã nguồn, cấu hình và văn bản đã che link/email/@tên; không gửi id bài hay mã tác giả.
 set -euo pipefail
-UNITS="$1"; OUT="$2"; MODELS="$3"; KINDS="$4"; GPUS="${5:-L4 G4 T4 A100}"
+UNITS="$1"; OUT="$2"; MODELS="$3"; KINDS="$4"; GPUS="${5:-T4 L4 G4 A100}"
 S="nc-s3-$$"; TMP="$(mktemp -d)"
 trap 'colab stop -s "$S" >/dev/null 2>&1 || echo "CẢNH BÁO: chưa tắt được $S, kiểm tra colab sessions"; rm -rf "$TMP"' EXIT
 mkdir -p "$OUT" "$TMP/units"

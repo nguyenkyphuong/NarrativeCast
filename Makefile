@@ -2,10 +2,10 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data help setup test lint format check
+.PHONY: data embed embed-eval help setup test lint format check
 
 help:    ## Liệt kê các lệnh
-	@grep -E '^[a-z]+:.*##' $(MAKEFILE_LIST)
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
 
 setup:   ## Tạo môi trường đúng theo uv.lock
 	uv sync --locked
@@ -20,6 +20,18 @@ data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp đư
 	$(PY) narrativecast.data.quality
 	$(PY) narrativecast.data.boundary
 	$(PY) narrativecast.data.topic_eval report
+
+embed:   ## Cắt đơn vị và nhúng toàn bộ tập chính (bỏ qua tháng đã có; GPU: scripts/s3_colab.sh)
+	$(PY) narrativecast.embed.units
+	$(PY) narrativecast.embed.encode
+
+EVAL := data/interim/s3_eval
+embed-eval: ## Dựng lại bảng so sánh biểu diễn S3 từ nhãn đã commit
+	$(PY) narrativecast.embed.pairs sample
+	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models minilm mpnet stance gemma qwen qwen_stance --kinds comment passage sentence opinion
+	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models polarity --kinds opinion
+	$(PY) narrativecast.embed.evaluate
+	$(PY) narrativecast.embed.confirm report
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest
