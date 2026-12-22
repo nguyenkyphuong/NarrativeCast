@@ -1,6 +1,6 @@
 """Đo bộ lọc chủ đề trên giai đoạn phát triển (sau kỳ gán nhãn huấn luyện, trước 07/2025).
 
-`sample` rút 200 bài được giữ và 300 bài ứng viên bị loại, trộn lẫn để người gán không biết
+`sample` rút 300 bài được giữ và 600 bài ứng viên bị loại, trộn lẫn để người gán không biết
 bài thuộc nhóm nào. `report` tính precision, recall và khoảng tin cậy từ nhãn cuối cùng.
 """
 
@@ -17,7 +17,7 @@ from narrativecast.data.candidates import month_epoch
 from narrativecast.data.labeling import read_labels, write_batches
 from narrativecast.data.quality import markdown
 
-N_KEPT, N_DROPPED = 200, 300
+N_KEPT, N_DROPPED = 300, 600
 RATERS = ["claude", "agy", "codex"]
 
 
@@ -28,7 +28,7 @@ def load_pool(cfg: dict) -> pl.LazyFrame:
     """
     interim, topic = cfg["paths"]["interim"], cfg["topic"]
     scores = pl.scan_parquet(interim / "topic_scores" / "*.parquet")
-    used = pl.read_csv(ROOT / topic["labels"])["id"]
+    used = pl.concat([pl.read_csv(ROOT / topic[k])["id"] for k in ("labels", "eval_old")])
     start = month_epoch(topic["periods"][0])
     return (
         pl.scan_parquet(interim / "candidates" / "*.parquet")
@@ -62,8 +62,9 @@ def recall_interval(
     return value(kept, dropped), *np.quantile(boot, [0.025, 0.975])
 
 
-def run_sample(name: str, seed: int) -> None:
+def run_sample(seed: int) -> None:
     cfg = load_config()
+    name = cfg["topic"]["eval_sample"]
     pool = load_pool(cfg)
     ids = pool.select("id", "kept").collect().sort("id")
     pick = pl.concat(
@@ -82,10 +83,10 @@ def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
     return float(((a == b).mean() - chance) / (1 - chance))
 
 
-def run_collect(name: str) -> None:
+def run_collect() -> None:
     """Gộp nhãn của ba bên gán mù; nhãn cuối theo đa số. Chỉ ghi id và nhãn."""
     cfg = load_config()
-    folder = cfg["paths"]["interim"] / "s2_labels" / name
+    folder = cfg["paths"]["interim"] / "s2_labels" / cfg["topic"]["eval_sample"]
     df = pl.read_parquet(folder / "sample.parquet").select("i", "id", pl.col("kept").cast(pl.Int8))
     for rater in RATERS:
         df = df.join(read_labels(folder, rater), on="i")
@@ -136,8 +137,8 @@ def run_report() -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "sample":
-        run_sample(sys.argv[2], int(sys.argv[3]))
+        run_sample(int(sys.argv[2]))
     elif sys.argv[1] == "collect":
-        run_collect(sys.argv[2])
+        run_collect()
     else:
         run_report()

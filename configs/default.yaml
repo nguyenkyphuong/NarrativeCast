@@ -26,28 +26,34 @@ data:
     - [38349612, 38359612]
     - [46352728, 46352824]
 topic:                        # bộ phân loại chủ đề (vòng lọc hẹp)
-  models:                     # đều phát hành năm 2021, trước toàn bộ dữ liệu
-    small:
-      base: sentence-transformers/all-MiniLM-L6-v2
-      revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+  models:                     # đều phát hành trước 2023, tức trước toàn bộ dữ liệu
+    mpnet:
+      base: sentence-transformers/all-mpnet-base-v2
+      revision: e8c3b32edf5434bc2275fc9bab85f82640a19130
       max_length: 256
-      epochs: 3
-      lr: 1.0e-4
-    big:
-      base: sentence-transformers/all-distilroberta-v1
-      revision: 842eaed40bee4d61673a81c92d5689a8fed7a09f
-      max_length: 192
       epochs: 2
-      lr: 5.0e-5
+      lr: 3.0e-5
+      update_lr: 2.0e-5
+    roberta:
+      base: FacebookAI/roberta-large
+      revision: 722cf37b1afa9454edce342e7895e588b6ff1d59
+      max_length: 256
+      epochs: 2
+      lr: 1.5e-5
+      update_lr: 1.0e-5
+  tfidf:
+    C: 5
+    max_chars: 200000
+    new_weight: 3             # trọng số nhãn từ 04/2023 so với nhãn quý 1/2023
   batch_size: 32
-  min_first: 0.05             # tầng một chỉ loại bài có xác suất đúng chủ đề dưới mức này
-  target_precision: 0.90      # trên phần nhãn giữ lại; cao hơn cổng G1 (0,85) để có biên an toàn
+  limit: 0.5                  # giữ bài khi xác suất đúng chủ đề từ mức này (luật ghi trước ở DECISIONS.md)
   eval_labels: configs/topic_eval_labels.csv
+  eval_sample: eval4          # mẫu kiểm tra bộ lọc hiện tại
+  eval_old: configs/topic_eval3_labels.csv   # mẫu của bộ lọc trước, không rút lại
   labels: configs/topic_labels.csv
   # Kỳ bắt đầu ở tháng nào thì mô hình chỉ học nhãn của bài đăng trước tháng đó.
   periods: ["2023-04", "2023-07", "2024-01", "2024-07", "2025-01", "2025-07", "2026-01"]
   update_epochs: 2
-  update_lr: 5.0e-5
   replay: 2                   # số nhãn cũ học lại cho mỗi nhãn mới
   vocabulary:                 # tự mở rộng nhóm từ "AI" từ các tháng đã qua
     months: 3

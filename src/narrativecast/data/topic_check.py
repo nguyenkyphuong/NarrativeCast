@@ -1,6 +1,6 @@
 """Bộ phân loại chủ đề có học đúng khái niệm không, hay chỉ bắt từ khóa?
 
-Mọi phép thử chạy trên mẫu eval3 (500 bài, nhãn đa số của ba mô hình, không nằm trong nhãn huấn
+Mọi phép thử chạy trên mẫu eval4 (900 bài, nhãn đa số của ba mô hình, không nằm trong nhãn huấn
 luyện); mỗi bài được chấm bằng đúng mô hình của kỳ chứa nó. Không phép thử nào dùng để chỉnh bộ lọc.
 Ghi reports/tables/s2_topic_check.md.
 """
@@ -8,6 +8,7 @@ Ghi reports/tables/s2_topic_check.md.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import UTC, datetime
 
 import numpy as np
@@ -20,11 +21,9 @@ from transformers.utils import logging
 from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import AI, CODE, month_epoch
 from narrativecast.data.topic import (
-    apply_calibration,
-    load_model,
+    Scorer,
     load_training,
     period_of,
-    predict,
 )
 from narrativecast.data.topic_eval import load_pool
 
@@ -59,18 +58,12 @@ MINIMAL = [
 ]  # fmt: skip
 
 
-def score(df: pl.DataFrame, cfg: dict, info: dict) -> np.ndarray:
-    """Xác suất của bộ lọc hai tầng, mỗi bài theo mô hình của kỳ chứa nó."""
+def score(df: pl.DataFrame, scorer: Scorer, info: dict) -> np.ndarray:
+    """Xác suất của bộ lọc, mỗi bài theo mô hình của kỳ chứa nó."""
     out = np.zeros(len(df))
     for period in sorted(set(df["period"])):
         rows = np.flatnonzero((df["period"] == period).to_numpy())
-        folder, cal = cfg["paths"]["interim"] / "topic_model" / period, info[period]
-        part, raw = df[rows], {}
-        for name, spec in cfg["topic"]["models"].items():
-            raw[name] = predict(*load_model(folder / name), part, spec["max_length"]).astype(float)
-        passed = apply_calibration(raw["small"], cal["small"]) >= cfg["topic"]["min_first"]
-        prob = apply_calibration(raw["small"] + raw["big"], cal["sum"])
-        out[rows] = np.where(passed, prob, 0.0)
+        out[rows] = scorer.probability(df[rows], period, info[period])
     return out
 
 
@@ -101,25 +94,57 @@ def shuffled(df: pl.DataFrame, seed: int) -> pl.DataFrame:
     return df.with_columns(pl.Series(c, [mix(s) for s in df[c]]) for c in TEXTS)
 
 
-def main() -> None:
-    logging.disable_progress_bar()
-    cfg = load_config()
-    seed, interim = cfg["seed"], cfg["paths"]["interim"]
-    info = json.loads((interim / "topic_model" / "calibration.json").read_text())
-    truth = pl.read_csv(ROOT / cfg["topic"]["eval_labels"]).select("id", "y")
-    df = pl.read_parquet(interim / "s2_labels" / "eval3" / "sample.parquet").join(truth, on="id")
+def load_sample(cfg: dict) -> pl.DataFrame:
+    folder = cfg["paths"]["interim"] / "s2_labels" / cfg["topic"]["eval_sample"]
+    df = pl.read_parquet(folder / "sample.parquet").sort("id")
     month = [datetime.fromtimestamp(t, UTC).strftime("%Y-%m") for t in df["t"]]
-    df = df.with_columns(
+    return df.with_columns(
         period=pl.Series([period_of(m, cfg["topic"]["periods"]) for m in month])
     ).with_columns(pl.col(c).fill_null("") for c in TEXTS)
+
+
+def minimal_pairs() -> pl.DataFrame:
+    flat = [t for pair in MINIMAL for t in pair]
+    return pl.DataFrame({"own": flat, "parent_text": "", "root_title": "", "period": "2025-01"})
+
+
+def run_score() -> None:
+    """Chấm mẫu ở mọi biến thể (cần trọng số mô hình, nên chạy cùng chỗ với bộ lọc)."""
+    logging.disable_progress_bar()
+    cfg = load_config()
+    interim, scorer = cfg["paths"]["interim"], Scorer(cfg)
+    info = json.loads((interim / "topic_model" / "calibration.json").read_text())
+    df = load_sample(cfg)
+    variants = {
+        "full": df,
+        "shuffled": shuffled(df, cfg["seed"]),
+        "alone": df.with_columns(parent_text=pl.lit(""), root_title=pl.lit("")),
+        "masked": df.with_columns(pl.col(c).str.replace_all(AI, "it") for c in TEXTS),
+    }
+    out = df.select("id").with_columns(
+        pl.Series(name, score(d, scorer, info)) for name, d in variants.items()
+    )
+    out.write_parquet(interim / "topic_check.parquet")
+    pairs = pl.DataFrame({"p": score(minimal_pairs(), scorer, info)})
+    pairs.write_parquet(interim / "topic_check_pairs.parquet")
+
+
+def run_report() -> None:
+    cfg = load_config()
+    seed, interim = cfg["seed"], cfg["paths"]["interim"]
+    truth = pl.read_csv(ROOT / cfg["topic"]["eval_labels"]).select("id", "y")
+    df = load_sample(cfg).join(truth, on="id").sort("id")
+    done = pl.read_parquet(interim / "topic_check.parquet").sort("id")
+    if not done["id"].equals(df["id"]):
+        raise ValueError("Điểm biến thể không cùng mẫu với nhãn: chạy lại bước score")
     size = dict(load_pool(cfg).select("kept").collect().group_by("kept").len().iter_rows())
     y, kept = df["y"].to_numpy(), df["kept"].to_numpy().astype(bool)
     # Mẫu phân tầng theo quyết định của bộ lọc nên phải nhân trọng số về tổng thể ứng viên.
     w = np.where(kept, size[True] / kept.sum(), size[False] / (~kept).sum())
 
     labels = load_training(cfg)
-    full = score(df, cfg, info)
-    agree = ((full >= info["2023-04"]["limit"]) == kept).mean()
+    full = done["full"].to_numpy()
+    agree = ((full >= cfg["topic"]["limit"]) == kept).mean()
     seen = {p: set(labels.filter(pl.col("t") < month_epoch(p))["root"]) for p in set(df["period"])}
     new_thread = np.array([r not in seen[p] for r, p in df.select("root", "period").iter_rows()])
     own_both = df.select(pl.col("own").str.contains(AI) & pl.col("own").str.contains(CODE))
@@ -127,13 +152,9 @@ def main() -> None:
 
     variants = {
         "Bộ lọc, văn bản nguyên vẹn": full,
-        "Bộ lọc, xáo trộn thứ tự từ": score(shuffled(df, seed), cfg, info),
-        "Bộ lọc, bỏ bài cha và tiêu đề": score(
-            df.with_columns(parent_text=pl.lit(""), root_title=pl.lit("")), cfg, info
-        ),
-        "Bộ lọc, che tên AI": score(
-            df.with_columns(pl.col(c).str.replace_all(AI, "it") for c in TEXTS), cfg, info
-        ),
+        "Bộ lọc, xáo trộn thứ tự từ": done["shuffled"].to_numpy(),
+        "Bộ lọc, bỏ bài cha và tiêu đề": done["alone"].to_numpy(),
+        "Bộ lọc, che tên AI": done["masked"].to_numpy(),
         "TF-IDF + hồi quy logistic (cùng nhãn)": tfidf_scores(df, labels),
         "Luật từ khóa: lời tác giả có cả từ AI và từ lập trình": own_both.astype(float),
     }
@@ -153,8 +174,8 @@ def main() -> None:
     lines = [
         "# S2 — Bộ phân loại học khái niệm hay chỉ bắt từ khóa?",
         "",
-        "Sinh bởi `python -m narrativecast.data.topic_check`. 500 bài eval3, nhân trọng số về tập "
-        "ứng viên, KTC 95% bootstrap phân tầng. "
+        "Sinh bởi `python -m narrativecast.data.topic_check report`. 900 bài eval4, nhân trọng số "
+        "về tập ứng viên, KTC 95% bootstrap phân tầng. "
         f"Chấm lại khớp quyết định đã lưu: {agree:.1%} số bài.",
         "",
         "| Cách chấm | AUC | AP | AUC, bài có đủ cả hai nhóm từ khóa |",
@@ -195,9 +216,8 @@ def main() -> None:
     for name, m in {"được giữ": kept & (y == 1), "bị bỏ sót": ~kept & (y == 1)}.items():
         lines.append(f"| {name} | {m.sum()} | {np.median(n[m]):.0f} ký tự | {says[m].mean():.0%} |")
 
-    flat = [t for pair in MINIMAL for t in pair]
-    toy = pl.DataFrame({"own": flat, "parent_text": "", "root_title": "", "period": "2025-01"})
-    p = score(toy, cfg, info).reshape(-1, 2)
+    p = pl.read_parquet(interim / "topic_check_pairs.parquet")["p"].to_numpy().reshape(-1, 2)
+    toy = minimal_pairs()
     q = tfidf_scores(toy, labels).reshape(-1, 2)
     lines += [
         "",
@@ -216,4 +236,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    {"score": run_score, "report": run_report}[sys.argv[1]]()

@@ -29,7 +29,7 @@ def folder(cfg: dict) -> Path:
 
 
 def run_build(cfg: dict) -> None:
-    labels = pl.read_csv(ROOT / cfg["topic"]["eval_labels"]).select("id", "kept", "y")
+    labels = pl.read_csv(ROOT / cfg["topic"]["eval_old"]).select("id", "kept", "y")
     sample = pl.read_parquet(folder(cfg).parent / "eval3" / "sample.parquet")
     # Cắt độ dài giống hệt những gì các mô hình được xem khi gán nhãn.
     shown = sample.select(

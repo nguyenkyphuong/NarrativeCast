@@ -2,11 +2,11 @@
 
 Cách nói về AI đổi nhanh, nên mô hình được cập nhật theo kỳ: bài của kỳ bắt đầu lúc S được chấm bởi
 mô hình chỉ học nhãn của các bài đăng TRƯỚC S (quý 1/2023 là kỳ khởi động, không có origin nào).
-Mô hình nền phát hành năm 2021. Vì vậy khâu chọn mẫu không bao giờ dùng thông tin sau origin.
+Mô hình nền phát hành trước 2023. Vì vậy khâu chọn mẫu không bao giờ dùng thông tin sau origin.
 
-Hai tầng: MiniLM chấm mọi ứng viên; bài nào chưa bị loại hẳn thì DistilRoBERTa chấm thêm. Tổng hai
-điểm được hiệu chuẩn thành xác suất riêng cho từng kỳ, rồi mọi kỳ dùng CHUNG một ngưỡng xác suất, để
-mức lọc không nhảy bậc giữa các kỳ. Xác suất này chỉ để lọc, không được dùng làm đặc trưng dự báo.
+Mỗi bài được chấm bởi hai mô hình ngôn ngữ đã tinh chỉnh và một bộ TF-IDF. Hồi quy logistic học trên
+nhãn giữ lại của quá khứ ghép ba điểm thành xác suất riêng cho từng kỳ, rồi mọi kỳ dùng CHUNG một
+ngưỡng xác suất. Xác suất này chỉ để lọc, không được dùng làm đặc trưng dự báo.
 """
 
 from __future__ import annotations
@@ -15,10 +15,14 @@ import hashlib
 import json
 from pathlib import Path
 
+import joblib
 import numpy as np
 import polars as pl
 import torch
+from scipy.sparse import hstack
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from narrativecast.config import ROOT, load_config
@@ -32,9 +36,8 @@ def device() -> str:
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-def encode(tokenizer, df: pl.DataFrame, max_length: int):
-    """Cặp (lời tác giả, ngữ cảnh). Phần cắt giống hệt phần người gán nhãn nhìn thấy."""
-    own = df["own"].str.slice(0, 1200).to_list()
+def visible(df: pl.DataFrame) -> tuple[list[str], list[str]]:
+    """Phần văn bản được đọc: (lời tác giả, tiêu đề thread | bài cha)."""
     context = df.select(
         pl.concat_str(
             pl.col("root_title").str.slice(0, 200),
@@ -42,7 +45,12 @@ def encode(tokenizer, df: pl.DataFrame, max_length: int):
             separator=" | ",
         )
     ).to_series()
-    return tokenizer(own, context.to_list(), truncation="longest_first", max_length=max_length)
+    return df["own"].str.slice(0, 1200).to_list(), context.to_list()
+
+
+def encode(tokenizer, df: pl.DataFrame, max_length: int):
+    """Cặp (lời tác giả, ngữ cảnh). Phần cắt giống hệt phần người gán nhãn nhìn thấy."""
+    return tokenizer(*visible(df), truncation="longest_first", max_length=max_length)
 
 
 def input_hash(df: pl.DataFrame) -> pl.Series:
@@ -129,6 +137,39 @@ def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = No
     return model, tokenizer
 
 
+class Tfidf:
+    """Hồi quy logistic trên TF-IDF: từ của lời tác giả, từ của ngữ cảnh, cụm ký tự của tác giả."""
+
+    def __init__(self, params: dict):
+        word = dict(ngram_range=(1, 2), min_df=3, sublinear_tf=True)
+        char = dict(analyzer="char_wb", ngram_range=(3, 5), min_df=5, sublinear_tf=True)
+        self.vectors = [
+            TfidfVectorizer(**word),
+            TfidfVectorizer(**word),
+            TfidfVectorizer(**char, max_features=params["max_chars"]),
+        ]
+        self.model = LogisticRegression(C=params["C"], max_iter=3000)
+
+    def fit(self, df: pl.DataFrame, weight: np.ndarray) -> Tfidf:
+        own, context = visible(df)
+        x = [v.fit_transform(t) for v, t in zip(self.vectors, (own, context, own), strict=True)]
+        self.model.fit(hstack(x).tocsr(), df["y"].to_numpy(), sample_weight=weight)
+        return self
+
+    def predict(self, df: pl.DataFrame) -> np.ndarray:
+        own, context = visible(df)
+        x = [v.transform(t) for v, t in zip(self.vectors, (own, context, own), strict=True)]
+        return self.model.decision_function(hstack(x).tocsr())
+
+
+def predict_tfidf(model: Tfidf, df: pl.DataFrame, size: int = 4_000) -> np.ndarray:
+    parts = [df[s : s + size] for s in range(0, len(df), size)]
+    if len(parts) < 3:
+        return model.predict(df)
+    out = joblib.Parallel(n_jobs=-1)(joblib.delayed(model.predict)(d) for d in parts)
+    return np.concatenate(out)
+
+
 def load_training(cfg: dict) -> pl.DataFrame:
     """Nhãn đã commit (chỉ id, nhãn, trọng số) ghép với văn bản ứng viên trên máy."""
     labels = pl.read_csv(ROOT / cfg["topic"]["labels"])
@@ -161,7 +202,7 @@ def split_labels(df: pl.DataFrame, start: int, previous: int, replay: int, seed:
 
 
 def run_train() -> None:
-    """Huấn luyện lần lượt từng kỳ (kỳ sau tiếp nối kỳ trước), rồi hiệu chuẩn.
+    """Huấn luyện lần lượt từng kỳ (kỳ sau tiếp nối kỳ trước), rồi học cách ghép điểm.
 
     Mô hình đã có chỉ được dùng lại khi dấu vân tay (nhãn, văn bản, tham số, mô hình kỳ trước)
     khớp; đổi bất cứ thứ gì thì kỳ đó và mọi kỳ sau được huấn luyện lại.
@@ -172,9 +213,10 @@ def run_train() -> None:
     df = df.with_columns(input_hash(df))
     root = cfg["paths"]["interim"] / "topic_model"
     starts = [cfg["data"]["start_epoch"], *(month_epoch(m) for m in params["periods"])]
-    keys = ["id", "y", "weight", "h"]
+    keys = ["y", "weight", "h"]
+    shared = {k: params[k] for k in ("batch_size", "update_epochs")}
     for name, spec in params["models"].items():
-        spec = params | spec
+        spec = shared | spec
         before, prev = None, ""
         for i, month in enumerate(params["periods"]):
             out = root / month / name
@@ -184,40 +226,59 @@ def run_train() -> None:
             if not stamp.exists() or stamp.read_text() != fp:
                 model, tokenizer = fine_tune(train, spec, seed, before)
                 p = predict(model.half(), tokenizer, held, spec["max_length"])
-                model.float().save_pretrained(out)
+                model.save_pretrained(out)
                 tokenizer.save_pretrained(out)
-                held.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
-                stamp.write_text(fp)
+                save_held(out, held, p, fp)
                 print(name, month, len(train), len(held), flush=True)
+                del model
             before, prev = out, fp
+    for i, month in enumerate(params["periods"]):
+        out, spec = root / month / "tfidf", params["tfidf"]
+        out.mkdir(parents=True, exist_ok=True)
+        past = df.filter((pl.col("t") < starts[i + 1]) & (pl.col("root") % 4 != 0))
+        _, held = split_labels(df, starts[i + 1], starts[i], params["replay"], seed)
+        # Nhãn quý 1/2023 chiếm phần lớn, nên nhãn mới hơn được nhân trọng số.
+        weight = np.where(past["t"].to_numpy() >= starts[1], spec["new_weight"], 1.0)
+        fp = fingerprint(past.select(keys), held.select(keys), spec)
+        stamp = out / "fingerprint.txt"
+        if not stamp.exists() or stamp.read_text() != fp:
+            model = Tfidf(spec).fit(past, weight)
+            joblib.dump(model, out / "model.joblib", compress=3)
+            save_held(out, held, predict_tfidf(model, held), fp)
+            print("tfidf", month, len(past), len(held), flush=True)
     run_calibrate(cfg)
 
 
+def save_held(out: Path, held: pl.DataFrame, p: np.ndarray, fp: str) -> None:
+    held.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
+    (out / "fingerprint.txt").write_text(fp)
+
+
+def members(params: dict) -> list[str]:
+    """Các thành phần của bộ lọc, đúng thứ tự cột điểm."""
+    return [*params["models"], "tfidf"]
+
+
 def run_calibrate(cfg: dict) -> None:
-    """Ngưỡng xác suất chung lấy ở kỳ đầu; mỗi kỳ có đường hiệu chuẩn riêng từ nhãn quá khứ."""
-    params = cfg["topic"]
-    limit, info = None, {}
+    """Mỗi kỳ học cách ghép điểm riêng, chỉ từ nhãn giữ lại của quá khứ; ngưỡng chung cố định."""
+    params, info = cfg["topic"], {}
+    names, limit = members(params), params["limit"]
     for month in params["periods"]:
         folder = cfg["paths"]["interim"] / "topic_model" / month
-        small, big = (pl.read_csv(folder / m / "held.csv") for m in params["models"])
-        held = small.join(big.select("id", big="p"), on="id")
+        held = pl.read_csv(folder / names[0] / "held.csv").rename({"p": names[0]})
+        for n in names[1:]:
+            held = held.join(pl.read_csv(folder / n / "held.csv").select("id", p="p").rename(
+                {"p": n}), on="id")  # fmt: skip
         y, w = held["y"].to_numpy(), held["weight"].to_numpy()
-        total = (held["p"] + held["big"]).to_numpy()
-        first = calibrate(y, held["p"].to_numpy(), w)
-        # Chỉ hiệu chuẩn tổng điểm trên các bài thật sự tới được tầng hai.
-        passed = apply_calibration(held["p"].to_numpy(), first) >= params["min_first"]
-        both = calibrate(y[passed], total[passed], w[passed])
-        prob = np.where(passed, apply_calibration(total, both), 0.0)
-        if limit is None:
-            limit = pick_threshold(y, prob, w, params["target_precision"])["threshold"]
+        x = held.select(names).to_numpy()
+        fit = fit_stack(y, x, w)
+        prob = apply_stack(x, fit)
         kept = prob >= limit
-        info[month] = {
-            "small": first,
-            "sum": both,
+        info[month] = fit | {
             "limit": limit,
             "held_precision": float((y * w)[kept].sum() / w[kept].sum()),
             "held_recall": float((y * w)[kept].sum() / (y * w).sum()),
-            "held_ap": pick_threshold(y, prob, w, 0.0)["held_ap"],
+            "held_ap": float(average_precision_score(y, prob, sample_weight=w)),
             "n_held": len(held),
         }
         print(month, {k: v for k, v in info[month].items() if k.startswith("held")}, flush=True)
@@ -225,38 +286,16 @@ def run_calibrate(cfg: dict) -> None:
     path.write_text(json.dumps(info, indent=1))
 
 
-def calibrate(y: np.ndarray, score: np.ndarray, w: np.ndarray) -> list[float]:
-    """Hiệu chuẩn Platt có trọng số: xác suất = sigmoid(a * score + b)."""
-    fit = LogisticRegression().fit(score[:, None], y, sample_weight=w / w.mean())
-    return [float(fit.coef_[0, 0]), float(fit.intercept_[0])]
+def fit_stack(y: np.ndarray, x: np.ndarray, w: np.ndarray) -> dict:
+    """Hồi quy logistic có trọng số trên các điểm đã chuẩn hóa (trung bình 0, độ lệch chuẩn 1)."""
+    mean, sd = x.mean(0), x.std(0)
+    fit = LogisticRegression().fit((x - mean) / sd, y, sample_weight=w / w.mean())
+    coef = fit.coef_[0] / sd
+    return {"coef": coef.tolist(), "bias": float(fit.intercept_[0] - coef @ mean)}
 
 
-def apply_calibration(score: np.ndarray, ab: list[float]) -> np.ndarray:
-    return 1 / (1 + np.exp(-(ab[0] * score + ab[1])))
-
-
-def pick_threshold(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -> dict:
-    """Ngưỡng thấp nhất mà từ đó precision có trọng số đạt `target` (lấy recall cao nhất)."""
-    order = np.argsort(-p, kind="stable")
-    hit, all_ = np.cumsum((y * w)[order]), np.cumsum(w[order])
-    precision, recall = hit / all_, hit / (y * w).sum()
-    ends = np.flatnonzero(np.r_[p[order][1:] != p[order][:-1], True])
-    ap = float(np.sum(np.diff(recall[ends], prepend=0) * precision[ends]))
-    # Bỏ vài điểm đầu, nơi precision ước lượng từ quá ít bài.
-    # Chỉ cắt sau phần tử cuối của mỗi nhóm điểm bằng nhau, vì luật giữ là p >= ngưỡng.
-    ps = p[order]
-    group_end = np.r_[ps[1:] != ps[:-1], True]
-    enough = np.arange(len(p)) >= min(50, len(p) - 1)
-    ok = np.flatnonzero((precision >= target) & enough & group_end)
-    if not len(ok):
-        raise ValueError("Không ngưỡng nào đạt precision yêu cầu")
-    i = ok[-1]
-    return {
-        "threshold": float(p[order][i]),
-        "held_precision": float(precision[i]),
-        "held_recall": float(recall[i]),
-        "held_ap": ap,
-    }
+def apply_stack(x: np.ndarray, fit: dict) -> np.ndarray:
+    return 1 / (1 + np.exp(-(x @ np.array(fit["coef"]) + fit["bias"])))
 
 
 def period_of(month: str, periods: list[str]) -> str:
@@ -265,15 +304,40 @@ def period_of(month: str, periods: list[str]) -> str:
 
 
 def load_model(folder: Path):
-    model = AutoModelForSequenceClassification.from_pretrained(folder).to(device()).half()
-    return model, AutoTokenizer.from_pretrained(folder)
+    if (folder / "model.joblib").exists():
+        return joblib.load(folder / "model.joblib")
+    model = AutoModelForSequenceClassification.from_pretrained(folder, dtype=torch.float16)
+    return model.to(device()), AutoTokenizer.from_pretrained(folder)
+
+
+class Scorer:
+    """Chấm điểm thô bằng mô hình của một kỳ; chỉ giữ mô hình của kỳ đang dùng trong bộ nhớ."""
+
+    def __init__(self, cfg: dict):
+        self.params = cfg["topic"]
+        self.root = cfg["paths"]["interim"] / "topic_model"
+        self.period, self.loaded = "", {}
+
+    def raw(self, df: pl.DataFrame, period: str, name: str) -> np.ndarray:
+        if period != self.period:
+            self.period, self.loaded = period, {}
+        if name not in self.loaded:
+            self.loaded[name] = load_model(self.root / period / name)
+        if name == "tfidf":
+            return predict_tfidf(self.loaded[name], df)
+        length = self.params["models"][name]["max_length"]
+        return predict(*self.loaded[name], df, length).astype(np.float64)
+
+    def probability(self, df: pl.DataFrame, period: str, fit: dict) -> np.ndarray:
+        x = np.column_stack([self.raw(df, period, n) for n in members(self.params)])
+        return apply_stack(x, fit)
 
 
 def run_score() -> None:
     """Chấm mọi file ứng viên.
 
     Điểm thô của từng bài được lưu kèm mã băm văn bản và dấu vân tay mô hình; lần chạy sau chỉ chấm
-    lại bài có văn bản hoặc mô hình đã đổi. Hiệu chuẩn và ngưỡng luôn được áp lại từ đầu.
+    lại bài có văn bản hoặc mô hình đã đổi. Cách ghép và ngưỡng luôn được áp lại từ đầu.
     """
     cfg = load_config()
     params, root = cfg["topic"], cfg["paths"]["interim"]
@@ -281,46 +345,39 @@ def run_score() -> None:
     out.mkdir(exist_ok=True)
     cache.mkdir(exist_ok=True)
     info = json.loads((root / "topic_model" / "calibration.json").read_text())
-    loaded: dict = {}  # chỉ giữ mô hình của một kỳ trong bộ nhớ
+    names, scorer = members(params), Scorer(cfg)
     for f in sorted((root / "candidates").glob("*.parquet")):
         period = period_of(f.stem, params["periods"])
-        cal, folder = info[period], root / "topic_model" / period
-        fps = {n: (folder / n / "fingerprint.txt").read_text() for n in params["models"]}
         df = pl.read_parquet(f, columns=["id", "own", "parent_text", "root_title"])
         df = df.with_columns(input_hash(df))
-        raw = df.select("id", "h", small=pl.lit(None, pl.Float64), big=pl.lit(None, pl.Float64))
-        old_path = cache / f.name
-        if old_path.exists():
-            old = pl.read_parquet(old_path)
-            for n in params["models"]:
-                same = old.filter(pl.col(f"fp_{n}") == fps[n]).select("id", "h", n)
-                raw = raw.drop(n).join(same, on=["id", "h"], how="left")
-        lengths = {n: params["models"][n]["max_length"] for n in params["models"]}
-        small = raw["small"].to_numpy(allow_copy=True).copy()
-        todo = np.flatnonzero(np.isnan(small))
-        if len(todo):
-            models = loaded.get(period) or {m: load_model(folder / m) for m in fps}
-            loaded = {period: models}
-            small[todo] = predict(*models["small"], df[todo], lengths["small"])
-        passed = apply_calibration(small, cal["small"]) >= params["min_first"]
-        big = raw["big"].to_numpy(allow_copy=True).copy()
-        need = np.flatnonzero(passed & np.isnan(big))
-        if len(need):
-            models = loaded.get(period) or {m: load_model(folder / m) for m in fps}
-            loaded = {period: models}
-            big[need] = predict(*models["big"], df[need], lengths["big"], 64)
-        raw.select("id", "h", small=pl.Series(small), big=pl.Series(big)).with_columns(
-            fp_small=pl.lit(fps["small"]), fp_big=pl.lit(fps["big"])
-        ).write_parquet(old_path)
-        prob = np.where(passed, apply_calibration(small + np.nan_to_num(big), cal["sum"]), 0.0)
-        kept = prob >= cal["limit"]
+        raw, old_path, fresh = df.select("id", "h"), cache / f.name, 0
+        old = pl.read_parquet(old_path) if old_path.exists() else pl.DataFrame()
+        for n in names:
+            fp = (root / "topic_model" / period / n / "fingerprint.txt").read_text()
+            if n in old.columns:
+                same = old.filter(pl.col(f"fp_{n}") == fp).select("id", "h", n)
+                raw = raw.join(same, on=["id", "h"], how="left", maintain_order="left")
+            else:
+                raw = raw.with_columns(pl.lit(None, pl.Float64).alias(n))
+            value = raw[n].to_numpy(allow_copy=True).copy()
+            todo = np.flatnonzero(np.isnan(value))
+            if len(todo):
+                value[todo] = scorer.raw(df[todo], period, n)
+            fresh += len(todo)
+            raw = raw.with_columns(pl.Series(n, value), pl.lit(fp).alias(f"fp_{n}"))
+        raw.write_parquet(old_path)
+        prob = apply_stack(raw.select(names).to_numpy(), info[period])
+        if not np.isfinite(prob).all():
+            raise ValueError(f"Điểm không hữu hạn ở {f.stem}")
+        kept = prob >= info[period]["limit"]
         scores = df.select("id", topic_score=pl.Series(prob), kept=pl.Series(kept))
         scores.write_parquet(out / f.name)
-        print(f.stem, period, len(df), int(passed.sum()), int(kept.sum()), "chấm mới",
-              len(todo) + len(need), flush=True)  # fmt: skip
+        print("chấm", f.stem, period, len(df), int(kept.sum()), "mới", fresh, flush=True)
 
 
 if __name__ == "__main__":
     import sys
 
-    {"train": run_train, "score": run_score}[sys.argv[1]]()
+    from narrativecast.data import topic  # để mô hình TF-IDF được lưu dưới đúng tên mô-đun
+
+    {"train": topic.run_train, "score": topic.run_score}[sys.argv[1]]()

@@ -23,7 +23,7 @@ from narrativecast.data.clean import (
 from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
 from narrativecast.data.quality import daily_counts
-from narrativecast.data.topic import period_of, pick_threshold, split_labels
+from narrativecast.data.topic import apply_stack, fit_stack, period_of, split_labels
 from narrativecast.data.topic_eval import recall_interval
 
 
@@ -200,13 +200,15 @@ def test_each_month_is_scored_by_a_model_trained_before_it():
         assert period_of(month, periods) <= month
 
 
-def test_pick_threshold_takes_highest_recall_meeting_target():
-    p = np.linspace(1, 0, 200)
-    y = (np.arange(200) < 100).astype(int)
-    got = pick_threshold(y, p, np.ones(200), 0.8)
-    assert got["held_precision"] == pytest.approx(0.8)
-    assert got["held_recall"] == 1.0
-    assert (p >= got["threshold"]).sum() == 125
+def test_stack_weighs_the_informative_score_and_keeps_its_scale():
+    rng = np.random.default_rng(0)
+    y = rng.integers(0, 2, 2000)
+    x = np.column_stack([y * 40 + rng.normal(0, 20, 2000) + 300, rng.normal(0, 0.1, 2000)])
+    fit = fit_stack(y, x, np.ones(2000))
+    p = apply_stack(x, fit)
+    assert p[y == 1].mean() > 0.75 > 0.25 > p[y == 0].mean()
+    assert p.mean() == pytest.approx(y.mean(), abs=0.01)
+    assert abs(fit["coef"][0] * x[:, 0].std()) > 5 * abs(fit["coef"][1] * x[:, 1].std())
 
 
 def test_vocabulary_grows_only_from_past_counts():
@@ -217,12 +219,3 @@ def test_vocabulary_grows_only_from_past_counts():
     df = pl.DataFrame([post(1, title="Zorbot refactors code")])
     assert select_candidates(df, df).is_empty()
     assert len(select_candidates(df, df, ai_pattern(words))) == 1
-
-
-def test_pick_threshold_cuts_only_between_distinct_scores():
-    # 60 bài đúng điểm 0.9, rồi 60 bài cùng điểm 0.5 (nửa sai): không được cắt giữa nhóm 0.5.
-    p = np.r_[np.full(60, 0.9), np.full(60, 0.5)]
-    y = np.r_[np.ones(60), np.tile([1, 0], 30)]
-    out = pick_threshold(y, p, np.ones(120), 0.8)
-    kept = p >= out["threshold"]
-    assert (y[kept].mean() >= 0.8) and out["threshold"] == 0.9
