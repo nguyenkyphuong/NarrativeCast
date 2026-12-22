@@ -38,6 +38,11 @@ def fetch(repo: str, revision: str) -> Path:
     return Path(snapshot_download(repo, revision=revision, ignore_patterns=skip))
 
 
+def weight_hashes(folder: Path) -> dict[str, str]:
+    """SHA-256 của mọi file trọng số (mô hình lớn được chia thành nhiều file)."""
+    return {f.name: file_hash(f) for f in sorted(folder.glob("*.safetensors"))}
+
+
 def spec_hash(spec: dict, max_length: int) -> str:
     """Mã băm của mọi thứ làm đổi vector: trọng số (qua revision), câu dẫn, độ dài cắt."""
     keys = ["repo", "revision", "adapter", "adapter_revision", "prompt", "hypotheses"]
@@ -85,7 +90,7 @@ class Encoder:
                 dtype = torch.float16
         self.dtype = str(dtype)
         folder = fetch(spec["repo"], spec["revision"])
-        self.weights = {"model.safetensors": file_hash(folder / "model.safetensors")}
+        self.weights = weight_hashes(folder)
         self.model = SentenceTransformer(
             str(folder), device=self.device, model_kwargs={"dtype": dtype}
         )
@@ -134,7 +139,7 @@ class NliPolarity:
 
         self.device = "cuda" if torch.cuda.is_available() else "mps"
         folder = fetch(spec["repo"], spec["revision"])
-        self.weights = {"model.safetensors": file_hash(folder / "model.safetensors")}
+        self.weights = weight_hashes(folder)
         self.model = CrossEncoder(str(folder), device=self.device, max_length=min(max_length, 256))
         self.hypotheses, self.batch = spec["hypotheses"], max(8, batch_tokens // 256)
 

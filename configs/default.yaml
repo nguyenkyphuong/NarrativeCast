@@ -95,6 +95,11 @@ embedding:                    # S3: biểu diễn văn bản
       revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
       released: "2025-06-05"
       prompt: "Instruct: Identify the claim made about AI and software development, including whether the author supports or opposes it\nQuery:"
+    qwen4b_stance:            # đối thủ thêm sau vòng xác nhận, xem DECISIONS.md
+      repo: Qwen/Qwen3-Embedding-4B
+      revision: 5cf2132abc99cad020ac570b19d031efec650f2b
+      released: "2025-06-05"
+      prompt: "Instruct: Identify the claim made about AI and software development, including whether the author supports or opposes it\nQuery:"
     polarity:                 # không phải embedding: xác suất kéo theo hai giả thuyết đối nhau
       repo: cross-encoder/nli-deberta-v3-base
       revision: 6c749ce3425cd33b46d187e45b92bbf96ee12ec7
@@ -103,6 +108,8 @@ embedding:                    # S3: biểu diễn văn bản
         - "AI tools are good for writing software."
         - "AI tools are bad for writing software."
   eval:
+    round1: [minilm, mpnet, stance, gemma, qwen, qwen_stance]
+    challengers: [qwen4b_stance/comment]
     posts: 15000              # bài rút theo tháng từ 04/2023 đến 06/2025
     anchors: 150
     max_chars: 1200           # bài dài hơn thì không đưa cho người gán

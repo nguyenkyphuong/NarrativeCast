@@ -23,7 +23,6 @@ from narrativecast.embed.units import KINDS
 FIRST, LAST = "2023-04", "2025-06"
 PAIRS = ROOT / "configs" / "embedding_pairs.csv"
 LABELS = ["S", "O", "D", "M"]  # cùng, trái, khác, vừa cùng vừa trái
-NOT_MODELS = {"polarity"}
 
 
 def folder(cfg: dict) -> Path:
@@ -149,10 +148,9 @@ def run_build(cfg: dict, size: int = 20) -> None:
     posts = pl.read_parquet(base / "posts.parquet")
     ids = posts["id"].to_list()
     rng = np.random.default_rng(cfg["seed"])
-    models = [m for m in cfg["embedding"]["models"] if m not in NOT_MODELS]
     anchors = pick_anchors(posts, ev["anchors"], rng)
     scores: dict[int, dict[str, np.ndarray]] = {i: {} for i in anchors}
-    for model in models:
+    for model in ev["round1"]:
         for kind in KINDS:
             system = System(cfg, model, kind, ids)
             for i in anchors:
@@ -178,7 +176,9 @@ def run_build(cfg: dict, size: int = 20) -> None:
     print("cặp:", len(pairs), pairs["source"].value_counts(sort=True).to_dicts())
 
 
-def write_batches(pairs: pl.DataFrame, posts: pl.DataFrame, out: Path, size: int) -> None:
+def write_batches(
+    pairs: pl.DataFrame, posts: pl.DataFrame, out: Path, size: int, prefix: str = "batch"
+) -> None:
     """Người gán chỉ thấy số thứ tự và hai văn bản kèm tiêu đề thread."""
     text = dict(zip(posts["id"], posts["text"], strict=True))
     title = dict(zip(posts["id"], posts["root_title"], strict=True))
@@ -188,7 +188,7 @@ def write_batches(pairs: pl.DataFrame, posts: pl.DataFrame, out: Path, size: int
             a, b = r["a"], r["b"]
             item = {"i": r["i"], "title_a": title[a], "a": text[a], "title_b": title[b]}
             lines.append(json.dumps(item | {"b": text[b]}, ensure_ascii=False))
-        (out / f"batch_{start // size:02d}.jsonl").write_text("\n".join(lines) + "\n")
+        (out / f"{prefix}_{start // size:02d}.jsonl").write_text("\n".join(lines) + "\n")
 
 
 def read_rater(path: Path, rater: str) -> pl.DataFrame:

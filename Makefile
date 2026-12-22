@@ -30,6 +30,7 @@ embed-eval: ## Dựng lại bảng so sánh biểu diễn S3 từ nhãn đã com
 	$(PY) narrativecast.embed.pairs sample
 	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models minilm mpnet stance gemma qwen qwen_stance --kinds comment passage sentence opinion
 	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models polarity --kinds opinion
+	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models qwen4b_stance --kinds comment
 	$(PY) narrativecast.embed.evaluate
 	$(PY) narrativecast.embed.confirm report
 

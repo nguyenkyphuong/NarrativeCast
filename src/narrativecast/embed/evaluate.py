@@ -16,7 +16,7 @@ from sklearn.metrics import average_precision_score
 
 from narrativecast.config import load_config
 from narrativecast.embed.encode import fetch
-from narrativecast.embed.pairs import NOT_MODELS, PAIRS, System, folder, load_eval
+from narrativecast.embed.pairs import PAIRS, System, folder, load_eval
 from narrativecast.embed.units import KINDS, text_hash
 
 LAMBDAS = [0.05, 0.1, 0.2, 0.4]
@@ -85,9 +85,7 @@ def all_scores(cfg: dict, pairs: pl.DataFrame) -> tuple[dict[str, np.ndarray], d
     tfidf = TfidfVectorizer(sublinear_tf=True, min_df=2, stop_words="english")
     x = tfidf.fit_transform(posts["text"])
     out["tfidf/comment"] = np.array([x[i].multiply(x[j]).sum() for i, j in ij])
-    for model in cfg["embedding"]["models"]:
-        if model in NOT_MODELS:
-            continue
+    for model in cfg["embedding"]["eval"]["round1"]:
         for kind in KINDS:
             system = System(cfg, model, kind, ids)
             grids = [system.unit_scores(i, j) for i, j in ij]

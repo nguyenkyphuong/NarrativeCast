@@ -1,6 +1,7 @@
 """Vòng xác nhận S3: so các phương án vào chung kết trên bài neo mới.
 
   build   lấy bài đứng đầu của mỗi phương án cho từng bài neo, ghi lô cho người gán
+  challenge thêm đối thủ trên cùng bài neo
   second  ghi lô cho người gán thứ hai (sau khi Codex gán xong)
   merge   gộp nhãn thành configs/embedding_confirm.csv (chỉ có id và nhãn)
   report  tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
@@ -27,24 +28,29 @@ from narrativecast.embed.pairs import (
 )
 
 CONFIRM = ROOT / "configs" / "embedding_confirm.csv"
+NEW = 100_000  # số thứ tự của các cặp thêm cho đối thủ bắt đầu từ đây
 RATERS = {"codex": "confirm", "claude": "confirm/second"}
+
+
+def nearest(cfg: dict, name: str, posts: pl.DataFrame, anchors: list[int]) -> list[tuple]:
+    """Bài đứng đầu của một phương án cho từng bài neo, khác tác giả và khác thread."""
+    ids = posts["id"].to_list()
+    author, root = posts["author"].to_numpy(), posts["root"].to_numpy()
+    system, rows = System(cfg, *name.split("/"), ids), []
+    for i in anchors:
+        allowed = (author != author[i]) & (root != root[i])
+        j = int(np.where(allowed, system.against_all(i), -np.inf).argmax())
+        rows.append((ids[i], ids[j], name))
+    return rows
 
 
 def run_build(cfg: dict) -> None:
     ev, base = cfg["embedding"]["eval"], folder(cfg)
     posts = pl.read_parquet(base / "posts.parquet")
-    ids = posts["id"].to_list()
     used = set(pl.read_csv(PAIRS)["a"])
     rng = np.random.default_rng(cfg["seed"] + 1)
     anchors = pick_anchors(posts, ev["confirm_anchors"], rng, exclude=used)
-    author, root = posts["author"].to_numpy(), posts["root"].to_numpy()
-    rows = []
-    for name in ev["finalists"]:
-        system = System(cfg, *name.split("/"), ids)
-        for i in anchors:
-            allowed = (author != author[i]) & (root != root[i])
-            j = int(np.where(allowed, system.against_all(i), -np.inf).argmax())
-            rows.append((ids[i], ids[j], name))
+    rows = [r for name in ev["finalists"] for r in nearest(cfg, name, posts, anchors)]
     top = pl.DataFrame(rows, schema=["a", "b", "system"], orient="row")
     pairs = top.group_by("a", "b", maintain_order=True).agg(pl.col("system").str.join(" "))
     pairs = pairs.sample(fraction=1, shuffle=True, seed=cfg["seed"]).with_row_index("i")
@@ -55,6 +61,30 @@ def run_build(cfg: dict) -> None:
     print("bài neo:", len(anchors), "| cặp:", len(pairs))
 
 
+def run_challenge(cfg: dict) -> None:
+    """Thêm đối thủ trên đúng các bài neo cũ: cặp đã có nhãn thì dùng lại, cặp mới thì ghi lô."""
+    where = folder(cfg) / "confirm"
+    old = pl.read_parquet(where / "pairs.parquet").filter(pl.col("i") < NEW)
+    posts = pl.read_parquet(folder(cfg) / "posts.parquet")
+    at = {p: k for k, p in enumerate(posts["id"])}
+    anchors = sorted(at[a] for a in old["a"].unique())
+    names = cfg["embedding"]["eval"]["challengers"]
+    known = pl.element().is_in(names)  # bỏ dấu vết của lần chạy trước
+    clean = pl.col("system").str.split(" ").list.eval(pl.element().filter(~known))
+    old = old.with_columns(system=clean.list.join(" "))
+    rows = [r for name in names for r in nearest(cfg, name, posts, anchors)]
+    top = pl.DataFrame(rows, schema=["a", "b", "new"], orient="row")
+    top = top.group_by("a", "b", maintain_order=True).agg(pl.col("new").str.join(" "))
+    both = pl.concat_str("system", "new", separator=" ", ignore_nulls=True)
+    kept = old.join(top, on=["a", "b"], how="left").with_columns(system=both).drop("new")
+    fresh = top.join(old, on=["a", "b"], how="anti").rename({"new": "system"})
+    fresh = fresh.sample(fraction=1, shuffle=True, seed=cfg["seed"])
+    fresh = fresh.with_row_index("i", offset=NEW).select(kept.columns)
+    pl.concat([kept, fresh]).write_parquet(where / "pairs.parquet")
+    write_batches(fresh, posts, where, 30, prefix="batch_new")
+    print("cặp mới cần gán:", len(fresh), "| dùng lại:", len(top) - len(fresh))
+
+
 def run_second(cfg: dict) -> None:
     """Lô cho người gán thứ hai: chỉ các cặp Codex không cho là D.
 
@@ -62,10 +92,15 @@ def run_second(cfg: dict) -> None:
     """
     where = folder(cfg) / "confirm"
     pairs = pl.read_parquet(where / "pairs.parquet").join(read_rater(where, "codex"), on="i")
-    todo = pairs.filter(pl.col("codex") != "D")
     out = where / "second"
     out.mkdir(exist_ok=True)
-    write_batches(todo, pl.read_parquet(folder(cfg) / "posts.parquet"), out, 60)
+    posts = pl.read_parquet(folder(cfg) / "posts.parquet")
+    todo = pairs.filter(pl.col("codex") != "D")
+    for prefix, part in (
+        ("batch", todo.filter(pl.col("i") < NEW)),
+        ("batch_new", todo.filter(pl.col("i") >= NEW)),
+    ):
+        write_batches(part, posts, out, 60, prefix=prefix)
     print("cần gán lần hai:", len(todo), "/", len(pairs))
 
 
@@ -97,7 +132,8 @@ def run_merge(cfg: dict) -> None:
 
 def run_report(cfg: dict) -> None:
     pairs = pl.read_csv(CONFIRM)
-    systems = cfg["embedding"]["eval"]["finalists"]
+    ev = cfg["embedding"]["eval"]
+    systems = ev["finalists"] + ev["challengers"]
     top = outcomes(pairs, systems)
     net = {s: net_score(t["label"]) for s, t in top.items()}
     n = len(next(iter(net.values())))
@@ -135,5 +171,11 @@ def run_report(cfg: dict) -> None:
 
 
 if __name__ == "__main__":
-    steps = {"build": run_build, "second": run_second, "merge": run_merge, "report": run_report}
+    steps = {
+        "build": run_build,
+        "challenge": run_challenge,
+        "second": run_second,
+        "merge": run_merge,
+        "report": run_report,
+    }
     steps[sys.argv[1]](load_config())
