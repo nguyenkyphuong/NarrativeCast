@@ -115,6 +115,20 @@ def test_cache_recomputes_only_changed_month_and_loader_rejects_stale(tmp_path, 
     assert json.loads((tmp_path / "2024-01.json").read_text())["revision"] == "v2"
 
 
+def test_added_posts_reuse_old_vectors_in_the_right_rows(tmp_path, monkeypatch):
+    monkeypatch.setattr(enc, "Encoder", FakeEncoder)
+    FakeEncoder.calls = []
+    df = build_units(posts(["Code a.", "Claude code bb.", "Claude code ccccc."], JAN), VOCAB)
+    df = df.filter(pl.col("kind") == "comment")
+    enc.encode_months(df[[1]], "m", SPEC, PARAMS, tmp_path / "old")
+    enc.encode_months(df[[0]], "m", SPEC, PARAMS, tmp_path / "gpu")
+    FakeEncoder.calls = []
+    enc.encode_months(df, "m", SPEC, PARAMS, tmp_path / "old", tmp_path / "gpu")
+    assert FakeEncoder.calls == [1]  # chỉ bài thứ ba là mới
+    x = enc.load_embeddings(tmp_path / "old", df, SPEC, 8)
+    assert x[:, 0].tolist() == [len(t) for t in df["text"]]
+
+
 def test_eval_sample_is_development_only():
     n = 40
     text = ["one two three four five six seven eight nine"] * n

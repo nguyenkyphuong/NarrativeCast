@@ -27,6 +27,8 @@ from narrativecast.seed import seed_everything
 
 
 def device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
@@ -94,8 +96,9 @@ def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = No
     if start is not None:
         source = {"pretrained_model_name_or_path": start}
     tokenizer = AutoTokenizer.from_pretrained(**source)
-    model = AutoModelForSequenceClassification.from_pretrained(**source, num_labels=2)
-    model = model.to(device())
+    model = AutoModelForSequenceClassification.from_pretrained(
+        **source, num_labels=2, dtype=torch.float32
+    ).to(device())
     enc = encode(tokenizer, df, params["max_length"])
     size = params["batch_size"]
     epochs, lr = params["epochs"], params["lr"]
@@ -108,15 +111,19 @@ def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = No
         opt, lambda i: min((i + 1) / warm, max(0.0, (steps - i) / (steps - warm)))
     )
     target = torch.tensor(df["y"].to_numpy(), dtype=torch.long)
+    cuda = device() == "cuda"  # trên GPU rời: độ chính xác hỗn hợp cho nhanh
+    scaler = torch.amp.GradScaler(enabled=cuda)
     model.train()
     for _ in range(epochs):
         for idx, b in batches(enc, rng.permutation(len(df)), size, tokenizer):
-            loss = torch.nn.functional.cross_entropy(
-                model(**b.to(model.device)).logits, target[idx].to(model.device)
-            )
-            loss.backward()
+            with torch.autocast("cuda", dtype=torch.float16, enabled=cuda):
+                logits = model(**b.to(model.device)).logits
+            loss = torch.nn.functional.cross_entropy(logits.float(), target[idx].to(model.device))
+            scaler.scale(loss).backward()
+            scaler.unscale_(opt)
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-            opt.step()
+            scaler.step(opt)
+            scaler.update()
             sched.step()
             opt.zero_grad()
     return model, tokenizer
