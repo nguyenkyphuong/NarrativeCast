@@ -2,39 +2,39 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Giai đoạn vừa xong
-- S1 — Tổng quan tài liệu & phát biểu bài toán (2026-12-21)
+- S2 — Dữ liệu (2026-12-22). Qua G1.
 
 ## Giai đoạn tiếp theo
-- S2 — Dữ liệu (Opus). Đọc thêm `docs/01_problem.md` §0–2 và §9.
+- S3 — Tiền xử lý & biểu diễn văn bản (Sonnet). Đọc thêm `docs/02_data.md` §4–6.
 
-## Những điều đã chốt (chi tiết: `docs/01_problem.md`, `docs/DECISIONS.md`)
-- **Phạm vi hẹp, không nới rộng**: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–21/08/2026. Người dùng và giảng viên đều nhấn mạnh chủ đề không được quá rộng.
-- Narrative = mệnh đề có lập trường, nhiều tác giả lặp lại; kho narrative bền vững, cập nhật mỗi thứ Hai.
-- Nhãn chính: ngoài Top-K trong 28 ngày qua, lọt Top-K (số tác giả khác nhau) trong h = 3/7/14 ngày tới; h = 7 là chính, K = 10 dự kiến.
-- Train tới 06/2025, validation 07–12/2025, **test khóa từ 05/01/2026**. Chưa ai xem nội dung hay kết quả của 2026, mới đếm số lượng.
-- H1: thời gian + xã hội + ngữ nghĩa > thời gian + xã hội, theo AP ở h = 7.
-- **Chất lượng phải đủ để dự báo được** (người dùng nhấn mạnh): 5 cổng G1–G5. Không qua cổng thì không đi tiếp.
+## Những điều đã chốt (chi tiết: `docs/01_problem.md`, `docs/02_data.md`, `docs/DECISIONS.md`)
+- Phạm vi hẹp: tranh luận về AI viết phần mềm trên Hacker News. Dữ liệu **nối tới 20/12/2026** qua API chính thức (quyết định trước khi xem kết quả), cho 50/50/49 origin test ở h = 3/7/14.
+- Train tới 06/2025, validation 07–12/2025, test khóa từ 05/01/2026. Chưa ai đọc nội dung sau 06/2025; 2026 mới chỉ được đếm.
+- Bộ lọc chủ đề: regex ứng viên (từ vựng tự mở rộng từ 3 tháng trước) + bộ phân loại hai tầng cập nhật theo 7 kỳ, chỉ học nhãn trước kỳ. Ngưỡng chung 0,752.
+- Tác giả băm HMAC (khóa `data/.author_key`, không commit). `parent` trỏ tới bài sau bị xóa; sửa giờ chỉ nhìn 20 id trước, ngưỡng 4 giờ.
 
 ## Trạng thái hiện tại
-- Cài đặt: `make setup`; kiểm tra: `make check`. Pipeline chính: chưa có.
-- Dữ liệu: `data/interim/s1_probe/` chỉ là phép thử (05/2024–06/2025), không dùng cho kết quả.
-- Con số chính: `reports/tables/s1_feasibility.md`. AP logistic chỉ tần suất 0,33/0,35/0,43 (h = 3/7/14) so với nền 0,066/0,044/0,039, trên narrative thô.
-- Tài liệu: `docs/01_literature.md`, `reports/refs.bib` (58 mục, chỉ 1 mục nhập tay).
+- Tái tạo dữ liệu: `make data` (chạy tiếp được; cache có dấu vân tay). Test: `make test` (24 xanh).
+- **Tập chính: `data/processed/topic.parquet`**, cột `id, type, t, author, root, parent, root_title, text, quote`; `quote` là đoạn trích người khác, tách khỏi lời tác giả.
+- Trung gian: `data/interim/{clean,candidates,topic_scores,topic_model}`; trạng thái `dead`/`deleted` chỉ có trong `data/audit/`.
+- Bảng: `reports/tables/s2_data_quality.md`, `s2_topic_filter.md`, `s2_topic_boundary.md`. Hình: `reports/figures/s2_volume.png`.
+- Con số chính:
+  - 189.691 bài đúng chủ đề, 46.791 tác giả, 38.033 thread; 0 ngày trống trên 1.450 ngày.
+  - **G1 precision 0,905 (KTC 0,856–0,938)** theo đa số Claude/Gemini/Codex gán mù; recall trong ứng viên 0,384.
 
 ## Việc dở dang / lỗi đã biết
-- Độ ổn định giữa hai seed còn thấp (ARI 0,41–0,51 với kho bền vững; cổng G3 đòi 0,60): việc chính của S4.
-- Ba phép đo ngữ nghĩa thô chưa cải thiện dự báo: rủi ro lớn nhất của H1.
-- Nhiều bài mới đọc ở mức tóm tắt (cột "Đọc" trong 01_literature.md). Bài PeerJ của Wu và cs. chưa đọc được vì trang chặn truy cập tự động.
-- Script phép thử trong `scripts/s1_probe/` dùng `uv run --with`, chưa khóa phiên bản.
+- **Bộ lọc nhảy bậc ở mốc kỳ**: tỉ số mô hình mới/cũ trên cùng tháng là 0,83–1,65; lớn nhất 1,65 ở 07/2025, 1,23 ở 01/2026. S4/S5 cần tính đến khi đo tăng trưởng quanh các mốc này (01/2024, 07/2025, 01/2026).
+- Giai đoạn phát triển thưa: khoảng 25–110 bài/ngày (2023–06/2025); có tuần một thread chiếm 57% số bài. 1% tác giả viết khoảng 20% số bài.
+- Recall khoảng 0,4: narrative nhỏ có thể thiếu bài.
+- Từ S1 còn tồn: ARI giữa seed thấp (việc của S4); script phép thử S1 chưa khóa phiên bản.
 
 ## Đang chờ từ công cụ ngoài
 WAITING_FOR_USER: no
-- (không). Cả ba kênh ngoài đã xong và đã đối chiếu.
+- (không). Codex đã soát rò rỉ code S2 (`docs/external/s2_leakage_codex.md`); mọi lỗi đã sửa và S2 đã chạy lại.
 
 ## Ghi chú cho session sau
-- Máy: Apple M4, RAM 16 GB, torch dùng MPS. MiniLM: 48 nghìn văn bản (cắt 160 token) mất khoảng 90 giây.
-- DuckDB đọc thẳng Parquet từ Hugging Face; 14 tháng của chủ đề tải xong dưới 2 phút với 5 tiến trình. Cần `install httpfs` một lần.
-- Thẻ dữ liệu `open-index/hacker-news` ghi sai thống kê tổng: tự kiểm tra độ đầy đủ. Dữ liệu dừng ở 21/08/2026.
-- LightGBM/XGBoost có thể cần `brew install libomp`.
-- Kênh ngoài đã thử được: `ask_agy.sh` (AGY_MODEL=gemini-4-neon-high), ChatGPT web (GPT-6.3 Astra), Gemini Deep Research. Dán prompt bằng `pbcopy` + cmd+V; lấy kết quả bằng nút Sao chép + `pbpaste`, vì `javascript_tool` cắt chuỗi ở 1.000 ký tự.
-- Lệnh chậm: chia phần độc lập chạy song song, vẫn chạy đủ mọi test.
+- Máy: Apple M4, RAM 16 GB, MPS. Chấm toàn bộ 1,4 triệu ứng viên bằng hai mô hình mất khoảng 3 giờ; huấn luyện 7 kỳ × 2 mô hình khoảng 1 giờ.
+- Gán nhãn hàng loạt: `scripts/s2_label.sh codex|agy <dir> 4`. Quota Codex và agy đều có lúc cạn; khi đó dùng subagent Claude Sonnet làm người gán thứ ba.
+- Pattern regex: dùng `(?-u:\b)`, nhanh gấp khoảng 10 lần `\b` unicode trong polars.
+- ClickHouse Playground giới hạn 60.000 dòng/giờ; API Firebase của HN không giới hạn (96 kết nối song song chạy ổn).
+- Kênh ngoài: `ask_agy.sh` (AGY_MODEL=gemini-4-neon-high), ChatGPT web, Gemini Deep Research; dán bằng `pbcopy` + cmd+V.

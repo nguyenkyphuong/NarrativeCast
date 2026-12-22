@@ -21,15 +21,15 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
   - Các mục S2–S10 bên dưới được viết lại cụ thể theo các lựa chọn này.
   - `reports/refs.bib`.
 
-## S2 — Dữ liệu · **Opus**
+## S2 — Dữ liệu · **Opus** ✅
 - Phạm vi: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–21/08/2026 (`docs/01_problem.md` §0–1). Không mở rộng chủ đề.
-- [ ] Script tải `open-index/hacker-news` theo tháng, chỉ lấy cột được phép; ghi revision và mã băm. Bỏ `score`, `descendants`, `kids`, `dead`, `deleted`.
-- [ ] Dựng thread gốc từ `parent`; làm sạch HTML; băm tác giả bằng khóa bí mật không commit.
-- [ ] Bộ lọc chủ đề chỉ nhìn văn bản và tổ tiên của nó. Đo precision trên 200 văn bản và ước lượng phần bị bỏ sót.
-- [ ] Kiểm tra độ đầy đủ từng ngày, bản trùng, văn bản dài/ngắn, tập trung theo tác giả và thread.
-- [ ] Quyết định có nối dữ liệu 22/08–12/2026 từ API chính thức không, **trước khi** xem bất kỳ kết quả nào.
-- [ ] Khám phá nội dung chỉ trên dữ liệu tới 06/2025; với 2026 chỉ xem số lượng và độ đầy đủ.
-- **Done khi**: qua cổng **G1**; dữ liệu tải lại được bằng một lệnh; `docs/02_data.md` có hình, nguồn, điều khoản, hạn chế.
+- [x] Script tải `open-index/hacker-news` theo tháng, chỉ lấy cột được phép; ghi revision và mã băm. Bỏ `score`, `descendants`, `kids`, `dead`, `deleted`.
+- [x] Dựng thread gốc từ `parent`; làm sạch HTML; băm tác giả bằng khóa bí mật không commit.
+- [x] Bộ lọc chủ đề chỉ nhìn văn bản và tổ tiên của nó. Đo precision trên 200 văn bản và ước lượng phần bị bỏ sót.
+- [x] Kiểm tra độ đầy đủ từng ngày, bản trùng, văn bản dài/ngắn, tập trung theo tác giả và thread.
+- [x] Quyết định có nối dữ liệu 22/08–12/2026 từ API chính thức không, **trước khi** xem bất kỳ kết quả nào.
+- [x] Khám phá nội dung chỉ trên dữ liệu tới 06/2025; với 2026 chỉ xem số lượng và độ đầy đủ.
+- [x] **Done khi**: qua cổng **G1**; dữ liệu tải lại được bằng một lệnh; `docs/02_data.md` có hình, nguồn, điều khoản, hạn chế.
 
 ## S3 — Tiền xử lý & biểu diễn văn bản · Sonnet
 - [ ] So hai đơn vị văn bản: cả bình luận, và câu/đoạn chứa ý kiến.
