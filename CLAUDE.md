@@ -26,6 +26,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
    - Không kết thúc giai đoạn khi còn việc đã giao chưa trả kết quả, trừ khi kênh đó bị chặn.
 5. Tự quyết định, không hỏi người dùng. Chỉ dừng khi cần tài khoản, tiền, hoặc bị chặn đăng nhập.
 6. `docs/PLAN.md` là kế hoạch khởi đầu, không phải ràng buộc: được phép viết lại các giai đoạn sau khi nghiên cứu cho thấy cách tốt hơn (ghi lý do vào DECISIONS.md).
+7. Việc nào cần GPU để tính nhanh thì chạy trên Google Colab Pro bằng lệnh `colab` (đã đăng nhập; xem `colab --help`), xong thì tải kết quả về và `colab stop`.
 
 ## 1. Yêu cầu từ đề (bắt buộc)
 - **Input**: chuỗi bài đăng mạng xã hội theo thời gian, mỗi bài có text, timestamp và metadata nếu dataset có; dữ liệu chia thành các khoảng thời gian liên tiếp.
