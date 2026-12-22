@@ -6,6 +6,7 @@
       "Bash(git diff:*)", "Bash(git log:*)", "Bash(git checkout -b:*)",
       "Bash(ls:*)", "Bash(head:*)", "Bash(tail:*)", "Bash(wc:*)", "Bash(mkdir:*)",
       "Bash(./scripts/ask_codex.sh:*)", "Bash(./scripts/ask_agy.sh:*)",
+      "Bash(colab:*)", "Bash(./scripts/run_colab.sh:*)",
       "Bash(streamlit:*)", "Bash(pandoc:*)",
       "WebSearch", "WebFetch", "Bash(sleep:*)"
     ],

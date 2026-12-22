@@ -3,6 +3,7 @@
 
 ## Giai đoạn vừa xong
 - S2 — Dữ liệu (2026-12-22). Qua G1.
+- Chuẩn bị trước S3 (2026-12-22): Google Colab và dọn dẹp. S3 **chưa bắt đầu**.
 
 ## Giai đoạn tiếp theo
 - S3 — Tiền xử lý & biểu diễn văn bản (Sonnet). Đọc thêm `docs/02_data.md` §4–6.
@@ -34,6 +35,9 @@ WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Máy: Apple M4, RAM 16 GB, MPS. Chấm toàn bộ 1,4 triệu ứng viên bằng hai mô hình mất khoảng 3 giờ; huấn luyện 7 kỳ × 2 mô hình khoảng 1 giờ.
+- **GPU**: `./scripts/run_colab.sh -n <tên> -i <vào> -o <ra> -- python -m ...` (Colab Pro, T4). Cài thư viện mất khoảng 2 phút mỗi phiên, nên gộp việc. Đầu vào có cột `author` bị từ chối: phải tạo file chỉ gồm `id, text`. Khuôn mẫu có checkpoint: `src/narrativecast/gpu_check.py`.
+- Dọn dẹp 2026-12-22: 0 phiên Colab phải tắt, đã xóa 9 mục (9 MB).
+- Dọn dẹp: `./scripts/cleanup.sh` (thêm `--apply` mới xóa). Đang chờ người dùng quyết định: `data/interim/{s2_ctx_dev.parquet (2,9 GB), topic_model_m0, topic_scores_m0, s2_holdout.csv}` không code nào nhắc tới.
 - Gán nhãn hàng loạt: `scripts/s2_label.sh codex|agy <dir> 4`. Quota Codex và agy đều có lúc cạn; khi đó dùng subagent Claude Sonnet làm người gán thứ ba.
 - Pattern regex: dùng `(?-u:\b)`, nhanh gấp khoảng 10 lần `\b` unicode trong polars.
 - ClickHouse Playground giới hạn 60.000 dòng/giờ; API Firebase của HN không giới hạn (96 kết nối song song chạy ổn).
