@@ -67,6 +67,13 @@ Mẫu rút mới từ bộ lọc cuối: 200 bài được giữ và 300 bài b�
 
 **Người kiểm chứng.** Một người chấm mù 80 bài của mẫu này (40 bài được giữ, 40 bài bị loại, rút ngẫu nhiên), không thấy nhãn AI hay quyết định của bộ lọc (`reports/tables/s2_human.md`). Người và đa số AI khớp 75/80 bài (94%), κ = 0,87 (KTC 95% 0,76–0,97). Theo người, 38/40 bài được giữ là đúng chủ đề: precision 0,95 (KTC 0,83–0,99), phù hợp với 0,905 đo bằng AI. Năm bài lệch chia hai chiều (3 bài người cho là đúng, 2 bài người cho là ngoài), không thấy lệch hệ thống. Nhãn của người được giữ nguyên và không dùng để chỉnh bộ lọc.
 
+**Bộ phân loại có học đúng khái niệm không?** (`reports/tables/s2_topic_check.md`, chạy bằng `python -m narrativecast.data.topic_check`). Thử trên 500 bài eval3, nhân trọng số về tập ứng viên; 498 bài thuộc thread chưa có trong nhãn quá khứ của mô hình chấm nó.
+
+- *Không chỉ là từ khóa.* AUC 0,898 so với 0,650 của luật "có từ AI và từ lập trình". Trong nhóm bài có đủ cả hai loại từ, nơi luật từ khóa vô dụng (0,5), AUC là 0,940. Che tên AI thì vẫn còn 0,864.
+- *Có dùng ngữ cảnh và thứ tự từ, nhưng mức vừa phải.* Bỏ bài cha và tiêu đề: 0,842. Xáo trộn thứ tự từ: 0,849.
+- *Không chứng minh được là hơn baseline đơn giản.* TF-IDF + hồi quy logistic học cùng nguồn nhãn đạt AUC 0,894; chênh lệch có KTC 95% −0,033 đến +0,043 (AP: −0,031 đến +0,094). Phần lớn tín hiệu của bài toán này nằm ở từ và cụm từ. Giữ bộ lọc hiện tại vì nó đã đạt G1 và đổi thì phải làm lại S2–S3 mà không có lợi ích đo được.
+- *Lỗi chính là quá thận trọng.* Trên 12 cặp câu tự soạn cùng từ khóa khác nghĩa, câu đúng chủ đề luôn được điểm cao hơn (12/12, TF-IDF cũng vậy) và không câu lạc đề nào qua ngưỡng, nhưng nhiều câu đúng cũng không qua. Bài bị bỏ sót thường ngắn hơn (trung vị 236 so với 366 ký tự) và ít nhắc thẳng tới AI hơn (53% so với 78%). Recall thấp nhất ở kỳ 01/2025 (0,27).
+
 Lần đo trước đó, trên bộ lọc trước khi sửa rò rỉ, ra precision 0,940 và recall 0,463 (eval2, có trong lịch sử git). Mẫu đó không được dùng lại vì nó được rút từ bộ lọc cũ.
 
 Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Trong 200 bài ngoài ứng viên lấy từ các thread có bài được giữ, chỉ 1 bài đúng chủ đề.
