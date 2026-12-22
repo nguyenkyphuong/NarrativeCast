@@ -6,6 +6,7 @@ paths:
   author_key: data/.author_key
   interim: data/interim
   processed: data/processed
+  embeddings: data/embeddings
   logs: logs
   tables: reports/tables
   figures: reports/figures
@@ -52,3 +53,52 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
     months: 3
     min_docs: 300
     min_share: 0.40
+embedding:                    # S3: biểu diễn văn bản
+  batch_tokens: 16384         # số token tối đa mỗi lô (đã đệm)
+  max_length: 512             # chỉ khoảng 1% bài dài hơn mức này
+  # released: ngày phát hành công khai; revision khóa đúng bản trọng số.
+  models:
+    minilm:                   # mốc chống rò rỉ: ra đời trước toàn bộ dữ liệu
+      repo: sentence-transformers/all-MiniLM-L6-v2
+      revision: 1110a243fdf4706b3f48f1d95db1a4f5529b4d41
+      released: "2021-08-30"
+      prompt: ""
+    mpnet:                    # nền của mô hình stance, để tách riêng tác dụng của tinh chỉnh lập trường
+      repo: sentence-transformers/all-mpnet-base-v2
+      revision: e8c3b32edf5434bc2275fc9bab85f82640a19130
+      released: "2021-08-30"
+      prompt: ""
+    stance:                   # Ghafouri và cs., EMNLP 2024: LoRA phân biệt ý ủng hộ và phản đối
+      repo: sentence-transformers/all-mpnet-base-v2
+      revision: e8c3b32edf5434bc2275fc9bab85f82640a19130
+      adapter: vahidthegreat/StanceAware-SBERT
+      adapter_revision: 3333efcaa5e40a3ec3db65ebc1b1e3f37253fcdb
+      released: "2024-10-29"
+      prompt: ""
+    gemma:                    # bản sao công khai của google/embeddinggemma-300m (giấy phép Gemma)
+      repo: unsloth/embeddinggemma-300m
+      revision: bfa3c846ac738e62aa61806ef9112d34acb1dc5a
+      released: "2025-09-04"
+      no_float16: true        # thẻ mô hình: chỉ hỗ trợ float32 hoặc bfloat16
+      prompt: "task: clustering | query: "
+    qwen:
+      repo: Qwen/Qwen3-Embedding-0.6B
+      revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+      released: "2025-06-05"
+      prompt: ""
+    qwen_stance:              # cùng mô hình, thêm chỉ dẫn yêu cầu phân biệt lập trường
+      repo: Qwen/Qwen3-Embedding-0.6B
+      revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
+      released: "2025-06-05"
+      prompt: "Instruct: Identify the claim made about AI and software development, including whether the author supports or opposes it\nQuery:"
+    polarity:                 # không phải embedding: xác suất kéo theo hai giả thuyết đối nhau
+      repo: cross-encoder/nli-deberta-v3-base
+      revision: 6c749ce3425cd33b46d187e45b92bbf96ee12ec7
+      released: "2021-12-26"
+      hypotheses:
+        - "AI tools are good for writing software."
+        - "AI tools are bad for writing software."
+  eval:
+    posts: 15000              # bài rút theo tháng từ 04/2023 đến 06/2025
+    anchors: 150
+    max_chars: 1200           # bài dài hơn thì không đưa cho người gán

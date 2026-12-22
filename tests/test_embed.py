@@ -1,0 +1,123 @@
+"""Kiểm tra khâu biểu diễn: cắt đơn vị, cache theo mã băm, và tính độc lập với tương lai."""
+
+import json
+
+import numpy as np
+import polars as pl
+import pytest
+
+from narrativecast.config import load_config
+from narrativecast.embed import encode as enc
+from narrativecast.embed.pairs import majority, sample_posts, segment_max
+from narrativecast.embed.units import (
+    anchor_pattern,
+    build_units,
+    make_units,
+    opinion_sentences,
+    split_sentences,
+)
+
+VOCAB = {"2024-01": ["claude"], "2024-02": ["claude", "cursor"]}
+JAN, FEB = 1_704_100_000, 1_706_800_000
+SPEC = {"repo": "r", "revision": "v1", "prompt": "", "released": "2021-01-01"}
+PARAMS = {"max_length": 8, "batch_tokens": 64}
+
+
+def posts(texts, t):
+    return pl.DataFrame({"id": range(1, len(texts) + 1), "t": t, "text": texts})
+
+
+def test_split_sentences_keeps_abbreviations_and_all_words():
+    text = "I use tools, e.g. Copilot, every day. It saves me a lot of time! Yes."
+    text += "\nNew line starts here now."
+    out = split_sentences(text)
+    assert out == [
+        "I use tools, e.g. Copilot, every day.",
+        "It saves me a lot of time! Yes.",
+        "New line starts here now.",
+    ]
+    assert " ".join(out).split() == text.split()
+
+
+def test_opinion_sentences_filter_and_fallback():
+    anchor = anchor_pattern(["claude"])
+    s = [
+        "Claude writes messy code all day.",
+        "Is Claude any good at this?",
+        "I like warm weather a lot.",
+    ]
+    assert opinion_sentences(s, anchor) == s[:1]
+    assert opinion_sentences(s[2:], anchor) == s[2:]
+
+
+def test_every_post_has_a_unit_of_every_kind():
+    units = make_units("Ok.", anchor_pattern([]))
+    assert all(len(v) == 1 for v in units.values())
+
+
+def test_units_do_not_depend_on_later_posts_or_later_vocabulary():
+    early = posts(
+        ["Cursor is slow for me today.", "Claude wrote this for me today."], [JAN, JAN + 1]
+    )
+    both = pl.concat([early, posts(["Cursor is great for me."], [FEB])])
+    alone = build_units(early, {"2024-01": VOCAB["2024-01"]})
+    assert build_units(both, VOCAB).filter(pl.col("month") == "2024-01").equals(alone)
+
+
+def test_batches_cover_everything_within_budget():
+    lengths = np.random.default_rng(0).integers(1, 50, 200)
+    batches = enc.make_batches(lengths, 100)
+    assert sorted(np.concatenate(batches)) == list(range(200))
+    assert all(len(b) * lengths[b].max() <= 100 for b in batches)
+
+
+class FakeEncoder:
+    calls: list[int] = []
+    device, dtype, weights = "cpu", "float32", {}
+
+    def __init__(self, *args):
+        pass
+
+    def encode(self, texts):
+        FakeEncoder.calls.append(len(texts))
+        return np.array([[len(t), 1.0] for t in texts], dtype=np.float16)
+
+
+def test_cache_recomputes_only_changed_month_and_loader_rejects_stale(tmp_path, monkeypatch):
+    monkeypatch.setattr(enc, "Encoder", FakeEncoder)
+    FakeEncoder.calls = []
+    df = build_units(
+        posts(["Claude is good at code.", "Claude is bad at code."], [JAN, FEB]), VOCAB
+    )
+    df = df.filter(pl.col("kind") == "comment")
+    enc.encode_months(df, "m", SPEC, PARAMS, tmp_path)
+    before = (tmp_path / "2024-01.npy").read_bytes()
+    enc.encode_months(df, "m", SPEC, PARAMS, tmp_path)
+    assert FakeEncoder.calls == [1, 1]
+    changed = df.with_columns(
+        hash=pl.when(pl.col("month") == "2024-02").then(pl.lit("x")).otherwise("hash")
+    )
+    with pytest.raises(ValueError):
+        enc.load_embeddings(tmp_path, changed)
+    enc.encode_months(changed, "m", SPEC, PARAMS, tmp_path)
+    assert FakeEncoder.calls == [1, 1, 1]
+    assert (tmp_path / "2024-01.npy").read_bytes() == before
+    enc.encode_months(changed, "m", SPEC | {"revision": "v2"}, PARAMS, tmp_path)
+    assert len(FakeEncoder.calls) == 5
+    assert json.loads((tmp_path / "2024-01.json").read_text())["revision"] == "v2"
+
+
+def test_eval_sample_is_development_only():
+    n = 40
+    text = ["one two three four five six seven eight nine"] * n
+    t = np.linspace(1_672_600_000, 1_790_000_000, n).astype(int)
+    df = posts(text, t).with_columns(type=pl.lit(2))
+    out = sample_posts(df, 20, 1200, 0)
+    assert out["month"].min() >= "2023-04" and out["month"].max() <= "2025-06"
+    assert out["t"].max() < load_config()["data"]["dev_end_epoch"]
+
+
+def test_segment_max_and_majority():
+    assert segment_max(np.array([1.0, 5, 2, 3]), np.array([0, 2])).tolist() == [5, 3]
+    assert majority(["S", "D", "S"]) == "S"
+    assert majority(["S", "D", None]) is None

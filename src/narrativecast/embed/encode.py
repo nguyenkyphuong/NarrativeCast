@@ -1,0 +1,218 @@
+"""Nhúng văn bản, lưu theo tháng kèm mã băm của mô hình và văn bản.
+
+Mỗi tháng có hai file trong `data/embeddings/<mô hình>/<đơn vị>/`:
+- `<tháng>.npy`: ma trận float16 đã chuẩn hóa, dòng i ứng với dòng i của bảng đơn vị tháng đó;
+- `<tháng>.json`: mã băm trọng số, mã băm văn bản (theo thứ tự), ngày phát hành, phiên bản thư viện.
+Tháng nào có mã băm khớp thì được bỏ qua, nên lệnh chạy lại được khi bị ngắt. Không có bước nào học
+từ dữ liệu (không chuẩn hóa theo tập, không giảm chiều), nên vector của tháng m không phụ thuộc
+tháng khác.
+
+Chạy: python -m narrativecast.embed.encode --models qwen --kinds opinion
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from importlib.metadata import version
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+from narrativecast.config import load_config
+
+
+def file_hash(path: Path) -> str:
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def fetch(repo: str, revision: str) -> Path:
+    """Tải mô hình ở đúng revision, bỏ các bản ONNX/OpenVINO/bin không dùng tới."""
+    from huggingface_hub import snapshot_download
+
+    skip = ["onnx/*", "openvino/*", "*.bin", "*.h5", "*.msgpack", "*.ot", "*.onnx", "*.pdf"]
+    return Path(snapshot_download(repo, revision=revision, ignore_patterns=skip))
+
+
+def spec_hash(spec: dict, max_length: int) -> str:
+    """Mã băm của mọi thứ làm đổi vector: trọng số (qua revision), câu dẫn, độ dài cắt."""
+    keys = ["repo", "revision", "adapter", "adapter_revision", "prompt", "hypotheses"]
+    payload = {k: spec.get(k) for k in keys} | {"max_length": max_length}
+    return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+
+
+def texts_hash(hashes: pl.Series) -> str:
+    return hashlib.sha256("\n".join(hashes).encode()).hexdigest()
+
+
+def is_cached(stem: Path, spec: str, texts: str, n: int) -> bool:
+    meta, matrix = stem.with_suffix(".json"), stem.with_suffix(".npy")
+    if not (meta.exists() and matrix.exists()):
+        return False
+    m = json.loads(meta.read_text())
+    return m["spec_hash"] == spec and m["texts_hash"] == texts and m["n"] == n
+
+
+def make_batches(lengths: np.ndarray, batch_tokens: int, max_batch: int = 512) -> list[np.ndarray]:
+    """Xếp theo độ dài rồi cắt lô sao cho số token sau khi đệm không vượt `batch_tokens`."""
+    order = np.argsort(-lengths, kind="stable")
+    out, start = [], 0
+    while start < len(order):
+        size = int(max(1, min(max_batch, batch_tokens // max(1, lengths[order[start]]))))
+        out.append(order[start : start + size])
+        start += size
+    return out
+
+
+class Encoder:
+    """Bọc SentenceTransformer: khóa revision, gắn LoRA nếu có, chia lô theo số token."""
+
+    def __init__(self, spec: dict, max_length: int, batch_tokens: int):
+        import torch
+        from sentence_transformers import SentenceTransformer
+
+        self.torch = torch
+        self.device = "cuda" if torch.cuda.is_available() else "mps"
+        dtype = torch.float32
+        if self.device == "cuda":  # T4 chỉ giả lập bfloat16 (chậm); vài mô hình hỏng ở float16
+            if torch.cuda.is_bf16_supported(including_emulation=False):
+                dtype = torch.bfloat16
+            elif not spec.get("no_float16"):
+                dtype = torch.float16
+        self.dtype = str(dtype)
+        folder = fetch(spec["repo"], spec["revision"])
+        self.weights = {"model.safetensors": file_hash(folder / "model.safetensors")}
+        self.model = SentenceTransformer(
+            str(folder), device=self.device, model_kwargs={"dtype": dtype}
+        )
+        if spec.get("adapter"):
+            from peft import PeftModel
+
+            lora = fetch(spec["adapter"], spec["adapter_revision"])
+            name = "adapter_model.safetensors"
+            self.weights[name] = file_hash(lora / name)
+            base = self.model[0].auto_model
+            self.model[0].auto_model = PeftModel.from_pretrained(base, str(lora)).merge_and_unload()
+        self.model.max_seq_length = max_length
+        self.model.eval()
+        self.prompt, self.max_length, self.batch_tokens = spec["prompt"], max_length, batch_tokens
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        full = [self.prompt + t for t in texts]
+        ids = self.model.tokenizer(full, truncation=True, max_length=self.max_length)["input_ids"]
+        lengths = np.array([len(x) for x in ids])
+        parts, order = [], []
+        for idx in make_batches(lengths, self.batch_tokens):
+            vectors = self.model.encode(
+                [full[i] for i in idx],
+                prompt="",  # câu dẫn đã được ghép ở trên
+                batch_size=len(idx),
+                normalize_embeddings=True,
+                convert_to_tensor=True,
+                show_progress_bar=False,
+            )
+            parts.append(vectors.float())
+            order.append(idx)
+        stacked = self.torch.cat(parts).cpu().numpy()
+        out = np.empty_like(stacked)
+        out[np.concatenate(order)] = stacked
+        return out.astype(np.float16)
+
+
+class NliPolarity:
+    """Kênh lập trường: xác suất một đơn vị kéo theo từng giả thuyết cố định (zero-shot NLI)."""
+
+    dtype = "torch.float32"
+
+    def __init__(self, spec: dict, max_length: int, batch_tokens: int):
+        import torch
+        from sentence_transformers import CrossEncoder
+
+        self.device = "cuda" if torch.cuda.is_available() else "mps"
+        folder = fetch(spec["repo"], spec["revision"])
+        self.weights = {"model.safetensors": file_hash(folder / "model.safetensors")}
+        self.model = CrossEncoder(str(folder), device=self.device, max_length=min(max_length, 256))
+        self.hypotheses, self.batch = spec["hypotheses"], max(8, batch_tokens // 256)
+
+    def encode(self, texts: list[str]) -> np.ndarray:
+        columns = []
+        for hypothesis in self.hypotheses:
+            p = self.model.predict(
+                [(t, hypothesis) for t in texts],
+                batch_size=self.batch,
+                apply_softmax=True,
+                show_progress_bar=False,
+            )
+            columns.append(p[:, 1])  # nhãn của mô hình: contradiction, entailment, neutral
+        return np.stack(columns, axis=1).astype(np.float16)
+
+
+def encode_months(units: pl.DataFrame, name: str, spec: dict, params: dict, out: Path) -> None:
+    """Nhúng từng tháng của một bảng đơn vị; chỉ tải mô hình khi có tháng chưa có trong cache."""
+    encoder = None
+    mine = spec_hash(spec, params["max_length"])
+    out.mkdir(parents=True, exist_ok=True)
+    for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
+        texts = texts_hash(part["hash"])
+        stem = out / month
+        if is_cached(stem, mine, texts, len(part)):
+            continue
+        if encoder is None:
+            kind = NliPolarity if spec.get("hypotheses") else Encoder
+            encoder = kind(spec, params["max_length"], params["batch_tokens"])
+        start = time.time()
+        matrix = encoder.encode(part["text"].to_list())
+        if not np.isfinite(matrix).all():
+            raise ValueError(f"vector hỏng: {name} {month}")
+        np.save(stem.with_suffix(".npy"), matrix)
+        meta = {
+            "model": name,
+            **{k: spec.get(k) for k in ("repo", "revision", "adapter", "adapter_revision")},
+            "released": spec["released"],
+            "prompt": spec.get("prompt"),
+            "hypotheses": spec.get("hypotheses"),
+            "weights_sha256": encoder.weights,
+            "spec_hash": mine,
+            "texts_hash": texts,
+            "n": len(part),
+            "dim": int(matrix.shape[1]),
+            "device": encoder.device,
+            "dtype": encoder.dtype,
+            "versions": {p: version(p) for p in ("torch", "transformers", "sentence-transformers")},
+        }
+        stem.with_suffix(".json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+        print(f"{name} {month}: {len(part)} trong {time.time() - start:.0f} giây", flush=True)
+
+
+def load_embeddings(folder: Path, units: pl.DataFrame) -> np.ndarray:
+    """Đọc vector theo đúng thứ tự dòng của `units`; báo lỗi nếu cache lệch với văn bản."""
+    parts = []
+    for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
+        meta = json.loads((folder / f"{month}.json").read_text())
+        if meta["texts_hash"] != texts_hash(part["hash"]):
+            raise ValueError(f"cache lệch với văn bản: {folder.name} {month}")
+        parts.append(np.load(folder / f"{month}.npy"))
+    return np.concatenate(parts)
+
+
+def run() -> None:
+    cfg = load_config()
+    params = cfg["embedding"]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--models", nargs="+", default=list(params["models"]))
+    ap.add_argument("--kinds", nargs="+", default=["opinion"])
+    ap.add_argument("--units", default=str(cfg["paths"]["processed"] / "units"))
+    ap.add_argument("--out", default=str(cfg["paths"]["embeddings"]))
+    args = ap.parse_args()
+    for name in args.models:
+        for kind in args.kinds:
+            units = pl.read_parquet(Path(args.units) / f"{kind}.parquet")
+            encode_months(units, name, params["models"][name], params, Path(args.out) / name / kind)
+
+
+if __name__ == "__main__":
+    run()
