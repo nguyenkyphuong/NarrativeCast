@@ -58,11 +58,18 @@ Nhãn huấn luyện gồm 20.777 bài, do Codex và Gemini (Antigravity) gán t
 
 Mẫu rút mới từ bộ lọc cuối: 200 bài được giữ và 300 bài bị loại, giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba họ mô hình (Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ; nhãn cuối theo đa số.
 
-@@G1@@
+| | Giá trị | KTC 95% |
+|---|---|---|
+| **Precision** | **0,905** | 0,856–0,938 (Wilson); cận dưới > 0,85, **G1 đạt** |
+| Recall trong tập ứng viên | 0,384 | 0,334–0,446 (bootstrap phân tầng) |
+| Precision nếu chỉ theo từng bên (Claude / Gemini / Codex) | 0,88 / 0,88 / 0,93 | |
+| κ giữa các cặp người gán | 0,86 / 0,84 / 0,93 | |
+
+Lần đo trước đó, trên bộ lọc trước khi sửa rò rỉ, ra precision 0,940 và recall 0,463 (eval2, có trong lịch sử git). Mẫu đó không được dùng lại vì nó được rút từ bộ lọc cũ.
 
 Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Trong 200 bài ngoài ứng viên lấy từ các thread có bài được giữ, chỉ 1 bài đúng chủ đề.
 
-**Vì sao chấp nhận recall khoảng một nửa.** Mục tiêu là theo dõi narrative, nên bài lạc đề làm bẩn cụm nặng hơn việc thiếu một nửa số bài đúng: các narrative lớn vẫn còn nhiều bài. Recall được ghi thành giới hạn (mục 6). Ngưỡng không được chỉnh lại sau khi thấy kết quả G1.
+**Vì sao chấp nhận recall khoảng 0,4.** Mục tiêu là theo dõi narrative, nên bài lạc đề làm bẩn cụm nặng hơn việc thiếu một nửa số bài đúng: các narrative lớn vẫn còn nhiều bài. Recall được ghi thành giới hạn (mục 6). Ngưỡng không được chỉnh lại sau khi thấy kết quả G1.
 
 **Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,83; 1,29; 0,93; 0,85; **1,65** (07/2025); 1,23. Nghĩa là một phần biến động số bài ở mốc kỳ đến từ bộ lọc chứ không từ thảo luận. Nguyên nhân hợp lý nhất: mô hình cũ chưa học cách gọi mới (ví dụ tên công cụ ra đời trong kỳ trước). Đây là cái giá của việc cập nhật theo thời gian. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
 
@@ -88,8 +95,8 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 25–110 bài đúng ch
 
 ## 6. Giới hạn
 
-- **Nhãn chủ đề do LLM gán**, không do người. Bù lại có ba họ mô hình độc lập, đồng thuận κ 0,80–0,96, cùng codebook công khai.
-- **Recall khoảng một nửa** trong tập ứng viên. Narrative nhỏ có thể bị thiếu bài; mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
+- **Nhãn chủ đề do LLM gán**, không do người. Bù lại có ba họ mô hình độc lập, đồng thuận κ 0,84–0,93, cùng codebook công khai.
+- **Recall khoảng 0,38** trong tập ứng viên (KTC 0,33–0,45). Narrative nhỏ có thể bị thiếu bài; mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,83–1,65). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 01/2024, 07/2025 và 01/2026.
 - **Thread lớn chi phối tuần**: có tuần một thread chiếm 57% số bài. 1% tác giả viết khoảng 20% số bài.
 - **Kiểm duyệt sau khi đăng**: nội dung bài bị ẩn (`dead`, 2,7% toàn HN) đã bị nguồn thay bằng chuỗi giữ chỗ, nên gần như không có trong tập cuối (0,001%). Dữ liệu phản ánh HN *sau* kiểm duyệt. Nội dung có thể đã bị sửa hoặc xóa sau khi đăng, và kho không ghi lịch sử sửa.
