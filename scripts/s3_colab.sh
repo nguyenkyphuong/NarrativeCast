@@ -51,7 +51,7 @@ colab exec -s "$S" -f "$TMP/start.py"
 misses=0
 while :; do
   sleep 20
-  if out="$(colab exec -s "$S" --timeout 60 -f "$TMP/poll.py" 2>/dev/null)"; then misses=0; else misses=$((misses + 1)); fi
+  if out="$(perl -e "alarm shift; exec @ARGV" 120 colab exec -s "$S" --timeout 60 -f "$TMP/poll.py" 2>/dev/null)"; then misses=0; else misses=$((misses + 1)); fi
   [ "$misses" -lt 90 ] || { echo "Error: mất liên lạc với máy ảo quá lâu"; exit 1; }
   [ "$misses" -eq 0 ] || continue
   echo "$out"

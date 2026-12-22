@@ -73,6 +73,14 @@ S@1 = 0,35 là điểm yếu lớn nhất cho S4, nên một mô hình lớn hơ
 
 Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên đây là phép so thứ sáu trên cùng tập neo.
 
+### Người kiểm chứng nhãn AI
+Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91).
+- Trái lập trường: cả 10 cặp AI cho là O, người cũng cho là O.
+- Cùng mệnh đề: trong 20 cặp AI cho là S, người đồng ý 17, một cặp là M, hai cặp là D.
+- Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. AI có xu hướng khắt khe hơn người, nên S@1 nhiều khả năng bị ước lượng thấp chứ không cao.
+
+Mẫu lấy theo tầng nên 84% là độ khớp trên mẫu này, không phải trên mọi cặp.
+
 ## 5. Điều đáng biết cho giai đoạn sau
 
 - **Độ tương đồng cao chưa phải là cùng ý.** Với `qwen_stance/comment`, tỉ lệ S của bài đứng đầu tăng theo cosine: 24% ở nhóm thấp nhất (0,73–0,82) và 45% ở nhóm cao nhất (0,86–0,92). Cặp ngẫu nhiên có trung vị 0,65.
@@ -85,7 +93,7 @@ Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một 
 
 ## 7. Giới hạn
 
-- Nhãn do ba họ LLM gán, không do người. Vòng xác nhận chỉ có Codex và Claude vì Gemini hết quota.
+- Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận chỉ có Codex và Claude vì Gemini hết quota.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D. Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
 - Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
 - Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.
