@@ -5,9 +5,12 @@ import json
 import numpy as np
 import polars as pl
 import pytest
+from sklearn.metrics import roc_auc_score
 
 from narrativecast.config import load_config
 from narrativecast.embed import encode as enc
+from narrativecast.embed.confirm import net_score
+from narrativecast.embed.evaluate import bootstrap_weights, criteria
 from narrativecast.embed.pairs import majority, sample_posts, segment_max
 from narrativecast.embed.units import (
     anchor_pattern,
@@ -98,7 +101,12 @@ def test_cache_recomputes_only_changed_month_and_loader_rejects_stale(tmp_path, 
         hash=pl.when(pl.col("month") == "2024-02").then(pl.lit("x")).otherwise("hash")
     )
     with pytest.raises(ValueError):
-        enc.load_embeddings(tmp_path, changed)
+        enc.load_embeddings(tmp_path, changed, SPEC, 8)
+    with pytest.raises(ValueError):  # đổi mô hình
+        enc.load_embeddings(tmp_path, df, SPEC | {"revision": "v2"}, 8)
+    with pytest.raises(ValueError):  # tháng không theo thứ tự
+        enc.load_embeddings(tmp_path, df.reverse(), SPEC, 8)
+    assert enc.load_embeddings(tmp_path, df, SPEC, 8)[:, 0].tolist() == [23.0, 22.0]
     enc.encode_months(changed, "m", SPEC, PARAMS, tmp_path)
     assert FakeEncoder.calls == [1, 1, 1]
     assert (tmp_path / "2024-01.npy").read_bytes() == before
@@ -121,3 +129,18 @@ def test_segment_max_and_majority():
     assert segment_max(np.array([1.0, 5, 2, 3]), np.array([0, 2])).tolist() == [5, 3]
     assert majority(["S", "D", "S"]) == "S"
     assert majority(["S", "D", None]) is None
+
+
+def test_net_score_counts_only_agreed_labels():
+    assert net_score(pl.Series(["S", "O", "D", "M", None])).tolist() == [1, -1, 0, 0, 0]
+
+
+def test_bootstrap_auc_matches_sklearn_and_resamples_whole_anchors():
+    rng = np.random.default_rng(0)
+    label, score = rng.choice(["S", "O", "D"], 200), rng.random(200).round(1)
+    anchor = np.repeat(np.arange(20), 10)
+    w = bootstrap_weights(anchor, 50, 1)
+    assert all(len(set(row[anchor == a])) == 1 for row in w for a in range(20))
+    keep = label != "D"
+    expected = roc_auc_score(label[keep] == "S", score[keep])
+    assert criteria(score, label, w)["so"][0] == pytest.approx(expected)

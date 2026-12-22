@@ -8,6 +8,6 @@ OUT="docs/external/${NAME}_codex.md"
 codex exec --sandbox workspace-write --output-last-message "$OUT" \
   "Đọc AGENTS.md trước. Sau đó làm việc sau:
 
-$(cat "$PROMPT_FILE")" > "logs/codex_${NAME}.log" 2>&1
+$(cat "$PROMPT_FILE")" < /dev/null > "logs/codex_${NAME}.log" 2>&1
 echo "Xong. Kết quả: $OUT  | Log: logs/codex_${NAME}.log"
 git diff --stat || true

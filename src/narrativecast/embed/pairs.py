@@ -3,6 +3,7 @@
 Chỉ dùng bài từ 04/2023 đến 06/2025. Thứ tự chạy:
   sample  rút tập bài, ghi bảng đơn vị vào data/interim/s3_eval/units (sau đó nhúng bằng encode)
   build   gộp cặp ứng viên từ mọi phương án, ghi các lô cho người gán
+  dispute ghi các cặp hai bên bất đồng cho người gán thứ ba
   merge   gộp nhãn của các bên thành configs/embedding_pairs.csv (chỉ có id và nhãn)
 """
 
@@ -68,12 +69,19 @@ def segment_max(values: np.ndarray, starts: np.ndarray) -> np.ndarray:
     return np.maximum.reduceat(values, starts, axis=-1)
 
 
+def load_eval(cfg: dict, model: str, kind: str, units: pl.DataFrame) -> np.ndarray:
+    """Vector của tập đánh giá, đã đối chiếu với cấu hình mô hình."""
+    e = cfg["embedding"]
+    path = folder(cfg) / "emb" / model / kind
+    return load_embeddings(path, units, e["models"][model], e["max_length"]).astype(np.float32)
+
+
 class System:
     """Một phương án: mô hình × đơn vị. Điểm của hai bài là cosine lớn nhất giữa các đơn vị."""
 
     def __init__(self, cfg: dict, model: str, kind: str, post_ids: list[int], dim: int = 0):
         units = pl.read_parquet(folder(cfg) / "units" / f"{kind}.parquet")
-        x = load_embeddings(folder(cfg) / "emb" / model / kind, units).astype(np.float32)
+        x = load_eval(cfg, model, kind, units)
         if dim:
             x = x[:, :dim]
         self.x = x / np.linalg.norm(x, axis=1, keepdims=True)
@@ -119,11 +127,21 @@ def pool_pairs(
 
 def load_polarity(cfg: dict, n_posts: int, starts: np.ndarray, units: pl.DataFrame) -> np.ndarray:
     """Cực của bài: hiệu xác suất (ủng hộ − phản đối) của đơn vị có hiệu lớn nhất về độ lớn."""
-    p = load_embeddings(folder(cfg) / "emb" / "polarity" / "opinion", units).astype(np.float32)
+    p = load_eval(cfg, "polarity", "opinion", units)
     d = p[:, 0] - p[:, 1]
     hi, lo = np.maximum.reduceat(d, starts), np.minimum.reduceat(d, starts)
     assert len(hi) == n_posts
     return np.where(hi > -lo, hi, lo)
+
+
+def pick_anchors(posts: pl.DataFrame, n: int, rng, exclude: set[int] = frozenset()) -> list[int]:
+    """Bài neo dài 80–800 ký tự, rải đều theo tháng; `exclude` là id đã dùng ở vòng trước."""
+    length = posts["text"].str.len_chars().to_numpy()
+    fresh = ~posts["id"].is_in(list(exclude)).to_numpy()
+    eligible = np.flatnonzero((length >= 80) & (length <= 800) & fresh)
+    months = posts["month"].to_numpy()
+    by_month = [rng.permutation(eligible[months[eligible] == m]) for m in np.unique(months)]
+    return [int(q[k]) for k in range(max(map(len, by_month))) for q in by_month if k < len(q)][:n]
 
 
 def run_build(cfg: dict, size: int = 20) -> None:
@@ -132,12 +150,7 @@ def run_build(cfg: dict, size: int = 20) -> None:
     ids = posts["id"].to_list()
     rng = np.random.default_rng(cfg["seed"])
     models = [m for m in cfg["embedding"]["models"] if m not in NOT_MODELS]
-    length = posts["text"].str.len_chars().to_numpy()
-    eligible = np.flatnonzero((length >= 80) & (length <= 800))
-    months = posts["month"].to_numpy()
-    # Bài neo rải đều theo tháng.
-    by_month = [rng.permutation(eligible[months[eligible] == m]) for m in np.unique(months)]
-    anchors = [int(q[k]) for k in range(20) for q in by_month if k < len(q)][: ev["anchors"]]
+    anchors = pick_anchors(posts, ev["anchors"], rng)
     scores: dict[int, dict[str, np.ndarray]] = {i: {} for i in anchors}
     for model in models:
         for kind in KINDS:
@@ -180,7 +193,9 @@ def write_batches(pairs: pl.DataFrame, posts: pl.DataFrame, out: Path, size: int
 
 def read_rater(path: Path, rater: str) -> pl.DataFrame:
     frames = [
-        pl.read_csv(f, has_header=False, new_columns=["i", rater], schema_overrides=[pl.UInt32])
+        pl.read_csv(
+            f, has_header=False, new_columns=["i", rater], schema_overrides=[pl.UInt32, pl.String]
+        )
         for f in sorted(path.glob(f"{rater}_batch_*.csv"))
         if f.stat().st_size
     ]
@@ -194,13 +209,27 @@ def majority(votes: list[str | None]) -> str | None:
     return best if votes.count(best) >= 2 else None
 
 
+def run_dispute(cfg: dict, size: int = 60) -> None:
+    """Ghi các cặp Codex và Gemini bất đồng thành lô cho Claude; không cho biết hai nhãn kia."""
+    base = folder(cfg)
+    pairs = pl.read_parquet(base / "pairs.parquet")
+    for r in ("codex", "agy"):
+        pairs = pairs.join(read_rater(base / "labels", r), on="i", how="left")
+    open_ = pairs.filter(~pl.col("codex").eq_missing(pl.col("agy")))
+    out = base / "disputes"
+    out.mkdir(exist_ok=True)
+    write_batches(open_, pl.read_parquet(base / "posts.parquet"), out, size)
+    print("bất đồng:", len(open_), "/", len(pairs))
+
+
 def run_merge(cfg: dict) -> None:
     base = folder(cfg)
     pairs = pl.read_parquet(base / "pairs.parquet")
     raters = ["codex", "agy", "claude"]
     for r in raters:
-        if list((base / "labels").glob(f"{r}_batch_*.csv")):
-            pairs = pairs.join(read_rater(base / "labels", r), on="i", how="left")
+        where = base / ("disputes" if r == "claude" else "labels")
+        if list(where.glob(f"{r}_batch_*.csv")):
+            pairs = pairs.join(read_rater(where, r), on="i", how="left")
         else:
             pairs = pairs.with_columns(pl.lit(None, pl.String).alias(r))
     label = [majority([row[r] for r in raters]) for row in pairs.iter_rows(named=True)]
@@ -213,6 +242,7 @@ def run_merge(cfg: dict) -> None:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["sample", "build", "merge"])
+    ap.add_argument("step", choices=["sample", "build", "dispute", "merge"])
     step = ap.parse_args().step
-    {"sample": run_sample, "build": run_build, "merge": run_merge}[step](load_config())
+    steps = {"sample": run_sample, "build": run_build, "dispute": run_dispute, "merge": run_merge}
+    steps[step](load_config())

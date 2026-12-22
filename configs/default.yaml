@@ -102,3 +102,5 @@ embedding:                    # S3: biểu diễn văn bản
     posts: 15000              # bài rút theo tháng từ 04/2023 đến 06/2025
     anchors: 150
     max_chars: 1200           # bài dài hơn thì không đưa cho người gán
+    confirm_anchors: 300      # vòng xác nhận: bài neo mới, chỉ các phương án vào chung kết
+    finalists: [qwen_stance/comment, qwen_stance/passage, qwen_stance/opinion, stance/sentence, minilm/opinion]

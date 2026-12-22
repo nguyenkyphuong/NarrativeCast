@@ -168,6 +168,8 @@ def encode_months(units: pl.DataFrame, name: str, spec: dict, params: dict, out:
         matrix = encoder.encode(part["text"].to_list())
         if not np.isfinite(matrix).all():
             raise ValueError(f"vector hỏng: {name} {month}")
+        # Xóa phiếu cũ trước: nếu bị ngắt khi đang ghi ma trận thì tháng này bị coi là chưa có.
+        stem.with_suffix(".json").unlink(missing_ok=True)
         np.save(stem.with_suffix(".npy"), matrix)
         meta = {
             "model": name,
@@ -188,14 +190,21 @@ def encode_months(units: pl.DataFrame, name: str, spec: dict, params: dict, out:
         print(f"{name} {month}: {len(part)} trong {time.time() - start:.0f} giây", flush=True)
 
 
-def load_embeddings(folder: Path, units: pl.DataFrame) -> np.ndarray:
-    """Đọc vector theo đúng thứ tự dòng của `units`; báo lỗi nếu cache lệch với văn bản."""
-    parts = []
+def load_embeddings(folder: Path, units: pl.DataFrame, spec: dict, max_length: int) -> np.ndarray:
+    """Đọc vector theo đúng thứ tự dòng của `units`.
+
+    Báo lỗi nếu cache lệch với văn bản hoặc với cấu hình mô hình hiện tại, và nếu các tháng nằm
+    xen kẽ (khi đó ghép theo tháng sẽ làm lệch dòng).
+    """
+    if not units["month"].is_sorted():
+        raise ValueError("bảng đơn vị phải được sắp theo tháng")
+    mine, parts = spec_hash(spec, max_length), []
     for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
-        meta = json.loads((folder / f"{month}.json").read_text())
-        if meta["texts_hash"] != texts_hash(part["hash"]):
-            raise ValueError(f"cache lệch với văn bản: {folder.name} {month}")
+        if not is_cached(folder / month, mine, texts_hash(part["hash"]), len(part)):
+            raise ValueError(f"cache thiếu hoặc lệch: {folder} {month}")
         parts.append(np.load(folder / f"{month}.npy"))
+    if sum(map(len, parts)) != len(units):
+        raise ValueError(f"số vector lệch với số đơn vị: {folder}")
     return np.concatenate(parts)
 
 

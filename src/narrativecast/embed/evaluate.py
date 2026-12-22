@@ -7,15 +7,17 @@ theo bài neo. Nhãn M (vừa cùng vừa trái) và cặp không có đa số b
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics import average_precision_score
 
 from narrativecast.config import load_config
-from narrativecast.embed.encode import fetch, load_embeddings
-from narrativecast.embed.pairs import NOT_MODELS, PAIRS, System, folder
-from narrativecast.embed.units import KINDS
+from narrativecast.embed.encode import fetch
+from narrativecast.embed.pairs import NOT_MODELS, PAIRS, System, folder, load_eval
+from narrativecast.embed.units import KINDS, text_hash
 
 LAMBDAS = [0.05, 0.1, 0.2, 0.4]
 DIMS = [512, 256]
@@ -48,13 +50,23 @@ def criteria(score: np.ndarray, label: np.ndarray, w: np.ndarray) -> dict[str, n
 
 
 def contradiction(cfg: dict, texts: list[tuple[str, str]]) -> np.ndarray:
-    """Xác suất mâu thuẫn của cặp đơn vị, trung bình hai chiều."""
-    from sentence_transformers import CrossEncoder
-
+    """Xác suất mâu thuẫn của cặp đơn vị, trung bình hai chiều; có cache theo mã băm văn bản."""
     spec = cfg["embedding"]["models"]["polarity"]
-    model = CrossEncoder(str(fetch(spec["repo"], spec["revision"])), max_length=256)
+    path = folder(cfg) / f"nli_{spec['revision'][:12]}.json"
+    cache = json.loads(path.read_text()) if path.exists() else {}
     both = texts + [(b, a) for a, b in texts]
-    p = model.predict(both, batch_size=32, apply_softmax=True, show_progress_bar=False)[:, 0]
+    keys = [f"{text_hash(a)}|{text_hash(b)}" for a, b in both]
+    todo = {k: ab for k, ab in zip(keys, both, strict=True) if k not in cache}
+    if todo:
+        from sentence_transformers import CrossEncoder
+
+        model = CrossEncoder(str(fetch(spec["repo"], spec["revision"])), max_length=256)
+        p = model.predict(
+            list(todo.values()), batch_size=64, apply_softmax=True, show_progress_bar=False
+        )
+        cache |= {k: float(v) for k, v in zip(todo, p[:, 0], strict=True)}
+        path.write_text(json.dumps(cache))
+    p = np.array([cache[k] for k in keys])
     return (p[: len(texts)] + p[len(texts) :]) / 2
 
 
@@ -67,7 +79,7 @@ def all_scores(cfg: dict, pairs: pl.DataFrame) -> tuple[dict[str, np.ndarray], d
     ij = [(at[a], at[b]) for a, b in pairs.select("a", "b").iter_rows()]
     units = pl.read_parquet(base / "units" / "opinion.parquet")
     texts = units["text"].to_list()
-    p = load_embeddings(base / "emb" / "polarity" / "opinion", units).astype(np.float32)
+    p = load_eval(cfg, "polarity", "opinion", units)
     polar = p[:, 0] - p[:, 1]
     out, best_units = {}, {}
     tfidf = TfidfVectorizer(sublinear_tf=True, min_df=2, stop_words="english")
@@ -118,7 +130,8 @@ def evaluate(cfg: dict) -> tuple[pl.DataFrame, pl.DataFrame, dict]:
             if h == "report":
                 r["lo"], r["hi"] = np.nanquantile(c["mean"][1:], [0.025, 0.975])
                 r["ap"] = average_precision_score(label[m] == "S", score[m])
-                draws = c["mean"]
+            else:
+                draws = c["mean"]  # KTC của chênh lệch dùng để chọn nên chỉ tính trên nửa chọn
         return r, draws
 
     rows, draws = [], {}
@@ -164,7 +177,9 @@ def run() -> None:
         + " (S cùng mệnh đề, O trái lập trường, D khác mệnh đề).",
         "",
         "Tiêu chí = trung bình AUC(S>O) và AUC(S>D). Xếp theo nửa chọn; các cột còn lại đo trên "
-        "nửa báo cáo. Cột cuối: KTC 95% của (dòng đầu − dòng này), bootstrap theo bài neo.",
+        "nửa báo cáo. Cột cuối: KTC 95% của (dòng đầu − dòng này) trên nửa chọn, bootstrap theo "
+        "bài neo. TF-IDF và các biến thể (cực, nli, @dim) không góp cặp nên AUC của chúng hơi "
+        "lạc quan.",
         "",
         "| Phương án | Tiêu chí, nửa chọn | Tiêu chí, báo cáo (KTC 95%) | AUC S>O | AUC S>D "
         "| AP của S | Dòng đầu hơn |",
