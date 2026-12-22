@@ -3,7 +3,6 @@
 Đây là khung khởi đầu. Từ S1 trở đi, Claude được viết lại nội dung các giai đoạn sau cho phù hợp với phương pháp đã chọn (ghi lý do vào DECISIONS.md). Mỗi giai đoạn chỉ ghi **mục tiêu** và **tiêu chí xong**, không áp phương pháp.
 
 Công cụ có thể dùng: 🟣 Claude Code · 🟢 Codex CLI (ChatGPT Plus) · 🔵 Antigravity CLI `agy` (Google AI Pro) · 💬 ChatGPT/Gemini web, Claude tự điều khiển qua Chrome bằng skill `/web-llm`. Claude tự quyết dùng công cụ nào cho việc nào.
-☁️ = Google Colab GPU qua `./scripts/run_colab.sh` (mặc định T4); bước không ghi ☁️ chạy trên máy. Không có Colab thì chạy cùng lệnh trên máy, chỉ chậm hơn.
 Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 
 ---
@@ -34,13 +33,12 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 
 ## S3 — Tiền xử lý & biểu diễn văn bản · Sonnet
 - [ ] So hai đơn vị văn bản: cả bình luận, và câu/đoạn chứa ý kiến.
-- [ ] So 3 mô hình embedding: MiniLM (2021, mốc chống rò rỉ), EmbeddingGemma-300M, Qwen3-Embedding-0.6B; thêm phương án nhận biết lập trường. ☁️ T4 khi chạy EmbeddingGemma và Qwen3; bộ kiểm tra nhỏ với MiniLM chạy trên máy.
+- [ ] So 3 mô hình embedding: MiniLM (2021, mốc chống rò rỉ), EmbeddingGemma-300M, Qwen3-Embedding-0.6B; thêm phương án nhận biết lập trường.
 - [ ] Bộ kiểm tra nhỏ trên dữ liệu train: cặp cùng mệnh đề, cặp trái lập trường, cặp khác mệnh đề. Chọn theo khả năng tách ba loại này.
-- [ ] Lưu embedding theo tháng kèm mã băm của mô hình và văn bản; ghi ngày phát hành từng mô hình. ☁️ T4 cho toàn bộ dữ liệu; file upload chỉ gồm `id, text`.
+- [ ] Lưu embedding theo tháng kèm mã băm của mô hình và văn bản; ghi ngày phát hành từng mô hình.
 - **Done khi**: chạy lại bằng một lệnh, có cache, có bảng so sánh, lựa chọn ghi vào DECISIONS.md.
 
 ## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus**
-- Nơi chạy: trên máy (gom cụm bằng CPU, embedding đọc từ cache S3). Chỉ dùng ☁️ nếu mô hình chấm là mô hình mở chạy cục bộ.
 - [ ] Kho narrative bền vững: khởi tạo 01–03/2023, cập nhật mỗi thứ Hai, có bán kính, ngưỡng từ chối, sinh, ngủ, tách, nhập.
 - [ ] Ablation nối narrative: chỉ độ tương đồng, so với thêm độ phủ hai chiều.
 - [ ] So ít nhất 3 cách: gom lại + ghép (đối chứng), k-means khởi động ấm, và gom theo mật độ hoặc ngưỡng bán kính; thử đồng thuận nhiều seed để nâng độ ổn định.
@@ -50,7 +48,6 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - **Done khi**: qua **G2, G3, G5**; có hình dòng thời gian narrative; `leakage-auditor` không còn lỗi nghiêm trọng.
 
 ## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus**
-- Nơi chạy: trên máy (nhãn, mô phỏng, baseline thống kê và mô hình cây). Chỉ dùng ☁️ nếu có baseline là mô hình sâu.
 - [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10 và W = 14/28/56.
 - [ ] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
 - [ ] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
@@ -59,7 +56,6 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - **Done khi**: qua **G4**; bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
 
 ## S6 — Mô hình chính · **Opus**
-- Nơi chạy: mô hình cây/tuyến tính trên máy; ☁️ T4 khi train/tune mô hình sâu và khi cần suy luận bộ gán độc lập bằng mô hình lớn.
 - [ ] Đặc trưng ngữ nghĩa tầng S, theo thứ tự ưu tiên: lan tỏa qua thread, đà láng giềng, độ mới, biến động lập trường, độ trôi/gắn kết.
 - [ ] Cùng bộ học và ngân sách tinh chỉnh cho T, T+X, T+X+S; hiệu chuẩn bằng dự đoán ngoài mẫu trong quá khứ.
 - [ ] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
@@ -67,7 +63,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - **Done khi**: bảng kết quả h = 3/7/14 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet
-- [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding (☁️ T4 nếu embedding đó chưa có trong cache S3); đổi K và W (trên máy).
+- [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding; đổi K và W.
 - [ ] Lỗi theo tuổi, kích thước, loại narrative; tách "sự kiện bên ngoài bất ngờ" và "lỗi gán".
 - [ ] 3 case study trên test: một đúng, một báo động giả, một bỏ sót, theo dạng "các tuần → dự đoán → kiểm chứng" như trong đề.
 - **Done khi**: `docs/07_analysis.md` trả lời "ngữ nghĩa có giúp không, khi nào".

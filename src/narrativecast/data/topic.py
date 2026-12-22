@@ -23,8 +23,11 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import month_epoch
-from narrativecast.device import half_on_gpu, pick_device
 from narrativecast.seed import seed_everything
+
+
+def device() -> str:
+    return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
 def encode(tokenizer, df: pl.DataFrame, max_length: int):
@@ -92,7 +95,7 @@ def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = No
         source = {"pretrained_model_name_or_path": start}
     tokenizer = AutoTokenizer.from_pretrained(**source)
     model = AutoModelForSequenceClassification.from_pretrained(**source, num_labels=2)
-    model = model.to(pick_device())
+    model = model.to(device())
     enc = encode(tokenizer, df, params["max_length"])
     size = params["batch_size"]
     epochs, lr = params["epochs"], params["lr"]
@@ -173,7 +176,7 @@ def run_train() -> None:
             stamp = out / "fingerprint.txt"
             if not stamp.exists() or stamp.read_text() != fp:
                 model, tokenizer = fine_tune(train, spec, seed, before)
-                p = predict(half_on_gpu(model), tokenizer, held, spec["max_length"])
+                p = predict(model.half(), tokenizer, held, spec["max_length"])
                 model.float().save_pretrained(out)
                 tokenizer.save_pretrained(out)
                 held.select("id", "y", "weight", p=pl.Series(p)).write_csv(out / "held.csv")
@@ -255,8 +258,8 @@ def period_of(month: str, periods: list[str]) -> str:
 
 
 def load_model(folder: Path):
-    model = AutoModelForSequenceClassification.from_pretrained(folder).to(pick_device())
-    return half_on_gpu(model), AutoTokenizer.from_pretrained(folder)
+    model = AutoModelForSequenceClassification.from_pretrained(folder).to(device()).half()
+    return model, AutoTokenizer.from_pretrained(folder)
 
 
 def run_score() -> None:

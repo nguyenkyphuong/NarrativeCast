@@ -24,13 +24,6 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
    - Kết quả quan trọng cần ít nhất một mô hình **khác họ** với bên làm ra nó kiểm tra lại.
    - Kết quả ngoài lưu ở `docs/external/` và phải được kiểm chứng; session chính chịu trách nhiệm cuối. Cách giao: skill `/delegate`.
    - Không kết thúc giai đoạn khi còn việc đã giao chưa trả kết quả, trừ khi kênh đó bị chặn.
-
-   **Máy hay Colab**
-   - Việc nặng cần GPU (embedding toàn bộ dữ liệu, train/tune mô hình sâu): chạy trên Google Colab qua `./scripts/run_colab.sh`. Việc nhẹ và mô hình chạy tốt bằng CPU (gom cụm, mô hình cây, thống kê, test): chạy trên máy.
-   - Mặc định T4; chỉ lên L4/A100 khi thiếu VRAM hoặc quá chậm, ghi lý do vào DECISIONS.md.
-   - Luôn `colab stop` khi xong, kể cả khi lỗi (script tự làm). Phiên của dự án phải có tên bắt đầu bằng `narrativecast-`; không đụng phiên khác của người dùng.
-   - Chỉ upload dữ liệu cần thiết đã ẩn danh (ví dụ chỉ `id, text`), không upload `.env`, key hay cột tác giả.
-   - Code tự chọn cuda/mps/cpu bằng `narrativecast.device.pick_device`, để người không có Colab vẫn chạy lại được; mỗi bước GPU ghi `run_info.json` (loại GPU, seed, phiên bản thư viện) cạnh kết quả.
 5. Tự quyết định, không hỏi người dùng. Chỉ dừng khi cần tài khoản, tiền, hoặc bị chặn đăng nhập.
 6. `docs/PLAN.md` là kế hoạch khởi đầu, không phải ràng buộc: được phép viết lại các giai đoạn sau khi nghiên cứu cho thấy cách tốt hơn (ghi lý do vào DECISIONS.md).
 
