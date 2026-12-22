@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Chạy MỘT lệnh Python của dự án trên GPU Colab rồi tải kết quả về. Luôn tắt phiên khi xong, kể cả khi lỗi.
 #
-#   ./scripts/run_colab.sh -n TÊN -i ĐẦU_VÀO [-i ...] -o ĐẦU_RA [-o ...] [-g T4|L4|A100] [-m PHÚT] -- LỆNH...
+#   ./scripts/run_colab.sh -n TÊN -i ĐẦU_VÀO [-i ...] -o ĐẦU_RA [-o ...] [-g T4|L4|A100] -- LỆNH...
 #   ./scripts/run_colab.sh -n gpu-check -i data/interim/gpu_check/input -o data/interim/gpu_check/output \
 #       -- python -m narrativecast.gpu_check run
 #
 # -g  loại GPU, mặc định T4; chỉ lên L4/A100 khi thiếu VRAM hoặc quá chậm.
-# -m  giới hạn thời gian chạy (phút), mặc định 240, để không cháy compute unit.
+# Không giới hạn thời gian chạy: phiên sống tới khi lệnh xong, lỗi hoặc bị ngắt.
 # Đường dẫn -i/-o tính từ gốc repo và phải nằm trong data/interim hoặc data/processed.
 #
 # Chạy tiếp khi bị ngắt: cứ 5 phút (NC_SYNC_SECONDS) kết quả mới trong -o được tải về; chạy lại đúng lệnh cũ
@@ -19,14 +19,13 @@ ROOT="$PWD"
 
 die() { echo "[run_colab] $*" >&2; exit 2; }
 
-JOB=""; GPU=T4; MAX_MINUTES=240; INPUTS=(); OUTPUTS=()
-while getopts "n:i:o:g:m:h" opt; do
+JOB=""; GPU=T4; INPUTS=(); OUTPUTS=()
+while getopts "n:i:o:g:h" opt; do
   case "$opt" in
     n) JOB="$OPTARG" ;;
     i) INPUTS+=("${OPTARG%/}") ;;
     o) OUTPUTS+=("${OPTARG%/}") ;;
     g) GPU="$OPTARG" ;;
-    m) MAX_MINUTES="$OPTARG" ;;
     *) sed -n '2,16p' "$0"; exit 2 ;;
   esac
 done
@@ -34,7 +33,6 @@ shift $((OPTIND - 1))
 [[ "$JOB" =~ ^[a-z0-9-]{1,30}$ ]] || die "-n cần tên gồm chữ thường, số, gạch ngang"
 # colab tự đổi tên GPU lạ thành A100, nên phải chặn ở đây.
 [[ "$GPU" =~ ^(T4|L4|A100)$ ]] || die "-g chỉ nhận T4, L4, A100"
-[[ "$MAX_MINUTES" =~ ^[0-9]+$ ]] || die "-m cần số phút"
 [ ${#INPUTS[@]} -gt 0 ] && [ ${#OUTPUTS[@]} -gt 0 ] && [ $# -gt 0 ] || die "thiếu -i, -o hoặc lệnh (xem -h)"
 for p in "${INPUTS[@]}" "${OUTPUTS[@]}"; do
   case "$p" in
@@ -165,7 +163,7 @@ sync_outputs() {
   remote ack >> "$LOG" 2>&1
 }
 
-OFFSET=0; FAILS=0; STATE=running; T0=$SECONDS; LAST_SYNC=$SECONDS
+OFFSET=0; FAILS=0; STATE=running; LAST_SYNC=$SECONDS
 while [ "$STATE" = running ]; do
   sleep "${NC_POLL_SECONDS:-20}" & wait $!     # wait để Ctrl+C có tác dụng ngay
   if REPLY_TEXT="$(remote poll "NC_OFFSET=$OFFSET" 2>>"$LOG")" && grep -q '^@@STATE' <<< "$REPLY_TEXT"; then
@@ -181,10 +179,6 @@ while [ "$STATE" = running ]; do
     if [ $((SECONDS - LAST_SYNC)) -ge "${NC_SYNC_SECONDS:-300}" ]; then
       sync_outputs || say "chưa tải được checkpoint, sẽ thử lại"
       LAST_SYNC=$SECONDS
-    fi
-    if [ $((SECONDS - T0)) -ge $((MAX_MINUTES * 60)) ]; then
-      sync_outputs || true
-      die "quá $MAX_MINUTES phút; chạy lại lệnh cũ để làm tiếp từ checkpoint, hoặc tăng -m"
     fi
   fi
 done
