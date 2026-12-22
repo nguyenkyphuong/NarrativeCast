@@ -41,29 +41,62 @@ Chạy lại từ đầu: `make data` (chạy tiếp được nếu bị ngắt)
 
 Định nghĩa nhãn: `docs/02_codebook_topic.md`. Bộ lọc chạy hai vòng, cả hai chỉ đọc **bài đó và các bài tổ tiên** (bài cha, tiêu đề bài gốc), không đọc bài trả lời đến sau.
 
-1. **Vòng ứng viên (regex).** Bài có từ về AI và có từ về lập trình. Danh sách từ AI ban đầu chỉ gồm tên có trước 2023. Mỗi tháng nó tự mở rộng bằng thống kê của 3 tháng *trước*. Một từ được thêm khi có mặt ở ≥ 300 bài, và ≥ 40% số bài đó cũng chứa một từ AI gốc. Số đếm theo tháng bỏ các từ dưới 5 bài; tháng đệm 12/2022 cũng góp số đếm. Nhờ vậy tên mô hình mới được nhận ra mà không cần biết tương lai. Kết quả là khoảng 1,21 triệu ứng viên trong 17,16 triệu bài.
-2. **Vòng phân loại.** Hai bộ mã hóa câu được tinh chỉnh: MiniLM-L6 lọc trước, DistilRoBERTa quyết định. Mô hình được **cập nhật theo kỳ 6 tháng**: tháng m được chấm bằng mô hình học từ nhãn trước kỳ chứa m. Xác suất được hiệu chuẩn Platt theo kỳ và dùng chung một ngưỡng 0,764, chọn ở kỳ đầu cho precision 0,90. Có test chứng minh việc xóa mọi nhãn sau mốc không làm đổi mô hình của kỳ trước mốc.
+1. **Vòng ứng viên (regex).** Bài có từ về AI và có từ về lập trình. Danh sách từ AI ban đầu chỉ gồm tên có trước 2023. Mỗi tháng nó tự mở rộng bằng thống kê của 3 tháng *trước*. Một từ được thêm khi có mặt ở ≥ 300 bài, và ≥ 40% số bài đó cũng chứa một từ AI gốc. Số đếm theo tháng bỏ các từ dưới 5 bài; tháng đệm 12/2022 cũng góp số đếm. Kết quả: 1.401.254 ứng viên.
+2. **Vòng phân loại.** Hai bộ mã hóa câu phát hành năm 2021 được tinh chỉnh: MiniLM-L6 lọc trước, DistilRoBERTa quyết định. Mô hình được **cập nhật theo kỳ**: 04/2023, 07/2023, rồi mỗi 6 tháng. Tháng m được chấm bằng mô hình chỉ học nhãn của bài đăng trước kỳ chứa m. Xác suất được hiệu chuẩn Platt riêng cho từng kỳ. Mọi kỳ dùng chung một ngưỡng 0,752, chọn ở kỳ đầu cho precision 0,90. Test tự động chứng minh việc xóa mọi nhãn sau một mốc không làm đổi mô hình của các kỳ trước mốc đó.
 
-Nhãn huấn luyện có 20.777 bài, do Codex và Gemini (Antigravity) gán theo codebook. Hai mô hình đồng thuận κ = 0,90 trên 300 bài chung. Repo chỉ chứa id và nhãn.
+Nhãn huấn luyện gồm 20.777 bài, do Codex và Gemini (Antigravity) gán theo codebook. Hai bên đồng thuận κ = 0,90 trên 300 bài chung. Repo chỉ chứa id và nhãn (`configs/topic_labels.csv`).
 
-**Chất lượng trên tập giữ lại của từng kỳ** (nhãn trước kỳ, không dùng để học):
+**Chẩn đoán trên nhãn giữ lại của từng kỳ.** Đây chỉ là chẩn đoán: cùng bộ nhãn này được dùng để hiệu chuẩn, nên các con số có thể lạc quan.
 
 | Kỳ | 04/23 | 07/23 | 01/24 | 07/24 | 01/25 | 07/25 | 01/26 |
 |---|---|---|---|---|---|---|---|
-| Precision | 0,90 | 0,85 | 0,88 | 0,94 | 0,94 | 0,90 | 0,88 |
-| Recall | 0,56 | 0,51 | 0,62 | 0,53 | 0,44 | 0,46 | 0,47 |
-| AP | 0,84 | 0,83 | 0,86 | 0,83 | 0,78 | 0,81 | 0,81 |
+| Precision | 0,90 | 0,86 | 0,88 | 0,92 | 0,94 | 0,90 | 0,87 |
+| Recall | 0,57 | 0,52 | 0,63 | 0,57 | 0,43 | 0,50 | 0,48 |
+| AP | 0,84 | 0,82 | 0,86 | 0,83 | 0,78 | 0,81 | 0,81 |
 
-**Cổng G1** (`reports/tables/s2_topic_filter.md`). Mẫu được rút mới: 200 bài được giữ và 300 bài bị loại, giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba họ mô hình (Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ, và lấy theo đa số.
+**Cổng G1: con số độc lập** (`reports/tables/s2_topic_filter.md`)
 
-| | Giá trị | KTC 95% |
-|---|---|---|
-| **Precision** | **0,940** | 0,898–0,965 (Wilson) |
-| Recall trong tập ứng viên | 0,463 | 0,399–0,547 (bootstrap phân tầng) |
-| κ giữa các cặp người gán | 0,80 / 0,80 / 0,96 | |
+Mẫu rút mới từ bộ lọc cuối: 200 bài được giữ và 300 bài bị loại, giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba họ mô hình (Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ; nhãn cuối theo đa số.
 
-Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Lấy 200 bài ngoài ứng viên trong các thread có bài được giữ, chỉ 1 bài đúng chủ đề.
+@@G1@@
 
-**Vì sao chấp nhận recall khoảng 0,46.** Mục tiêu là theo dõi narrative, nên bài lạc đề làm bẩn cụm nặng hơn việc thiếu một nửa số bài đúng: các narrative lớn vẫn còn đủ bài. Recall được báo cáo như một giới hạn (mục 6). Ngưỡng không chỉnh lại sau khi thấy kết quả G1.
+Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Trong 200 bài ngoài ứng viên lấy từ các thread có bài được giữ, chỉ 1 bài đúng chủ đề.
 
-Tập cuối là `data/processed/topic.parquet`: chỉ bài được giữ, đã bỏ bản lặp; cột `id, type, t, author, root, parent, root_title, text, quote`.
+**Vì sao chấp nhận recall khoảng một nửa.** Mục tiêu là theo dõi narrative, nên bài lạc đề làm bẩn cụm nặng hơn việc thiếu một nửa số bài đúng: các narrative lớn vẫn còn nhiều bài. Recall được ghi thành giới hạn (mục 6). Ngưỡng không được chỉnh lại sau khi thấy kết quả G1.
+
+**Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,83; 1,29; 0,93; 0,85; **1,65** (07/2025); 1,23. Nghĩa là một phần biến động số bài ở mốc kỳ đến từ bộ lọc chứ không từ thảo luận. Nguyên nhân hợp lý nhất: mô hình cũ chưa học cách gọi mới (ví dụ tên công cụ ra đời trong kỳ trước). Đây là cái giá của việc cập nhật theo thời gian. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
+
+## 5. Tập dữ liệu cuối và chất lượng
+
+`data/processed/topic.parquet`: chỉ bài được giữ, đã bỏ bản lặp của cùng tác giả. Cột `id, type, t, author, root, parent, root_title, text, quote`. Bảng đầy đủ theo tháng: `reports/tables/s2_data_quality.md`. Hình: `reports/figures/s2_volume.png`.
+
+| Đại lượng | Giá trị |
+|---|---|
+| Bài có nội dung, 01/2023–20/12/2026 | 15.844.178 |
+| Ứng viên / **tập cuối** | 1.401.254 / **189.691** |
+| Tác giả / thread trong tập cuối | 46.791 / 38.033 |
+| Ngày trống, toàn HN (trên 1.450 ngày) | **0** (ngày ít nhất: 5.304 bài) |
+| Ngày không có bài đúng chủ đề | 0 (ngày ít nhất: 3 bài) |
+| Dải > 300 id liên tiếp không có dữ liệu | 1: 322 id là lựa chọn của một bài bình chọn, không phải thiếu dữ liệu |
+| id trùng / bài ≥ 40 ký tự trùng nguyên văn (khác tác giả) | 0 / 0,70% |
+| Độ dài P5 / trung vị / P95 | 55 / 323 / 1.257 ký tự |
+| 1% tác giả nhiều bài nhất chiếm | 19,7% số bài |
+| Thread lớn nhất chiếm, mỗi tuần (trung vị / tối đa) | 15,0% / 57,0% |
+| Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất) | 7 / 468 / 2.348 |
+
+Giai đoạn phát triển (đến 06/2025) có khoảng 25–110 bài đúng chủ đề mỗi ngày. Từ 07/2025 số bài tăng mạnh; một phần là do bước nhảy bộ lọc nêu ở mục 4. Với 2026 chỉ có số đếm và kiểm tra đầy đủ. Chưa ai đọc nội dung sau 06/2025.
+
+## 6. Giới hạn
+
+- **Nhãn chủ đề do LLM gán**, không do người. Bù lại có ba họ mô hình độc lập, đồng thuận κ 0,80–0,96, cùng codebook công khai.
+- **Recall khoảng một nửa** trong tập ứng viên. Narrative nhỏ có thể bị thiếu bài; mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
+- **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,83–1,65). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 01/2024, 07/2025 và 01/2026.
+- **Thread lớn chi phối tuần**: có tuần một thread chiếm 57% số bài. 1% tác giả viết khoảng 20% số bài.
+- **Kiểm duyệt sau khi đăng**: nội dung bài bị ẩn (`dead`, 2,7% toàn HN) đã bị nguồn thay bằng chuỗi giữ chỗ, nên gần như không có trong tập cuối (0,001%). Dữ liệu phản ánh HN *sau* kiểm duyệt. Nội dung có thể đã bị sửa hoặc xóa sau khi đăng, và kho không ghi lịch sử sửa.
+- **Giờ đăng**: 39 bài bị đẩy lại lên trang chủ được trả về giờ gốc; khoảng 51 bài lệch dưới 4 giờ vẫn giữ giờ muộn hơn thật (an toàn về rò rỉ).
+- **Không tái lập từng bit**: huấn luyện trên GPU Apple (MPS) không tất định tuyệt đối. Seed, phiên bản thư viện và revision mô hình nền đều đã khóa, nên kết quả chạy lại sẽ sai khác nhỏ.
+- **Giả danh, không ẩn danh tuyệt đối** (mục 2).
+
+## 7. Soát chéo
+
+Codex (khác họ với Claude) soát toàn bộ code S2 để tìm rò rỉ: `docs/external/s2_leakage_codex.md`. Nó tìm ra 2 rò rỉ và 4 lỗi, tất cả đã được sửa, rồi toàn bộ S2 được chạy lại. Hai rò rỉ là: cột `parent` vẫn trỏ tới bài đăng sau, và bước sửa giờ dùng cửa sổ giữa. Bốn lỗi là: cache chỉ so id, ngưỡng cắt giữa các điểm bằng nhau, tổng thể rút mẫu G1 lệch với tổng thể dùng làm trọng số, và mẫu G1 không được kiểm tra với bộ lọc hiện tại. Mỗi bản sửa có test tương ứng trong `tests/test_data.py`.

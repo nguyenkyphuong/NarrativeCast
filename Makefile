@@ -18,6 +18,7 @@ data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp đư
 	$(PY) narrativecast.data.topic score
 	$(PY) narrativecast.data.dataset
 	$(PY) narrativecast.data.quality
+	$(PY) narrativecast.data.boundary
 	$(PY) narrativecast.data.topic_eval report
 
 test:    ## Chạy toàn bộ test
