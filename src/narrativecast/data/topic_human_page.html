@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiểm tra 80 bài đúng chủ đề</title>
+<style>
+:root{--bg:#f6f6f3;--card:#fff;--ink:#1d1f21;--sub:#63676b;--line:#d9d9d3;--acc:#1f5fa8}
+@media(prefers-color-scheme:dark){:root{--bg:#17191b;--card:#212427;--ink:#e9e9e6;--sub:#a3a8ac;--line:#3a3e42;--acc:#7db3ee}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 20px 150px}h1{font-size:25px;margin:.2em 0}h2{font-size:19px;margin:1.4em 0 .4em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.pair{grid-template-columns:1fr}}
+.card,.ex{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}.ex{margin:10px 0}
+.who{font-weight:700}.thread{color:var(--sub);font-size:14px;margin-bottom:8px}.text{white-space:pre-wrap;overflow-wrap:anywhere}
+.en{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px;color:var(--sub)}.hide .en2{display:none}.hide .pair{grid-template-columns:1fr}.parent{font-size:15px;color:var(--sub);border-left:3px solid var(--line);padding-left:10px;margin-bottom:12px}.mine .text{font-size:18px}.en2 .mine .text{font-size:16px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc)}button.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+footer{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px 20px}
+.row{max-width:1060px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row+.row{margin-top:8px}.grow{flex:1}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+[hidden]{display:none!important}
+</style></head><body>
+<main id="guide">
+<h1>Kiểm tra 80 bài: có đúng chủ đề không?</h1>
+<p>Mỗi lần bạn đọc một bài trên Hacker News rồi trả lời: <b>bài này có nói về việc dùng AI để làm phần mềm không?</b> Mất khoảng 20–30 phút, nghỉ giữa chừng được vì trang tự lưu trên trình duyệt này.</p>
+<h2>Chọn gì</h2>
+<table><tr><th>Nút</th><th>Chọn khi bài nêu nhận định, trải nghiệm, câu hỏi hoặc tin về</th></tr>
+<tr><td><b>1. Đúng chủ đề</b></td><td>• dùng AI để viết, sửa, đọc hiểu, review, debug, thiết kế hay bảo trì phần mềm (kể cả script, SQL, cấu hình)<br>• công cụ lập trình có AI: chất lượng, giá, cách dùng, so sánh<br>• tác động của AI tới nghề lập trình: năng suất, kỹ năng, học lập trình, tuyển dụng, việc làm<br>• code do AI sinh ra: lỗi, bảo mật, bản quyền, nợ kỹ thuật, đóng góp vào nguồn mở</td></tr>
+<tr><td><b>2. Ngoài chủ đề</b></td><td>• AI nói chung, ảnh hay văn bản do AI tạo, việc làm nói chung, không nói tới lập trình<br>• xây sản phẩm <b>trên</b> AI, gọi API, huấn luyện hoặc chạy mô hình, mà không nói tới việc AI làm phần mềm<br>• lập trình hay phần mềm nói chung, không liên quan AI<br>• câu đáp không có ý riêng (“đồng ý”, “cảm ơn”, chỉ có link), hoặc không đủ thông tin để hiểu</td></tr></table>
+<h2>Cách làm</h2>
+<ul><li>Chấm <b>chính bài trong khung lớn</b>. Tiêu đề thread và bài cha (bài mà nó trả lời) chỉ để hiểu nó đang nói gì.</li>
+<li>Bài ngắn vẫn có thể đúng chủ đề nếu nhờ ngữ cảnh mà hiểu rõ nó đang nói về AI viết code.</li>
+<li>Có nhắc cả “AI” lẫn “phần mềm” <b>chưa đủ</b>. Phải là AI được dùng để làm phần mềm, hoặc ảnh hưởng tới người làm phần mềm.</li>
+<li><b>Phân vân thật sự thì chọn “Ngoài chủ đề”</b>, rồi đánh dấu “Không chắc”.</li>
+<li>Phím <b>1</b> và <b>2</b> để chọn, <b>→</b> sang bài sau, <b>←</b> quay lại. Bản dịch do AI làm; chỗ nào lạ thì tin bản tiếng Anh.</li></ul>
+<h2>Ví dụ (tự soạn)</h2>
+<div class="ex">“Copilot gợi ý code sai suốt, tôi tắt luôn rồi.” → <b>Đúng</b>: công cụ lập trình có AI.</div>
+<div class="ex">“Công ty tôi ngừng tuyển lập trình viên mới vì đã có ChatGPT.” → <b>Đúng</b>: tác động tới nghề lập trình.</div>
+<div class="ex">“Tôi dùng API của OpenAI để làm chatbot chăm sóc khách hàng.” → <b>Ngoài</b>: xây sản phẩm trên AI, không phải AI làm phần mềm.</div>
+<div class="ex">“AI vẽ tranh đang lấy việc của họa sĩ.” → <b>Ngoài</b>: AI nói chung, không phải lập trình.</div>
+<h2>Để kết quả có giá trị</h2>
+<ul><li>Tự làm một mình, không hỏi AI. Không cần đoán AI đã chọn gì, cũng không cần chia đều hai nút.</li></ul>
+<h2>Làm xong thì sao?</h2>
+<p>Bấm <b>Tải kết quả</b>. File <code>nhan_chu_de.csv</code> nằm trong thư mục Tải về (Downloads). Nhắn Claude “gán xong rồi” là đủ.</p>
+<p><button class="primary" id="start">Bắt đầu</button></p>
+</main>
+<main id="work" hidden><h1 id="title" tabindex="-1"></h1><div class="pair" id="pair"></div></main>
+<footer id="bar" hidden>
+<div class="row" id="choices"></div>
+<div class="row"><button id="prev">← Trước</button><button id="next">Sau →</button><label><input type="checkbox" id="unsure"> Không chắc</label>
+<label><input type="checkbox" id="en" checked> Hiện bản tiếng Anh</label><span class="grow"></span><span id="count" role="status"></span>
+<button id="help">Hướng dẫn</button><button id="save" class="primary">Tải kết quả</button></div></footer>
+<script>
+const DATA=__DATA__,KEY="nc-s2-topic-human",L=[["1","1. Đúng chủ đề"],["0","2. Ngoài chủ đề"]];
+const $=id=>document.getElementById(id);let st={at:0,ans:{},unsure:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+for(const [k,t] of L){const b=document.createElement("button");b.textContent=t;b.dataset.k=k;b.onclick=()=>pick(k);$("choices").append(b)}
+function part(cls,title,t){const c=el(cls,"");c.append(el("who",title),el("text",t));return c}
+function card(r,en){const c=el("ctx","");c.append(el("thread","Thread: "+r.title));if(r.parent)c.append(part("parent","Bài cha (chỉ để hiểu ngữ cảnh)",r.parent));
+c.append(part("mine",en?"Bản gốc":"Bài cần chấm",r.text));return c}
+function draw(){const r=DATA[st.at];$("title").textContent="Bài "+(st.at+1)+" / "+DATA.length;const v=el("card",""),e=el("card en2","");v.append(card(r.vi,false));e.append(card(r.en,true));e.lang="en";$("pair").replaceChildren(v,e);mark();scrollTo(0,0)}
+function mark(){const i=DATA[st.at].i;for(const b of $("choices").children){const on=st.ans[i]===b.dataset.k;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+$("unsure").checked=!!st.unsure[i];$("count").textContent="Đã chấm "+Object.keys(st.ans).length+"/"+DATA.length;$("prev").disabled=st.at===0;$("next").disabled=st.at===DATA.length-1;keep()}
+function pick(k){st.ans[DATA[st.at].i]=k;mark()}
+function go(d){st.at=Math.min(DATA.length-1,Math.max(0,st.at+d));draw()}
+function show(work){$("guide").hidden=work;$("work").hidden=$("bar").hidden=!work;if(work)draw();else scrollTo(0,0)}
+$("start").onclick=()=>show(true);$("help").onclick=()=>{$("start").textContent="Quay lại";show(false)};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("unsure").onchange=e=>{st.unsure[DATA[st.at].i]=e.target.checked;keep()};
+$("en").onchange=e=>$("work").classList.toggle("hide",!e.target.checked);
+$("save").onclick=()=>{const miss=DATA.findIndex(r=>!st.ans[r.i]);if(miss>=0){st.at=miss;draw();$("count").textContent="Còn "+(DATA.length-Object.keys(st.ans).length)+" bài chưa chấm, đây là bài đầu tiên";return}
+const csv="i,human,unsure\n"+DATA.map(r=>r.i+","+st.ans[r.i]+","+(st.unsure[r.i]?1:0)).join("\n")+"\n";
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="nhan_chu_de.csv";a.click();$("count").textContent="Đã tải nhan_chu_de.csv"};
+addEventListener("keydown",e=>{if($("work").hidden||e.ctrlKey||e.metaKey||e.altKey)return;if("12".includes(e.key))pick(L[e.key-1][0]);else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
+if(Object.keys(st.ans).length)$("start").textContent="Làm tiếp";
+</script></body></html>
