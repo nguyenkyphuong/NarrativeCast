@@ -1,14 +1,14 @@
 i,a,b,system,codex,claude,label
 0,42189554,35612860,qwen_stance/opinion,D,,
 1,42000148,43450134,qwen_stance/opinion,S,S,S
-2,37259040,37042634,qwen_stance/comment,D,,
+2,37259040,37042634,qwen_stance/comment qwen4b_stance/comment,D,,
 3,42173649,43088069,stance/sentence,D,,
 4,40513828,42501180,minilm/opinion,D,,
 5,44134046,37772904,minilm/opinion,D,,
-6,39515966,37380862,qwen_stance/comment,S,S,S
+6,39515966,37380862,qwen_stance/comment qwen4b_stance/comment,S,S,S
 7,38842585,42965592,qwen_stance/opinion,D,,
 8,35444949,42016630,stance/sentence,S,S,S
-9,35589545,36741823,qwen_stance/comment qwen_stance/passage qwen_stance/opinion,D,,
+9,35589545,36741823,qwen_stance/comment qwen_stance/passage qwen_stance/opinion qwen4b_stance/comment,D,,
 10,43634190,41712168,minilm/opinion,D,,
 11,44385800,36787609,qwen_stance/comment,S,S,S
 12,38243414,42515209,qwen_stance/opinion,D,,
@@ -24,7 +24,7 @@ i,a,b,system,codex,claude,label
 22,37254502,38398890,minilm/opinion,S,S,S
 23,36410090,35815393,stance/sentence,D,,
 24,35444949,42562805,minilm/opinion,D,,
-25,42705631,39463831,qwen_stance/comment,D,,
+25,42705631,39463831,qwen_stance/comment qwen4b_stance/comment,D,,
 26,38670491,42227366,minilm/opinion,D,,
 27,39476689,41382826,qwen_stance/opinion,D,,
 28,38541914,35794755,stance/sentence,D,,
@@ -52,10 +52,10 @@ i,a,b,system,codex,claude,label
 50,40479304,38547189,qwen_stance/comment qwen_stance/passage,D,,
 51,44173121,37688169,qwen_stance/opinion,D,,
 52,41542591,43111805,qwen_stance/comment qwen_stance/passage,S,S,S
-53,37249141,36525261,stance/sentence,D,,
+53,37249141,36525261,stance/sentence qwen4b_stance/comment,D,,
 54,35400741,44154766,minilm/opinion,S,S,S
 55,38021235,43213721,qwen_stance/opinion,S,S,S
-56,38588351,41096514,qwen_stance/comment qwen_stance/passage,S,S,S
+56,38588351,41096514,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,S,S,S
 57,40325065,38089704,stance/sentence,D,,
 58,44160626,42861376,minilm/opinion,S,S,S
 59,38225051,40623137,qwen_stance/opinion,D,,
@@ -84,7 +84,7 @@ i,a,b,system,codex,claude,label
 82,35859433,38596162,qwen_stance/passage,D,,
 83,44371711,40134468,minilm/opinion,S,S,S
 84,42854045,38501895,qwen_stance/comment,S,S,S
-85,42941487,42454557,qwen_stance/opinion,S,S,S
+85,42941487,42454557,qwen_stance/opinion qwen4b_stance/comment,S,S,S
 86,42830148,39387575,qwen_stance/opinion,O,D,
 87,40303219,36037792,stance/sentence,D,,
 88,36838415,42401844,qwen_stance/comment qwen_stance/passage,S,S,S
@@ -122,7 +122,7 @@ i,a,b,system,codex,claude,label
 120,42009876,42486887,qwen_stance/comment qwen_stance/passage qwen_stance/opinion,S,D,
 121,39184651,42755417,minilm/opinion,S,M,
 122,37992966,42993677,qwen_stance/comment,S,S,S
-123,40656101,41992458,qwen_stance/comment qwen_stance/passage,D,,
+123,40656101,41992458,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 124,36797269,36804344,qwen_stance/opinion,S,S,S
 125,37459179,42897926,qwen_stance/comment qwen_stance/passage,D,,
 126,36497316,36528807,qwen_stance/passage,D,,
@@ -167,7 +167,7 @@ i,a,b,system,codex,claude,label
 165,42864707,41992569,qwen_stance/comment qwen_stance/passage,D,,
 166,39607475,38262168,stance/sentence,D,,
 167,43539707,43261710,qwen_stance/comment qwen_stance/passage,D,,
-168,42830148,39999502,qwen_stance/passage,M,D,
+168,42830148,39999502,qwen_stance/passage qwen4b_stance/comment,M,D,
 169,35558968,39543344,qwen_stance/comment qwen_stance/passage,S,S,S
 170,39867038,35785207,qwen_stance/opinion,D,,
 171,39173492,40500583,minilm/opinion,S,S,S
@@ -222,7 +222,7 @@ i,a,b,system,codex,claude,label
 220,38225051,39093955,minilm/opinion,D,,
 221,41514712,41719130,qwen_stance/comment,D,,
 222,44284115,44081094,minilm/opinion,S,S,S
-223,39736204,40741793,qwen_stance/comment qwen_stance/passage qwen_stance/opinion,S,S,S
+223,39736204,40741793,qwen_stance/comment qwen_stance/passage qwen_stance/opinion qwen4b_stance/comment,S,S,S
 224,42919025,42124300,qwen_stance/opinion,D,,
 225,43448585,38260760,stance/sentence,S,O,
 226,37459179,40891167,minilm/opinion,D,,
@@ -255,8 +255,8 @@ i,a,b,system,codex,claude,label
 253,42064740,43046406,stance/sentence,D,,
 254,43501010,40303436,qwen_stance/comment,S,S,S
 255,35484337,38236820,qwen_stance/opinion,D,,
-256,40200870,44266211,qwen_stance/passage,S,S,S
-257,43448585,40208969,qwen_stance/comment qwen_stance/passage minilm/opinion,S,O,
+256,40200870,44266211,qwen_stance/passage qwen4b_stance/comment,S,S,S
+257,43448585,40208969,qwen_stance/comment qwen_stance/passage minilm/opinion qwen4b_stance/comment,S,O,
 258,39867038,36839327,minilm/opinion,D,,
 259,39095914,39363292,stance/sentence minilm/opinion,D,,
 260,42855492,43914583,minilm/opinion,D,,
@@ -371,7 +371,7 @@ i,a,b,system,codex,claude,label
 369,44036275,40203456,minilm/opinion,D,,
 370,42171853,35712320,minilm/opinion,S,S,S
 371,42018776,41303072,stance/sentence,D,,
-372,43926343,40614622,qwen_stance/comment,D,,
+372,43926343,40614622,qwen_stance/comment qwen4b_stance/comment,D,,
 373,41200021,40806884,minilm/opinion,D,,
 374,43513923,41514714,stance/sentence,S,S,S
 375,42331199,42735868,minilm/opinion,D,,
@@ -458,16 +458,16 @@ i,a,b,system,codex,claude,label
 456,38842301,38259464,stance/sentence,D,,
 457,40935070,38048043,stance/sentence,D,,
 458,38473361,42444045,minilm/opinion,D,,
-459,42457204,41175522,qwen_stance/comment qwen_stance/passage,D,,
+459,42457204,41175522,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 460,37534093,42133339,qwen_stance/opinion,D,,
 461,36202167,36588974,stance/sentence,D,,
 462,42440349,38808933,stance/sentence,S,O,
 463,42440994,37551245,minilm/opinion,D,,
 464,44082633,44154893,qwen_stance/comment,M,O,
 465,39422033,43768867,minilm/opinion,D,,
-466,39535462,42287094,qwen_stance/comment,D,,
+466,39535462,42287094,qwen_stance/comment qwen4b_stance/comment,D,,
 467,42830148,41017120,minilm/opinion,D,,
-468,40325065,38489705,qwen_stance/comment qwen_stance/passage,S,S,S
+468,40325065,38489705,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,S,S,S
 469,35904564,41901643,minilm/opinion,D,,
 470,35859433,43249447,qwen_stance/opinion,D,,
 471,37787075,36838875,minilm/opinion,S,S,S
@@ -519,7 +519,7 @@ i,a,b,system,codex,claude,label
 517,43815581,39551188,qwen_stance/opinion minilm/opinion,S,S,S
 518,37281254,43879617,minilm/opinion,S,S,S
 519,39725375,37193636,qwen_stance/comment qwen_stance/passage,S,S,S
-520,38593948,37841581,qwen_stance/comment qwen_stance/passage,D,,
+520,38593948,37841581,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 521,43815581,36500410,qwen_stance/passage,S,S,S
 522,42171853,40153058,qwen_stance/comment,S,S,S
 523,41542591,36462102,stance/sentence,D,,
@@ -561,7 +561,7 @@ i,a,b,system,codex,claude,label
 559,41351144,42477215,qwen_stance/opinion,D,,
 560,42919025,43384831,qwen_stance/passage,D,,
 561,40413377,40151908,stance/sentence,D,,
-562,39174171,38818465,qwen_stance/comment qwen_stance/passage,D,,
+562,39174171,38818465,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 563,43792760,42015368,stance/sentence,D,,
 564,42437305,43769598,qwen_stance/passage,S,S,S
 565,38814592,43087404,stance/sentence,S,S,S
@@ -645,7 +645,7 @@ i,a,b,system,codex,claude,label
 643,44301936,43304615,qwen_stance/comment,D,,
 644,41308883,37040984,stance/sentence,D,,
 645,38464028,40339441,qwen_stance/passage,S,S,S
-646,36595145,35445908,qwen_stance/passage,D,,
+646,36595145,35445908,qwen_stance/passage qwen4b_stance/comment,D,,
 647,35662298,42731269,qwen_stance/opinion,D,,
 648,40139823,43284153,qwen_stance/opinion,D,,
 649,38489647,35889374,qwen_stance/opinion,D,,
@@ -779,7 +779,7 @@ i,a,b,system,codex,claude,label
 777,35547406,38089674,qwen_stance/comment qwen_stance/passage,D,,
 778,35893516,36401099,qwen_stance/comment qwen_stance/passage qwen_stance/opinion,D,,
 779,40725571,37469261,minilm/opinion,D,,
-780,42437305,41678634,qwen_stance/comment,D,,
+780,42437305,41678634,qwen_stance/comment qwen4b_stance/comment,D,,
 781,41452472,37570549,qwen_stance/passage,D,,
 782,37035548,41096860,qwen_stance/comment,D,,
 783,42003391,43283960,minilm/opinion,D,,
@@ -787,10 +787,10 @@ i,a,b,system,codex,claude,label
 785,39647532,43261831,qwen_stance/comment qwen_stance/passage,S,S,S
 786,38855381,37123003,minilm/opinion,D,,
 787,39479795,36326914,minilm/opinion,S,S,S
-788,36575598,44295181,qwen_stance/comment,S,S,S
+788,36575598,44295181,qwen_stance/comment qwen4b_stance/comment,S,S,S
 789,37945552,43423123,qwen_stance/comment,S,S,S
 790,41320085,38704966,qwen_stance/comment,D,,
-791,39567796,42008789,qwen_stance/comment qwen_stance/passage,S,S,S
+791,39567796,42008789,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,S,S,S
 792,40982254,37738173,stance/sentence,D,,
 793,42626965,40439716,qwen_stance/comment qwen_stance/passage,S,S,S
 794,40873078,43473411,qwen_stance/passage,D,,
@@ -810,11 +810,11 @@ i,a,b,system,codex,claude,label
 808,41156252,43831835,stance/sentence,D,,
 809,38021235,40628844,minilm/opinion,D,,
 810,42626965,37841581,stance/sentence,D,,
-811,42318144,40724952,qwen_stance/opinion,D,,
+811,42318144,40724952,qwen_stance/opinion qwen4b_stance/comment,D,,
 812,42826571,38851634,qwen_stance/opinion,D,,
 813,39998848,38236104,qwen_stance/passage,D,,
 814,43926343,44005175,qwen_stance/opinion,D,,
-815,43910870,43261698,minilm/opinion,S,S,S
+815,43910870,43261698,minilm/opinion qwen4b_stance/comment,S,S,S
 816,35918246,36160114,qwen_stance/opinion,S,S,S
 817,35947504,37017409,minilm/opinion,D,,
 818,37946760,41171069,qwen_stance/opinion,D,,
@@ -833,10 +833,10 @@ i,a,b,system,codex,claude,label
 831,40200870,42026210,qwen_stance/opinion,S,S,S
 832,44134046,42485533,stance/sentence,D,,
 833,39414436,36314447,qwen_stance/opinion,D,,
-834,41690698,38123956,qwen_stance/opinion,D,,
+834,41690698,38123956,qwen_stance/opinion qwen4b_stance/comment,D,,
 835,44163944,36569863,stance/sentence,S,S,S
 836,41733863,39135437,minilm/opinion,D,,
-837,36637821,38591588,qwen_stance/comment qwen_stance/passage,D,,
+837,36637821,38591588,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 838,35833187,38470921,minilm/opinion,D,,
 839,39422033,37603600,qwen_stance/passage,D,,
 840,37787075,36159949,qwen_stance/passage,S,S,S
@@ -847,7 +847,7 @@ i,a,b,system,codex,claude,label
 845,37359199,38815472,stance/sentence,S,S,S
 846,42942007,40200860,qwen_stance/passage,S,S,S
 847,42941487,39733590,minilm/opinion,D,,
-848,36085508,35415970,qwen_stance/comment qwen_stance/passage,O,O,O
+848,36085508,35415970,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,O,O,O
 849,35411073,43690031,qwen_stance/comment,S,S,S
 850,38205021,37427147,minilm/opinion,D,,
 851,37250629,44304382,stance/sentence,D,,
@@ -855,7 +855,7 @@ i,a,b,system,codex,claude,label
 853,41674410,44389561,qwen_stance/opinion,D,,
 854,43539707,36496248,stance/sentence,D,,
 855,38785234,37570860,stance/sentence minilm/opinion,D,,
-856,41525937,38317120,qwen_stance/comment qwen_stance/passage,D,,
+856,41525937,38317120,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 857,39555672,40664903,minilm/opinion,O,M,
 858,40303219,43351826,minilm/opinion,D,,
 859,40725571,35700374,qwen_stance/opinion,D,,
@@ -890,15 +890,15 @@ i,a,b,system,codex,claude,label
 888,42097885,41088204,minilm/opinion,D,,
 889,44175791,35682952,qwen_stance/opinion,S,S,S
 890,38541914,35658726,qwen_stance/comment qwen_stance/passage,D,,
-891,44284115,39634850,qwen_stance/comment,S,S,S
-892,36198245,37380386,qwen_stance/comment qwen_stance/passage,D,,
+891,44284115,39634850,qwen_stance/comment qwen4b_stance/comment,S,S,S
+892,36198245,37380386,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,D,,
 893,43634190,42432342,qwen_stance/passage,S,S,S
 894,38091999,41523741,minilm/opinion,S,S,S
 895,42620260,41992564,qwen_stance/opinion,D,,
 896,39998848,35493867,qwen_stance/opinion,D,,
 897,41016756,42806843,stance/sentence,D,,
 898,43534990,42790449,qwen_stance/opinion,D,,
-899,35475802,41989100,qwen_stance/comment qwen_stance/passage,S,S,S
+899,35475802,41989100,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,S,S,S
 900,40741793,38321038,minilm/opinion,D,,
 901,35400741,40206150,qwen_stance/comment,S,S,S
 902,42398302,39988401,qwen_stance/comment,D,,
@@ -1004,7 +1004,7 @@ i,a,b,system,codex,claude,label
 1002,42801416,36591413,qwen_stance/passage,D,,
 1003,37386155,39744093,qwen_stance/comment,O,O,O
 1004,35484337,36037697,stance/sentence,D,,
-1005,41016756,37832284,qwen_stance/comment,D,,
+1005,41016756,37832284,qwen_stance/comment qwen4b_stance/comment,D,,
 1006,41896327,44099891,qwen_stance/passage,S,S,S
 1007,36338058,42577492,qwen_stance/opinion,D,,
 1008,37550830,35952454,stance/sentence,D,,
@@ -1161,11 +1161,11 @@ i,a,b,system,codex,claude,label
 1159,43925696,39303654,qwen_stance/opinion,D,,
 1160,43925696,35934462,qwen_stance/comment qwen_stance/passage,D,,
 1161,43018479,39751999,qwen_stance/opinion,S,S,S
-1162,37831901,40951042,qwen_stance/comment qwen_stance/passage minilm/opinion,S,S,S
+1162,37831901,40951042,qwen_stance/comment qwen_stance/passage minilm/opinion qwen4b_stance/comment,S,S,S
 1163,44036275,41669549,qwen_stance/opinion,D,,
 1164,40940617,40629815,qwen_stance/comment,O,O,O
 1165,39303025,38977581,stance/sentence,D,,
-1166,40725571,36173670,qwen_stance/comment,S,S,S
+1166,40725571,36173670,qwen_stance/comment qwen4b_stance/comment,S,S,S
 1167,35947504,44110528,stance/sentence,D,,
 1168,36338058,39735426,qwen_stance/passage,D,,
 1169,36053470,43123309,qwen_stance/comment,O,O,O
@@ -1176,7 +1176,7 @@ i,a,b,system,codex,claude,label
 1174,39962393,39211066,qwen_stance/comment qwen_stance/passage,D,,
 1175,39937428,39744388,minilm/opinion,S,M,
 1176,44036275,41819422,stance/sentence,D,,
-1177,41307369,43790950,qwen_stance/comment,D,,
+1177,41307369,43790950,qwen_stance/comment qwen4b_stance/comment,D,,
 1178,36838415,36020074,qwen_stance/opinion,D,,
 1179,43145376,38473331,qwen_stance/passage,D,,
 1180,41908612,38204676,qwen_stance/opinion,D,,
@@ -1209,10 +1209,10 @@ i,a,b,system,codex,claude,label
 1207,44173121,36174156,minilm/opinion,D,,
 1208,41307369,41669487,stance/sentence,S,S,S
 1209,40768316,43458559,minilm/opinion,D,,
-1210,40513828,42125168,qwen_stance/comment qwen_stance/passage,S,D,
+1210,40513828,42125168,qwen_stance/comment qwen_stance/passage qwen4b_stance/comment,S,D,
 1211,43219227,38261343,qwen_stance/opinion minilm/opinion,S,S,S
 1212,35904500,39989951,qwen_stance/comment,D,,
-1213,43074015,38019646,qwen_stance/passage qwen_stance/opinion,S,S,S
+1213,43074015,38019646,qwen_stance/passage qwen_stance/opinion qwen4b_stance/comment,S,S,S
 1214,39647532,39838515,minilm/opinion,S,S,S
 1215,38270303,36436833,qwen_stance/opinion,D,,
 1216,37945552,39885692,stance/sentence,D,,
@@ -1290,3 +1290,266 @@ i,a,b,system,codex,claude,label
 1288,41320085,36050184,qwen_stance/passage,D,,
 1289,38772321,42258162,stance/sentence,D,,
 1290,35582754,36965325,stance/sentence,D,,
+100000,42440349,43452287,qwen4b_stance/comment,S,S,S
+100001,35969621,38260166,qwen4b_stance/comment,S,S,S
+100002,44000746,43673329,qwen4b_stance/comment,S,S,S
+100003,36409792,40615339,qwen4b_stance/comment,D,,
+100004,40837614,42496484,qwen4b_stance/comment,D,,
+100005,42502885,39811486,qwen4b_stance/comment,D,,
+100006,36643695,36179080,qwen4b_stance/comment,S,S,S
+100007,37948236,41991300,qwen4b_stance/comment,S,S,S
+100008,42018776,43759432,qwen4b_stance/comment,S,S,S
+100009,43925696,39002120,qwen4b_stance/comment,D,,
+100010,35918246,38995087,qwen4b_stance/comment,D,,
+100011,40466671,36064104,qwen4b_stance/comment,D,,
+100012,43534990,43520092,qwen4b_stance/comment,S,S,S
+100013,38855381,35978604,qwen4b_stance/comment,D,,
+100014,37946760,41317388,qwen4b_stance/comment,S,S,S
+100015,37359415,37249199,qwen4b_stance/comment,S,S,S
+100016,39931070,43982657,qwen4b_stance/comment,D,,
+100017,44082633,42138635,qwen4b_stance/comment,S,S,S
+100018,36343969,36055070,qwen4b_stance/comment,S,S,S
+100019,38091999,35519594,qwen4b_stance/comment,S,S,S
+100020,40628956,36118428,qwen4b_stance/comment,D,,
+100021,35859433,38901289,qwen4b_stance/comment,S,S,S
+100022,38270303,42143149,qwen4b_stance/comment,S,S,S
+100023,41587630,42015146,qwen4b_stance/comment,D,,
+100024,39414436,42352475,qwen4b_stance/comment,S,S,S
+100025,41156252,38670298,qwen4b_stance/comment,S,S,S
+100026,37424194,40117291,qwen4b_stance/comment,S,S,S
+100027,40339064,43576713,qwen4b_stance/comment,D,,
+100028,37254502,39376774,qwen4b_stance/comment,S,S,S
+100029,41674410,38285179,qwen4b_stance/comment,D,,
+100030,41514712,41545725,qwen4b_stance/comment,S,S,S
+100031,38473361,36024673,qwen4b_stance/comment,D,,
+100032,40940617,42732482,qwen4b_stance/comment,D,,
+100033,44175791,44309770,qwen4b_stance/comment,D,,
+100034,37787075,41626507,qwen4b_stance/comment,D,,
+100035,42097885,39629911,qwen4b_stance/comment,S,S,S
+100036,39607475,39741663,qwen4b_stance/comment,D,,
+100037,38541914,35473907,qwen4b_stance/comment,S,D,
+100038,43047499,43046561,qwen4b_stance/comment,S,S,S
+100039,42466018,41627472,qwen4b_stance/comment,D,,
+100040,36893153,39838886,qwen4b_stance/comment,D,,
+100041,42965859,35768071,qwen4b_stance/comment,S,S,S
+100042,38814592,39537644,qwen4b_stance/comment,S,S,S
+100043,42942007,43236953,qwen4b_stance/comment,S,S,S
+100044,44371106,42577047,qwen4b_stance/comment,S,S,S
+100045,43503709,38669074,qwen4b_stance/comment,S,S,S
+100046,40935176,35945390,qwen4b_stance/comment,D,,
+100047,38549771,35415970,qwen4b_stance/comment,D,,
+100048,36338058,38091890,qwen4b_stance/comment,S,S,S
+100049,37449512,40156351,qwen4b_stance/comment,D,,
+100050,39998848,41641717,qwen4b_stance/comment,D,,
+100051,42000148,43935017,qwen4b_stance/comment,S,S,S
+100052,41963658,43462451,qwen4b_stance/comment,S,S,S
+100053,39479795,42027159,qwen4b_stance/comment,S,S,S
+100054,43554212,38154765,qwen4b_stance/comment,S,S,S
+100055,36136085,39129383,qwen4b_stance/comment,S,S,S
+100056,40764038,39748519,qwen4b_stance/comment,S,S,S
+100057,35418572,40433817,qwen4b_stance/comment,S,S,S
+100058,39608304,41160062,qwen4b_stance/comment,S,D,
+100059,43642049,43240999,qwen4b_stance/comment,S,S,S
+100060,39214615,40561961,qwen4b_stance/comment,S,S,S
+100061,37014308,39207946,qwen4b_stance/comment,S,S,S
+100062,37359199,37411135,qwen4b_stance/comment,S,S,S
+100063,37288048,36965325,qwen4b_stance/comment,D,,
+100064,43925718,41948269,qwen4b_stance/comment,D,,
+100065,35662298,36037792,qwen4b_stance/comment,D,,
+100066,41980054,43351348,qwen4b_stance/comment,S,S,S
+100067,37459179,42151819,qwen4b_stance/comment,D,,
+100068,36607077,37788639,qwen4b_stance/comment,S,S,S
+100069,39476689,36803978,qwen4b_stance/comment,D,,
+100070,39962393,38841665,qwen4b_stance/comment,S,S,S
+100071,35582754,37518922,qwen4b_stance/comment,D,,
+100072,35753384,42086949,qwen4b_stance/comment,S,S,S
+100073,38021235,36365569,qwen4b_stance/comment,S,S,S
+100074,37424173,38798162,qwen4b_stance/comment,D,,
+100075,36838415,37815215,qwen4b_stance/comment,S,S,S
+100076,40578930,35430444,qwen4b_stance/comment,D,,
+100077,39663201,42938042,qwen4b_stance/comment,O,D,
+100078,36053470,37688395,qwen4b_stance/comment,D,,
+100079,43878181,42830388,qwen4b_stance/comment,D,,
+100080,36797269,37121908,qwen4b_stance/comment,D,,
+100081,42620260,43520092,qwen4b_stance/comment,S,S,S
+100082,39160850,40339339,qwen4b_stance/comment,S,S,S
+100083,41908612,35669990,qwen4b_stance/comment,D,,
+100084,36202167,38669475,qwen4b_stance/comment,D,,
+100085,39745199,43063233,qwen4b_stance/comment,M,M,M
+100086,36495983,35468385,qwen4b_stance/comment,D,,
+100087,41351144,40341711,qwen4b_stance/comment,D,,
+100088,40614622,41760031,qwen4b_stance/comment,D,,
+100089,38449698,42978264,qwen4b_stance/comment,D,,
+100090,37128565,38967861,qwen4b_stance/comment,S,S,S
+100091,36281046,39607476,qwen4b_stance/comment,S,S,S
+100092,40928984,44295181,qwen4b_stance/comment,S,S,S
+100093,39737684,39809792,qwen4b_stance/comment,S,S,S
+100094,38464028,41667930,qwen4b_stance/comment,S,S,S
+100095,43126701,36593015,qwen4b_stance/comment,D,,
+100096,40303219,37123003,qwen4b_stance/comment,S,S,S
+100097,40206407,40257798,qwen4b_stance/comment,S,S,S
+100098,42169175,41349879,qwen4b_stance/comment,D,,
+100099,40694257,42138486,qwen4b_stance/comment,D,,
+100100,35411073,36725282,qwen4b_stance/comment,S,D,
+100101,42626965,38591588,qwen4b_stance/comment,S,S,S
+100102,43502533,36710498,qwen4b_stance/comment,S,S,S
+100103,38471473,43622773,qwen4b_stance/comment,D,,
+100104,44371711,42439567,qwen4b_stance/comment,D,,
+100105,39303025,35889374,qwen4b_stance/comment,S,S,S
+100106,44204602,42293303,qwen4b_stance/comment,D,,
+100107,37840688,37288103,qwen4b_stance/comment,S,S,S
+100108,42003391,44379718,qwen4b_stance/comment,S,S,S
+100109,42331199,36141802,qwen4b_stance/comment,D,,
+100110,42097863,41760031,qwen4b_stance/comment,D,,
+100111,39173492,41106645,qwen4b_stance/comment,S,S,S
+100112,43018479,44399964,qwen4b_stance/comment,S,S,S
+100113,44134046,43889848,qwen4b_stance/comment,D,,
+100114,40344378,35622790,qwen4b_stance/comment,D,,
+100115,43747215,36080069,qwen4b_stance/comment,D,,
+100116,40920453,40827255,qwen4b_stance/comment,D,,
+100117,41118439,38258891,qwen4b_stance/comment,D,,
+100118,39647532,39635532,qwen4b_stance/comment,D,,
+100119,38243414,42810517,qwen4b_stance/comment,S,S,S
+100120,40202043,39169112,qwen4b_stance/comment,S,S,S
+100121,35893516,37288518,qwen4b_stance/comment,D,,
+100122,44036275,37569678,qwen4b_stance/comment,D,,
+100123,41894761,38843497,qwen4b_stance/comment,D,,
+100124,39725375,39128152,qwen4b_stance/comment,D,,
+100125,42173649,43222943,qwen4b_stance/comment,S,S,S
+100126,35444949,36544931,qwen4b_stance/comment,S,S,S
+100127,40479304,40209281,qwen4b_stance/comment,D,,
+100128,40898409,37359195,qwen4b_stance/comment,D,,
+100129,41354937,37889232,qwen4b_stance/comment,S,S,S
+100130,42737394,44131032,qwen4b_stance/comment,S,S,S
+100131,43595030,43261698,qwen4b_stance/comment,S,S,S
+100132,41320085,39745540,qwen4b_stance/comment,S,S,S
+100133,41452472,37714724,qwen4b_stance/comment,D,,
+100134,42919025,42732482,qwen4b_stance/comment,D,,
+100135,42398302,43189186,qwen4b_stance/comment,D,,
+100136,39425374,44179839,qwen4b_stance/comment,D,,
+100137,40964615,42986563,qwen4b_stance/comment,D,,
+100138,44004799,41514877,qwen4b_stance/comment,S,S,S
+100139,44301936,41321499,qwen4b_stance/comment,S,S,S
+100140,39095914,44307785,qwen4b_stance/comment,D,,
+100141,36246626,42074441,qwen4b_stance/comment,D,,
+100142,35904500,38320702,qwen4b_stance/comment,S,D,
+100143,40768316,43120324,qwen4b_stance/comment,D,,
+100144,43815581,39360865,qwen4b_stance/comment,S,S,S
+100145,42064740,42138884,qwen4b_stance/comment,D,,
+100146,43634190,37947709,qwen4b_stance/comment,S,S,S
+100147,43351288,43923506,qwen4b_stance/comment,D,,
+100148,40935070,37423793,qwen4b_stance/comment,S,S,S
+100149,42864707,43014644,qwen4b_stance/comment,S,O,
+100150,43539707,35971167,qwen4b_stance/comment,D,,
+100151,43513923,39777973,qwen4b_stance/comment,S,S,S
+100152,38670491,43549524,qwen4b_stance/comment,D,,
+100153,37281254,43888972,qwen4b_stance/comment,S,S,S
+100154,38785234,44166759,qwen4b_stance/comment,D,,
+100155,41542591,36204093,qwen4b_stance/comment,S,S,S
+100156,37518922,41116518,qwen4b_stance/comment,D,,
+100157,43824256,42072894,qwen4b_stance/comment,D,,
+100158,40151330,37047464,qwen4b_stance/comment,S,S,S
+100159,36525312,41386878,qwen4b_stance/comment,S,S,S
+100160,38489647,41056068,qwen4b_stance/comment,S,S,S
+100161,38103700,43313618,qwen4b_stance/comment,S,S,S
+100162,42004691,35426876,qwen4b_stance/comment,S,S,S
+100163,41388407,38090206,qwen4b_stance/comment,D,,
+100164,43196547,40215911,qwen4b_stance/comment,D,,
+100165,42146835,37456419,qwen4b_stance/comment,D,,
+100166,43501010,44194265,qwen4b_stance/comment,D,,
+100167,39422033,42033660,qwen4b_stance/comment,D,,
+100168,41308883,43233838,qwen4b_stance/comment,D,,
+100169,35400741,39685864,qwen4b_stance/comment,S,S,S
+100170,42854045,40500583,qwen4b_stance/comment,S,S,S
+100171,42009876,42432462,qwen4b_stance/comment,D,,
+100172,37550830,37424993,qwen4b_stance/comment,D,,
+100173,37945552,41704673,qwen4b_stance/comment,D,,
+100174,42826571,44181401,qwen4b_stance/comment,D,,
+100175,38772321,40703155,qwen4b_stance/comment,D,,
+100176,40701401,42604446,qwen4b_stance/comment,D,,
+100177,37534093,36598248,qwen4b_stance/comment,D,,
+100178,41398501,35438938,qwen4b_stance/comment,S,S,S
+100179,40114513,40433817,qwen4b_stance/comment,D,,
+100180,40123256,43949397,qwen4b_stance/comment,D,,
+100181,38090145,38549771,qwen4b_stance/comment,S,D,
+100182,39003096,36318249,qwen4b_stance/comment,D,,
+100183,40515823,35886722,qwen4b_stance/comment,D,,
+100184,42855492,44115394,qwen4b_stance/comment,S,S,S
+100185,43793777,38233792,qwen4b_stance/comment,D,,
+100186,44160626,42027266,qwen4b_stance/comment,S,S,S
+100187,41574799,42830417,qwen4b_stance/comment,D,,
+100188,40982254,37753385,qwen4b_stance/comment,D,,
+100189,36895551,41682806,qwen4b_stance/comment,S,D,
+100190,37386155,40311627,qwen4b_stance/comment,S,S,S
+100191,35904564,38257838,qwen4b_stance/comment,S,S,S
+100192,39133909,36568716,qwen4b_stance/comment,S,S,S
+100193,35547406,36038788,qwen4b_stance/comment,S,S,S
+100194,42189554,41881005,qwen4b_stance/comment,S,S,S
+100195,36588865,35604773,qwen4b_stance/comment,S,S,S
+100196,38842301,42145406,qwen4b_stance/comment,D,,
+100197,36497316,38657722,qwen4b_stance/comment,D,,
+100198,44173121,44295181,qwen4b_stance/comment,D,,
+100199,37035548,39612919,qwen4b_stance/comment,D,,
+100200,41896327,43156484,qwen4b_stance/comment,S,S,S
+100201,39170569,43638149,qwen4b_stance/comment,S,S,S
+100202,43219227,37914624,qwen4b_stance/comment,D,,
+100203,40400728,39589266,qwen4b_stance/comment,D,,
+100204,36399253,35892928,qwen4b_stance/comment,S,S,S
+100205,38257673,40309968,qwen4b_stance/comment,D,,
+100206,36037874,39170767,qwen4b_stance/comment,S,S,S
+100207,43126590,42591041,qwen4b_stance/comment,S,S,S
+100208,37753578,38408309,qwen4b_stance/comment,D,,
+100209,38225051,40209281,qwen4b_stance/comment,D,,
+100210,38768576,37035136,qwen4b_stance/comment,D,,
+100211,38326026,38464650,qwen4b_stance/comment,S,S,S
+100212,39555672,41344051,qwen4b_stance/comment,S,S,S
+100213,43348875,40255079,qwen4b_stance/comment,D,,
+100214,39867038,39537181,qwen4b_stance/comment,O,S,
+100215,41284334,42547912,qwen4b_stance/comment,D,,
+100216,40873078,42999569,qwen4b_stance/comment,D,,
+100217,43307409,41813150,qwen4b_stance/comment,S,S,S
+100218,41733863,40549838,qwen4b_stance/comment,D,,
+100219,40398199,35472406,qwen4b_stance/comment,D,,
+100220,41156709,39998888,qwen4b_stance/comment,S,D,
+100221,38205021,37898467,qwen4b_stance/comment,S,S,S
+100222,35558968,39265149,qwen4b_stance/comment,D,,
+100223,39937428,41760323,qwen4b_stance/comment,D,,
+100224,41621272,41547431,qwen4b_stance/comment,D,,
+100225,42801416,42941487,qwen4b_stance/comment,S,S,S
+100226,38842585,42626965,qwen4b_stance/comment,S,S,S
+100227,44385800,37250378,qwen4b_stance/comment,S,S,S
+100228,40741793,38385387,qwen4b_stance/comment,S,S,S
+100229,43792760,43097975,qwen4b_stance/comment,D,,
+100230,43659619,42142747,qwen4b_stance/comment,D,,
+100231,37694310,36582446,qwen4b_stance/comment,S,S,S
+100232,42340655,41916591,qwen4b_stance/comment,S,S,S
+100233,40413377,43576977,qwen4b_stance/comment,S,S,S
+100234,39886416,44104967,qwen4b_stance/comment,D,,
+100235,40139823,42587980,qwen4b_stance/comment,D,,
+100236,35947504,36020105,qwen4b_stance/comment,S,S,S
+100237,44169167,42423038,qwen4b_stance/comment,S,S,S
+100238,42440994,37570148,qwen4b_stance/comment,D,,
+100239,42439636,42340491,qwen4b_stance/comment,S,S,S
+100240,42007884,39988401,qwen4b_stance/comment,D,,
+100241,41550602,39600984,qwen4b_stance/comment,S,S,S
+100242,37161400,42526695,qwen4b_stance/comment,D,,
+100243,37992966,37783338,qwen4b_stance/comment,D,,
+100244,42132981,41142264,qwen4b_stance/comment,D,,
+100245,37285472,42099226,qwen4b_stance/comment,S,S,S
+100246,44163944,43200276,qwen4b_stance/comment,S,S,S
+100247,37250629,36262608,qwen4b_stance/comment,D,,
+100248,39368620,40203010,qwen4b_stance/comment,S,S,S
+100249,42251378,40541782,qwen4b_stance/comment,D,,
+100250,41525171,39913848,qwen4b_stance/comment,S,S,S
+100251,43569507,38092910,qwen4b_stance/comment,D,,
+100252,42171853,40949278,qwen4b_stance/comment,D,,
+100253,35833187,40359575,qwen4b_stance/comment,S,S,S
+100254,41200021,40891599,qwen4b_stance/comment,D,,
+100255,36800522,39476540,qwen4b_stance/comment,S,S,S
+100256,44128552,41916591,qwen4b_stance/comment,S,S,S
+100257,42859209,41621264,qwen4b_stance/comment,S,S,S
+100258,35484337,38089838,qwen4b_stance/comment,D,,
+100259,36410090,38921218,qwen4b_stance/comment,D,,
+100260,39184651,42733789,qwen4b_stance/comment,S,S,S
+100261,43145376,36019560,qwen4b_stance/comment,S,S,S
+100262,38485957,39684721,qwen4b_stance/comment,D,,

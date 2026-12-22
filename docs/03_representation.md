@@ -5,13 +5,13 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_conf
 
 ## 1. Kết luận
 
-**Biểu diễn chính: Qwen3-Embedding-0.6B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen_stance/comment`, 1.024 chiều).
+**Biểu diễn chính: Qwen3-Embedding-4B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen4b_stance/comment`, 2.560 chiều, cắt ngắn được).
 
-- Trên 300 bài neo mới, bài gần nhất do phương án này tìm ra cùng mệnh đề ở 35,0% và trái lập trường ở 4,3% trường hợp.
-- Hiệu S@1 − O@1 là 0,307 (KTC 95% 0,243–0,370). MiniLM đạt 0,233; mô hình tinh chỉnh lập trường của Ghafouri và cs. đạt 0,230.
-- Cắt thành đoạn đạt 0,333, nhưng KTC của chênh lệch (−0,027 đến 0,080) chứa 0. Theo luật ghi trước, chọn đơn vị rẻ hơn.
+- Trên 300 bài neo, bài gần nhất do phương án này tìm ra cùng mệnh đề ở 45,3% và trái lập trường ở 0,3% trường hợp.
+- Hiệu S@1 − O@1 là 0,450 (KTC 95% 0,393–0,507). Bản 0.6B đạt 0,307; MiniLM 0,233; mô hình tinh chỉnh lập trường của Ghafouri và cs. 0,230.
+- Đơn vị là cả bình luận: ở bản 0.6B, cắt thành đoạn hơn 0,027 nhưng KTC (−0,027 đến 0,080) chứa 0, nên theo luật ghi trước chọn đơn vị rẻ hơn. Bản 4B chỉ được thử trên cả bình luận.
 
-**Giới hạn quan trọng cho S4:** ngay cả phương án tốt nhất cũng chỉ có khoảng một phần ba bài gần nhất thật sự cùng mệnh đề. Độ gần trong không gian embedding **không đủ** để kết luận hai bài thuộc cùng một narrative.
+**Giới hạn quan trọng cho S4:** ngay cả phương án tốt nhất cũng chỉ có chưa tới một nửa số bài gần nhất thật sự cùng mệnh đề. Độ gần trong không gian embedding **không đủ** để kết luận hai bài thuộc cùng một narrative.
 
 ## 2. Đơn vị văn bản
 
@@ -33,11 +33,12 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_conf
 | stance | StanceAware-SBERT (EMNLP 2024) | 10/2024 | tinh chỉnh để phân biệt ủng hộ và phản đối |
 | gemma | EmbeddingGemma-300M | 09/2025 | bản sao công khai `unsloth/embeddinggemma-300m`, vì bản gốc của Google đòi duyệt quyền |
 | qwen | Qwen3-Embedding-0.6B | 06/2025 | không chỉ dẫn |
-| **qwen_stance** | cùng trọng số | 06/2025 | thêm chỉ dẫn: xác định khẳng định và việc tác giả ủng hộ hay phản đối |
+| qwen_stance | cùng trọng số | 06/2025 | thêm chỉ dẫn: xác định khẳng định và việc tác giả ủng hộ hay phản đối |
+| **qwen4b_stance** | Qwen3-Embedding-4B, cùng chỉ dẫn | 06/2025 | đối thủ thêm sau vòng xác nhận |
 
 Ngoài ra có hai cách thêm lập trường bằng NLI (DeBERTa, 12/2021): trừ điểm khi hai câu có cực khác nhau (`+cực`), và trừ điểm theo xác suất mâu thuẫn của cặp câu (`+nli`).
 
-**Về rò rỉ.** Vector của mỗi bài chỉ phụ thuộc vào chính bài đó và mô hình đã đóng băng; không có bước nào học từ tập dữ liệu (không chuẩn hóa theo tập, không giảm chiều). Qwen3 ra đời 06/2025, trước validation và test: file trọng số được nộp ngày 03/06/2025, các lần sửa sau đó trên Hugging Face (gồm revision đang khóa, 04/2026) không đổi trọng số. Với các origin train trước 06/2025, mô hình có thể đã biết ngôn ngữ của giai đoạn đó, nên kết luận chính phải được chạy lại với MiniLM (`embedding.chosen.leak_check`). Gemma phát hành sau mốc 06/2025 nên chỉ là so sánh hồi cứu; nó không thắng ở vòng 1 và không vào chung kết.
+**Về rò rỉ.** Vector của mỗi bài chỉ phụ thuộc vào chính bài đó và mô hình đã đóng băng; không có bước nào học từ tập dữ liệu (không chuẩn hóa theo tập, không giảm chiều). Cả hai bản Qwen3 ra đời 06/2025, trước validation và test: file trọng số được nộp ngày 03/06/2025, các lần sửa sau đó trên Hugging Face (gồm revision đang khóa, 04/2026) không đổi trọng số. Với các origin train trước 06/2025, mô hình có thể đã biết ngôn ngữ của giai đoạn đó, nên kết luận chính phải được chạy lại với MiniLM (`embedding.chosen.leak_check`). Gemma phát hành sau mốc 06/2025 nên chỉ là so sánh hồi cứu; nó không thắng ở vòng 1 và không vào chung kết.
 
 ## 4. Cách so sánh
 
@@ -57,10 +58,20 @@ Vì hai nửa của vòng 1 đều đã được xem, chỉ số mới (S@1 − 
 | Phương án | S@1 | O@1 | S@1 − O@1 (KTC 95%) |
 |---|---|---|---|
 | qwen_stance/passage | 0,360 | 0,027 | 0,333 (0,273–0,393) |
-| **qwen_stance/comment** | 0,350 | 0,043 | 0,307 (0,243–0,370) |
+| qwen_stance/comment | 0,350 | 0,043 | 0,307 (0,243–0,370) |
 | qwen_stance/opinion | 0,317 | 0,017 | 0,300 (0,243–0,357) |
 | minilm/opinion | 0,267 | 0,033 | 0,233 (0,177–0,290) |
 | stance/sentence | 0,250 | 0,020 | 0,230 (0,180–0,283) |
+
+### Đối thủ thêm sau: Qwen3-Embedding-4B
+S@1 = 0,35 là điểm yếu lớn nhất cho S4, nên một mô hình lớn hơn được thử trên đúng 300 bài neo này. Luật ghi trước: chỉ thay khi KTC của chênh lệch nằm hẳn trên 0.
+
+| Phương án | S@1 | O@1 | S@1 − O@1 (KTC 95%) |
+|---|---|---|---|
+| **qwen4b_stance/comment** | 0,453 | 0,003 | 0,450 (0,393–0,507) |
+| qwen_stance/comment | 0,350 | 0,043 | 0,307 (0,243–0,370) |
+
+Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên đây là phép so thứ sáu trên cùng tập neo.
 
 ## 5. Điều đáng biết cho giai đoạn sau
 

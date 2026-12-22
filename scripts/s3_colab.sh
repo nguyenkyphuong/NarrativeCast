@@ -25,14 +25,38 @@ def sh(c):
 sh("cd /content && tar xzf in.tgz && pip install -q $PKGS")
 sh("cd /content && PYTHONPATH=src python -m narrativecast.embed.encode --units units --out emb --models $MODELS --kinds $KINDS")
 sh("cd /content && tar cf out.tar -C emb .")
+open("/content/status", "w").write("ok")
 PY
+# Việc chạy tách rời trên máy ảo; máy này chỉ hỏi định kỳ nên rớt mạng hay ngủ máy không làm hỏng.
+cat > "$TMP/start.py" <<'PY'
+import subprocess
+subprocess.Popen("python -u job.py > job.log 2>&1 || echo fail > status", shell=True, cwd="/content", start_new_session=True)
+PY
+cat > "$TMP/poll.py" <<'PY'
+import os
+tail = open("/content/job.log").read().splitlines()[-30:]
+status = open("/content/status").read().strip() if os.path.exists("/content/status") else "running"
+print("\n".join(tail if status == "fail" else tail[-1:]))
+print("STATUS", status)
+PY
+retry() { for n in 1 2 3 4 5 6 7 8; do "$@" && return 0; sleep $((n * 10)); done; return 1; }
 ok=""
 for g in $GPUS; do  # GPU có thể tạm hết (503): thử loại kế tiếp
   if colab new -s "$S" --gpu "$g"; then ok="$g"; break; fi
 done
 [ -n "$ok" ] || { echo "Không xin được GPU nào: $GPUS"; exit 1; }
-colab upload -s "$S" "$TMP/in.tgz" /content/in.tgz
-colab exec -s "$S" --timeout 0 -f "$TMP/job.py"
-colab download -s "$S" /content/out.tar "$TMP/out.tar"
+retry colab upload -s "$S" "$TMP/in.tgz" /content/in.tgz
+retry colab upload -s "$S" "$TMP/job.py" /content/job.py
+colab exec -s "$S" -f "$TMP/start.py"
+misses=0
+while :; do
+  sleep 20
+  if out="$(colab exec -s "$S" --timeout 60 -f "$TMP/poll.py" 2>/dev/null)"; then misses=0; else misses=$((misses + 1)); fi
+  [ "$misses" -lt 90 ] || { echo "Error: mất liên lạc với máy ảo quá lâu"; exit 1; }
+  [ "$misses" -eq 0 ] || continue
+  echo "$out"
+  case "$out" in *"STATUS ok"*) break ;; *"STATUS fail"*) echo "Error: việc trên máy ảo thất bại"; exit 1 ;; esac
+done
+retry colab download -s "$S" /content/out.tar "$TMP/out.tar"
 tar xf "$TMP/out.tar" -C "$OUT"
 echo "Xong: $OUT"

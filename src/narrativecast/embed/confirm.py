@@ -4,6 +4,7 @@
   challenge thêm đối thủ trên cùng bài neo
   second  ghi lô cho người gán thứ hai (sau khi Codex gán xong)
   merge   gộp nhãn thành configs/embedding_confirm.csv (chỉ có id và nhãn)
+  mixed, mixed_report  gán lại trộn lẫn để kiểm tra lệch giữa các lượt gán
   report  tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
 
 Mọi bài đứng đầu đều được gán nhãn nên phép đo không phụ thuộc cách gộp cặp.
@@ -126,6 +127,39 @@ def net_score(label: pl.Series) -> np.ndarray:
     ).to_numpy()
 
 
+MIXED = ("qwen4b_stance/comment", "qwen_stance/comment")
+
+
+def run_mixed(cfg: dict) -> None:
+    """Kiểm tra lệch giữa các lượt gán: trộn cặp của hai phương án rồi gán lại từ đầu."""
+    where = folder(cfg) / "confirm"
+    pairs = pl.read_parquet(where / "pairs.parquet")
+    mine = pl.col("system").str.split(" ").list.eval(pl.element().is_in(MIXED)).list.any()
+    pairs = pairs.filter(mine).sample(fraction=1, shuffle=True, seed=cfg["seed"] + 2)
+    out = where / "mixed"
+    out.mkdir(exist_ok=True)
+    write_batches(pairs, pl.read_parquet(folder(cfg) / "posts.parquet"), out, 30)
+    print("cặp trộn:", len(pairs))
+
+
+def run_mixed_report(cfg: dict) -> None:
+    where = folder(cfg) / "confirm"
+    pairs = pl.read_csv(CONFIRM).with_columns(pl.col("i").cast(pl.UInt32))
+    pairs = pairs.rename({"label": "first"}).join(
+        read_rater(where / "mixed", "codex").rename({"codex": "label"}), on="i"
+    )
+    top = outcomes(pairs, list(MIXED))
+    a, b = (net_score(top[s]["label"]) for s in MIXED)
+    n = len(a)
+    w = np.random.default_rng(cfg["seed"]).multinomial(n, np.full(n, 1 / n), size=10_000) / n
+    lo, hi = np.quantile(w @ (a - b), [0.025, 0.975])
+    print(
+        f"{n} bài neo; lượt trộn: {a.mean():.3f} so với {b.mean():.3f}; "
+        f"chênh {(a - b).mean():.3f} (KTC {lo:.3f} đến {hi:.3f})"
+    )
+    print("Codex khớp với chính nó:", round((pairs["codex"] == pairs["label"]).mean(), 3))
+
+
 def run_merge(cfg: dict) -> None:
     merge(cfg).write_csv(CONFIRM)
 
@@ -177,5 +211,7 @@ if __name__ == "__main__":
         "second": run_second,
         "merge": run_merge,
         "report": run_report,
+        "mixed": run_mixed,
+        "mixed_report": run_mixed_report,
     }
     steps[sys.argv[1]](load_config())
