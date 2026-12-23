@@ -44,3 +44,6 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 ## F. Bước đệm cho S4 (không làm S4)
 - [x] Soát rò rỉ lần 1: được huấn luyện, đã vá các điểm phụ
 - [x] (còn: viết lại HANDOFF) Soát "S4 nhận được gì": hàm nạp, khóa nối bài–đơn vị–vector, tài liệu, cảnh báo; bổ sung phần thiếu
+- [x] Đối chiếu số docs/01, docs/03 lần 1 (agent), đã sửa 14 chỗ
+- [ ] Sau khi có tập mới: tính lại "2026 gấp hơn 7 lần 2024" ở docs/01 §4; "15% bài dưới 100 ký tự, 38% bình luận có cha ngoài tập" ở docs/03 §7
+- [ ] Đề nghị người dùng chấm khoảng 40 cặp của vòng xác nhận thứ hai (chưa có người kiểm)

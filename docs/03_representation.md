@@ -1,13 +1,13 @@
 # S3 — Tiền xử lý và biểu diễn văn bản
 
-Tái lập: `make embed` (cắt đơn vị, nhúng) và `make embed-eval` (dựng lại hai bảng so sánh từ nhãn đã commit).
-Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_confirm.md` (vòng xác nhận).
+Tái lập: `make embed` (cắt đơn vị, nhúng) và `make embed-eval` (dựng lại ba bảng so sánh từ nhãn đã commit).
+Bảng: `reports/tables/s3_representation.md` (vòng 1), `s3_confirm.md` (vòng xác nhận đầu), `s3_confirm2.md` (vòng xác nhận thứ hai, nguồn của con số chính).
 
 ## 1. Kết luận
 
 **Biểu diễn chính: Qwen3-Embedding-4B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen4b_stance/comment`, 2.560 chiều, cắt ngắn được).
 
-- Trên tập bài đã nới và 300 bài neo chưa từng làm neo (vòng xác nhận thứ hai), bài gần nhất cùng mệnh đề ở 37,0% và trái lập trường ở 0,3% trường hợp. Hiệu S@1 − O@1 là 0,367 (KTC 95% 0,310–0,423); bản 0.6B đạt 0,260; MiniLM 0,183.
+- Trên tập bài đã nới và 300 bài neo chưa từng làm neo (vòng xác nhận thứ hai), bài gần nhất cùng mệnh đề ở 37,0% và trái lập trường ở 0,3% trường hợp (chỉ tính khi hai bên cùng gán; theo riêng Claude thì trái lập trường là 2,7%). Hiệu S@1 − O@1 là 0,367 (KTC 95% 0,310–0,423); bản 0.6B đạt 0,260; MiniLM 0,183.
 - Vòng xác nhận đầu, trên tập bài cũ, cho 0,450 (0,393–0,507), so với 0.6B 0,307 và mô hình tinh chỉnh lập trường của Ghafouri và cs. 0,230. 4B đứng đầu ở cả hai vòng.
 - Đơn vị là cả bình luận: ở bản 0.6B, cắt thành đoạn hơn 0,027 nhưng KTC (−0,027 đến 0,080) chứa 0, nên theo luật ghi trước chọn đơn vị rẻ hơn. Ở bản 4B, cả bình luận hơn đoạn 0,043 (KTC −0,007 đến 0,093), cũng chưa phân định.
 
@@ -22,7 +22,7 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_conf
 | sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 1.655.372 | 4,19 |
 | opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 977.485 | 2,47 |
 
-Phép so các phương án ở mục 1 và 4 được làm trên tập trước khi nới bộ lọc (189.691 bài, gần như nằm trọn trong tập hiện tại); kết luận chọn mô hình được giữ nguyên.
+Vòng 1, vòng xác nhận đầu và phép thử 4B ở mục 4 được làm trên tập trước khi nới bộ lọc (189.691 bài). Vòng xác nhận thứ hai làm lại phép so trên tập đã nới; kết luận chọn mô hình không đổi.
 
 Đoạn trích lời người khác đã được tách từ S2 nên không được nhúng. Bảng từ dùng cho `opinion` là bảng của tháng đăng, chỉ học từ các tháng trước.
 
@@ -40,14 +40,14 @@ Phép so các phương án ở mục 1 và 4 được làm trên tập trước 
 
 Ngoài ra có hai cách thêm lập trường bằng NLI (DeBERTa, 12/2021): trừ điểm khi hai câu có cực khác nhau (`+cực`), và trừ điểm theo xác suất mâu thuẫn của cặp câu (`+nli`).
 
-**Về rò rỉ.** Vector của mỗi bài chỉ phụ thuộc vào chính bài đó và mô hình đã đóng băng; không có bước nào học từ tập dữ liệu (không chuẩn hóa theo tập, không giảm chiều). Cả hai bản Qwen3 ra đời 06/2025, trước validation và test: file trọng số được nộp ngày 03/06/2025, các lần sửa sau đó trên Hugging Face (gồm revision đang khóa, 04/2026) không đổi trọng số. Với các origin train trước 06/2025, mô hình có thể đã biết ngôn ngữ của giai đoạn đó, nên kết luận chính phải được chạy lại với MiniLM (`embedding.chosen.leak_check`). Gemma phát hành sau mốc 06/2025 nên chỉ là so sánh hồi cứu; nó không thắng ở vòng 1 và không vào chung kết.
+**Về rò rỉ.** Vector của mỗi bài chỉ phụ thuộc vào chính bài đó và mô hình đã đóng băng; không có bước nào học từ tập dữ liệu (không chuẩn hóa theo tập, không giảm chiều). Cả hai bản Qwen3 ra đời 06/2025, trước validation và test: file trọng số được nộp ngày 03/06/2025, các lần sửa sau đó trên Hugging Face (revision đang khóa: 0.6B ngày 20/04/2026, 4B ngày 20/06/2025) không đổi trọng số. Với các origin train trước 06/2025, mô hình có thể đã biết ngôn ngữ của giai đoạn đó, nên kết luận chính phải được chạy lại với MiniLM (`embedding.chosen.leak_check`). Gemma phát hành sau mốc 06/2025 nên chỉ là so sánh hồi cứu; nó không thắng ở vòng 1 và không vào chung kết.
 
 ## 4. Cách so sánh
 
 **Đơn vị đánh giá là cặp bình luận**, khác tác giả và khác thread, lấy từ 15.012 bình luận 04/2023–06/2025. Điểm của cặp là cosine lớn nhất giữa các đơn vị của hai bài, nên mọi cách cắt được chấm trên cùng nhãn. Sổ tay gán nhãn: `docs/03_codebook_pairs.md` (S cùng mệnh đề, O trái lập trường, D khác, M lẫn).
 
 ### Vòng 1: 24 phương án, 2.542 cặp
-Cặp gộp từ bài đứng đầu của mọi phương án, cộng cặp ngẫu nhiên và cặp có cực trái nhau. Codex gán mọi cặp. Gemini gán 2.102 cặp rồi hết quota; hai bên khớp 86,4% (κ = 0,73). Claude Sonnet gán mù 725 cặp: chỗ hai bên bất đồng và chỗ Gemini chưa gán. Kết quả theo đa số: 725 S, 152 O, 1.510 D, 34 M, 121 không có đa số (bị loại).
+2.542 cặp quanh 150 bài neo: bài đứng đầu của mọi phương án (1.997), cặp có cực trái nhau (248), cặp ngẫu nhiên (150) và cặp ở hạng giữa, 21–200 (147). Codex gán mọi cặp. Gemini gán 2.102 cặp rồi hết quota; hai bên khớp 86,4% (κ = 0,73). Claude Sonnet gán mù 725 cặp: chỗ hai bên bất đồng và chỗ Gemini chưa gán. Kết quả theo đa số: 725 S, 152 O, 1.510 D, 34 M, 121 không có đa số (bị loại).
 
 Tiêu chí ghi trước là trung bình AUC(S>O) và AUC(S>D). Mọi phương án chỉ đạt khoảng 0,53–0,63 trên nửa báo cáo, và `stance/sentence` đứng đầu nửa chọn. Hai điều khiến kết quả này không dùng để chốt được:
 
@@ -73,7 +73,7 @@ S@1 = 0,35 là điểm yếu lớn nhất cho S4, nên một mô hình lớn hơ
 | **qwen4b_stance/comment** | 0,453 | 0,003 | 0,450 (0,393–0,507) |
 | qwen_stance/comment | 0,350 | 0,043 | 0,307 (0,243–0,370) |
 
-Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên đây là phép so thứ sáu trên cùng tập neo.
+Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên 4B là phương án thứ sáu được so trên cùng tập neo.
 
 ### Vòng xác nhận thứ hai, trên tập bài đã nới
 Bộ lọc chủ đề được nới sau vòng trên, và 300 bài neo cũ đã dùng nhiều lần. Vì vậy phép so được làm lại trên 15.012 bài rút lại từ tập mới, với 300 bài neo chưa từng dùng và năm phương án (`reports/tables/s3_confirm2.md`, `configs/embedding_confirm2.csv`). Luật ghi trước: chỉ đổi biểu diễn chính nếu một phương án hơn `qwen4b_stance/comment` với KTC nằm hẳn trên 0.
@@ -89,10 +89,10 @@ Bộ lọc chủ đề được nới sau vòng trên, và 300 bài neo cũ đã
 - Không phương án nào vượt, nên giữ `qwen4b_stance/comment`. Với `qwen4b_stance/passage` chỉ nói được là chưa thấy khác biệt rõ, không nói được là kém hơn.
 - S@1 thấp hơn vòng trước (0,370 so với 0,453). Hai vòng khác tập bài, bài neo và thứ tự người gán, nên chỉ so các phương án trong cùng một vòng.
 - Ở vòng này Claude gán cả 1.126 cặp, Codex gán 475 cặp Claude không cho là D. Codex đồng ý với 322/398 cặp S nhưng chỉ 21/68 cặp O của Claude, nên O@1 ở đây là mức thấp; theo riêng Claude, O@1 của 4B/comment là 0,027. κ trên 475 cặp này là 0,32, thấp một phần vì các cặp dễ (cả hai cho D) đã bị bỏ ra.
-- Độ vững: theo riêng phiếu Claude, hoặc theo phiếu Codex (651 cặp Claude cho D không có phiếu Codex, tính 0 điểm), 4B/comment vẫn đứng đầu. 154/300 láng giềng của 4B đăng sau bài neo; chỉ xét các bài neo mà cả hai phương án đều chọn bài đăng trước, 4B vẫn hơn 0.6B 0,153 (KTC 0,063–0,252; 111 bài neo) và hơn MiniLM 0,173 (0,061–0,286; 98 bài neo). Codex mặc định chạy không suy luận (`reasoning effort: none`); gán lại 475 cặp ở mức `medium` khớp 97% (κ = 0,94) và các chênh lệch không đổi (0,047; 0,100; 0,103; 0,180).
+- Độ vững: theo riêng phiếu Claude, hoặc theo phiếu Codex (651 cặp Claude cho D không có phiếu Codex, tính 0 điểm), 4B/comment vẫn đứng đầu. 154/300 láng giềng của 4B đăng sau bài neo; chỉ xét các bài neo mà cả hai phương án đều chọn bài đăng trước, 4B vẫn hơn 0.6B 0,153 (KTC 0,063–0,252; 111 bài neo) và hơn MiniLM 0,173 (0,061–0,286; 98 bài neo). Codex mặc định chạy không suy luận (`reasoning effort: none`); gán lại 475 cặp ở mức `medium` khớp 97% (κ = 0,93) và các chênh lệch không đổi (0,047; 0,100; 0,103; 0,180).
 
 ### Người kiểm chứng nhãn AI
-Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91).
+Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91). 40 cặp thuộc vòng 1 và 10 cặp thuộc vòng xác nhận đầu; **chưa có cặp nào của vòng xác nhận thứ hai được người hay Gemini kiểm**, nên con số chính 37,0% dựa vào Claude và Codex.
 - Trái lập trường: cả 10 cặp AI cho là O, người cũng cho là O.
 - Cùng mệnh đề: trong 20 cặp AI cho là S, người đồng ý 17, một cặp là M, hai cặp là D.
 - Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. Khi đọc lại, vài cặp trong số này còn tranh cãi được (chẳng hạn hai bài cùng nói AI thay thế lập trình viên nhưng có vẻ khác chiều), nên không kết luận AI khắt khe quá hay người dễ tính quá. Nhãn của người được giữ nguyên, không sửa sau khi so.
@@ -104,8 +104,8 @@ Mẫu người kiểm lấy theo tầng nên 84% là độ khớp trên mẫu n�
 ## 5. Điều đáng biết cho giai đoạn sau
 
 - **Độ tương đồng cao chưa phải là cùng ý.** Với `qwen4b_stance/comment`, tỉ lệ S của bài đứng đầu tăng theo cosine: 32% ở tứ phân vị thấp nhất (0,79–0,87), 36%, 49%, và 64% ở nhóm cao nhất (0,91–0,95). Cặp ngẫu nhiên có trung vị 0,72, nên ngưỡng cosine phải đặt theo từng mô hình (bản 0.6B: trung vị 0,65; S từ 24% đến 45%). Tính lại bằng `python -m narrativecast.embed.confirm cosine`.
-- **NLI theo cặp giúp tách lập trường** ở vòng 1 (`qwen_stance/opinion`: AUC S>O từ 0,565 lên 0,628 trên nửa báo cáo). Đây là gợi ý, chưa được xác nhận trên bài neo mới. Kênh cực (`+cực`) gần như không có tác dụng.
-- **Cắt ngắn vector** xuống 256 chiều gần như không mất gì ở vòng 1, dùng được nếu gom cụm quá chậm.
+- **NLI theo cặp có dấu hiệu giúp tách lập trường** ở vòng 1 (`qwen_stance/opinion`: AUC S>O từ 0,565 lên 0,628 trên nửa báo cáo; `stance/opinion` chỉ từ 0,633 lên 0,640). Chênh lệch này chưa có KTC và chưa được xác nhận trên bài neo mới. Kênh cực (`+cực`) gần như không có tác dụng.
+- **Cắt ngắn vector** xuống 256 chiều gần như không mất gì ở vòng 1, nhưng mới thử trên đơn vị `opinion` của các mô hình nhỏ. Muốn cắt vector 4B thì phải đo lại trước (có thể dùng nhãn vòng xác nhận thứ hai).
 
 ## 6. Lưu trữ
 
@@ -131,7 +131,7 @@ Khóa nối: `post_id` của đơn vị = `id` của bài. Trong `topic.parquet`
 | `configs/embedding_confirm2.csv` | vòng xác nhận 2: 1.126 | như trên, tập bài đã nới | Claude mọi cặp, Codex các cặp khác D |
 
 Trước khi dùng lại cần biết:
-- **`label` trống không có nghĩa là thiếu nhãn.** Ở hai file xác nhận, phần lớn ô trống là cặp bên gán đầu cho D (929/1.007 và 651/780); phần còn lại là hai bên bất đồng. Lọc bỏ ô trống sẽ mất gần hết cặp D.
+- **`label` trống không có nghĩa là thiếu nhãn.** Ở hai file xác nhận, phần lớn ô trống là cặp bên gán đầu cho D (929/1.007 và 651/780); phần còn lại là hai bên bất đồng. Hai file này không có nhãn D nào ở cột `label`, nên lọc bỏ ô trống sẽ mất toàn bộ cặp D.
 - Tỉ lệ S/O/D không phải tỉ lệ tự nhiên, vì cặp chủ yếu là bài đứng đầu. Trong 150 cặp ngẫu nhiên chỉ có 9 cặp S.
 - Chỉ gồm bình luận tối đa 1.200 ký tự; không có bài gốc.
 - Khoảng một nửa số cặp có b đăng sau a, và nhãn trải tới 06/2025. Ngưỡng chỉnh trên các cặp này là hồi cứu với mọi origin sớm hơn.
@@ -140,7 +140,7 @@ Trước khi dùng lại cần biết:
 
 ## 7. Giới hạn
 
-- **Bình luận được nhúng một mình, không kèm bài cha.** Câu trả lời ngắn ("đúng vậy") mất nghĩa: khoảng 14% số bài dưới 100 ký tự và khoảng 38% bình luận có bài cha nằm ngoài tập chính. Ngữ cảnh có sẵn ở `parent_text`, `root_title` trong `data/interim/candidates`.
+- **Bình luận được nhúng một mình, không kèm bài cha.** Câu trả lời ngắn ("đúng vậy") mất nghĩa: khoảng 15% số bài dưới 100 ký tự và khoảng 38% bình luận có bài cha nằm ngoài tập chính. Ngữ cảnh có sẵn ở `parent_text`, `root_title` trong `data/interim/candidates`.
 
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D (vòng thứ hai thì ngược lại). Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.

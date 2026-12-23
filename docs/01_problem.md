@@ -15,13 +15,13 @@ Không phải "AI" nói chung, cũng không phải "công nghệ". Ví dụ narr
 
 | Chủ đề | 06/2024 | 06/2025 | 07/2026 |
 |---|---|---|---|
-| **viết phần mềm** | 2.263 | **6.318** | **9.132** |
-| việc làm | 1.017 | 2.077 | 2.778 |
-| bản quyền | 590 | 960 | 1.273 |
-| giáo dục | 457 | 789 | 1.017 |
-| năng lượng | 352 | 413 | 1.189 |
+| **viết phần mềm** | 3.231 | **7.820** | **12.534** |
+| việc làm | 803 | 1.618 | 2.326 |
+| bản quyền | 316 | 601 | 747 |
+| giáo dục | 465 | 818 | 1.035 |
+| năng lượng | 325 | 398 | 1.118 |
 
-Các chủ đề còn lại chỉ có khoảng 12–90 văn bản/ngày, quá mỏng khi chia cho hàng chục narrative và horizon 3 ngày. Ngoài ra, cộng đồng Hacker News chính là người trong cuộc của chủ đề này.
+Đếm bằng từ khóa trên lời của tác giả, chưa qua bộ phân loại (`scripts/s1_probe/5_topic_volume.py`). Các chủ đề còn lại chỉ có khoảng 10–75 văn bản/ngày, quá mỏng khi chia cho hàng chục narrative và horizon 3 ngày. Ngoài ra, cộng đồng Hacker News chính là người trong cuộc của chủ đề này.
 
 ## 1. Dữ liệu vào
 
@@ -82,7 +82,7 @@ Narrative **nổi bật** trong [a, b) nếu đồng thời:
 
 Hòa hạng được phân xử bằng A_i trong 28 ngày trước T, rồi mã narrative. Tất cả đều biết tại T.
 
-**Đã loại:** điểm vote (không có mốc thời gian); số bình luận thô (phụ thuộc trong thread); ngưỡng tuyệt đối (tổng lưu lượng tăng khoảng 4 lần từ 2024 đến 2026).
+**Đã loại:** điểm vote (không có mốc thời gian); số bình luận thô (phụ thuộc trong thread); ngưỡng tuyệt đối (số bài đúng chủ đề năm 2026 gấp hơn 7 lần năm 2024).
 
 ## 5. Ứng viên, nhãn và đầu ra
 
