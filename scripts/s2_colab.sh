@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Huấn luyện và chấm bộ lọc chủ đề trên GPU của Colab bằng đúng mã trong src/, rồi tải kết quả về.
+# CHỈ dùng khi chạy tại máy không nổi hoặc mất nhiều giờ (CLAUDE.md mục 0.7).
 # Tương đương `topic train`, `topic score`, `boundary`, `topic_eval sample`, `topic_check score`.
 # Dùng: s2_colab.sh ["GPU theo thứ tự thử"]. Không gửi id bài, id thread hay tên tác giả.
 # Trọng số mô hình không được tải về; muốn có thì chạy các lệnh trên ngay tại máy.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Nhúng trên GPU của Colab bằng đúng mã trong src/, tải kết quả về cùng cấu trúc cache rồi tắt máy ảo.
+# CHỈ dùng khi chạy tại máy không nổi hoặc mất nhiều giờ (CLAUDE.md mục 0.7).
 # Dùng: s3_colab.sh <thư mục đơn vị> <thư mục ra> "<mô hình...>" "<đơn vị...>" ["GPU theo thứ tự thử"]
 # Chỉ gửi mã nguồn, cấu hình và văn bản đã che link/email/@tên; không gửi id bài hay mã tác giả.
 set -euo pipefail
