@@ -42,7 +42,7 @@ Chạy lại từ đầu: `make data` (chạy tiếp được nếu bị ngắt)
 Định nghĩa nhãn: `docs/02_codebook_topic.md`. Bộ lọc chạy hai vòng, cả hai chỉ đọc **bài đó và các bài tổ tiên** (bài cha, tiêu đề bài gốc), không đọc bài trả lời đến sau.
 
 1. **Vòng ứng viên (regex).** Bài có từ về AI và có từ về lập trình. Danh sách từ AI ban đầu chỉ gồm tên có trước 2023. Mỗi tháng nó tự mở rộng bằng thống kê của 3 tháng *trước*. Một từ được thêm khi có mặt ở ≥ 300 bài, và ≥ 40% số bài đó cũng chứa một từ AI gốc. Số đếm theo tháng bỏ các từ dưới 5 bài; tháng đệm 12/2022 cũng góp số đếm. Kết quả: 1.401.254 ứng viên.
-2. **Vòng phân loại.** Ba thành phần chấm mỗi ứng viên: RoBERTa-large, MPNet (cả hai được tinh chỉnh) và TF-IDF + hồi quy logistic. Hai mô hình nền đều phát hành trước 2023. Mô hình được **cập nhật theo kỳ**: 04/2023, 07/2023, rồi mỗi 6 tháng. Tháng m được chấm bằng mô hình chỉ học nhãn của bài đăng trước kỳ chứa m. Hồi quy logistic học trên nhãn giữ lại của quá khứ (tách theo thread) ghép ba điểm thành xác suất. Bài được giữ khi xác suất ≥ 0,5; ngưỡng này giống nhau ở mọi kỳ. Test tự động chứng minh việc xóa mọi nhãn sau một mốc không làm đổi dữ liệu học của các kỳ trước mốc đó.
+2. **Vòng phân loại.** Ba thành phần chấm mỗi ứng viên: RoBERTa-large, MPNet (cả hai được tinh chỉnh) và TF-IDF + hồi quy logistic. Hai mô hình nền đều phát hành trước 2023. Mô hình được **cập nhật theo kỳ**: 04/2023, 07/2023, rồi mỗi 6 tháng. Từ 04/2023, tháng m được chấm bằng mô hình chỉ học nhãn của bài đăng trước kỳ chứa m; ba tháng khởi động 01–03/2023 dùng mô hình 04/2023 nên không được làm mốc dự báo. Hồi quy logistic học trên nhãn giữ lại của quá khứ (tách theo thread) ghép ba điểm thành xác suất. Bài được giữ khi xác suất ≥ 0,5; ngưỡng này giống nhau ở mọi kỳ. Test tự động chứng minh việc xóa mọi nhãn sau một mốc không làm đổi dữ liệu học của các kỳ trước mốc đó.
 
 Nhãn huấn luyện gồm 30.927 bài, do Codex, Gemini và Claude gán theo codebook. Đồng thuận trên các bài chung: Codex–Gemini κ = 0,90 (300 bài, đợt đầu) và 0,82 (200 bài, đợt cuối); Codex–Claude κ = 0,89 (350 bài). Repo chỉ chứa id và nhãn (`configs/topic_labels.csv`).
 
@@ -119,6 +119,8 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 
 ## 6. Giới hạn
 
+- **Thiết kế bộ lọc được chọn trên giai đoạn phát triển.** Từng mô hình chỉ học nhãn quá khứ, nhưng nhóm từ kỹ thuật (đều có trước 2023), tổ hợp mô hình và ngưỡng 0,5 được chọn khi đã thấy kết quả 04/2023–06/2025. Vài nhãn học còn đến từ mẫu rút trên cả giai đoạn này. Vì vậy số đo dự báo trên giai đoạn phát triển có thể hơi lạc quan; số để kết luận là giai đoạn kiểm tra từ 07/2025, sau khi mọi lựa chọn đã khóa.
+- **Mất ngữ cảnh ở 87 bài** (33 bài thiếu bài cha, 54 bài thiếu tiêu đề, 2023–2025) vì tổ tiên nằm ngoài dải 450.000 id được tra. Quá ít để ảnh hưởng số đếm nên giữ nguyên.
 - **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
 - **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Khoảng 11% bài được giữ là lạc đề** (KTC 8–15%), nhiều hơn ở 04–06/2023 (khoảng 21%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.

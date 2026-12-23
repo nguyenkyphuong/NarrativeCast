@@ -8,10 +8,22 @@ from pathlib import Path
 import polars as pl
 
 
+def guard(folder: Path, sample: pl.DataFrame) -> None:
+    """Phiếu gán nối với bài qua số thứ tự i: đã có phiếu thì không được đổi mẫu bên dưới."""
+    if not any(folder.glob("*_batch_*.csv")):
+        return
+    old = folder / "sample.parquet"
+    if not old.exists() or not pl.read_parquet(old, columns=["i", "id"]).equals(
+        sample.select("i", "id")
+    ):
+        raise ValueError(f"{folder} đã có phiếu của một mẫu khác: dùng thư mục mới")
+
+
 def write_batches(sample: pl.DataFrame, folder: Path, size: int, seed: int) -> None:
     """Xáo trộn rồi ghi batch_*.jsonl; người gán nhãn chỉ thấy số thứ tự, không thấy tầng mẫu."""
     folder.mkdir(parents=True, exist_ok=True)
     sample = sample.sample(fraction=1, shuffle=True, seed=seed).with_row_index("i")
+    guard(folder, sample)
     sample.write_parquet(folder / "sample.parquet")
     for start in range(0, len(sample), size):
         lines = [
@@ -39,4 +51,7 @@ def read_labels(folder: Path, rater: str) -> pl.DataFrame:
         )
         for f in files
     ]
-    return pl.concat(parts).unique("i").sort("i")
+    votes = pl.concat(parts).unique().sort("i")
+    if votes["i"].is_duplicated().any():
+        raise ValueError(f"{folder}: {rater} có hai phiếu trái nhau cho cùng một bài")
+    return votes

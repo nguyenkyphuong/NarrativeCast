@@ -7,9 +7,9 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_conf
 
 **Biểu diễn chính: Qwen3-Embedding-4B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen4b_stance/comment`, 2.560 chiều, cắt ngắn được).
 
-- Trên 300 bài neo, bài gần nhất do phương án này tìm ra cùng mệnh đề ở 45,3% và trái lập trường ở 0,3% trường hợp.
-- Hiệu S@1 − O@1 là 0,450 (KTC 95% 0,393–0,507). Bản 0.6B đạt 0,307; MiniLM 0,233; mô hình tinh chỉnh lập trường của Ghafouri và cs. 0,230.
-- Đơn vị là cả bình luận: ở bản 0.6B, cắt thành đoạn hơn 0,027 nhưng KTC (−0,027 đến 0,080) chứa 0, nên theo luật ghi trước chọn đơn vị rẻ hơn. Bản 4B chỉ được thử trên cả bình luận.
+- Trên tập bài đã nới và 300 bài neo chưa từng làm neo (vòng xác nhận thứ hai), bài gần nhất cùng mệnh đề ở 37,0% và trái lập trường ở 0,3% trường hợp. Hiệu S@1 − O@1 là 0,367 (KTC 95% 0,310–0,423); bản 0.6B đạt 0,260; MiniLM 0,183.
+- Vòng xác nhận đầu, trên tập bài cũ, cho 0,450 (0,393–0,507), so với 0.6B 0,307 và mô hình tinh chỉnh lập trường của Ghafouri và cs. 0,230. 4B đứng đầu ở cả hai vòng.
+- Đơn vị là cả bình luận: ở bản 0.6B, cắt thành đoạn hơn 0,027 nhưng KTC (−0,027 đến 0,080) chứa 0, nên theo luật ghi trước chọn đơn vị rẻ hơn. Ở bản 4B, cả bình luận hơn đoạn 0,043 (KTC −0,007 đến 0,093), cũng chưa phân định.
 
 **Giới hạn quan trọng cho S4:** ngay cả phương án tốt nhất cũng chỉ có chưa tới một nửa số bài gần nhất thật sự cùng mệnh đề. Độ gần trong không gian embedding **không đủ** để kết luận hai bài thuộc cùng một narrative.
 
@@ -89,7 +89,7 @@ Bộ lọc chủ đề được nới sau vòng trên, và 300 bài neo cũ đã
 - Không phương án nào vượt, nên giữ `qwen4b_stance/comment`. Với `qwen4b_stance/passage` chỉ nói được là chưa thấy khác biệt rõ, không nói được là kém hơn.
 - S@1 thấp hơn vòng trước (0,370 so với 0,453). Hai vòng khác tập bài, bài neo và thứ tự người gán, nên chỉ so các phương án trong cùng một vòng.
 - Ở vòng này Claude gán cả 1.126 cặp, Codex gán 475 cặp Claude không cho là D. Codex đồng ý với 322/398 cặp S nhưng chỉ 21/68 cặp O của Claude, nên O@1 ở đây là mức thấp; theo riêng Claude, O@1 của 4B/comment là 0,027. κ trên 475 cặp này là 0,32, thấp một phần vì các cặp dễ (cả hai cho D) đã bị bỏ ra.
-- Độ vững: theo riêng phiếu Claude hoặc riêng phiếu Codex, 4B/comment vẫn đứng đầu. Codex mặc định chạy không suy luận (`reasoning effort: none`); gán lại 475 cặp ở mức `medium` khớp 97% (κ = 0,94) và các chênh lệch không đổi (0,047; 0,100; 0,103; 0,180).
+- Độ vững: theo riêng phiếu Claude, hoặc theo phiếu Codex (651 cặp Claude cho D không có phiếu Codex, tính 0 điểm), 4B/comment vẫn đứng đầu. 154/300 láng giềng của 4B đăng sau bài neo; chỉ xét các bài neo mà cả hai phương án đều chọn bài đăng trước, 4B vẫn hơn 0.6B 0,153 (KTC 0,063–0,252; 111 bài neo) và hơn MiniLM 0,173 (0,061–0,286; 98 bài neo). Codex mặc định chạy không suy luận (`reasoning effort: none`); gán lại 475 cặp ở mức `medium` khớp 97% (κ = 0,94) và các chênh lệch không đổi (0,047; 0,100; 0,103; 0,180).
 
 ### Người kiểm chứng nhãn AI
 Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91).
@@ -121,6 +121,8 @@ Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,3 GB): ba bộ
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D (vòng thứ hai thì ngược lại). Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
 - Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
+- "Bài neo mới" là bài chưa từng làm neo; 16/300 bài neo vòng hai từng là vế b của một cặp cũ và 181/300 cùng thread với một bài đã dùng. Không cặp nào lặp lại. KTC mô tả dao động giữa các bài neo, không giữa các thread.
+- Qwen3-Embedding phát hành 06/2025 và được chọn trên giai đoạn phát triển (đến 06/2025). Kết quả dự báo trên giai đoạn phát triển vì thế là hồi cứu; chỉ giai đoạn kiểm tra (từ 07/2025) là sạch cả về mô hình lẫn lựa chọn. `minilm/comment` (2021) dùng để kiểm tra điều này.
 - Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.
 - Nhúng trên GPU khác nhau cho sai số số học nhỏ; kiểu số và thiết bị được ghi trong từng file JSON.
 

@@ -1,6 +1,6 @@
 """Đo bộ lọc chủ đề trên giai đoạn phát triển (sau kỳ gán nhãn huấn luyện, trước 07/2025).
 
-`sample` rút 300 bài được giữ và 600 bài ứng viên bị loại, trộn lẫn để người gán không biết
+`sample` rút 400 bài được giữ và 800 bài ứng viên bị loại, trộn lẫn để người gán không biết
 bài thuộc nhóm nào. `report` tính precision, recall và khoảng tin cậy từ nhãn cuối cùng.
 """
 
@@ -29,22 +29,30 @@ def load_pool(cfg: dict) -> pl.LazyFrame:
     """
     interim, topic = cfg["paths"]["interim"], cfg["topic"]
     scores = pl.scan_parquet(interim / "topic_scores" / "*.parquet")
-    files = [topic["labels"], *topic["eval_old"]]
-    used = pl.concat([pl.read_csv(ROOT / f)["id"] for f in files])
     start = month_epoch(topic["periods"][0])
-    return (
+    pool = (
         pl.scan_parquet(interim / "candidates" / "*.parquet")
-        .join(scores, on="id")
         .filter(pl.col("t").is_between(start, cfg["data"]["dev_end_epoch"], closed="left"))
-        .filter(~pl.col("id").is_in(used.implode()))
+        .join(scores, on="id", how="left")
     )
+    if n := pool.select(pl.col("kept").null_count()).collect().item():
+        raise ValueError(f"{n} ứng viên chưa có điểm: chạy lại `topic score` trước khi đánh giá")
+    return pool.filter(~pl.col("id").is_in(known_labels(cfg)["id"].implode()))
+
+
+def known_labels(cfg: dict) -> pl.DataFrame:
+    """Mọi bài đã gán nhãn trước mẫu hiện tại (huấn luyện và các mẫu kiểm tra cũ): id, y."""
+    files = [cfg["topic"]["labels"], *cfg["topic"]["eval_old"]]
+    return pl.concat([pl.read_csv(ROOT / f).select("id", "y") for f in files]).unique("id")
 
 
 def decision_stamp(pool: pl.DataFrame) -> str:
-    """Dấu vân tay của mọi quyết định giữ/loại trong tổng thể rút mẫu."""
-    kept = pool.filter(pl.col("kept"))["id"].sort()
-    text = f"{len(pool)}\n" + "\n".join(map(str, kept))
-    return hashlib.sha256(text.encode()).hexdigest()
+    """Dấu vân tay của mọi bài và quyết định giữ/loại trong tổng thể rút mẫu.
+
+    Dùng giờ đăng theo thứ tự id thay cho id, để máy thuê (chỉ có số thứ tự) ra cùng kết quả.
+    """
+    rows = pool.sort("id").select(pl.col("t").cast(pl.Int64), pl.col("kept").cast(pl.Int8))
+    return hashlib.sha256(rows.write_csv().encode()).hexdigest()
 
 
 def wilson(k: float, n: float, z: float = 1.96) -> tuple[float, float]:
@@ -75,7 +83,7 @@ def run_sample(seed: int) -> None:
     cfg = load_config()
     name = cfg["topic"]["eval_sample"]
     pool = load_pool(cfg)
-    ids = pool.select("id", "kept").collect().sort("id")
+    ids = pool.select("id", "t", "kept").collect().sort("id")
     pick = pl.concat(
         [
             ids.filter(pl.col("kept")).sample(N_KEPT, seed=seed),
@@ -83,7 +91,9 @@ def run_sample(seed: int) -> None:
         ]
     )
     rows = pool.filter(pl.col("id").is_in(pick["id"].implode())).collect().sort("id")
-    write_batches(rows, cfg["paths"]["interim"] / "s2_labels" / name, 50, seed)
+    folder = cfg["paths"]["interim"] / "s2_labels" / name
+    write_batches(rows, folder, 50, seed)
+    (folder / "stamp.txt").write_text(decision_stamp(ids) + "\n")
     print(ids.group_by("kept").len())
 
 
@@ -103,15 +113,15 @@ def run_collect() -> None:
         raise ValueError(f"Chỉ có {len(df)} bài đủ ba nhãn")
     df = df.with_columns(y=(pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8))
     df.drop("i").sort("id").write_csv(ROOT / cfg["topic"]["eval_labels"])
-    pool = load_pool(cfg).select("id", "kept").collect()
-    (ROOT / cfg["topic"]["eval_stamp"]).write_text(decision_stamp(pool) + "\n")
+    stamp = (folder / "stamp.txt").read_text()  # ghi lúc rút mẫu, không phải lúc thu nhãn
+    (ROOT / cfg["topic"]["eval_stamp"]).write_text(stamp)
 
 
 def run_report() -> None:
     """Bảng precision, recall và mức đồng thuận từ nhãn đã commit."""
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
-    pool = load_pool(cfg).select("id", "kept").collect()
+    pool = load_pool(cfg).select("id", "t", "kept").collect()
     now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
     same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
     if not same or (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() != decision_stamp(pool):

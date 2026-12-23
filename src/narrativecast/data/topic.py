@@ -26,7 +26,7 @@ from sklearn.metrics import average_precision_score
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from narrativecast.config import ROOT, load_config
-from narrativecast.data.candidates import month_epoch
+from narrativecast.data.candidates import CODE, EVIDENCE, month_epoch
 from narrativecast.seed import seed_everything
 
 
@@ -170,6 +170,44 @@ def predict_tfidf(model: Tfidf, df: pl.DataFrame, size: int = 4_000) -> np.ndarr
     return np.concatenate(out)
 
 
+def cells(df: pl.LazyFrame | pl.DataFrame, starts: list[int]):
+    """Ô tổng thể của mỗi ứng viên: kỳ đăng × chỉ qua vòng từ khóa nhờ nhóm từ TECH hay không."""
+    period = pl.sum_horizontal((pl.col("t") >= s).cast(pl.Int32) for s in starts[1:])
+    return df.with_columns(period=period, tech_only=~EVIDENCE.str.contains(CODE))
+
+
+def poststratify(labels: pl.DataFrame, population: pl.DataFrame) -> pl.Series:
+    """Chỉnh trọng số để tổng trọng số nhãn trong mỗi ô bằng số ứng viên thật của ô.
+
+    Các đợt gán nhãn có khung mẫu chồng nhau, nên cộng nguyên trọng số làm ô được gán nhiều đợt
+    nặng hơn thực tế. Mỗi ô nằm gọn trong một kỳ, nên trọng số không dùng số đếm của kỳ sau.
+    """
+    key = ["period", "tech_only"]
+    total = pl.col("weight").sum().over(key)
+    df = labels.join(population, on=key, how="left", maintain_order="left")
+    if df["n"].null_count():
+        raise ValueError("Có nhãn nằm ngoài mọi ô tổng thể")
+    return df.select((pl.col("weight") * pl.col("n") / total).alias("fit_weight")).to_series()
+
+
+def run_weights() -> None:
+    """Tính cột fit_weight của file nhãn; chạy lại mỗi khi đổi nhãn hoặc tập ứng viên."""
+    cfg = load_config()
+    path = ROOT / cfg["topic"]["labels"]
+    starts = [cfg["data"]["start_epoch"], *(month_epoch(m) for m in cfg["topic"]["periods"])]
+    parts = [
+        cells(pl.scan_parquet(f), starts).select("id", "period", "tech_only").collect()
+        for f in sorted((cfg["paths"]["interim"] / "candidates").glob("*.parquet"))
+    ]
+    every = pl.concat(parts)
+    population = every.group_by("period", "tech_only").agg(n=pl.len())
+    labels = pl.read_csv(path).join(every, on="id", how="left", maintain_order="left")
+    weight = poststratify(labels, population)
+    show = labels.group_by("period", "tech_only").agg(pl.len(), pl.col("weight").sum())
+    print(show.join(population, on=["period", "tech_only"]).sort("period", "tech_only"))
+    pl.read_csv(path).with_columns(weight.round(4)).write_csv(path)
+
+
 def load_training(cfg: dict) -> pl.DataFrame:
     """Nhãn đã commit (chỉ id, nhãn, trọng số) ghép với văn bản ứng viên trên máy."""
     labels = pl.read_csv(ROOT / cfg["topic"]["labels"])
@@ -178,7 +216,7 @@ def load_training(cfg: dict) -> pl.DataFrame:
         .filter(pl.col("id").is_in(labels["id"].implode()))
         .collect()
     )
-    df = labels.join(texts, on="id").sort("id")
+    df = labels.with_columns(weight="fit_weight").join(texts, on="id").sort("id")
     if len(df) != len(labels):
         raise ValueError(f"Thiếu {len(labels) - len(df)} bài đã gán nhãn trong tập ứng viên")
     return df
@@ -267,8 +305,10 @@ def run_calibrate(cfg: dict) -> None:
         folder = cfg["paths"]["interim"] / "topic_model" / month
         held = pl.read_csv(folder / names[0] / "held.csv").rename({"p": names[0]})
         for n in names[1:]:
-            held = held.join(pl.read_csv(folder / n / "held.csv").select("id", p="p").rename(
-                {"p": n}), on="id")  # fmt: skip
+            other = pl.read_csv(folder / n / "held.csv").select("id", pl.col("p").alias(n))
+            if set(other["id"]) != set(held["id"]):
+                raise ValueError(f"{month}: {n} và {names[0]} không cùng tập nhãn giữ lại")
+            held = held.join(other, on="id")
         y, w = held["y"].to_numpy(), held["weight"].to_numpy()
         x = held.select(names).to_numpy()
         fit = fit_stack(y, x, w)
@@ -385,4 +425,6 @@ if __name__ == "__main__":
 
     from narrativecast.data import topic  # để mô hình TF-IDF được lưu dưới đúng tên mô-đun
 
-    {"train": topic.run_train, "score": topic.run_score}[sys.argv[1]]()
+    {"weights": topic.run_weights, "train": topic.run_train, "score": topic.run_score}[
+        sys.argv[1]
+    ]()

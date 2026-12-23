@@ -66,5 +66,6 @@ while read -r sum name; do
   colab exec -s "$S" --timeout 60 -f "$TMP/poll.py" < /dev/null > /dev/null 2>&1 || true
 done < "$TMP/parts.md5"
 cat "$TMP"/part_* > "$TMP/out.tar"
-tar xf "$TMP/out.tar" -C "$OUT"
+mkdir "$TMP/out"; tar xf "$TMP/out.tar" -C "$TMP/out"  # giải nén trọn vẹn rồi mới đưa vào chỗ thật
+cp -R "$TMP/out/." "$OUT/"
 echo "Xong: $OUT"

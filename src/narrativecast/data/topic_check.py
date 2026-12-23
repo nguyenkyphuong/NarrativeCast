@@ -16,6 +16,7 @@ import polars as pl
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, roc_auc_score
+from transformers import AutoTokenizer
 from transformers.utils import logging
 
 from narrativecast.config import ROOT, load_config
@@ -24,6 +25,7 @@ from narrativecast.data.topic import (
     Scorer,
     load_training,
     period_of,
+    visible,
 )
 from narrativecast.data.topic_eval import load_pool
 
@@ -96,6 +98,18 @@ def shuffled(df: pl.DataFrame, seed: int) -> pl.DataFrame:
     return df.with_columns(
         pl.Series(c, [mix(s) for s in df[c].str.slice(0, SEEN[c])]) for c in TEXTS
     )
+
+
+def untruncated(df: pl.DataFrame, cfg: dict) -> np.ndarray:
+    """Bài không bị cắt ở mức ký tự lẫn mức token, với mọi tokenizer, trước và sau khi xáo từ."""
+    ok = df.select(pl.all_horizontal(pl.col(c).str.len_chars() <= n for c, n in SEEN.items()))
+    ok = ok.to_series().to_numpy().copy()
+    for spec in cfg["topic"]["models"].values():
+        tokenizer = AutoTokenizer.from_pretrained(spec["base"], revision=spec["revision"])
+        for d in (df, shuffled(df, cfg["seed"])):
+            size = [len(x) for x in tokenizer(*visible(d), truncation=False)["input_ids"]]
+            ok &= np.array(size) <= spec["max_length"]
+    return ok
 
 
 def load_sample(cfg: dict) -> pl.DataFrame:
@@ -190,8 +204,7 @@ def run_report() -> None:
             f"| {name} | {cell(s, roc_auc_score, every)} "
             f"| {cell(s, average_precision_score, every)} | {cell(s, roc_auc_score, own_both)} |"
         )
-    short = pl.all_horizontal(pl.col(c).str.len_chars() <= n for c, n in SEEN.items())
-    short = df.select(short).to_series().to_numpy()
+    short = untruncated(df, cfg)
     lines += [
         "",
         f"Chỉ {short.sum()} bài không bị cắt, nơi hai bản chắc chắn cùng bộ từ: AP nguyên vẹn "

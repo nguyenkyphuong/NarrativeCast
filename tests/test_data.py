@@ -5,6 +5,7 @@ import polars as pl
 import pytest
 
 from narrativecast.config import ROOT, load_config
+from narrativecast.data import topic, topic_eval
 from narrativecast.data.candidates import (
     AI,
     CODE,
@@ -22,6 +23,7 @@ from narrativecast.data.clean import (
 )
 from narrativecast.data.dataset import drop_repeats
 from narrativecast.data.download import RAW_COLUMNS, content_hash, hash_authors, months
+from narrativecast.data.labeling import write_batches
 from narrativecast.data.quality import daily_counts
 from narrativecast.data.topic import apply_stack, fit_stack, period_of, split_labels
 from narrativecast.data.topic_eval import recall_interval
@@ -179,7 +181,7 @@ def test_recall_from_stratified_samples():
 def test_committed_labels_carry_no_text():
     labels = pl.read_csv(ROOT / load_config()["topic"]["labels"])
     assert labels["id"].is_unique().all()
-    assert set(labels.columns) == {"id", "y", "weight", "batch"}
+    assert set(labels.columns) == {"id", "y", "weight", "batch", "fit_weight"}
 
 
 def test_topic_model_of_a_period_sees_only_earlier_labels():
@@ -219,3 +221,34 @@ def test_vocabulary_grows_only_from_past_counts():
     df = pl.DataFrame([post(1, title="Zorbot refactors code")])
     assert select_candidates(df, df).is_empty()
     assert len(select_candidates(df, df, ai_pattern(words))) == 1
+
+
+def test_poststratify_matches_population_without_future_counts():
+    """Tổng trọng số mỗi ô bằng số ứng viên của ô; đổi số đếm kỳ sau không đổi trọng số kỳ trước."""
+    labels = pl.DataFrame(
+        {"period": [0, 0, 0, 1], "tech_only": [False, False, True, False], "weight": [1.0, 3, 5, 2]}
+    )
+    population = pl.DataFrame(
+        {"period": [0, 0, 1], "tech_only": [False, True, False], "n": [100, 40, 7]}
+    )
+    w = topic.poststratify(labels, population)
+    assert w.to_list() == [25.0, 75.0, 40.0, 7.0]
+    later = population.with_columns(n=pl.when(pl.col("period") == 1).then(999).otherwise("n"))
+    assert topic.poststratify(labels, later).to_list()[:3] == w.to_list()[:3]
+
+
+def test_votes_cannot_be_reused_for_another_sample(tmp_path):
+    row = {"root_title": "", "parent_text": "", "own": "x"}
+    write_batches(pl.DataFrame([row | {"id": 1}, row | {"id": 2}]), tmp_path, 50, 0)
+    (tmp_path / "claude_batch_00.csv").write_text("0,1\n1,0\n")
+    write_batches(pl.DataFrame([row | {"id": 1}, row | {"id": 2}]), tmp_path, 50, 0)
+    with pytest.raises(ValueError, match="mẫu khác"):
+        write_batches(pl.DataFrame([row | {"id": 1}, row | {"id": 3}]), tmp_path, 50, 0)
+
+
+def test_decision_stamp_survives_renumbering_but_not_new_decisions():
+    pool = pl.DataFrame({"id": [10, 20, 30], "t": [1, 2, 3], "kept": [True, False, False]})
+    stamp = topic_eval.decision_stamp(pool)
+    assert stamp == topic_eval.decision_stamp(pool.with_columns(id=pl.Series([0, 1, 2])))
+    assert stamp != topic_eval.decision_stamp(pool.with_columns(t=pl.Series([1, 2, 4])))
+    assert stamp != topic_eval.decision_stamp(pool.with_columns(kept=pl.lit(True)))

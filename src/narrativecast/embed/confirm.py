@@ -166,6 +166,10 @@ def merge(cfg: dict) -> pl.DataFrame:
     names = raters(cfg)
     for rater, where in zip(names, ("confirm", "confirm/second"), strict=True):
         pairs = pairs.join(read_rater(folder(cfg) / where, rater), on="i", how="left")
+    if pairs.filter(pl.col(names[0]).is_null()).height:
+        raise ValueError(f"còn cặp chưa có phiếu của {names[0]}")
+    if pairs.filter(pl.col(names[1]).is_null() & (pl.col(names[0]) != "D")).height:
+        raise ValueError(f"còn cặp chưa có phiếu của {names[1]}")
     votes = pairs.select(list(names)).iter_rows()
     label = pl.Series([majority(list(v)) for v in votes], dtype=pl.String)
     return pairs.with_columns(label=label).sort("i")
@@ -174,7 +178,12 @@ def merge(cfg: dict) -> pl.DataFrame:
 def outcomes(pairs: pl.DataFrame, systems: list[str]) -> dict[str, pl.DataFrame]:
     """Với mỗi phương án: nhãn của bài đứng đầu theo từng bài neo (null khi không có đa số)."""
     long = pairs.with_columns(pl.col("system").str.split(" ")).explode("system")
-    return {s: long.filter(pl.col("system") == s).sort("a").select("a", "label") for s in systems}
+    top = {s: long.filter(pl.col("system") == s).sort("a").select("a", "label") for s in systems}
+    anchors = pairs["a"].unique().sort()
+    for s, t in top.items():
+        if not t["a"].equals(anchors):
+            raise ValueError(f"{s}: không có đúng một cặp cho mỗi bài neo")
+    return top
 
 
 def net_score(label: pl.Series) -> np.ndarray:
