@@ -25,6 +25,7 @@ cp -R src pyproject.toml "$TMP/job/"
 # Đuôi .bin để Kaggle không tự giải nén hay đổi định dạng.
 COPYFILE_DISABLE=1 tar cf "$TMP/data/job.bin" --exclude __pycache__ -C "$TMP/job" .
 MD5="$(openssl md5 -r "$TMP/data/job.bin" | cut -d' ' -f1)"
+mv "$TMP/data/job.bin" "$TMP/data/job_$MD5.bin"
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
 PKGS=""; for p in polars transformers scikit-learn joblib sentencepiece protobuf; do PKGS="$PKGS $p==$(ver $p)"; done
 cat > "$TMP/data/dataset-metadata.json" <<J
@@ -41,6 +42,11 @@ if K datasets status "$USER_NAME/$SLUG-input" >/dev/null 2>&1; then
 else
   K datasets create -p "$TMP/data"
 fi
-# Bản mới của dataset cần thời gian xử lý; kernel tự kiểm md5 nên không thể chạy nhầm bản cũ.
-for _ in $(seq 1 40); do K datasets status "$USER_NAME/$SLUG-input" 2>/dev/null | grep -qi ready && break; sleep 15; done
+# "ready" có thể là của bản cũ khi bản mới còn đang xử lý, nên chờ tới khi thấy đúng tên file mới.
+ok=""
+for _ in $(seq 1 40); do
+  if K datasets files "$USER_NAME/$SLUG-input" 2>/dev/null | grep -q "job_$MD5.bin"; then ok=1; break; fi
+  sleep 15
+done
+[ -n "$ok" ] || { echo "Error: Kaggle chưa xử lý xong dữ liệu; chạy lại bằng: $0 start"; exit 1; }
 "$0" start

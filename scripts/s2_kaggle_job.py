@@ -43,7 +43,7 @@ def stage(*steps: str) -> None:
         raise SystemExit("một bước hỏng, xem phần log phía trên")
 
 
-bundle = next(INPUT.rglob("job.bin"))
+bundle = next(INPUT.rglob("job_@MD5@.bin"))
 if hashlib.md5(bundle.read_bytes()).hexdigest() != "@MD5@":
     raise SystemExit("dataset chưa phải bản mới nhất")
 ROOT.mkdir(parents=True)
