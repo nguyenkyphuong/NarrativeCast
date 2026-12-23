@@ -9,6 +9,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
 1. Đầu session: đọc `CLAUDE.md`, `docs/HANDOFF.md` và mục giai đoạn hiện tại trong `docs/PLAN.md`. Không đọc lan man cả repo.
 2. Mỗi session làm một giai đoạn tới tiêu chí "Done khi", rồi chạy skill `/handoff`.
 3. Lệnh chạy lâu: chạy bằng script, log vào `logs/`, chỉ đọc phần cuối log (hoặc giao subagent `runner`). Không in dữ liệu lớn ra màn hình.
+   **Trước việc quan trọng hoặc chạy lâu phải kiểm kê để không làm lại**: đầu vào đúng phiên bản, mọi quyết định ảnh hưởng kết quả đã chốt, code đã được soát, chạy thử cả chuỗi lệnh ở cỡ nhỏ, có ước lượng thời gian.
 4. **Dùng công cụ nào mạnh nhất cho từng việc**, kể cả chính Claude. Tự chọn và tự giao, không bắt người dùng dán tay. Gợi ý (được đổi khi có lý do):
 
    | Việc | Ưu tiên |
