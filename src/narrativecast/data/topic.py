@@ -241,8 +241,11 @@ def split_labels(df: pl.DataFrame, start: int, previous: int, replay: int, seed:
     return pl.concat([fresh, old]).sort("id"), held
 
 
-def run_train() -> None:
+def run_train(only: str = "") -> None:
     """Huấn luyện lần lượt từng kỳ (kỳ sau tiếp nối kỳ trước), rồi học cách ghép điểm.
+
+    `only` (tên cách nhau bằng dấu phẩy) chỉ huấn luyện vài thành phần, để chia cho nhiều GPU; khi
+    đó phải chạy `topic calibrate` sau khi mọi thành phần xong.
 
     Mô hình đã có chỉ được dùng lại khi dấu vân tay (nhãn, văn bản, tham số, mô hình kỳ trước)
     khớp; đổi bất cứ thứ gì thì kỳ đó và mọi kỳ sau được huấn luyện lại.
@@ -255,7 +258,10 @@ def run_train() -> None:
     starts = [cfg["data"]["start_epoch"], *(month_epoch(m) for m in params["periods"])]
     keys = ["y", "weight", "h"]
     shared = {k: params[k] for k in ("batch_size", "update_epochs")}
+    chosen = only.split(",") if only else members(params)
     for name, spec in params["models"].items():
+        if name not in chosen:
+            continue
         spec = shared | spec
         before, prev = None, ""
         for i, month in enumerate(params["periods"]):
@@ -272,7 +278,7 @@ def run_train() -> None:
                 print(name, month, len(train), len(held), flush=True)
                 del model
             before, prev = out, fp
-    for i, month in enumerate(params["periods"]):
+    for i, month in enumerate(params["periods"] if "tfidf" in chosen else []):
         out, spec = root / month / "tfidf", params["tfidf"]
         out.mkdir(parents=True, exist_ok=True)
         past = df.filter((pl.col("t") < starts[i + 1]) & (pl.col("root") % 4 != 0))
@@ -286,7 +292,8 @@ def run_train() -> None:
             joblib.dump(model, out / "model.joblib", compress=3)
             save_held(out, held, predict_tfidf(model, held), fp)
             print("tfidf", month, len(past), len(held), flush=True)
-    run_calibrate(cfg)
+    if not only:
+        run_calibrate(cfg)
 
 
 def save_held(out: Path, held: pl.DataFrame, p: np.ndarray, fp: str) -> None:
@@ -380,8 +387,8 @@ class Scorer:
         return apply_stack(x, fit)
 
 
-def run_score() -> None:
-    """Chấm mọi file ứng viên.
+def run_score(part: str = "0/1") -> None:
+    """Chấm mọi file ứng viên. `part` = "i/n" chỉ chấm các tháng thứ i, i+n..., để chia GPU.
 
     Điểm thô của từng bài được lưu kèm mã băm văn bản và dấu vân tay mô hình; lần chạy sau chỉ chấm
     lại bài có văn bản hoặc mô hình đã đổi. Cách ghép và ngưỡng luôn được áp lại từ đầu.
@@ -393,7 +400,8 @@ def run_score() -> None:
     cache.mkdir(exist_ok=True)
     info = json.loads((root / "topic_model" / "calibration.json").read_text())
     names, scorer = members(params), Scorer(cfg)
-    for f in sorted((root / "candidates").glob("*.parquet")):
+    index, total = map(int, part.split("/"))
+    for f in sorted((root / "candidates").glob("*.parquet"))[index::total]:
         period = period_of(f.stem, params["periods"])
         df = pl.read_parquet(f, columns=["id", "own", "parent_text", "root_title"])
         df = df.with_columns(input_hash(df))
@@ -427,6 +435,10 @@ if __name__ == "__main__":
 
     from narrativecast.data import topic  # để mô hình TF-IDF được lưu dưới đúng tên mô-đun
 
-    {"weights": topic.run_weights, "train": topic.run_train, "score": topic.run_score}[
-        sys.argv[1]
-    ]()
+    steps = {
+        "weights": topic.run_weights,
+        "train": topic.run_train,
+        "calibrate": lambda: topic.run_calibrate(load_config()),
+        "score": topic.run_score,
+    }
+    steps[sys.argv[1]](*sys.argv[2:])
