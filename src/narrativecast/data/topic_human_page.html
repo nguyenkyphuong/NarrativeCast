@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <label><input type="checkbox" id="en" checked> Hiện bản tiếng Anh</label><span class="grow"></span><span id="count" role="status"></span>
 <button id="help">Hướng dẫn</button><button id="save" class="primary">Tải kết quả</button></div></footer>
 <script>
-const DATA=__DATA__,KEY="nc-s2-topic-human",L=[["1","1. Đúng chủ đề"],["0","2. Ngoài chủ đề"]];
+const DATA=__DATA__,KEY="nc-s2-topic-__ROUND__",L=[["1","1. Đúng chủ đề"],["0","2. Ngoài chủ đề"]];
 const $=id=>document.getElementById(id);let st={at:0,ans:{},unsure:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};

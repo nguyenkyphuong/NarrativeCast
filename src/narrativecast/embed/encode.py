@@ -83,11 +83,11 @@ class Encoder:
         self.torch = torch
         self.device = "cuda" if torch.cuda.is_available() else "mps"
         dtype = torch.float32
-        if self.device == "cuda":  # T4 chỉ giả lập bfloat16 (chậm); vài mô hình hỏng ở float16
-            if torch.cuda.is_bf16_supported(including_emulation=False):
-                dtype = torch.bfloat16
-            elif not spec.get("no_float16"):
+        if self.device == "cuda":  # float16 trên mọi GPU để vector không phụ thuộc loại GPU
+            if not spec.get("no_float16"):
                 dtype = torch.float16
+            elif torch.cuda.is_bf16_supported(including_emulation=False):
+                dtype = torch.bfloat16
         self.dtype = str(dtype)
         folder = fetch(spec["repo"], spec["revision"])
         self.weights = weight_hashes(folder)
