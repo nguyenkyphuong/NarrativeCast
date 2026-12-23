@@ -17,7 +17,7 @@ cat > "$TMP/job.py" <<PY
 import subprocess
 def sh(c): subprocess.run(c, shell=True, check=True)
 sh("mkdir -p nc && cat part_* > in.tar && tar xf in.tar -C nc && rm part_* in.tar && pip install -q $PKGS")
-for step in ("topic train", "topic score", "boundary", "topic_eval sample 4", "topic_check score"):
+for step in ("topic train", "topic score", "boundary", "topic_eval sample 5", "topic_check score"):
     print("BƯỚC", step, flush=True)
     sh(f"cd nc && mkdir -p reports/tables && PYTHONPATH=src python -u -W ignore -m narrativecast.data.{step}")
 sh("cd nc && tar czf ../out.tgz --exclude='*.safetensors' --exclude='*.joblib' --exclude='tokenizer*' "

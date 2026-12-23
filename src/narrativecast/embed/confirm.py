@@ -43,13 +43,17 @@ CONFIRM = ROOT / "configs" / "embedding_confirm.csv"
 POSTS2 = ROOT / "configs" / "embedding_posts2.csv"
 GEMINI = ROOT / "configs" / "embedding_gemini.csv"
 NEW = 100_000  # số thứ tự của các cặp thêm cho đối thủ bắt đầu từ đây
-RATERS = {"codex": "confirm", "claude": "confirm/second"}
 
 
 def second_round(cfg: dict) -> dict:
     """Cấu hình của vòng 2: thư mục riêng, danh sách phương án riêng."""
     e = cfg["embedding"]
     return cfg | {"embedding": e | {"eval": e["eval"] | e["eval"]["round2"]}}
+
+
+def raters(cfg: dict) -> tuple[str, str]:
+    """Bên gán mọi cặp, và bên chỉ gán lại các cặp mà bên đầu không cho là D."""
+    return tuple(cfg["embedding"]["eval"]["raters"])
 
 
 def labels_file(cfg: dict) -> Path:
@@ -139,16 +143,16 @@ def run_challenge(cfg: dict) -> None:
 
 
 def run_second(cfg: dict) -> None:
-    """Lô cho người gán thứ hai: chỉ các cặp Codex không cho là D.
+    """Lô cho người gán thứ hai: chỉ các cặp bên đầu không cho là D.
 
     S và O cần đủ hai phiếu mới được tính, nên cặp đã bị một bên cho là D không thể đổi điểm.
     """
-    where = folder(cfg) / "confirm"
-    pairs = pl.read_parquet(where / "pairs.parquet").join(read_rater(where, "codex"), on="i")
+    where, first = folder(cfg) / "confirm", raters(cfg)[0]
+    pairs = pl.read_parquet(where / "pairs.parquet").join(read_rater(where, first), on="i")
     out = where / "second"
     out.mkdir(exist_ok=True)
     posts = pl.read_parquet(folder(cfg) / "posts.parquet")
-    todo = pairs.filter(pl.col("codex") != "D")
+    todo = pairs.filter(pl.col(first) != "D")
     for prefix, part in (
         ("batch", todo.filter(pl.col("i") < NEW)),
         ("batch_new", todo.filter(pl.col("i") >= NEW)),
@@ -159,9 +163,10 @@ def run_second(cfg: dict) -> None:
 
 def merge(cfg: dict) -> pl.DataFrame:
     pairs = pl.read_parquet(folder(cfg) / "confirm" / "pairs.parquet")
-    for rater, where in RATERS.items():
+    names = raters(cfg)
+    for rater, where in zip(names, ("confirm", "confirm/second"), strict=True):
         pairs = pairs.join(read_rater(folder(cfg) / where, rater), on="i", how="left")
-    votes = pairs.select(list(RATERS)).iter_rows()
+    votes = pairs.select(list(names)).iter_rows()
     label = pl.Series([majority(list(v)) for v in votes], dtype=pl.String)
     return pairs.with_columns(label=label).sort("i")
 

@@ -32,6 +32,17 @@ CODE = (
     r"debug[a-z0-9_]*|unit tests?|scripts?|open source|maintainers?|repos?(?:itory|itories)?|"
     rf"compilers?|boilerplate|github){EDGE}"
 )
+# Từ kỹ thuật phổ thông, đều có trước 2023. Thêm sau khi đo thấy khoảng 14,5% bài đúng chủ đề bị
+# loại ở vòng này vì chỉ nhắc tên công cụ hay ngôn ngữ (reports/tables/s2_outside_v1.md).
+TECH = (
+    rf"(?i){EDGE}(?:sql|regex(?:es|p)?|regular expressions?|apis?|sdks?|cli|command[- ]?line|bash|"
+    r"shell|terminal|librar(?:y|ies)|frameworks?|front-?end|back-?end|full-?stack|python|"
+    r"javascript|typescript|java|golang|rust|php|ruby|kotlin|haskell|perl|react|django|rails|"
+    r"html|css|node(?:\.?js)?|numpy|pandas|git|commits?|diffs?|patch(?:es)?|stack ?overflow|"
+    r"vs ?code|vim|neovim|emacs|jetbrains|intellij|xcode|syntax|algorithms?|functions?|snippets?|"
+    r"test suites?|tests|tech(?:nical)? debt|legacy|deploy(?:ment|ing|ed)?|docker|kubernetes|"
+    rf"devops|web ?apps?|websites?|apps?|cto|swes?|leetcode|hackathons?){EDGE}"
+)
 # Hacker News khóa bình luận sau khoảng hai tuần, nên bài cha và bài gốc luôn nằm trong dải id này.
 ID_LOOKBACK = 450_000
 
@@ -90,8 +101,9 @@ EVIDENCE = pl.concat_str("own", "quote", "parent_text", "root_title", separator=
 
 
 def select_candidates(df: pl.DataFrame, context: pl.DataFrame, ai: str = AI) -> pl.DataFrame:
-    """Gắn ngữ cảnh rồi giữ bài có đủ hai nhóm dấu vết (AI và lập trình)."""
-    keep = EVIDENCE.str.contains(ai) & EVIDENCE.str.contains(CODE)
+    """Gắn ngữ cảnh rồi giữ bài có đủ hai nhóm dấu vết (AI và lập trình hoặc kỹ thuật)."""
+    technical = EVIDENCE.str.contains(CODE) | EVIDENCE.str.contains(TECH)
+    keep = EVIDENCE.str.contains(ai) & technical
     return with_context(df, context).filter(keep).drop("title", "text").sort("id")
 
 

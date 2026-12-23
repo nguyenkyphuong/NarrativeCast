@@ -49,8 +49,11 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
   limit: 0.5                  # giữ bài khi xác suất đúng chủ đề từ mức này (luật ghi trước ở DECISIONS.md)
   eval_labels: configs/topic_eval_labels.csv
   eval_stamp: configs/topic_eval_stamp.txt   # tổng thể lúc rút mẫu; lệch là phải rút mẫu mới
-  eval_sample: eval4          # mẫu kiểm tra bộ lọc hiện tại
-  eval_old: configs/topic_eval3_labels.csv   # mẫu của bộ lọc trước, không rút lại
+  eval_sample: eval5          # mẫu kiểm tra bộ lọc hiện tại
+  eval_old:                   # mẫu kiểm tra của các bộ lọc trước: không rút lại, không dùng để học
+    - configs/topic_eval3_labels.csv
+    - configs/topic_eval4_labels.csv
+    - configs/topic_outside_v1_labels.csv
   labels: configs/topic_labels.csv
   # Kỳ bắt đầu ở tháng nào thì mô hình chỉ học nhãn của bài đăng trước tháng đó.
   periods: ["2023-04", "2023-07", "2024-01", "2024-07", "2025-01", "2025-07", "2026-01"]
@@ -123,7 +126,9 @@ embedding:                    # S3: biểu diễn văn bản
     max_chars: 1200           # bài dài hơn thì không đưa cho người gán
     confirm_anchors: 300      # vòng xác nhận: bài neo mới, chỉ các phương án vào chung kết
     finalists: [qwen_stance/comment, qwen_stance/passage, qwen_stance/opinion, stance/sentence, minilm/opinion]
+    raters: [codex, claude]   # bên gán mọi cặp; bên gán lại các cặp không phải D
     round2:                   # làm lại trên tập sau khi nới bộ lọc, bài neo mới
       folder: s3_eval2
       finalists: [qwen4b_stance/comment, qwen4b_stance/passage, qwen_stance/comment, qwen_stance/passage, minilm/comment]
       challengers: []
+      raters: [claude, codex]

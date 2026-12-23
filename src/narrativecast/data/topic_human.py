@@ -1,6 +1,6 @@
 """Nhãn của người để kiểm chứng nhãn chủ đề do AI gán (S2).
 
-Dùng: topic_human <bước> <mẫu>, mẫu là eval3 (bộ lọc cũ) hoặc eval4 (bộ lọc hiện tại).
+Dùng: topic_human <bước> <mẫu>, mẫu là eval3 hoặc eval4 (hai bộ lọc trước).
 build   chọn 80 bài, trộn bài bộ lọc giữ và bài bộ lọc loại, ghi lô cần dịch
 page    ghép bản dịch thành trang chấm (không chứa nhãn AI hay quyết định của bộ lọc)
 report  đọc nhan_chu_de.csv, ghi bảng so người với AI
@@ -21,8 +21,8 @@ from narrativecast.data.topic_eval import wilson
 
 # Mẫu → (bài được giữ, bài bị loại, nhãn AI trong cấu hình, thư mục, tên file kết quả).
 ROUNDS = {
-    "eval3": (40, 40, "eval_old", "human", "human"),
-    "eval4": (50, 30, "eval_labels", "human_eval4", "human_eval4"),
+    "eval3": (40, 40, "configs/topic_eval3_labels.csv", "human", "human"),
+    "eval4": (50, 30, "configs/topic_eval4_labels.csv", "human_eval4", "human_eval4"),
 }
 TEMPLATE = Path(__file__).with_name("topic_human_page.html")
 FIELDS = ("title", "parent", "text")
@@ -78,7 +78,7 @@ def run_page(cfg: dict, name: str) -> None:
 def run_report(cfg: dict, name: str) -> None:
     n_kept, n_dropped, labels, _, file = ROUNDS[name]
     out = folder(cfg, name)
-    ai = pl.read_csv(ROOT / cfg["topic"][labels]).select("id", ai="y")
+    ai = pl.read_csv(ROOT / labels).select("id", ai="y")
     key = pl.read_parquet(out / "key.parquet").select("i", "id", "kept").join(ai, on="id")
     human = pl.read_csv(out / "nhan_chu_de.csv").with_columns(pl.col("i").cast(pl.UInt32))
     df = key.join(human, on="i").sort("i")

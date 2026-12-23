@@ -18,7 +18,7 @@ from narrativecast.data.candidates import month_epoch
 from narrativecast.data.labeling import read_labels, write_batches
 from narrativecast.data.quality import markdown
 
-N_KEPT, N_DROPPED = 300, 600
+N_KEPT, N_DROPPED = 400, 800
 RATERS = ["claude", "agy", "codex"]
 
 
@@ -29,7 +29,8 @@ def load_pool(cfg: dict) -> pl.LazyFrame:
     """
     interim, topic = cfg["paths"]["interim"], cfg["topic"]
     scores = pl.scan_parquet(interim / "topic_scores" / "*.parquet")
-    used = pl.concat([pl.read_csv(ROOT / topic[k])["id"] for k in ("labels", "eval_old")])
+    files = [topic["labels"], *topic["eval_old"]]
+    used = pl.concat([pl.read_csv(ROOT / f)["id"] for f in files])
     start = month_epoch(topic["periods"][0])
     return (
         pl.scan_parquet(interim / "candidates" / "*.parquet")

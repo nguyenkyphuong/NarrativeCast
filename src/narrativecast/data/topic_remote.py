@@ -16,7 +16,6 @@ from narrativecast.config import ROOT, load_config
 from narrativecast.data.topic import input_hash
 
 COLUMNS = ["id", "t", "root", "own", "parent_text", "root_title"]
-LABELS = ("labels", "eval_old")
 
 
 def id_map(folder: Path) -> pl.DataFrame:
@@ -48,9 +47,12 @@ def run_export(out: Path) -> None:
         df = pl.read_parquet(f, columns=COLUMNS)
         new = renumber(df, ids, roots)
         new.write_parquet(out / "data/interim/candidates" / f.name, compression_level=9)
-    for key in LABELS:
-        name = cfg["topic"][key]
-        renumber(pl.read_csv(ROOT / name), ids).write_csv(out / name)
+    renumber(pl.read_csv(ROOT / cfg["topic"]["labels"]), ids).write_csv(
+        out / cfg["topic"]["labels"]
+    )
+    for name in cfg["topic"]["eval_old"]:  # mẫu cũ có thể chứa bài không phải ứng viên
+        old = pl.read_csv(ROOT / name).join(ids, on="id", how="semi")
+        renumber(old, ids).write_csv(out / name)
     shutil.copy(ROOT / "configs/default.yaml", out / "configs")
 
 

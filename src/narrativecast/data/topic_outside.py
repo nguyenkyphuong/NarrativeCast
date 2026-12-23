@@ -3,7 +3,7 @@
   sample  rút mẫu theo tầng từ các bài 04/2023–06/2025 không phải ứng viên, ghi lô gán nhãn
   report  gộp nhãn (đa số ba bên), ước lượng số bài sót và recall của cả hai vòng
 
-Gán nhãn: scripts/s2_label.sh codex|claude|agy data/interim/s2_labels/outside2
+Gán nhãn: scripts/s2_label.sh codex|claude|agy data/interim/s2_labels/outside3
 """
 
 from __future__ import annotations
@@ -35,13 +35,13 @@ STRATA = {
     "thread_ai": ("Thread có bài được giữ, có từ về AI", 300),
     "thread_no_ai": ("Thread có bài được giữ, không có từ về AI", 300),
     "other_ai": ("Thread khác, có từ về AI", 300),
-    "other_no_ai": ("Thread khác, không có từ về AI", 100),
+    "other_no_ai": ("Thread khác, không có từ về AI", 600),
 }
 RATERS = ("claude", "codex", "agy")
 
 
 def folder(cfg: dict) -> Path:
-    return Path(cfg["paths"]["interim"]) / "s2_labels" / "outside2"
+    return Path(cfg["paths"]["interim"]) / "s2_labels" / "outside3"
 
 
 def dev_months(cfg: dict) -> list[str]:
@@ -145,7 +145,7 @@ def run_report(cfg: dict) -> None:
     pool = load_pool(cfg).group_by("kept").agg(pl.len()).collect()
     n = {bool(k): v for k, v in pool.iter_rows()}
     kept, dropped = (lab.filter(pl.col("kept") == k)["y"].to_numpy() for k in (1, 0))
-    # Tổng thể của eval4 là ứng viên trừ các bài đã làm nhãn; nhân về mọi ứng viên cùng thời gian.
+    # Tổng thể của eval5 là ứng viên trừ các bài đã làm nhãn; nhân về mọi ứng viên cùng thời gian.
     scale = candidates(cfg) / sum(n.values())
 
     def split(a: np.ndarray, b: np.ndarray) -> tuple[float, float]:
@@ -176,7 +176,7 @@ def run_report(cfg: dict) -> None:
         "",
         f"Sinh bởi `python -m narrativecast.data.topic_outside report`. {len(df)} bài không phải "
         "ứng viên, 04/2023–06/2025, ba bên gán mù (Claude, Codex, Gemini), nhãn theo đa số. "
-        "KTC 95%: Jeffreys theo tầng, bootstrap cho mẫu eval4.",
+        "KTC 95%: Jeffreys theo tầng, bootstrap cho mẫu eval5.",
         "",
         "| Tầng | Số bài | Mẫu | Đúng chủ đề | Ước lượng số bài sót (KTC 95%) |",
         "|---|---|---|---|---|",

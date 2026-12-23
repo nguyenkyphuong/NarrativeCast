@@ -1,6 +1,6 @@
 """Bộ phân loại chủ đề có học đúng khái niệm không, hay chỉ bắt từ khóa?
 
-Mọi phép thử chạy trên mẫu eval4 (900 bài, nhãn đa số của ba mô hình, không nằm trong nhãn huấn
+Mọi phép thử chạy trên mẫu eval5 (1.200 bài, nhãn đa số của ba mô hình, không nằm trong nhãn huấn
 luyện); mỗi bài được chấm bằng đúng mô hình của kỳ chứa nó. Không phép thử nào dùng để chỉnh bộ lọc.
 Ghi reports/tables/s2_topic_check.md.
 """
@@ -178,8 +178,8 @@ def run_report() -> None:
     lines = [
         "# S2 — Bộ phân loại học khái niệm hay chỉ bắt từ khóa?",
         "",
-        "Sinh bởi `python -m narrativecast.data.topic_check report`. 900 bài eval4, nhân trọng số "
-        "về tập ứng viên, KTC 95% bootstrap phân tầng. "
+        "Sinh bởi `python -m narrativecast.data.topic_check report`. 1.200 bài eval5, "
+        "nhân về tập ứng viên, KTC 95% bootstrap phân tầng. "
         f"Chấm lại khớp quyết định đã lưu: {agree:.1%} số bài.",
         "",
         "| Cách chấm | AUC | AP | AUC, bài có đủ cả hai nhóm từ khóa |",
