@@ -24,7 +24,7 @@ agy                         # đăng nhập Google lần đầu, gõ /exit để
 agy models                  # xem tên model, ví dụ Gemini 4 Carbon / Neon
 ```
 
-Chọn model cho Codex: mở `codex`, gõ `/model`, chọn **GPT‑6.3 Astra** và mức suy luận cao (lựa chọn được lưu lại cho `codex exec`).
+Chọn model cho Codex: mở `codex`, gõ `/model`, chọn **GPT‑6.2 Astra** và mức suy luận cao. Không dùng GPT‑6.3 Astra. Các script của dự án tự ghim model trong `scripts/codex_model.sh`, không phụ thuộc lựa chọn này.
 
 **Claude in Chrome (để Claude tự dùng ChatGPT/Gemini web):**
 1. Extension Claude in Chrome phải đăng nhập **cùng tài khoản Claude** với Claude Code (kiểm tra bằng `/status` trong Claude Code).
@@ -93,7 +93,7 @@ Bạn không phải làm gì ở bước này: Claude tự chia việc.
 |---|---|---|
 | Công cụ | Thường được giao |
 |---|---|
-| ChatGPT web (Astra, suy luận cao), qua Chrome | Phản biện phương pháp, suy luận toán, viết văn |
+| ChatGPT web (GPT‑6.2 Astra, suy luận cao; không dùng 6.3 Astra), qua Chrome | Phản biện phương pháp, suy luận toán, viết văn |
 | Gemini web (Deep Research), qua Chrome | Tìm paper (ưu tiên từ 2023), tìm dataset |
 | Antigravity `agy` | Nghiên cứu dài, xử lý văn bản hàng loạt |
 | Codex CLI | Code có spec rõ, unit test, review chéo |

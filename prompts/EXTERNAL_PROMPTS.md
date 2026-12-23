@@ -4,7 +4,7 @@ Claude tự viết prompt cụ thể cho từng việc và tự gửi (💬 qua 
 
 | Loại việc | Thường hợp với |
 |---|---|
-| Phản biện phương pháp, suy luận toán | 💬 ChatGPT (GPT‑6.3 Astra, suy luận cao) |
+| Phản biện phương pháp, suy luận toán | 💬 ChatGPT (GPT‑6.2 Astra, suy luận cao; không dùng 6.3 Astra) |
 | Tìm paper, dataset, so sánh cách làm | 💬 Gemini Deep Research hoặc 🔵 `agy` |
 | Viết văn báo cáo, slide, câu hỏi vấn đáp | 💬 ChatGPT hoặc Gemini |
 | Code có spec rõ, unit test, review chéo | 🟢 Codex CLI |

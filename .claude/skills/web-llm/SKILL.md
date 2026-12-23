@@ -8,7 +8,7 @@ description: Tự mở ChatGPT (chatgpt.com) hoặc Gemini (gemini.google.com) t
 1. Prompt phải nằm sẵn trong `prompts/outbox/<tên>.md` (tự chứa, ghi rõ định dạng đầu ra Markdown). Nếu dài > 6.000 ký tự: tải file lên khung chat (upload) thay vì gõ, kèm câu "Đọc file đính kèm và làm theo".
 2. `tabs_context_mcp` (createIfEmpty) → mở **tab mới** (`tabs_create_mcp`), không dùng tab người dùng đang mở.
 3. Mở trang:
-   - ChatGPT: `https://chatgpt.com/` → mở menu chọn model, chọn **GPT‑6.3 Astra** (hoặc model mạnh nhất có "Thinking"/suy luận cao). Không thấy thì dùng mặc định và ghi lại model đã dùng.
+   - ChatGPT: `https://chatgpt.com/` → mở menu chọn model, chọn **GPT‑6.2 Astra**, suy luận cao (không có thì model khác như GPT‑6.2 Sol). **TUYỆT ĐỐI KHÔNG dùng GPT‑6.3 Astra** (người dùng cấm). Trước khi gửi, kiểm tra tên model đang hiện; nếu là 6.3 Astra hoặc không xác định được thì không gửi, chuyển sang `./scripts/ask_codex.sh`. Ghi lại model đã dùng.
    - Gemini: `https://gemini.google.com/app` → chọn model mạnh nhất (Carbon/Neon, chế độ suy nghĩ cao). Với việc tìm paper, bật **Deep Research** nếu có.
 4. Đưa prompt vào ô nhập: ưu tiên `find` ô nhập rồi `form_input`; nếu không được thì click vào ô và `computer` type. Nhấn Enter/nút gửi. Deep Research có thể hỏi xác nhận kế hoạch: bấm "Start research".
 5. Chờ: dùng Bash `sleep 45` giữa các lần kiểm tra (đừng chụp màn hình liên tục). Kiểm tra xong bằng cách tìm nút "Stop"/"Dừng" đã biến mất hoặc nút "Copy" xuất hiện dưới câu trả lời cuối. Tối đa ~25 phút với Deep Research, ~8 phút với chat thường.

@@ -5,7 +5,9 @@ description: Giao một việc tự chứa (code có spec rõ, unit test, tra c�
 Chọn kênh:
 - **Codex** (`./scripts/ask_codex.sh`): việc code có spec rõ, không cần hiểu toàn bộ dự án: khung, test, giao diện, refactor cơ học, review chéo.
 - **Antigravity** (`./scripts/ask_agy.sh`): nghiên cứu web dài, xử lý văn bản hàng loạt, tóm tắt tài liệu dài. Tìm paper thì ưu tiên công bố từ 2023.
-- **ChatGPT / Gemini web** (skill `/web-llm`, tự điều khiển Chrome): suy luận toán học (ChatGPT Astra), Deep Research (Gemini), viết văn dài. Không chờ người dùng dán tay.
+- **ChatGPT / Gemini web** (skill `/web-llm`, tự điều khiển Chrome): suy luận toán học (ChatGPT, GPT‑6.2 Astra), Deep Research (Gemini), viết văn dài. Không chờ người dùng dán tay.
+
+**Cấm GPT‑6.3 Astra ở mọi kênh** (Codex CLI, ChatGPT web); model GPT khác đều được. Script đã ghim `gpt-6.2-astra` trong `scripts/codex_model.sh`. Gọi `codex` trực tiếp thì luôn thêm `--model gpt-6.2-astra`, vì mặc định của Codex CLI là 6.3 Astra.
 
 Quy trình:
 1. Viết prompt TỰ CHỨA vào `prompts/outbox/<giai_doan>_<ten>.md`: bối cảnh 3–5 dòng (dẫn tới CLAUDE.md/AGENTS.md nếu là CLI), đầu vào, đầu ra mong muốn (đường dẫn file, định dạng), tiêu chí chấp nhận, điều cấm (không sửa file ngoài phạm vi).

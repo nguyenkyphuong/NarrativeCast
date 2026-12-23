@@ -21,6 +21,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
    | Tìm tài liệu diện rộng | Gemini Deep Research (`/web-llm`); chậm, nên gửi sớm và làm việc khác trong lúc chờ |
 
    - Được phép tự gọi subagent Claude khi có lợi, không cần hỏi. Việc nhỏ thì làm thẳng, vì giao việc cũng tốn token.
+   - **Tuyệt đối không dùng GPT‑6.3 Astra** (cả Codex CLI lẫn ChatGPT web). Model GPT khác đều được; mặc định là `gpt-6.2-astra`, ghim trong `scripts/codex_model.sh`. Gọi `codex` trực tiếp phải kèm `--model`, vì mặc định của CLI là 6.3 Astra.
    - Kết quả quan trọng cần ít nhất một mô hình **khác họ** với bên làm ra nó kiểm tra lại.
    - Kết quả ngoài lưu ở `docs/external/` và phải được kiểm chứng; session chính chịu trách nhiệm cuối. Cách giao: skill `/delegate`.
    - Không kết thúc giai đoạn khi còn việc đã giao chưa trả kết quả, trừ khi kênh đó bị chặn.

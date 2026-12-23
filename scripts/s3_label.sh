@@ -2,6 +2,7 @@
 # Gán nhãn cặp bình luận bằng CLI ngoài. Dùng: s3_label.sh codex|agy <thư mục chứa batch_*.jsonl> [số luồng]
 # Kết quả: <thư mục>/<bên gán>_<batch>.csv với cột i,label. Chạy lại chỉ làm batch còn thiếu.
 set -uo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/codex_model.sh"
 export WHO="$1" DIR="$2"; JOBS="${3:-6}"
 one() {
   b="$(basename "$1" .jsonl)"; out="$DIR/${WHO}_$b.csv"; [ -s "$out" ] && exit 0
@@ -13,7 +14,7 @@ DỮ LIỆU:
 $(cat "$1")"
   tmp="$out.tmp"
   if [ "$WHO" = codex ]; then
-    printf '%s' "$prompt" | codex exec --sandbox read-only --output-last-message "$tmp" - > "logs/s3_label_${WHO}_$b.log" 2>&1
+    printf '%s' "$prompt" | codex exec --model "$CODEX_MODEL" --sandbox read-only --output-last-message "$tmp" - > "logs/s3_label_${WHO}_$b.log" 2>&1
   else
     agy ${AGY_MODEL:+--model "$AGY_MODEL"} -p "$prompt" > "$tmp" 2> "logs/s3_label_${WHO}_$b.log"
   fi
