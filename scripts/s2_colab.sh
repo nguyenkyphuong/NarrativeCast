@@ -5,7 +5,7 @@
 # Dùng: s2_colab.sh ["GPU theo thứ tự thử"]. Không gửi id bài, id thread hay tên tác giả.
 # Trọng số mô hình không được tải về; muốn có thì chạy các lệnh trên ngay tại máy.
 set -euo pipefail
-GPUS="${1:-A100 L4 T4}"; S="nc-s2-$$"; TMP="$(mktemp -d)"
+GPUS="${1:-A100 L4}"; S="nc-s2-$$"; TMP="$(mktemp -d)"
 trap 'colab stop -s "$S" >/dev/null 2>&1 || echo "CẢNH BÁO: chưa tắt được $S, kiểm tra colab sessions"; rm -rf "$TMP"' EXIT
 uv run --locked python -m narrativecast.data.topic_remote export "$TMP/job"
 cp -R src pyproject.toml "$TMP/job/"
@@ -17,11 +17,14 @@ cat > "$TMP/job.py" <<PY
 import subprocess
 def sh(c): subprocess.run(c, shell=True, check=True)
 sh("mkdir -p nc && cat part_* > in.tar && tar xf in.tar -C nc && rm part_* in.tar && pip install -q $PKGS")
+def pack():  # gói cả khi một bước hỏng, để không mất phần đã huấn luyện và chấm
+    sh("cd nc && ls -d data/interim/topic_* reports/tables | tar czf ../out.tgz --exclude='*.safetensors' "
+       "--exclude='*.joblib' --exclude='tokenizer*' -T -")
 for step in ("topic train", "topic score", "boundary", "topic_eval sample 5", "topic_check score"):
     print("BƯỚC", step, flush=True)
-    sh(f"cd nc && mkdir -p reports/tables && PYTHONPATH=src PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python -u -W ignore -m narrativecast.data.{step}")
-sh("cd nc && tar czf ../out.tgz --exclude='*.safetensors' --exclude='*.joblib' --exclude='tokenizer*' "
-   "data/interim/topic_model data/interim/topic_raw data/interim/topic_scores data/interim/topic_boundary data/interim/topic_check*.parquet reports/tables")
+    try: sh(f"cd nc && mkdir -p reports/tables && PYTHONPATH=src PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python -u -W ignore -m narrativecast.data.{step}")
+    except Exception: pack(); raise
+pack()
 open("/content/status", "w").write("ok")
 PY
 cat > "$TMP/start.py" <<'PY'
@@ -51,9 +54,14 @@ while :; do
   [ "$misses" -lt 30 ] || { echo "Error: mất liên lạc với máy ảo quá lâu"; exit 1; }
   [ "$misses" -eq 0 ] || continue
   [ "$out" = "$last" ] || { date +%H:%M; echo "$out"; last="$out"; }
-  case "$out" in *"STATUS ok"*) break ;; *"STATUS fail"*) echo "Error: việc trên máy ảo thất bại"; exit 1 ;; esac
+  case "$out" in *"STATUS ok"*) break ;; *"STATUS fail"*)
+    retry colab download -s "$S" /content/out.tgz data/interim/topic_out_fail.tgz || true
+    colab download -s "$S" /content/job.log logs/s2_colab_fail.log || true
+    echo "Error: việc trên máy ảo thất bại; phần đã xong ở data/interim/topic_out_fail.tgz"; exit 1 ;; esac
 done
-retry colab download -s "$S" /content/out.tgz "$TMP/out.tgz"
-mkdir "$TMP/out"; tar xzf "$TMP/out.tgz" -C "$TMP/out"
+# Giữ gói tại máy: nếu bước nhập báo lỗi thì sửa rồi nhập lại, không phải thuê GPU lần nữa.
+OUT=data/interim/topic_out.tgz; retry colab download -s "$S" /content/out.tgz "$OUT"
+retry colab download -s "$S" /content/job.log logs/s2_colab_job.log
+mkdir "$TMP/out"; tar xzf "$OUT" -C "$TMP/out"
 uv run --locked python -m narrativecast.data.topic_remote import "$TMP/out"
 echo "Xong S2"

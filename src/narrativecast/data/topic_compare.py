@@ -64,7 +64,7 @@ def recall_at(y: np.ndarray, p: np.ndarray, w: np.ndarray, target: float) -> flo
 def run() -> None:
     cfg = load_config()
     topic, interim = cfg["topic"], cfg["paths"]["interim"]
-    labels = pl.read_csv(ROOT / topic["labels"])
+    labels = pl.read_csv(ROOT / topic["labels"]).with_columns(weight="fit_weight")
     where = pl.scan_parquet(interim / "candidates" / "*.parquet").select("id", "t", "root")
     where = where.filter(pl.col("id").is_in(labels["id"].implode())).collect()
     scores = pl.read_parquet(interim / "topic_compare" / "scores.parquet")

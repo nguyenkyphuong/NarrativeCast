@@ -88,3 +88,4 @@
 2026-12-23 | S2 | Thêm DeBERTa-v3-large vào bộ lọc: AP 0,8926 → 0,9027, tăng 0,0101 (KTC +0,004 đến +0,017) | Đạt cả hai điều kiện của luật (1) ghi trước, dù chỉ vừa qua mức 0,01; không bàn lại luật sau khi thấy số | Giữ ba thành phần cho nhẹ
 2026-12-23 | S2 | Huấn luyện và chấm lại trên Colab (A100 trước, rồi L4) | DeBERTa-large không vừa để huấn luyện trong bộ nhớ máy; chấm 1,88 triệu bài bằng ba mô hình tại máy mất hàng chục giờ. Ước 2–3 giờ trên A100, 5 giờ trên L4 | Chạy tại máy
 2026-12-23 | S3 | Thêm `corpus_window` để nạp theo khoảng thời gian; bảng quyền dùng dữ liệu theo giai đoạn trong `01_problem.md` §2; lưu điểm từng bài của hai mô hình ở mốc kỳ | Một agent sạch thử nhận bàn giao S4 và thấy thiếu | Để S4 tự viết
+2026-12-23 | S2 | Phép so bộ lọc tính lại bằng `fit_weight`: thêm DeBERTa-large tăng AP 0,0103 (tính bằng trọng số cũ: 0,0101), vẫn đạt luật (1) | Bộ lọc thật dùng `fit_weight`, bảng so phải cùng cách | Giữ bảng với trọng số cũ

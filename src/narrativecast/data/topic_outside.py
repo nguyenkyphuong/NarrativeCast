@@ -26,7 +26,7 @@ from narrativecast.data.candidates import (
     with_context,
 )
 from narrativecast.data.download import months
-from narrativecast.data.labeling import guard
+from narrativecast.data.labeling import guard, read_labels
 from narrativecast.data.topic_eval import decision_stamp, known_labels, load_pool
 
 LABELS = ROOT / "configs" / "topic_outside_labels.csv"
@@ -117,10 +117,7 @@ def collect(cfg: dict) -> None:
     out = folder(cfg)
     df = pl.read_parquet(out / "sample.parquet").select("i", "id", "stratum")
     for r in RATERS:
-        files = [f for f in sorted(out.glob(f"{r}_batch_*.csv")) if f.stat().st_size]
-        votes = [pl.read_csv(f, has_header=False, new_columns=["i", r]) for f in files]
-        votes = pl.concat(votes).unique("i", keep="first").with_columns(pl.col("i").cast(pl.UInt32))
-        df = df.join(votes, on="i", how="left")
+        df = df.join(read_labels(out, r), on="i", how="left")
     if df.null_count().select(RATERS).sum_horizontal().item():
         raise ValueError("còn bài chưa đủ ba nhãn")
     y = (pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8)

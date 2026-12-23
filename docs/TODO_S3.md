@@ -6,11 +6,11 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 ## A. Chốt trước khi huấn luyện
 - [x] Codex soát S2–S3 (`docs/external/s2_s3_review2_codex.md`), sửa lỗi ảnh hưởng lần chạy
 - [x] DeBERTa-large: +0,0101 AP (KTC +0,004 đến +0,017), đạt luật ghi trước, được thêm vào bộ lọc
-- [ ] Tokenizer DeBERTa trong repo khớp bản đã đo; test qua; `s2_filter_compare.md` sinh lại
-- [ ] Chạy thử cả chuỗi cỡ nhỏ với đúng DeBERTa; commit
+- [x] Tokenizer DeBERTa trong repo khớp bản đã đo; test qua; `s2_filter_compare.md` sinh lại
+- [x] Chạy thử cả chuỗi cỡ nhỏ với đúng DeBERTa; commit
 
 ## B. Huấn luyện và chấm lại (Colab, `scripts/s2_colab.sh "A100 L4"`)
-- [ ] Chạy, nhập về, phiên Colab đã tắt
+- [ ] Chạy, nhập về, phiên Colab đã tắt. TRONG LÚC CHẠY: không sửa mục `topic` của configs/default.yaml, configs/topic_labels.csv, eval cũ, candidates; không chạy `topic_remote export` tại repo. Gói về: data/interim/topic_out.tgz
 - [ ] Đủ điểm cho 1.878.540 ứng viên, 48 tháng; không có điểm hỏng
 - [ ] `boundary`: tỉ số ở mốc kỳ (bản cũ 0,86–1,22)
 
@@ -40,5 +40,5 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 - `leakage-auditor`, `general-purpose`: soát độc lập cuối giai đoạn
 
 ## F. Bước đệm cho S4 (không làm S4)
-- [ ] Soát rò rỉ lần 1, trước khi huấn luyện (`leakage-auditor`) và xử lý phát hiện
-- [ ] Soát "S4 nhận được gì": hàm nạp, khóa nối bài–đơn vị–vector, tài liệu, cảnh báo; bổ sung phần thiếu
+- [x] Soát rò rỉ lần 1: được huấn luyện, đã vá các điểm phụ
+- [x] (còn: viết lại HANDOFF) Soát "S4 nhận được gì": hàm nạp, khóa nối bài–đơn vị–vector, tài liệu, cảnh báo; bổ sung phần thiếu

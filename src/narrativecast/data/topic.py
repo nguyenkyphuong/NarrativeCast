@@ -265,8 +265,8 @@ def run_train() -> None:
             stamp = out / "fingerprint.txt"
             if not stamp.exists() or stamp.read_text() != fp:
                 model, tokenizer = fine_tune(train, spec, seed, before)
+                model.save_pretrained(out)  # float32: kỳ sau học tiếp từ trọng số đầy đủ
                 p = predict(model.half(), tokenizer, held, spec["max_length"])
-                model.save_pretrained(out)
                 tokenizer.save_pretrained(out)
                 save_held(out, held, p, fp)
                 print(name, month, len(train), len(held), flush=True)
