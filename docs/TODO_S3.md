@@ -37,7 +37,7 @@ Chỉ bắt đầu khi `topic.parquet` đã chốt (xong eval5 và `dataset`).
 - [ ] `embed.units`
 - [ ] `encode --missing data/interim/s3_missing`: ghi phần thiếu; ước giờ (100 nghìn bài: 4B 2 giờ T4; 0.6B 40 phút T4, 12 giờ tại máy; MiniLM 3 phút tại máy)
 - [ ] MiniLM tại máy: `encode --models minilm --kinds comment`
-- [ ] GPU thuê, OUT RIÊNG `data/embeddings_new`, gọi riêng từng mô hình: `s3_colab.sh data/interim/s3_missing/qwen_stance data/embeddings_new qwen_stance "comment passage"`, rồi `.../qwen4b_stance ... qwen4b_stance comment` (nếu > 2 giờ thì chia theo tháng)
+- [ ] GPU thuê, ưu tiên Kaggle (đã chạy thử cả chuỗi tại máy bằng `NC_DRY`, vector khớp cache ≥ 0,9999): `scripts/s3_kaggle.sh push data/interim/s3_missing "qwen4b_stance/comment qwen_stance/comment qwen_stance/passage"` → `status` → `pull data/embeddings_new`. Chỉ đẩy sau khi kernel bộ lọc đã xong. Dự phòng: `s3_colab.sh` (OUT riêng, gọi riêng từng mô hình).
 - [ ] Ghép: `encode --models ... --kinds ... --extra data/embeddings_new --no-model`
 - [ ] Kiểm: 48 tháng × 4 bộ; thứ tự `post_id` trùng `topic.parquet`; vector cũ giống từng bit với bản sao lưu; chuẩn 0,9995–1,0005; tính lại mẫu gồm bài mới (4B 200 bài ở phiên khác, ≥ 0,99); tương quan 4B~0.6B mới–mới, cũ–cũ, mới–cũ (trước: 0,56–0,58), xáo dòng về 0. Tránh `corpus_embeddings` cho 4B (gần 5 GB)
 - [ ] Bộ đánh giá S3 vẫn dựng lại được (`confirm pool round2` đã lấy từ candidates)
