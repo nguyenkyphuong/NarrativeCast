@@ -11,6 +11,8 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 
 ## B. Huấn luyện và chấm lại (Colab, `scripts/s2_colab.sh "A100 L4"`)
 - [ ] Chạy, nhập về, phiên Colab đã tắt. TRONG LÚC CHẠY: không sửa mục `topic` của configs/default.yaml, configs/topic_labels.csv, eval cũ, candidates; không chạy `topic_remote export` tại repo. Gói về: data/interim/topic_out.tgz
+  - Từ 20:50 ngày 23/12: Colab hết chỗ A100, G4, L4; vòng tự xin mỗi 4 phút (`logs/s2_colab_v3_*.log`). 22:30 chưa có thì chạy T4.
+  - Kaggle (người dùng đã đồng ý, dataset riêng tư `nc-topic-filter-input`): tài khoản quá mới nên bị từ chối, thử lại mỗi 20 phút. Khi MỘT bên xong và đã nhập thì dừng bên kia; cuối S3 báo người dùng về dataset này để họ quyết định xóa hay giữ. Nhập gói Kaggle: giải nén `data/interim/topic_out_kaggle/out.tgz` rồi `topic_remote import <thư mục>`.
 - [ ] Đủ điểm cho 1.878.540 ứng viên, 48 tháng; không có điểm hỏng
 - [ ] `boundary`: tỉ số ở mốc kỳ (bản cũ 0,86–1,22)
 
