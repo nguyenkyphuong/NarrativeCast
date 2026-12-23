@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/codex_model.sh"
 PROMPT_FILE="$1"; NAME="${2:-$(basename "$PROMPT_FILE" .md)}"
 mkdir -p docs/external logs
 OUT="docs/external/${NAME}_codex.md"
-codex exec --model "$CODEX_MODEL" --sandbox workspace-write --output-last-message "$OUT" \
+codex exec --model "$CODEX_MODEL" ${CODEX_EFFORT:+-c model_reasoning_effort=$CODEX_EFFORT} --sandbox workspace-write --output-last-message "$OUT" \
   "Đọc AGENTS.md trước. Sau đó làm việc sau:
 
 $(cat "$PROMPT_FILE")" < /dev/null > "logs/codex_${NAME}.log" 2>&1

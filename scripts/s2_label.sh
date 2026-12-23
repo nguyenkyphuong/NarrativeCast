@@ -15,7 +15,7 @@ DỮ LIỆU:
 $(cat "$1")"
   tmp="$out.tmp"
   if [ "$WHO" = codex ]; then
-    printf '%s' "$prompt" | codex exec --model "$CODEX_MODEL" --sandbox read-only --output-last-message "$tmp" - > "logs/s2_label_${WHO}_$b.log" 2>&1
+    printf '%s' "$prompt" | codex exec --model "$CODEX_MODEL" ${CODEX_EFFORT:+-c model_reasoning_effort=$CODEX_EFFORT} --sandbox read-only --output-last-message "$tmp" - > "logs/s2_label_${WHO}_$b.log" 2>&1
   elif [ "$WHO" = claude ]; then  # phiên sạch: không công cụ, không đọc CLAUDE.md hay cài đặt
     log="$PWD/logs/s2_label_${WHO}_$b.log"; full="$(cd "$(dirname "$tmp")" && pwd)/$(basename "$tmp")"
     (cd "$(mktemp -d)" && printf '%s' "$prompt" | claude -p --model "${CLAUDE_MODEL:-claude-opus-5-6}" \

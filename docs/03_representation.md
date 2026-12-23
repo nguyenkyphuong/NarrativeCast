@@ -75,6 +75,22 @@ S@1 = 0,35 là điểm yếu lớn nhất cho S4, nên một mô hình lớn hơ
 
 Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên đây là phép so thứ sáu trên cùng tập neo.
 
+### Vòng xác nhận thứ hai, trên tập bài đã nới
+Bộ lọc chủ đề được nới sau vòng trên, và 300 bài neo cũ đã dùng nhiều lần. Vì vậy phép so được làm lại trên 15.012 bài rút lại từ tập mới, với 300 bài neo chưa từng dùng và năm phương án (`reports/tables/s3_confirm2.md`, `configs/embedding_confirm2.csv`). Luật ghi trước: chỉ đổi biểu diễn chính nếu một phương án hơn `qwen4b_stance/comment` với KTC nằm hẳn trên 0.
+
+| Phương án | S@1 | O@1 | S@1 − O@1 (KTC 95%) | 4B/comment hơn (KTC 95%) |
+|---|---|---|---|---|
+| **qwen4b_stance/comment** | 0,370 | 0,003 | 0,367 (0,310–0,423) | |
+| qwen4b_stance/passage | 0,327 | 0,003 | 0,323 (0,270–0,377) | 0,043 (−0,007 đến 0,093) |
+| qwen_stance/comment | 0,290 | 0,030 | 0,260 (0,203–0,317) | 0,107 (0,043–0,170) |
+| qwen_stance/passage | 0,283 | 0,027 | 0,257 (0,200–0,313) | 0,110 (0,043–0,177) |
+| minilm/comment | 0,207 | 0,023 | 0,183 (0,133–0,233) | 0,183 (0,123–0,243) |
+
+- Không phương án nào vượt, nên giữ `qwen4b_stance/comment`. Với `qwen4b_stance/passage` chỉ nói được là chưa thấy khác biệt rõ, không nói được là kém hơn.
+- S@1 thấp hơn vòng trước (0,370 so với 0,453). Hai vòng khác tập bài, bài neo và thứ tự người gán, nên chỉ so các phương án trong cùng một vòng.
+- Ở vòng này Claude gán cả 1.126 cặp, Codex gán 475 cặp Claude không cho là D. Codex đồng ý với 322/398 cặp S nhưng chỉ 21/68 cặp O của Claude, nên O@1 ở đây là mức thấp; theo riêng Claude, O@1 của 4B/comment là 0,027. κ trên 475 cặp này là 0,32, thấp một phần vì các cặp dễ (cả hai cho D) đã bị bỏ ra.
+- Độ vững: theo riêng phiếu Claude hoặc riêng phiếu Codex, 4B/comment vẫn đứng đầu. Codex mặc định chạy không suy luận (`reasoning effort: none`); gán lại 475 cặp ở mức `medium` khớp 97% (κ = 0,94) và các chênh lệch không đổi (0,047; 0,100; 0,103; 0,180).
+
 ### Người kiểm chứng nhãn AI
 Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91).
 - Trái lập trường: cả 10 cặp AI cho là O, người cũng cho là O.
@@ -98,12 +114,12 @@ Mẫu người kiểm lấy theo tầng nên 84% là độ khớp trên mẫu n�
 Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,3 GB): ba bộ trên 395.237 bình luận (4B, 0.6B, MiniLM) và một bộ 0.6B trên 611.994 đoạn. Sau khi nới bộ lọc, chỉ văn bản chưa từng nhúng mới được tính (211.215 bình luận, 322.617 đoạn): 4B và 0.6B trên GPU T4 của Colab, MiniLM tại máy; phần còn lại dùng lại theo mã băm. Kiểm sau khi ghép:
 - đủ số dòng ở cả 48 tháng, mã băm văn bản khớp, chuẩn trong khoảng 0,9995–1,0005, không có giá trị hỏng;
 - cosine của 4B và 0.6B trên cùng 20.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,58 (cũ–cũ), 0,56 (mới–cũ); xáo dòng thì về 0, nên vector không bị gắn nhầm bài và hai phần mới, cũ dùng chung được;
-- MiniLM tính lại 80 bài tại máy: cosine với bản lưu thấp nhất 0,9999. Bản 0.6B tính lại 96 văn bản (48 bình luận, 48 đoạn; nửa mới, nửa cũ): thấp nhất 0,9997. Bản 4B chưa được tính lại tại máy vì thiếu bộ nhớ; bằng chứng cho nó là hai mục trên.
+- MiniLM tính lại 80 bài tại máy: cosine với bản lưu thấp nhất 0,9999. Bản 0.6B tính lại 96 văn bản (48 bình luận, 48 đoạn; nửa mới, nửa cũ): thấp nhất 0,9997. Bản 4B không vừa bộ nhớ máy nên được tính lại 200 bài trong một phiên Colab riêng: thấp nhất 0,9995, đạt ngưỡng 0,99 đã ghi trước.
 
 ## 7. Giới hạn
 
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
-- Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D. Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
+- Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D (vòng thứ hai thì ngược lại). Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
 - Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
 - Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.
 - Nhúng trên GPU khác nhau cho sai số số học nhỏ; kiểu số và thiết bị được ghi trong từng file JSON.

@@ -26,8 +26,15 @@ SETS = {
     "RoBERTa-large + TF-IDF": ["roberta", "tfidf"],
     "**MPNet + RoBERTa-large + TF-IDF (chọn)**": ["mpnet", "roberta", "tfidf"],
     "DeBERTa + MPNet + RoBERTa-large + TF-IDF": ["deberta", "mpnet", "roberta", "tfidf"],
+    "DeBERTa-v3-large": ["deberta_large"],
+    "DeBERTa-v3-large + MPNet + RoBERTa-large + TF-IDF": [
+        "deberta_large",
+        "mpnet",
+        "roberta",
+        "tfidf",
+    ],
 }
-LATE = ["p5", "p6"]  # nhãn thêm sau khi có bộ lọc đầu tiên: chỉ để học, không để chấm
+LATE = ["p5", "p6", "p7"]  # nhãn thêm sau khi có bộ lọc đầu tiên: chỉ để học, không để chấm
 
 
 def next_period(df: pl.DataFrame, names: list[str], starts: list[int]) -> pl.DataFrame:
@@ -79,24 +86,32 @@ def run() -> None:
     rows = [("Bộ lọc đầu tiên (nhãn cũ, ngưỡng 0,752)", first, 0.7516)]
     for name, parts in SETS.items():
         rows.append((name, next_period(df, parts, starts)["p"].to_numpy(), topic["limit"]))
+    chosen = next(p for name, p, _ in rows if "(chọn)" in name)
+    now = [average_precision_score(y, chosen, sample_weight=d) for d in draws]
     lines = [
         "# S2 — So các bộ lọc chủ đề",
         "",
         "Sinh bởi `python -m narrativecast.data.topic_compare`. Học nhãn trước kỳ, chấm nhãn "
         f"của kỳ kế tiếp; {len(y):,} bài 04/2023–06/2025 có trọng số; KTC 95% bootstrap "
-        "theo thread, ghép cặp với bộ lọc đầu tiên.",
+        "theo thread, ghép cặp với bộ lọc đầu tiên (`cũ`) và với bộ được chọn.",
         "",
-        "| Bộ lọc | AP | KTC của chênh AP | Recall ở precision 0,85 / 0,90 | Precision / recall ở ngưỡng |",  # noqa: E501
-        "|---|---|---|---|---|",
+        "| Bộ lọc | AP | Hơn cũ (KTC AP) | Hơn bộ chọn (KTC AP) | Recall ở precision 0,85 / 0,90 | Precision / recall ở ngưỡng |",  # noqa: E501
+        "|---|---|---|---|---|---|",
     ]
     for name, p, limit in rows:
-        gap = [average_precision_score(y, p, sample_weight=d) - o for d, o in zip(draws, old, strict=True)]  # noqa: E501  # fmt: skip
-        lo, hi = np.quantile(gap, [0.025, 0.975])
+        mine = [average_precision_score(y, p, sample_weight=d) for d in draws]
+
+        def ci(than: np.ndarray, base: list[float], p=p, mine=mine) -> str:
+            if p is than:
+                return "–"
+            lo, hi = np.quantile(np.subtract(mine, base), [0.025, 0.975])
+            return f"{f(lo, '+')} đến {f(hi, '+')}"
+
         kept = p >= limit
         hit = (y * w)[kept].sum()
         lines.append(
             f"| {name} | {f(average_precision_score(y, p, sample_weight=w))} "
-            f"| {'–' if p is first else f'{f(lo, "+")} đến {f(hi, "+")}'} "
+            f"| {ci(first, old)} | {ci(chosen, now)} "
             f"| {f(recall_at(y, p, w, 0.85), digits=2)} / {f(recall_at(y, p, w, 0.9), digits=2)} "
             f"| {f(hit / w[kept].sum())} / {f(hit / (y * w).sum())} |"
         )
