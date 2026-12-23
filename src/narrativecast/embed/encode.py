@@ -173,8 +173,29 @@ def known_vectors(stem: Path, spec: str) -> dict[str, np.ndarray]:
     return dict(zip(hashes, np.load(names[2]), strict=True))
 
 
+def missing_units(
+    units: pl.DataFrame, spec: dict, params: dict, out: Path, extra: Path | None = None
+) -> pl.DataFrame:
+    """Văn bản chưa có vector, so theo (tháng, mã băm) như `encode_months`: phần cần thuê GPU."""
+    mine, parts = spec_hash(spec, params["max_length"]), []
+    for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
+        known = set()
+        for source in filter(None, (extra and extra / month, out / month)):
+            known |= known_vectors(source, mine).keys()
+        parts.append(
+            part.filter(~pl.col("hash").is_in(list(known))).unique("hash", maintain_order=True)
+        )
+    return pl.concat(parts).select("month", "text", "hash")
+
+
 def encode_months(
-    units: pl.DataFrame, name: str, spec: dict, params: dict, out: Path, extra: Path | None = None
+    units: pl.DataFrame,
+    name: str,
+    spec: dict,
+    params: dict,
+    out: Path,
+    extra: Path | None = None,
+    allow_model: bool = True,
 ) -> None:
     """Nhúng từng tháng của một bảng đơn vị; chỉ tải mô hình khi có văn bản chưa từng nhúng.
 
@@ -197,6 +218,8 @@ def encode_months(
                 weights, known = old["weights_sha256"], known | found
         todo = part.filter(~pl.col("hash").is_in(list(known))).unique("hash", maintain_order=True)
         if len(todo):
+            if not allow_model:
+                raise ValueError(f"{name} {month}: còn {len(todo)} văn bản chưa có vector")
             if encoder is None:
                 kind = NliPolarity if spec.get("hypotheses") else Encoder
                 encoder = kind(spec, params["max_length"], params["batch_tokens"])
@@ -207,10 +230,14 @@ def encode_months(
         matrix = np.stack([known[h] for h in part["hash"]])
         if not np.isfinite(matrix).all():
             raise ValueError(f"vector hỏng: {name} {month}")
-        # Xóa phiếu cũ trước: nếu bị ngắt khi đang ghi ma trận thì tháng này bị coi là chưa có.
+        # Ghi xong file tạm rồi mới thay, để bị ngắt giữa chừng cũng không mất vector cũ. Phiếu
+        # được xóa trước khi thay: không có lúc nào ma trận và phiếu lệch nhau.
+        fresh = out / f"new_{month}"
+        np.save(fresh.with_suffix(".npy"), matrix)
+        save_hashes(fresh, part["hash"])
         stem.with_suffix(".json").unlink(missing_ok=True)
-        np.save(stem.with_suffix(".npy"), matrix)
-        save_hashes(stem, part["hash"])
+        for kind_of_file in (".npy", ".hashes"):
+            fresh.with_suffix(kind_of_file).replace(stem.with_suffix(kind_of_file))
         meta = {
             "model": name,
             **{k: spec.get(k) for k in ("repo", "revision", "adapter", "adapter_revision")},
@@ -305,6 +332,8 @@ def run() -> None:
     ap.add_argument("--units", default=str(cfg["paths"]["processed"] / "units"))
     ap.add_argument("--out", default=str(cfg["paths"]["embeddings"]))
     ap.add_argument("--extra", help="cache khác có thể lấy lại vector, cùng cấu trúc với --out")
+    ap.add_argument("--no-model", action="store_true", help="chỉ ghép; thiếu vector thì báo lỗi")
+    ap.add_argument("--missing", help="chỉ ghi văn bản chưa có vector vào <thư mục>/<mô hình>/")
     args = ap.parse_args()
     if args.models:
         jobs = [(m, k) for m in args.models for k in args.kinds]
@@ -314,7 +343,14 @@ def run() -> None:
         units = pl.read_parquet(Path(args.units) / f"{kind}.parquet")
         extra = Path(args.extra) / name / kind if args.extra else None
         out = Path(args.out) / name / kind
-        encode_months(units, name, params["models"][name], params, out, extra)
+        if args.missing:
+            todo = missing_units(units, params["models"][name], params, out, extra)
+            folder = Path(args.missing) / name
+            folder.mkdir(parents=True, exist_ok=True)
+            todo.write_parquet(folder / f"{kind}.parquet")
+            print(f"{name}/{kind}: {len(units)} đơn vị, thiếu {len(todo)} văn bản")
+            continue
+        encode_months(units, name, params["models"][name], params, out, extra, not args.no_model)
 
 
 if __name__ == "__main__":

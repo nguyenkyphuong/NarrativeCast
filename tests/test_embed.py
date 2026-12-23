@@ -188,3 +188,37 @@ def test_window_never_returns_posts_from_the_origin_onwards(tmp_path):
     assert got["post_id"].to_list() == [2, 3] and x.ravel().tolist() == [1, 2]
     with pytest.raises(ValueError, match="after_dev"):
         enc.corpus_window(cfg, origin, cfg["data"]["dev_end_epoch"] + 1)
+
+
+def test_changed_month_keeps_old_vectors_and_never_loads_a_model_silently(tmp_path, monkeypatch):
+    """Thêm, bớt bài trong một tháng: vector cũ giữ nguyên, phần thiếu được liệt kê đúng."""
+    params = {"max_length": 8, "batch_tokens": 64}
+    spec = {"repo": "r", "revision": "v", "released": "2021-01-01", "prompt": ""}
+
+    class Fake:
+        weights, device, dtype = {"w": "1"}, "cpu", "float16"
+
+        def __init__(self, *_):
+            pass
+
+        def encode(self, texts):
+            return np.array([[len(t), 1] for t in texts], dtype=np.float16)
+
+    def table(words):
+        return pl.DataFrame({"month": "2024-01", "text": words, "hash": [f"h{w}" for w in words]})
+
+    monkeypatch.setattr(enc, "Encoder", Fake)
+    enc.encode_months(table(["a", "bb", "ccc"]), "m", spec, params, tmp_path / "x")
+    new = table(["ccc", "dddd", "a"])
+    assert enc.missing_units(new, spec, params, tmp_path / "x")["text"].to_list() == ["dddd"]
+    with pytest.raises(ValueError, match="còn 1 văn bản"):
+        enc.encode_months(new, "m", spec, params, tmp_path / "x", allow_model=False)
+    enc.encode_months(table(["dddd"]), "m", spec, params, tmp_path / "extra")
+    monkeypatch.setattr(enc, "Encoder", None)
+    enc.encode_months(new, "m", spec, params, tmp_path / "x", tmp_path / "extra", False)
+    assert np.load(tmp_path / "x" / "2024-01.npy")[:, 0].tolist() == [3, 4, 1]
+    assert sorted(f.name for f in (tmp_path / "x").iterdir()) == [
+        "2024-01.hashes",
+        "2024-01.json",
+        "2024-01.npy",
+    ]

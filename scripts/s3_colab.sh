@@ -7,6 +7,9 @@ set -euo pipefail
 UNITS="$1"; OUT="$2"; MODELS="$3"; KINDS="$4"; GPUS="${5:-T4 L4 G4 A100}"
 S="nc-s3-$$"; TMP="$(mktemp -d)"
 trap 'colab stop -s "$S" >/dev/null 2>&1 || echo "CẢNH BÁO: chưa tắt được $S, kiểm tra colab sessions"; rm -rf "$TMP"' EXIT
+# Gói về chỉ có phần văn bản đã gửi: chép đè lên cache chính thì mất vector cũ của cả tháng.
+case "$(cd "$(dirname "$OUT")" && pwd)/$(basename "$OUT")" in "$PWD/data/embeddings"|"$PWD/data/embeddings/"*)
+  echo "Error: OUT phải là thư mục riêng, rồi ghép bằng encode --extra"; exit 1 ;; esac
 mkdir -p "$OUT" "$TMP/units"
 for k in $KINDS; do  # chỉ gửi văn bản đã che, tháng và mã băm; không gửi id bài
   uv run --locked python -c "import polars as pl, sys; pl.read_parquet(sys.argv[1]).select('month', 'text', 'hash').write_parquet(sys.argv[2])" "$UNITS/$k.parquet" "$TMP/units/$k.parquet"

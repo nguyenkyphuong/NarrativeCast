@@ -23,11 +23,15 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 - [ ] `topic_outside sample` (thư mục outside3, 1.500 bài), ba bên gán, `report`. Nếu sót > 10% thì ghi rõ
 - [ ] Kiểm đủ phiếu, κ, số lô rỗng trước khi gộp
 
-## D. Vector
-- [ ] `embed.units`; đếm bài và đoạn chưa có vector
-- [ ] MiniLM tại máy; đo thử 0.6B tại máy; 4B trên Colab (`s3_colab.sh`, `--extra`), chia phần
-- [ ] Ghép, kiểm: đủ 48 tháng, chuẩn ≈ 1, không gắn nhầm bài, tính lại mẫu ngẫu nhiên (4B ≥ 0,99)
-- [ ] Bộ đánh giá S3 (vòng 1 và 2) vẫn dựng lại được khi tập chính đổi (`confirm pool round2` khóa id theo tập chính)
+## D. Vector (đã kiểm kê bằng agent; sao lưu: `data/embeddings_backup`, xóa khi mọi kiểm tra đạt)
+Chỉ bắt đầu khi `topic.parquet` đã chốt (xong eval5 và `dataset`).
+- [ ] `embed.units`
+- [ ] `encode --missing data/interim/s3_missing`: ghi phần thiếu; ước giờ (100 nghìn bài: 4B 2 giờ T4; 0.6B 40 phút T4, 12 giờ tại máy; MiniLM 3 phút tại máy)
+- [ ] MiniLM tại máy: `encode --models minilm --kinds comment`
+- [ ] GPU thuê, OUT RIÊNG `data/embeddings_new`, gọi riêng từng mô hình: `s3_colab.sh data/interim/s3_missing/qwen_stance data/embeddings_new qwen_stance "comment passage"`, rồi `.../qwen4b_stance ... qwen4b_stance comment` (nếu > 2 giờ thì chia theo tháng)
+- [ ] Ghép: `encode --models ... --kinds ... --extra data/embeddings_new --no-model`
+- [ ] Kiểm: 48 tháng × 4 bộ; thứ tự `post_id` trùng `topic.parquet`; vector cũ giống từng bit với bản sao lưu; chuẩn 0,9995–1,0005; tính lại mẫu gồm bài mới (4B 200 bài ở phiên khác, ≥ 0,99); tương quan 4B~0.6B mới–mới, cũ–cũ, mới–cũ (trước: 0,56–0,58), xáo dòng về 0. Tránh `corpus_embeddings` cho 4B (gần 5 GB)
+- [ ] Bộ đánh giá S3 vẫn dựng lại được (`confirm pool round2` đã lấy từ candidates)
 
 ## E. Tài liệu và bàn giao
 - [ ] docs/02: 1.878.540 ứng viên, 35.967 nhãn, bốn thành phần, bảng so mới, eval5, sót ngoài ứng viên, topic_check (không bị cắt theo token), số bài tập cuối, mọi giới hạn
