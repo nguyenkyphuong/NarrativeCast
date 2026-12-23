@@ -50,7 +50,11 @@ ROOT.mkdir(parents=True)
 subprocess.run(["tar", "xf", str(bundle), "-C", str(ROOT)], check=True)
 (ROOT / "reports/tables").mkdir(parents=True, exist_ok=True)
 if "NC_WORK" not in os.environ:
-    subprocess.run("nvidia-smi -L; df -h /tmp /kaggle/working; free -g", shell=True)
+    count = "import torch; print(torch.cuda.device_count())"
+    found = subprocess.run([sys.executable, "-c", count], capture_output=True, text=True).stdout
+    print("GPU:", found.strip(), flush=True)
+    if found.strip() != "2":
+        raise SystemExit("Kaggle không cấp đủ hai GPU (tài khoản chưa xác minh số điện thoại?)")
     subprocess.run(f"{sys.executable} -m pip install -q @PKGS@", shell=True, check=True)
 stage("topic train deberta", "topic train mpnet,roberta,tfidf")
 stage("topic calibrate")
