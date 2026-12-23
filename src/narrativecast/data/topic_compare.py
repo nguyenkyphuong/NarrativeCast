@@ -24,10 +24,10 @@ SETS = {
     "MPNet": ["mpnet"],
     "RoBERTa-large": ["roberta"],
     "RoBERTa-large + TF-IDF": ["roberta", "tfidf"],
-    "**MPNet + RoBERTa-large + TF-IDF (chọn)**": ["mpnet", "roberta", "tfidf"],
-    "DeBERTa + MPNet + RoBERTa-large + TF-IDF": ["deberta", "mpnet", "roberta", "tfidf"],
+    "MPNet + RoBERTa-large + TF-IDF": ["mpnet", "roberta", "tfidf"],
+    "DeBERTa-v3-base + MPNet + RoBERTa-large + TF-IDF": ["deberta", "mpnet", "roberta", "tfidf"],
     "DeBERTa-v3-large": ["deberta_large"],
-    "DeBERTa-v3-large + MPNet + RoBERTa-large + TF-IDF": [
+    "**DeBERTa-v3-large + MPNet + RoBERTa-large + TF-IDF (chọn)**": [
         "deberta_large",
         "mpnet",
         "roberta",

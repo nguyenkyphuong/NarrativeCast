@@ -5,7 +5,7 @@ Tham số ghi *(dự kiến)* được khóa trên dữ liệu phát triển ở
 
 ## 0. Phạm vi: một cuộc tranh luận cụ thể
 
-> **Tranh luận của cộng đồng Hacker News về việc dùng AI để viết phần mềm** (trợ lý và agent lập trình), từ 01/2023 đến 21/08/2026.
+> **Tranh luận của cộng đồng Hacker News về việc dùng AI để viết phần mềm** (trợ lý và agent lập trình), từ 01/2023 đến 20/12/2026.
 
 Không phải "AI" nói chung, cũng không phải "công nghệ". Ví dụ narrative: "AI giúp lập trình viên giỏi nhanh hơn", "code do AI sinh ra tạo nợ kỹ thuật", "AI làm mất việc của lập trình viên mới vào nghề", "dự án nguồn mở bị ngập đóng góp do AI viết".
 
@@ -27,7 +27,7 @@ Các chủ đề còn lại chỉ có khoảng 12–90 văn bản/ngày, quá m�
 
 Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả đã băm một chiều, thread gốc r. Gồm cả story và bình luận, vì lập luận nằm chủ yếu ở bình luận.
 
-- **Lọc chủ đề**: văn bản phải khớp cả nhóm từ "AI" và nhóm từ "viết phần mềm". Danh sách tổng quát và cố định, **không chứa** tên xuất hiện về sau ("vibe coding", "Claude Code"...), vì chọn từ khóa theo hiểu biết hiện tại là rò rỉ. Mỗi văn bản được xét theo chính nội dung của nó hoặc của tổ tiên đăng trước nó, không bao giờ theo phản hồi đăng sau.
+- **Lọc chủ đề**: hai vòng (`docs/02_data.md` §4). Vòng từ khóa đòi văn bản khớp cả nhóm từ "AI" và nhóm từ về phần mềm; danh sách ban đầu tổng quát, chỉ gồm từ có trước 2023, và nhóm "AI" tự mở rộng mỗi tháng từ thống kê của ba tháng trước. Vòng hai là bộ phân loại chỉ học nhãn trước kỳ. Danh sách soạn tay **không chứa** tên xuất hiện về sau ("vibe coding", "Claude Code"...), vì chọn từ khóa theo hiểu biết hiện tại là rò rỉ. Mỗi văn bản được xét theo chính nội dung của nó hoặc của tổ tiên đăng trước nó, không bao giờ theo phản hồi đăng sau.
 - **Trường bị cấm**: `score`, `descendants`, `kids`, `dead`, `deleted`. Đây là giá trị tại lúc thu thập, không phải tại T.
 - **Hạn chế**: nội dung có thể đã bị sửa hoặc xóa sau khi đăng; kho dữ liệu không lưu lịch sử sửa.
 
@@ -42,7 +42,17 @@ Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả
 | Khởi động | 01–03/2023 | Khởi tạo kho narrative |
 | Train | 04/2023 – 06/2025 | Học mô hình, thử thiết kế |
 | Validation | 07/2025 – 12/2025 | Chọn siêu tham số, khóa định nghĩa |
-| **Test (khóa)** | 05/01/2026 – 08/2026 | Chấm một lần: 33 / 32 / 31 origin cho h = 3 / 7 / 14 |
+| **Test (khóa)** | 05/01/2026 – 12/2026 | Chấm một lần: 50 / 50 / 49 origin cho h = 3 / 7 / 14 |
+
+Được làm gì ở mỗi giai đoạn:
+
+| | Khởi động, train (đến 06/2025) | Validation (07–12/2025) | Test (từ 01/2026) |
+|---|---|---|---|
+| Người thiết kế đọc nội dung, xem case | Có | Không, tới khi khóa định nghĩa và siêu tham số | Không, tới khi đã chấm test |
+| Tính đặc trưng, nhãn bằng mã | Có | Có | Chỉ trong lần chấm khóa |
+| Chọn tham số, ngưỡng, mô hình | Có | Có (chỉ siêu tham số; ghi lại số lần thử) | Không |
+| LLM viết câu mệnh đề, chấm chất lượng | Có | Có, chỉ từ bằng chứng đăng trước T; kết quả không quay lại sửa phương pháp | Như validation, sau khi khóa |
+| LLM gán nhãn chủ đề cho bộ lọc | Có | Đã làm, chỉ để học mô hình lọc kỳ 2026-01 | Không; trừ mẫu chấm mù để báo cáo sau khi khóa |
 
 Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'. Origin có nhãn vắt qua ranh giới tập bị loại khỏi tập trước. Trong test, mô hình được cập nhật cuốn chiếu theo đúng luật này; thiết kế và siêu tham số giữ nguyên.
 
@@ -120,7 +130,7 @@ Bộ học: hồi quy logistic có phạt và gradient boosting; chọn trên va
 - **Trôi tỉ lệ nền**: báo cáo số ca dương và tỉ lệ nền theo từng tháng của test.
 - **Ablation khâu theo dõi**: nối bằng độ tương đồng đơn thuần so với độ tương đồng + độ phủ hai chiều (BERTilda).
 - **Độ bất định**: bootstrap ghép cặp theo khối tuần (giữ nguyên mọi ứng viên của một tuần; khối 4 tuần, độ nhạy 2 và 6). Các so sánh phụ hiệu chỉnh Holm.
-- **Lực thống kê**: test chỉ có 32 thời điểm ở h = 7, dù có hàng nghìn dòng. S5 phải ước lượng mức chênh nhỏ nhất phát hiện được (MDE, lực 80%) trên dữ liệu phát triển và công bố **trước** khi mở test. Nếu H1 không đạt ý nghĩa, báo cáo khoảng tin cậy và MDE, không kết luận "không có tác dụng".
+- **Lực thống kê**: test chỉ có 50 thời điểm ở h = 7, dù có hàng nghìn dòng. S5 phải ước lượng mức chênh nhỏ nhất phát hiện được (MDE, lực 80%) trên dữ liệu phát triển và công bố **trước** khi mở test. Nếu H1 không đạt ý nghĩa, báo cáo khoảng tin cậy và MDE, không kết luận "không có tác dụng".
 
 ## 9. Cổng chất lượng: đủ tốt mới được dự báo
 
@@ -128,7 +138,7 @@ Không qua cổng thì sửa ở giai đoạn đó, không đi tiếp. Ngưỡng
 
 | Cổng | Điều kiện | Giai đoạn |
 |---|---|---|
-| **G1 Dữ liệu** | Không thiếu ngày nào; bộ lọc chủ đề có precision ≥ 0,85 trên mẫu 200 văn bản | S2 |
+| **G1 Dữ liệu** | Không thiếu ngày nào; bộ lọc chủ đề có precision ≥ 0,80 và recall cao hơn bộ lọc đầu (đổi ở S3, trước khi đo; ngưỡng ban đầu là precision ≥ 0,85) | S2 |
 | **G2 Narrative** | Văn bản khớp đúng mệnh đề ≥ 0,80; lẫn lập trường ≤ 0,15; ít nhất 80% phần tử của kho là narrative thật, không phải topic | S4 |
 | **G3 Ổn định** | ARI giữa hai tuần ≥ 0,80 và giữa hai seed ≥ 0,60 | S4 |
 | **G4 Tín hiệu** | Số nhãn dương ≥ 3 lần mô phỏng "thị phần không đổi" có phụ thuộc theo thread; baseline tầng T hơn tỉ lệ nền với khoảng tin cậy 95% không chứa 0 | S5 |

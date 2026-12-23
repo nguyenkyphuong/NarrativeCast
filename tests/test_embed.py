@@ -158,3 +158,33 @@ def test_bootstrap_auc_matches_sklearn_and_resamples_whole_anchors():
     keep = label != "D"
     expected = roc_auc_score(label[keep] == "S", score[keep])
     assert criteria(score, label, w)["so"][0] == pytest.approx(expected)
+
+
+def test_window_never_returns_posts_from_the_origin_onwards(tmp_path):
+    """corpus_window chỉ trả bài có start ≤ t < end, đúng vector, và chặn mốc sau giai đoạn dev."""
+    cfg = load_config()
+    cfg["paths"] = cfg["paths"] | {"processed": tmp_path, "embeddings": tmp_path / "emb"}
+    model, kind = cfg["embedding"]["chosen"]["main"].split("/")
+    spec, length = cfg["embedding"]["models"][model], cfg["embedding"]["max_length"]
+    origin = 1_748_736_000  # 2025-06-01 00:00 UTC
+    t = [origin - 86_400, origin - 1, origin, origin + 5]
+    month = ["2025-05", "2025-05", "2025-06", "2025-06"]
+    post = pl.DataFrame({"id": [1, 2, 3, 4], "t": t, "author": list("abcd"), "root": 1})
+    post = post.with_columns(parent=pl.lit(0), type=pl.lit(2))
+    units = pl.DataFrame({"post_id": [1, 2, 3, 4], "month": month, "hash": list("wxyz")})
+    (tmp_path / "units").mkdir()
+    post.write_parquet(tmp_path / "topic.parquet")
+    units.write_parquet(tmp_path / "units" / f"{kind}.parquet")
+    folder = tmp_path / "emb" / model / kind
+    folder.mkdir(parents=True)
+    for n, (m, part) in enumerate(units.group_by("month", maintain_order=True)):
+        np.save(folder / f"{m[0]}.npy", np.array([[2 * n], [2 * n + 1]], dtype=np.float16))
+        meta = {"spec_hash": enc.spec_hash(spec, length), "n": 2}
+        meta["texts_hash"] = enc.texts_hash(part["hash"])
+        (folder / f"{m[0]}.json").write_text(json.dumps(meta))
+    got, x = enc.corpus_window(cfg, origin - 28 * 86_400, origin)
+    assert got["post_id"].to_list() == [1, 2] and x.ravel().tolist() == [0, 1]
+    got, x = enc.corpus_window(cfg, origin - 1, origin + 5)
+    assert got["post_id"].to_list() == [2, 3] and x.ravel().tolist() == [1, 2]
+    with pytest.raises(ValueError, match="after_dev"):
+        enc.corpus_window(cfg, origin, cfg["data"]["dev_end_epoch"] + 1)

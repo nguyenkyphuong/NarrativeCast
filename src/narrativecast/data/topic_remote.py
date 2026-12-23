@@ -88,6 +88,9 @@ def check_complete(folder: Path, cfg: dict) -> None:
             where = folder / "data/interim/topic_model" / month / name
             if not all((where / f).exists() for f in ("held.csv", "fingerprint.txt")):
                 raise ValueError(f"Thiếu kết quả {where}")
+    edges = {f.stem for f in (folder / "data/interim/topic_boundary").glob("*.parquet")}
+    if edges != set(cfg["topic"]["periods"][1:]):
+        raise ValueError(f"topic_boundary thiếu hoặc thừa mốc: {sorted(edges)}")
     if not (folder / "data/interim/topic_model/calibration.json").exists():
         raise ValueError("Thiếu calibration.json")
 

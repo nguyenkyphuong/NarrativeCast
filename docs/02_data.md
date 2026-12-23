@@ -119,7 +119,7 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 
 ## 6. Giới hạn
 
-- **Thiết kế bộ lọc được chọn trên giai đoạn phát triển.** Từng mô hình chỉ học nhãn quá khứ, nhưng nhóm từ kỹ thuật (đều có trước 2023), tổ hợp mô hình và ngưỡng 0,5 được chọn khi đã thấy kết quả 04/2023–06/2025. Vài nhãn học còn đến từ mẫu rút trên cả giai đoạn này. Vì vậy số đo dự báo trên giai đoạn phát triển có thể hơi lạc quan; số để kết luận là giai đoạn kiểm tra từ 07/2025, sau khi mọi lựa chọn đã khóa.
+- **Thiết kế bộ lọc được chọn trên giai đoạn phát triển.** Từng mô hình chỉ học nhãn quá khứ, nhưng nhóm từ kỹ thuật (đều có trước 2023), tổ hợp mô hình và ngưỡng 0,5 được chọn khi đã thấy kết quả 04/2023–06/2025. Vài nhãn học còn đến từ mẫu rút trên cả giai đoạn này. Vì vậy số đo dự báo trên giai đoạn phát triển có thể hơi lạc quan; số để kết luận là tập test từ 01/2026. Giai đoạn 07–12/2025 không tham gia chọn bộ lọc, nhưng sẽ được dùng để chọn siêu tham số dự báo.
 - **Mất ngữ cảnh ở 87 bài** (33 bài thiếu bài cha, 54 bài thiếu tiêu đề, 2023–2025) vì tổ tiên nằm ngoài dải 450.000 id được tra. Quá ít để ảnh hưởng số đếm nên giữ nguyên.
 - **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
 - **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.

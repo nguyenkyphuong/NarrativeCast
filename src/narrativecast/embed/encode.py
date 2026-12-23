@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import time
+from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
 
@@ -255,6 +256,44 @@ def corpus_embeddings(cfg: dict, role: str = "main") -> tuple[pl.DataFrame, np.n
     units = pl.read_parquet(Path(cfg["paths"]["processed"]) / "units" / f"{kind}.parquet")
     folder = Path(cfg["paths"]["embeddings"]) / model / kind
     return units, load_embeddings(folder, units, e["models"][model], e["max_length"])
+
+
+def corpus_window(
+    cfg: dict, start: int, end: int, role: str = "main", after_dev: bool = False
+) -> tuple[pl.DataFrame, np.ndarray]:
+    """Đơn vị và vector (float32) của các bài có start ≤ t < end, tính bằng giây UTC.
+
+    Chỉ đọc những tháng cần từ đĩa. Tại origin T hãy gọi với end = T: không bài nào đăng từ T trở đi
+    lọt vào. Bảng trả về cùng thứ tự dòng với ma trận và có sẵn `t, author, root, parent, type` của
+    bài (type 1 là bài gốc, 2 là bình luận). Muốn vượt mốc
+    phát triển (01/07/2025) phải ghi rõ `after_dev=True`.
+    """
+    if end > cfg["data"]["dev_end_epoch"] and not after_dev:
+        raise ValueError("khoảng thời gian vượt giai đoạn phát triển: cần after_dev=True")
+    e = cfg["embedding"]
+    model, kind = e["chosen"][role].split("/")
+    folder = Path(cfg["paths"]["embeddings"]) / model / kind
+    first, last = (datetime.fromtimestamp(s, UTC).strftime("%Y-%m") for s in (start, end - 1))
+    table = pl.scan_parquet(Path(cfg["paths"]["processed"]) / "units" / f"{kind}.parquet")
+    table = table.filter(pl.col("month").is_between(pl.lit(first), pl.lit(last))).collect()
+    meta = pl.scan_parquet(Path(cfg["paths"]["processed"]) / "topic.parquet")
+    meta = meta.select("t", "author", "root", "parent", "type", post_id="id").filter(
+        pl.col("post_id").is_in(table["post_id"].unique().implode())
+    )
+    table = table.join(meta.collect(), on="post_id", how="left", maintain_order="left")
+    if table["t"].null_count():
+        raise ValueError("đơn vị lệch với tập chính: chạy lại narrativecast.embed.units")
+    mine, units, parts = spec_hash(e["models"][model], e["max_length"]), [], []
+    for (month,), part in table.partition_by("month", as_dict=True, maintain_order=True).items():
+        if not is_cached(folder / month, mine, texts_hash(part["hash"]), len(part)):
+            raise ValueError(f"cache thiếu hoặc lệch: {folder} {month}")
+        inside = part["t"].is_between(start, end, closed="left").to_numpy()
+        matrix = np.load(folder / f"{month}.npy", mmap_mode="r")
+        units.append(part.filter(inside))
+        parts.append(matrix[np.flatnonzero(inside)].astype(np.float32))
+    if not parts:
+        raise ValueError("không có bài nào trong khoảng thời gian này")
+    return pl.concat(units), np.concatenate(parts)
 
 
 def run() -> None:

@@ -41,6 +41,14 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
       epochs: 2
       lr: 1.5e-5
       update_lr: 1.0e-5
+    deberta:                  # thêm 23/12/2026 theo luật ghi trước (DECISIONS.md)
+      base: microsoft/deberta-v3-large
+      revision: 64a8c8eab3e352a784c658aef62be1662607476f
+      max_length: 256
+      epochs: 2
+      lr: 1.5e-5
+      update_lr: 1.0e-5
+      checkpointing: true     # không vừa GPU 22 GB nếu thiếu
   tfidf:
     C: 5
     max_chars: 200000

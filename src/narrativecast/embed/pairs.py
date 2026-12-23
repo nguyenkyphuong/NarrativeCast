@@ -50,19 +50,22 @@ def sample_posts(posts: pl.DataFrame, n: int, max_chars: int, seed: int) -> pl.D
     return pl.concat(parts).sort("t", "id")
 
 
+def locked_posts(cfg: dict, ids: pl.Series) -> pl.DataFrame:
+    """Bài theo danh sách id đã khóa, lấy từ tập ứng viên và thêm cột tháng."""
+    posts = pl.scan_parquet(Path(cfg["paths"]["interim"]) / "candidates" / "*.parquet")
+    posts = posts.filter(pl.col("id").is_in(ids.implode())).rename({"own": "text"}).collect()
+    if len(posts) != len(ids):
+        raise ValueError(f"thiếu {len(ids) - len(posts)} bài của bộ kiểm tra S3")
+    return posts.with_columns(pl.from_epoch("t").dt.strftime("%Y-%m").alias("month"))
+
+
 def run_sample(cfg: dict) -> None:
     """Dựng lại đúng tập bài đã gán nhãn: danh sách id được khóa, không phụ thuộc bộ lọc chủ đề.
 
     Danh sách ban đầu do `sample_posts` rút từ tập bài của bộ lọc trước (189.691 bài).
     """
     interim = Path(cfg["paths"]["interim"])
-    ids = pl.read_csv(POSTS)["id"]
-    posts = pl.scan_parquet(interim / "candidates" / "*.parquet")
-    posts = posts.filter(pl.col("id").is_in(ids.implode())).rename({"own": "text"}).collect()
-    if len(posts) != len(ids):
-        raise ValueError(f"thiếu {len(ids) - len(posts)} bài của bộ kiểm tra S3")
-    month = pl.from_epoch("t").dt.strftime("%Y-%m").alias("month")
-    chosen = posts.select(*COLUMNS, month).sort("t", "id")
+    chosen = locked_posts(cfg, pl.read_csv(POSTS)["id"]).select(*COLUMNS, "month").sort("t", "id")
     out = folder(cfg) / "units"
     out.mkdir(parents=True, exist_ok=True)
     chosen.write_parquet(folder(cfg) / "posts.parquet")

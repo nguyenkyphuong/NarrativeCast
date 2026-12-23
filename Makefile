@@ -14,6 +14,7 @@ data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp đư
 	$(PY) narrativecast.data.download
 	$(PY) narrativecast.data.clean
 	$(PY) narrativecast.data.candidates
+	$(PY) narrativecast.data.topic weights
 	$(PY) narrativecast.data.topic train
 	$(PY) narrativecast.data.topic score
 	$(PY) narrativecast.data.dataset
@@ -33,6 +34,7 @@ embed-eval: ## Dựng lại bảng so sánh biểu diễn S3 từ nhãn đã com
 	$(PY) narrativecast.embed.encode --units $(EVAL)/units --out $(EVAL)/emb --models qwen4b_stance --kinds comment
 	$(PY) narrativecast.embed.evaluate
 	$(PY) narrativecast.embed.confirm report
+	$(PY) narrativecast.embed.confirm report round2
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

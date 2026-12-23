@@ -4,8 +4,8 @@ Cách nói về AI đổi nhanh, nên mô hình được cập nhật theo kỳ:
 mô hình chỉ học nhãn của các bài đăng TRƯỚC S (quý 1/2023 là kỳ khởi động, không có origin nào).
 Mô hình nền phát hành trước 2023. Vì vậy khâu chọn mẫu không bao giờ dùng thông tin sau origin.
 
-Mỗi bài được chấm bởi hai mô hình ngôn ngữ đã tinh chỉnh và một bộ TF-IDF. Hồi quy logistic học trên
-nhãn giữ lại của quá khứ ghép ba điểm thành xác suất riêng cho từng kỳ, rồi mọi kỳ dùng CHUNG một
+Mỗi bài được chấm bởi ba mô hình ngôn ngữ đã tinh chỉnh và một bộ TF-IDF. Hồi quy logistic học trên
+nhãn giữ lại của quá khứ ghép bốn điểm thành xác suất riêng cho từng kỳ, rồi mọi kỳ dùng CHUNG một
 ngưỡng xác suất. Xác suất này chỉ để lọc, không được dùng làm đặc trưng dự báo.
 """
 
@@ -107,6 +107,8 @@ def fine_tune(df: pl.DataFrame, params: dict, seed: int, start: Path | None = No
     model = AutoModelForSequenceClassification.from_pretrained(
         **source, num_labels=2, dtype=torch.float32
     ).to(device())
+    if params.get("checkpointing"):  # tính lại kích hoạt để đỡ bộ nhớ; kết quả không đổi
+        model.gradient_checkpointing_enable({"use_reentrant": False})
     enc = encode(tokenizer, df, params["max_length"])
     size = params["batch_size"]
     epochs, lr = params["epochs"], params["lr"]

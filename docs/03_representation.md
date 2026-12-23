@@ -116,13 +116,37 @@ Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,3 GB): ba bộ
 - cosine của 4B và 0.6B trên cùng 20.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,58 (cũ–cũ), 0,56 (mới–cũ); xáo dòng thì về 0, nên vector không bị gắn nhầm bài và hai phần mới, cũ dùng chung được;
 - MiniLM tính lại 80 bài tại máy: cosine với bản lưu thấp nhất 0,9999. Bản 0.6B tính lại 96 văn bản (48 bình luận, 48 đoạn; nửa mới, nửa cũ): thấp nhất 0,9997. Bản 4B không vừa bộ nhớ máy nên được tính lại 200 bài trong một phiên Colab riêng: thấp nhất 0,9995, đạt ngưỡng 0,99 đã ghi trước.
 
+### Cách nạp
+
+`corpus_window(cfg, start, end, role)` trong `narrativecast.embed.encode` là cách nên dùng tại một origin T: gọi với `end = T`. Hàm chỉ đọc các tháng cần, trả bảng đơn vị (kèm `t, author, root, parent, type`) và ma trận float32 cùng thứ tự dòng, báo lỗi khi cache lệch, và từ chối mốc sau 06/2025 nếu không ghi `after_dev=True`. Cửa sổ 28 ngày giữa 2025 (8.642 bài): 0,2 giây; nạp cả bốn bộ tốn 0,57 GB bộ nhớ. `corpus_embeddings` nạp mọi tháng, kể cả test; chỉ dùng khi thật sự cần toàn bộ. Nhân ma trận phải ở float32: float16 trên CPU chậm hơn hàng trăm lần.
+
+Khóa nối: `post_id` của đơn vị = `id` của bài. Trong `topic.parquet`, `type` 1 là bài gốc (story), 2 là bình luận; `t` là giây UTC; bài gốc có `root` = `id` và `parent` = 0.
+
+### Nhãn cặp dùng lại được
+
+| File | Cặp | Cách chọn cặp | Bên gán |
+|---|---|---|---|
+| `configs/embedding_pairs.csv` | vòng 1: 2.542 | bài đứng đầu của các phương án và cặp ngẫu nhiên | Codex, Gemini (`agy`), Claude phân xử |
+| `configs/embedding_confirm.csv` | vòng xác nhận 1: 1.554 | bài đứng đầu trên bài neo mới | Codex mọi cặp, Claude các cặp khác D |
+| `configs/embedding_confirm2.csv` | vòng xác nhận 2: 1.126 | như trên, tập bài đã nới | Claude mọi cặp, Codex các cặp khác D |
+
+Trước khi dùng lại cần biết:
+- **`label` trống không có nghĩa là thiếu nhãn.** Ở hai file xác nhận, phần lớn ô trống là cặp bên gán đầu cho D (929/1.007 và 651/780); phần còn lại là hai bên bất đồng. Lọc bỏ ô trống sẽ mất gần hết cặp D.
+- Tỉ lệ S/O/D không phải tỉ lệ tự nhiên, vì cặp chủ yếu là bài đứng đầu. Trong 150 cặp ngẫu nhiên chỉ có 9 cặp S.
+- Chỉ gồm bình luận tối đa 1.200 ký tự; không có bài gốc.
+- Khoảng một nửa số cặp có b đăng sau a, và nhãn trải tới 06/2025. Ngưỡng chỉnh trên các cặp này là hồi cứu với mọi origin sớm hơn.
+- Có 6 cặp lặp trong hoặc giữa các file: khử trùng (không kể thứ tự a, b) trước khi chia tập.
+- Lấy văn bản từ `data/interim/candidates` (đủ mọi id), không từ `topic.parquet`, vì một số bài bị bộ lọc mới loại.
+
 ## 7. Giới hạn
+
+- **Bình luận được nhúng một mình, không kèm bài cha.** Câu trả lời ngắn ("đúng vậy") mất nghĩa: khoảng 14% số bài dưới 100 ký tự và khoảng 38% bình luận có bài cha nằm ngoài tập chính. Ngữ cảnh có sẵn ở `parent_text`, `root_title` trong `data/interim/candidates`.
 
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D (vòng thứ hai thì ngược lại). Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
 - Tìm láng giềng trong cả 27 tháng, gồm cả bài đăng sau bài neo. Đây là phép đo chất lượng biểu diễn, không phải mô phỏng dự báo.
 - "Bài neo mới" là bài chưa từng làm neo; 16/300 bài neo vòng hai từng là vế b của một cặp cũ và 181/300 cùng thread với một bài đã dùng. Không cặp nào lặp lại. KTC mô tả dao động giữa các bài neo, không giữa các thread.
-- Qwen3-Embedding phát hành 06/2025 và được chọn trên giai đoạn phát triển (đến 06/2025). Kết quả dự báo trên giai đoạn phát triển vì thế là hồi cứu; chỉ giai đoạn kiểm tra (từ 07/2025) là sạch cả về mô hình lẫn lựa chọn. `minilm/comment` (2021) dùng để kiểm tra điều này.
+- Qwen3-Embedding phát hành 06/2025 và được chọn trên giai đoạn phát triển (đến 06/2025). Kết quả dự báo trên giai đoạn phát triển vì thế là hồi cứu; từ 07/2025 trở đi mới sạch cả về ngày phát hành lẫn việc chọn biểu diễn (07–12/2025 là validation, test từ 01/2026). `minilm/comment` (2021) dùng để kiểm tra điều này.
 - Chỉ dẫn `qwen_stance` được viết một lần, không tinh chỉnh trên nhãn.
 - Nhúng trên GPU khác nhau cho sai số số học nhỏ; kiểu số và thiết bị được ghi trong từng file JSON.
 

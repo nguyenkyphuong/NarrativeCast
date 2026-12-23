@@ -12,16 +12,16 @@ cp -R src pyproject.toml "$TMP/job/"
 COPYFILE_DISABLE=1 tar cf "$TMP/in.tar" --exclude __pycache__ -C "$TMP/job" .
 split -b 40m "$TMP/in.tar" "$TMP/part_"
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
-PKGS="polars==$(ver polars) transformers==$(ver transformers) scikit-learn==$(ver scikit-learn) joblib==$(ver joblib)"
+PKGS="polars==$(ver polars) transformers==$(ver transformers) scikit-learn==$(ver scikit-learn) joblib==$(ver joblib) sentencepiece==$(ver sentencepiece) protobuf==$(ver protobuf)"
 cat > "$TMP/job.py" <<PY
 import subprocess
 def sh(c): subprocess.run(c, shell=True, check=True)
 sh("mkdir -p nc && cat part_* > in.tar && tar xf in.tar -C nc && rm part_* in.tar && pip install -q $PKGS")
 for step in ("topic train", "topic score", "boundary", "topic_eval sample 5", "topic_check score"):
     print("BƯỚC", step, flush=True)
-    sh(f"cd nc && mkdir -p reports/tables && PYTHONPATH=src python -u -W ignore -m narrativecast.data.{step}")
+    sh(f"cd nc && mkdir -p reports/tables && PYTHONPATH=src PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python -u -W ignore -m narrativecast.data.{step}")
 sh("cd nc && tar czf ../out.tgz --exclude='*.safetensors' --exclude='*.joblib' --exclude='tokenizer*' "
-   "data/interim/topic_model data/interim/topic_raw data/interim/topic_scores data/interim/topic_check*.parquet reports/tables")
+   "data/interim/topic_model data/interim/topic_raw data/interim/topic_scores data/interim/topic_boundary data/interim/topic_check*.parquet reports/tables")
 open("/content/status", "w").write("ok")
 PY
 cat > "$TMP/start.py" <<'PY'
@@ -33,7 +33,7 @@ cat > "$TMP/poll.py" <<'PY'
 import os, re
 lines = [x for x in open("/content/job.log", errors="replace").read().split("\n") if x.strip()]
 status = open("/content/status").read().strip() if os.path.exists("/content/status") else "running"
-good = [x for x in lines if re.match(r"(BƯỚC|chấm|mpnet|roberta|tfidf|20\d\d-)", x)]
+good = [x for x in lines if re.match(r"(BƯỚC|chấm|mpnet|roberta|deberta|tfidf|20\d\d-)", x)]
 print("\n".join(lines[-30:] if status == "fail" else good[-1:]))
 print("STATUS", status)
 PY

@@ -31,6 +31,7 @@ from narrativecast.embed.pairs import (
     PAIRS,
     System,
     folder,
+    locked_posts,
     majority,
     pick_anchors,
     read_rater,
@@ -66,14 +67,12 @@ def run_pool(cfg: dict) -> None:
     ev, out = cfg["embedding"]["eval"], folder(cfg)
     if "folder" not in ev:
         raise ValueError("pool chỉ dùng cho round2; vòng đầu dùng `pairs sample`")
-    posts = pl.read_parquet(Path(cfg["paths"]["processed"]) / "topic.parquet")
     if POSTS2.exists():
         ids = pl.read_csv(POSTS2)["id"]
-        month = pl.from_epoch("t").dt.strftime("%Y-%m").alias("month")
-        posts = posts.filter(pl.col("id").is_in(ids.implode())).with_columns(month)
-        if len(posts) != len(ids):
-            raise ValueError("tập chính đã đổi: thiếu bài của vòng 2")
+        # Lấy từ tập ứng viên, nên bộ kiểm tra không vỡ khi bộ lọc chủ đề đổi.
+        posts = locked_posts(cfg, ids)
     else:
+        posts = pl.read_parquet(Path(cfg["paths"]["processed"]) / "topic.parquet")
         posts = sample_posts(posts, ev["posts"], ev["max_chars"], cfg["seed"] + 10)
         posts.select("id").write_csv(POSTS2)
     posts = posts.select(*COLUMNS, "month").sort("t", "id")
