@@ -17,10 +17,12 @@ import numpy as np
 import polars as pl
 
 from narrativecast.config import ROOT, load_config
+from narrativecast.data.dataset import COLUMNS
 from narrativecast.embed.encode import load_embeddings
-from narrativecast.embed.units import KINDS
+from narrativecast.embed.units import KINDS, build_units
 
 FIRST, LAST = "2023-04", "2025-06"
+POSTS = ROOT / "configs" / "embedding_posts.csv"
 PAIRS = ROOT / "configs" / "embedding_pairs.csv"
 LABELS = ["S", "O", "D", "M"]  # cùng, trái, khác, vừa cùng vừa trái
 
@@ -49,16 +51,25 @@ def sample_posts(posts: pl.DataFrame, n: int, max_chars: int, seed: int) -> pl.D
 
 
 def run_sample(cfg: dict) -> None:
-    ev = cfg["embedding"]["eval"]
-    processed = Path(cfg["paths"]["processed"])
-    posts = pl.read_parquet(processed / "topic.parquet")
-    chosen = sample_posts(posts, ev["posts"], ev["max_chars"], cfg["seed"])
+    """Dựng lại đúng tập bài đã gán nhãn: danh sách id được khóa, không phụ thuộc bộ lọc chủ đề.
+
+    Danh sách ban đầu do `sample_posts` rút từ tập bài của bộ lọc trước (189.691 bài).
+    """
+    interim = Path(cfg["paths"]["interim"])
+    ids = pl.read_csv(POSTS)["id"]
+    posts = pl.scan_parquet(interim / "candidates" / "*.parquet")
+    posts = posts.filter(pl.col("id").is_in(ids.implode())).rename({"own": "text"}).collect()
+    if len(posts) != len(ids):
+        raise ValueError(f"thiếu {len(ids) - len(posts)} bài của bộ kiểm tra S3")
+    month = pl.from_epoch("t").dt.strftime("%Y-%m").alias("month")
+    chosen = posts.select(*COLUMNS, month).sort("t", "id")
     out = folder(cfg) / "units"
     out.mkdir(parents=True, exist_ok=True)
     chosen.write_parquet(folder(cfg) / "posts.parquet")
-    for kind in KINDS:
-        units = pl.read_parquet(processed / "units" / f"{kind}.parquet")
-        units = units.join(chosen.select(post_id="id"), on="post_id", how="semi")
+    vocabulary = json.loads((interim / "vocabulary.json").read_text())
+    for (kind,), units in (
+        build_units(chosen, vocabulary).partition_by("kind", as_dict=True).items()
+    ):
         units.write_parquet(out / f"{kind}.parquet")
         print(kind, len(units))
 

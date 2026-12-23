@@ -17,10 +17,12 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `reports/tables/s3_conf
 
 | Đơn vị | Cách cắt | Số đơn vị | Mỗi bài |
 |---|---|---|---|
-| comment | cả bài | 189.691 | 1,00 |
-| passage | các câu liền nhau, khoảng 60 từ, không chồng lấn | 296.918 | 1,57 |
-| sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 802.468 | 4,23 |
-| opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 499.300 | 2,63 |
+| comment | cả bài | 395.237 | 1,00 |
+| passage | các câu liền nhau, khoảng 60 từ, không chồng lấn | 611.994 | 1,55 |
+| sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 1.655.372 | 4,19 |
+| opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 977.485 | 2,47 |
+
+Phép so các phương án ở mục 1 và 4 được làm trên tập trước khi nới bộ lọc (189.691 bài, gần như nằm trọn trong tập hiện tại); kết luận chọn mô hình được giữ nguyên.
 
 Đoạn trích lời người khác đã được tách từ S2 nên không được nhúng. Bảng từ dùng cho `opinion` là bảng của tháng đăng, chỉ học từ các tháng trước.
 

@@ -10,7 +10,7 @@ help:    ## Liệt kê các lệnh
 setup:   ## Tạo môi trường đúng theo uv.lock
 	uv sync --locked
 
-data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp được nếu bị ngắt)
+data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp được nếu bị ngắt; GPU: scripts/s2_colab.sh)
 	$(PY) narrativecast.data.download
 	$(PY) narrativecast.data.clean
 	$(PY) narrativecast.data.candidates
