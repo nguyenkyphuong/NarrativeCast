@@ -2,39 +2,41 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Giai đoạn vừa xong
-- S2 — Dữ liệu (2026-12-22). Qua G1.
+- S3 — Tiền xử lý & biểu diễn (2026-12-23). Trong S3, bộ lọc chủ đề của S2 cũng được làm lại, nên **mọi số cũ về 189.691 bài đã hết hiệu lực**.
 
 ## Giai đoạn tiếp theo
-- S3 — Tiền xử lý & biểu diễn văn bản (Sonnet). Đọc thêm `docs/02_data.md` §4–6.
+- S4 — Phát hiện & theo dõi narrative (Opus). Đọc thêm `docs/03_representation.md` §1, §5 và `docs/02_data.md` §4–5.
 
-## Những điều đã chốt (chi tiết: `docs/01_problem.md`, `docs/02_data.md`, `docs/DECISIONS.md`)
-- Phạm vi hẹp: tranh luận về AI viết phần mềm trên Hacker News. Dữ liệu **nối tới 20/12/2026** qua API chính thức (quyết định trước khi xem kết quả), cho 50/50/49 origin test ở h = 3/7/14.
-- Train tới 06/2025, validation 07–12/2025, test khóa từ 05/01/2026. Chưa ai đọc nội dung sau 06/2025; 2026 mới chỉ được đếm.
-- Bộ lọc chủ đề: regex ứng viên (từ vựng tự mở rộng từ 3 tháng trước) + bộ phân loại hai tầng cập nhật theo 7 kỳ, chỉ học nhãn trước kỳ. Ngưỡng chung 0,752.
-- Tác giả băm HMAC (khóa `data/.author_key`, không commit). `parent` trỏ tới bài sau bị xóa; sửa giờ chỉ nhìn 20 id trước, ngưỡng 4 giờ.
+## Những điều đã chốt (chi tiết: `docs/01_problem.md`, `docs/02_data.md`, `docs/03_representation.md`, `docs/DECISIONS.md`)
+- Phạm vi: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–20/12/2026. Train tới 06/2025, validation 07–12/2025, test khóa từ 05/01/2026.
+- Chưa ai đọc nội dung sau 06/2025 để thiết kế; AI chỉ gán nhãn chủ đề 07–12/2025 cho mô hình lọc kỳ 2026-01.
+- Bộ lọc: MPNet + RoBERTa-large + TF-IDF, cập nhật 7 kỳ, chỉ học nhãn trước kỳ, ngưỡng 0,5.
+- Biểu diễn chính: `qwen4b_stance/comment` (2.560 chiều). Phụ: `small` (0.6B, độ nhạy), `split` (0.6B theo đoạn), `leak_check` (MiniLM, ra đời trước dữ liệu).
 
 ## Trạng thái hiện tại
-- Tái tạo dữ liệu: `make data` (chạy tiếp được; cache có dấu vân tay). Test: `make test` (24 xanh).
-- **Tập chính: `data/processed/topic.parquet`**, cột `id, type, t, author, root, parent, root_title, text, quote`; `quote` là đoạn trích người khác, tách khỏi lời tác giả.
-- Trung gian: `data/interim/{clean,candidates,topic_scores,topic_model}`; trạng thái `dead`/`deleted` chỉ có trong `data/audit/`.
-- Bảng: `reports/tables/s2_data_quality.md`, `s2_topic_filter.md`, `s2_topic_boundary.md`. Hình: `reports/figures/s2_volume.png`.
+- Tập chính `data/processed/topic.parquet`: **395.237 bài, 69.581 tác giả, 62.394 thread, 0 ngày trống**.
+- Đọc vector: `corpus_embeddings(cfg, "main")` trong `narrativecast.embed.encode`, trả về bảng đơn vị và ma trận cùng thứ tự dòng.
+- Lệnh: `make data`, `make embed` (bỏ qua tháng đã có), `make embed-eval`, `make test` (34 xanh).
+- Bảng: `reports/tables/s2_filter_compare.md`, `s2_topic_check.md`, `s2_human_eval4.md`, `s3_representation.md`, `s3_confirm.md`, `s3_human.md`.
 - Con số chính:
-  - 189.691 bài đúng chủ đề, 46.791 tác giả, 38.033 thread; 0 ngày trống trên 1.450 ngày.
-  - **G1 precision 0,905 (KTC 0,856–0,938)** theo đa số Claude/Gemini/Codex gán mù; recall trong ứng viên 0,384.
+  - Bộ lọc trên mẫu mới eval4: precision 0,890 (0,850–0,921), recall trong ứng viên 0,769 (0,718–0,824). Người chấm mù 80 bài: khớp AI 72/80, κ 0,79; precision theo người 0,90.
+  - Biểu diễn chính: S@1 − O@1 = 0,450 (0,393–0,507); bản 0.6B 0,307. Người kiểm 50 cặp: khớp 84%, κ 0,75.
 
 ## Việc dở dang / lỗi đã biết
-- **Bộ lọc nhảy bậc ở mốc kỳ**: tỉ số mô hình mới/cũ trên cùng tháng là 0,83–1,65; lớn nhất 1,65 ở 07/2025, 1,23 ở 01/2026. S4/S5 cần tính đến khi đo tăng trưởng quanh các mốc này (01/2024, 07/2025, 01/2026).
-- Giai đoạn phát triển thưa: khoảng 25–110 bài/ngày (2023–06/2025); có tuần một thread chiếm 57% số bài. 1% tác giả viết khoảng 20% số bài.
-- Recall khoảng 0,4: narrative nhỏ có thể thiếu bài.
-- Từ S1 còn tồn: ARI giữa seed thấp (việc của S4); script phép thử S1 chưa khóa phiên bản.
+- **Độ gần không đủ để gộp narrative**: bài gần nhất cùng mệnh đề chỉ 45%; theo tứ phân vị cosine là 32/36/49/64%. S4 cần thêm bước kiểm (gợi ý: NLI theo cặp, hoặc LLM chấm); ngưỡng cosine đặt theo từng mô hình.
+- Bước nhảy của bộ lọc ở mốc kỳ còn 0,86–1,22 (lớn nhất ở 07/2025); S4/S5 cần tính đến khi đo tăng trưởng quanh mốc này.
+- Precision từng kỳ 0,79–0,92; kỳ đầu (04/2023) thấp nhất. Muốn siết ngưỡng thì dùng điểm trong `data/interim/topic_scores`, không cần chạy lại.
+- Trọng số bộ lọc mới không có tại máy (huấn luyện trên Colab, chỉ tải điểm về). Lọc bài mới thì phải huấn luyện lại.
+- Các bảng so sánh embedding được đo trên tập trước khi nới bộ lọc.
+- Từ S1 còn tồn: ARI giữa seed thấp (việc của S4).
+- Đã hứa: chấm mù một mẫu 2026 cho bộ lọc, **chỉ để báo cáo**, sau khi phương pháp đã khóa.
 
 ## Đang chờ từ công cụ ngoài
 WAITING_FOR_USER: no
-- (không). Codex đã soát rò rỉ code S2 (`docs/external/s2_leakage_codex.md`); mọi lỗi đã sửa và S2 đã chạy lại.
+- (không). Codex đã soát code S3 và bộ lọc mới (`docs/external/s3_review_codex.md`, `s2_filter_review_codex.md`).
 
 ## Ghi chú cho session sau
-- Máy: Apple M4, RAM 16 GB, MPS. Chấm toàn bộ 1,4 triệu ứng viên bằng hai mô hình mất khoảng 3 giờ; huấn luyện 7 kỳ × 2 mô hình khoảng 1 giờ.
-- Gán nhãn hàng loạt: `scripts/s2_label.sh codex|agy <dir> 4`. Quota Codex và agy đều có lúc cạn; khi đó dùng subagent Claude Sonnet làm người gán thứ ba.
-- Pattern regex: dùng `(?-u:\b)`, nhanh gấp khoảng 10 lần `\b` unicode trong polars.
-- ClickHouse Playground giới hạn 60.000 dòng/giờ; API Firebase của HN không giới hạn (96 kết nối song song chạy ổn).
-- Kênh ngoài: `ask_agy.sh` (AGY_MODEL=gemini-4-neon-high), ChatGPT web, Gemini Deep Research; dán bằng `pbcopy` + cmd+V.
+- Máy: Apple M4, RAM 16 GB, thường có agent của dự án khác chạy cùng. Ma trận 4B nặng 2 GB (float16), đổi sang float32 là 4 GB: đọc theo tháng bằng `mmap_mode="r"`, hoặc cắt còn 256 chiều (gần như không mất gì ở vòng 1).
+- Mặc định chạy tại máy; Colab chỉ khi thật nặng (CLAUDE.md §0.7). Máy ảo bị thu hồi sau khoảng 30 phút không có `colab exec`, kể cả khi đang tải file.
+- Cấm GPT-6.3 Astra; script đã ghim `gpt-6.2-astra`. Quota Antigravity tuần này còn ít; hết thì dùng Claude (`s2_label.sh claude`), nhưng giữ ít nhất một họ khác để kiểm chéo.
+- Người dùng sẵn lòng chấm tay. S4 nên chuẩn bị trang chấm narrative tiếng Việt (khoảng 100 mục, 1 giờ) theo mẫu trang của S2 (`data/topic_human.py`).

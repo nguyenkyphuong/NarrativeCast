@@ -31,11 +31,11 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Khám phá nội dung chỉ trên dữ liệu tới 06/2025; với 2026 chỉ xem số lượng và độ đầy đủ.
 - [x] **Done khi**: qua cổng **G1**; dữ liệu tải lại được bằng một lệnh; `docs/02_data.md` có hình, nguồn, điều khoản, hạn chế.
 
-## S3 — Tiền xử lý & biểu diễn văn bản · Sonnet
-- [ ] So hai đơn vị văn bản: cả bình luận, và câu/đoạn chứa ý kiến.
-- [ ] So 3 mô hình embedding: MiniLM (2021, mốc chống rò rỉ), EmbeddingGemma-300M, Qwen3-Embedding-0.6B; thêm phương án nhận biết lập trường.
-- [ ] Bộ kiểm tra nhỏ trên dữ liệu train: cặp cùng mệnh đề, cặp trái lập trường, cặp khác mệnh đề. Chọn theo khả năng tách ba loại này.
-- [ ] Lưu embedding theo tháng kèm mã băm của mô hình và văn bản; ghi ngày phát hành từng mô hình.
+## S3 — Tiền xử lý & biểu diễn văn bản · Sonnet ✅
+- [x] So hai đơn vị văn bản: cả bình luận, và câu/đoạn chứa ý kiến.
+- [x] So 3 mô hình embedding: MiniLM (2021, mốc chống rò rỉ), EmbeddingGemma-300M, Qwen3-Embedding-0.6B; thêm phương án nhận biết lập trường.
+- [x] Bộ kiểm tra nhỏ trên dữ liệu train: cặp cùng mệnh đề, cặp trái lập trường, cặp khác mệnh đề. Chọn theo khả năng tách ba loại này.
+- [x] Lưu embedding theo tháng kèm mã băm của mô hình và văn bản; ghi ngày phát hành từng mô hình.
 - **Done khi**: chạy lại bằng một lệnh, có cache, có bảng so sánh, lựa chọn ghi vào DECISIONS.md.
 
 ## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus**

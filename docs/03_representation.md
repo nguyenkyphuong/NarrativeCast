@@ -95,6 +95,11 @@ Mẫu người kiểm lấy theo tầng nên 84% là độ khớp trên mẫu n�
 
 `data/embeddings/<mô hình>/<đơn vị>/<tháng>.npy` (float16, đã chuẩn hóa) kèm `<tháng>.json`: mã băm trọng số, revision, ngày phát hành, câu dẫn, mã băm văn bản theo thứ tự, phiên bản thư viện, kiểu số. Khi đọc, hàm `corpus_embeddings(cfg, "main")` đối chiếu lại mã băm văn bản và mô hình rồi báo lỗi nếu lệch.
 
+Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,3 GB): ba bộ trên 395.237 bình luận (4B, 0.6B, MiniLM) và một bộ 0.6B trên 611.994 đoạn. Sau khi nới bộ lọc, chỉ văn bản chưa từng nhúng mới được tính (211.215 bình luận, 322.617 đoạn): 4B và 0.6B trên GPU T4 của Colab, MiniLM tại máy; phần còn lại dùng lại theo mã băm. Kiểm sau khi ghép:
+- đủ số dòng ở cả 48 tháng, mã băm văn bản khớp, chuẩn trong khoảng 0,9995–1,0005, không có giá trị hỏng;
+- cosine của 4B và 0.6B trên cùng 20.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,58 (cũ–cũ), 0,56 (mới–cũ); xáo dòng thì về 0, nên vector không bị gắn nhầm bài và hai phần mới, cũ dùng chung được;
+- MiniLM tính lại 80 bài tại máy: cosine với bản lưu thấp nhất 0,9999. Bản 4B và 0.6B chưa được tính lại tại máy vì thiếu bộ nhớ.
+
 ## 7. Giới hạn
 
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.

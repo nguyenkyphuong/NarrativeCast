@@ -25,7 +25,7 @@ def sh(c):
     if p.wait(): raise SystemExit("".join(tail))
 sh("cd /content && tar xzf in.tgz && pip install -q $PKGS")
 sh("cd /content && PYTHONPATH=src python -m narrativecast.embed.encode --units units --out emb --models $MODELS --kinds $KINDS")
-sh("cd /content && tar cf out.tar -C emb .")
+sh("cd /content && tar cf out.tar -C emb . && split -b 100M -d -a 3 out.tar part_ && md5sum part_* > parts.md5")
 open("/content/status", "w").write("ok")
 PY
 # Việc chạy tách rời trên máy ảo; máy này chỉ hỏi định kỳ nên rớt mạng hay ngủ máy không làm hỏng.
@@ -58,6 +58,13 @@ while :; do
   echo "$out"
   case "$out" in *"STATUS ok"*) break ;; *"STATUS fail"*) echo "Error: việc trên máy ảo thất bại"; exit 1 ;; esac
 done
-retry colab download -s "$S" /content/out.tar "$TMP/out.tar"
+# Tải từng mảnh 100 MB và hỏi máy ảo giữa các mảnh: tải một file lớn quá lâu thì Colab thu hồi máy (23/12/2026).
+retry colab download -s "$S" /content/parts.md5 "$TMP/parts.md5"
+get() { colab download -s "$S" "/content/$2" "$TMP/$2" < /dev/null && [ "$(openssl md5 -r "$TMP/$2" | cut -d' ' -f1)" = "$1" ]; }
+while read -r sum name; do
+  retry get "$sum" "$name"
+  colab exec -s "$S" --timeout 60 -f "$TMP/poll.py" < /dev/null > /dev/null 2>&1 || true
+done < "$TMP/parts.md5"
+cat "$TMP"/part_* > "$TMP/out.tar"
 tar xf "$TMP/out.tar" -C "$OUT"
 echo "Xong: $OUT"
