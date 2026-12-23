@@ -11,8 +11,8 @@ Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được m�
 
 ## B. Huấn luyện và chấm lại (Colab, `scripts/s2_colab.sh "A100 L4"`)
 - [ ] Chạy, nhập về, phiên Colab đã tắt. TRONG LÚC CHẠY: không sửa mục `topic` của configs/default.yaml, configs/topic_labels.csv, eval cũ, candidates; không chạy `topic_remote export` tại repo. Gói về: data/interim/topic_out.tgz
-  - Từ 20:50 ngày 23/12: Colab hết chỗ A100, G4, L4; vòng tự xin mỗi 4 phút (`logs/s2_colab_v3_*.log`). 22:30 chưa có thì chạy T4.
-  - Kaggle (người dùng đã đồng ý, dataset riêng tư `nc-topic-filter-input`): tài khoản quá mới nên bị từ chối, thử lại mỗi 20 phút. Khi MỘT bên xong và đã nhập thì dừng bên kia; cuối S3 báo người dùng về dataset này để họ quyết định xóa hay giữ. Nhập gói Kaggle: giải nén `data/interim/topic_out_kaggle/out.tgz` rồi `topic_remote import <thư mục>`.
+  - 23/12 22:27: chạy trên **Kaggle** T4 ×2 (tài khoản `phngnguynk`, kernel `nc-topic-filter`), dự kiến xong 4:30–5:30. Đã dừng vòng xin GPU Colab. Theo dõi: `scripts/s2_kaggle.sh status`, `logs/s2_kaggle_run.log`. Xong thì `scripts/s2_kaggle.sh pull`, giải nén `data/interim/topic_out_kaggle/out.tgz` vào thư mục mới, `python -m narrativecast.data.topic_remote import <thư mục>`, rồi `topic_eval sample 5` tại máy và so dấu băm.
+  - Cuối S3: hỏi người dùng có xóa hai dataset Kaggle riêng tư (`phngnguynk/nc-topic-filter-input`, `nkpd2305/nc-topic-filter-input`) không.
 - [ ] Đủ điểm cho 1.878.540 ứng viên, 48 tháng; không có điểm hỏng
 - [ ] `boundary`: tỉ số ở mốc kỳ (bản cũ 0,86–1,22)
 
