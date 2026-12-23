@@ -48,6 +48,7 @@ topic:                        # bộ phân loại chủ đề (vòng lọc hẹp
   batch_size: 32
   limit: 0.5                  # giữ bài khi xác suất đúng chủ đề từ mức này (luật ghi trước ở DECISIONS.md)
   eval_labels: configs/topic_eval_labels.csv
+  eval_stamp: configs/topic_eval_stamp.txt   # tổng thể lúc rút mẫu; lệch là phải rút mẫu mới
   eval_sample: eval4          # mẫu kiểm tra bộ lọc hiện tại
   eval_old: configs/topic_eval3_labels.csv   # mẫu của bộ lọc trước, không rút lại
   labels: configs/topic_labels.csv

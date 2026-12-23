@@ -6,6 +6,7 @@ bài thuộc nhóm nào. `report` tính precision, recall và khoảng tin cậy
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import sys
 
@@ -36,6 +37,13 @@ def load_pool(cfg: dict) -> pl.LazyFrame:
         .filter(pl.col("t").is_between(start, cfg["data"]["dev_end_epoch"], closed="left"))
         .filter(~pl.col("id").is_in(used.implode()))
     )
+
+
+def decision_stamp(pool: pl.DataFrame) -> str:
+    """Dấu vân tay của mọi quyết định giữ/loại trong tổng thể rút mẫu."""
+    kept = pool.filter(pl.col("kept"))["id"].sort()
+    text = f"{len(pool)}\n" + "\n".join(map(str, kept))
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def wilson(k: float, n: float, z: float = 1.96) -> tuple[float, float]:
@@ -94,6 +102,8 @@ def run_collect() -> None:
         raise ValueError(f"Chỉ có {len(df)} bài đủ ba nhãn")
     df = df.with_columns(y=(pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8))
     df.drop("i").sort("id").write_csv(ROOT / cfg["topic"]["eval_labels"])
+    pool = load_pool(cfg).select("id", "kept").collect()
+    (ROOT / cfg["topic"]["eval_stamp"]).write_text(decision_stamp(pool) + "\n")
 
 
 def run_report() -> None:
@@ -102,7 +112,8 @@ def run_report() -> None:
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     pool = load_pool(cfg).select("id", "kept").collect()
     now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
-    if not now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False):
+    same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
+    if not same or (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() != decision_stamp(pool):
         raise ValueError("Mẫu đánh giá được rút từ một bộ lọc khác bộ lọc hiện tại: rút mẫu mới")
     n = dict(pool.group_by("kept").len().iter_rows())
     kept, dropped = lab.filter(pl.col("kept") == 1), lab.filter(pl.col("kept") == 0)

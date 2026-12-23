@@ -13,6 +13,7 @@ from pathlib import Path
 import polars as pl
 
 from narrativecast.config import ROOT, load_config
+from narrativecast.data.topic import input_hash
 
 COLUMNS = ["id", "t", "root", "own", "parent_text", "root_title"]
 LABELS = ("labels", "eval_old")
@@ -25,9 +26,12 @@ def id_map(folder: Path) -> pl.DataFrame:
 
 
 def renumber(df: pl.DataFrame, ids: pl.DataFrame, roots: pl.DataFrame | None = None):
+    before = len(df)
     df = df.join(ids, on="id", maintain_order="left").with_columns(id="n").drop("n")
     if roots is not None:
         df = df.join(roots, on="root", maintain_order="left").with_columns(root="n").drop("n")
+    if len(df) != before:
+        raise ValueError(f"{before - len(df)} bài không có trong tập ứng viên")
     return df
 
 
@@ -43,8 +47,6 @@ def run_export(out: Path) -> None:
     for f in sorted((interim / "candidates").glob("*.parquet")):
         df = pl.read_parquet(f, columns=COLUMNS)
         new = renumber(df, ids, roots)
-        if len(new) != len(df):
-            raise ValueError(f.name)
         new.write_parquet(out / "data/interim/candidates" / f.name, compression_level=9)
     for key in LABELS:
         name = cfg["topic"][key]
@@ -52,10 +54,22 @@ def run_export(out: Path) -> None:
     shutil.copy(ROOT / "configs/default.yaml", out / "configs")
 
 
+def check_texts(folder: Path, back: pl.DataFrame) -> None:
+    """Điểm phải gắn đúng bài: mã băm văn bản do máy thuê tính phải khớp với bài trên máy này."""
+    for f in sorted((folder / "data/interim/topic_raw").glob("*.parquet")):
+        got = pl.read_parquet(f, columns=["id", "h"]).join(back, on="id").select("h", id="real")
+        texts = pl.read_parquet(load_config()["paths"]["interim"] / "candidates" / f.name)
+        mine = texts.select("id", mine=input_hash(texts))
+        both = got.join(mine, on="id")
+        if len(both) != len(texts) or not both["h"].equals(both["mine"], check_names=False):
+            raise ValueError(f"Tập ứng viên đã đổi từ lúc gửi đi: {f.name}")
+
+
 def run_import(folder: Path) -> None:
     """Chép kết quả từ máy thuê vào data/interim, đổi về id thật."""
     interim = load_config()["paths"]["interim"]
     back = id_map(interim / "candidates").rename({"id": "real", "n": "id"})
+    check_texts(folder, back)
     for name in ("topic_raw", "topic_scores"):
         shutil.rmtree(interim / name, ignore_errors=True)
     shutil.rmtree(interim / "topic_model", ignore_errors=True)

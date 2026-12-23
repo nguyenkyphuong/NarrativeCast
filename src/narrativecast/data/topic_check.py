@@ -28,6 +28,7 @@ from narrativecast.data.topic import (
 from narrativecast.data.topic_eval import load_pool
 
 TEXTS = ("own", "parent_text", "root_title")
+SEEN = {"own": 1200, "parent_text": 350, "root_title": 200}  # phần bộ lọc đọc, như topic.visible
 # Cặp tối thiểu, soạn theo sổ tay trước khi chạy: cùng từ khóa, chỉ khác nghĩa.
 # Câu trái là đúng chủ đề, câu phải là ngoài chủ đề.
 MINIMAL = [
@@ -88,10 +89,13 @@ def tfidf_scores(df: pl.DataFrame, labels: pl.DataFrame) -> np.ndarray:
 def shuffled(df: pl.DataFrame, seed: int) -> pl.DataFrame:
     rng = np.random.default_rng(seed)
 
-    def mix(s: str | None) -> str:
-        return " ".join(rng.permutation((s or "").split()))
+    def mix(s: str) -> str:
+        return " ".join(rng.permutation(s.split()))
 
-    return df.with_columns(pl.Series(c, [mix(s) for s in df[c]]) for c in TEXTS)
+    # Cắt trước rồi mới xáo, để hai bản chỉ khác nhau ở thứ tự từ.
+    return df.with_columns(
+        pl.Series(c, [mix(s) for s in df[c].str.slice(0, SEEN[c])]) for c in TEXTS
+    )
 
 
 def load_sample(cfg: dict) -> pl.DataFrame:
@@ -186,6 +190,14 @@ def run_report() -> None:
             f"| {name} | {cell(s, roc_auc_score, every)} "
             f"| {cell(s, average_precision_score, every)} | {cell(s, roc_auc_score, own_both)} |"
         )
+    short = pl.all_horizontal(pl.col(c).str.len_chars() <= n for c, n in SEEN.items())
+    short = df.select(short).to_series().to_numpy()
+    lines += [
+        "",
+        f"Chỉ {short.sum()} bài không bị cắt, nơi hai bản chắc chắn cùng bộ từ: AP nguyên vẹn "
+        f"{cell(full, average_precision_score, short)}, xáo thứ tự từ "
+        f"{cell(variants['Bộ lọc, xáo trộn thứ tự từ'], average_precision_score, short)}.",
+    ]
     simple = variants["TF-IDF + hồi quy logistic (cùng nhãn)"]
     for label, metric in {"AUC": roc_auc_score, "AP": average_precision_score}.items():
         gap = [

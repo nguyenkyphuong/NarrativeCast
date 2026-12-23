@@ -239,7 +239,7 @@ def run_train() -> None:
         _, held = split_labels(df, starts[i + 1], starts[i], params["replay"], seed)
         # Nhãn quý 1/2023 chiếm phần lớn, nên nhãn mới hơn được nhân trọng số.
         weight = np.where(past["t"].to_numpy() >= starts[1], spec["new_weight"], 1.0)
-        fp = fingerprint(past.select(keys), held.select(keys), spec)
+        fp = fingerprint(past.select(keys), held.select(keys), spec, weight.tolist())
         stamp = out / "fingerprint.txt"
         if not stamp.exists() or stamp.read_text() != fp:
             model = Tfidf(spec).fit(past, weight)
@@ -306,6 +306,11 @@ def period_of(month: str, periods: list[str]) -> str:
 def load_model(folder: Path):
     if (folder / "model.joblib").exists():
         return joblib.load(folder / "model.joblib")
+    if not (folder / "model.safetensors").exists():
+        raise FileNotFoundError(
+            f"{folder} chỉ có điểm, không có trọng số (kết quả tải từ Colab). Muốn chấm bài mới "
+            "thì xóa data/interim/topic_model rồi chạy lại `topic train`, hoặc scripts/s2_colab.sh."
+        )
     model = AutoModelForSequenceClassification.from_pretrained(folder, dtype=torch.float16)
     return model.to(device()), AutoTokenizer.from_pretrained(folder)
 

@@ -11,6 +11,8 @@ Sinh bởi `python -m narrativecast.data.topic_check report`. 900 bài eval4, nh
 | TF-IDF + hồi quy logistic (cùng nhãn) | 0,884 (0,860–0,908) | 0,733 (0,687–0,783) | 0,889 (0,849–0,931) |
 | Luật từ khóa: lời tác giả có cả từ AI và từ lập trình | 0,668 (0,636–0,702) | 0,367 (0,330–0,407) | 0,500 (0,500–0,500) |
 
+Chỉ 425 bài không bị cắt, nơi hai bản chắc chắn cùng bộ từ: AP nguyên vẹn 0,909 (0,875–0,943), xáo thứ tự từ 0,805 (0,745–0,861).
+
 Bộ lọc trừ TF-IDF, AUC: KTC 95% ghép cặp +0.054 đến +0.098.
 
 Bộ lọc trừ TF-IDF, AP: KTC 95% ghép cặp +0.137 đến +0.229.

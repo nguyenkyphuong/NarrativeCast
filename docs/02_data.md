@@ -48,21 +48,23 @@ Nhãn huấn luyện gồm 30.927 bài, do Codex, Gemini và Claude gán theo co
 
 **Vì sao đổi bộ lọc.** Bộ lọc đầu tiên (MiniLM + DistilRoBERTa, 20.777 nhãn, ngưỡng 0,752) đạt precision 0,905 nhưng recall chỉ 0,384 (mẫu eval3), và recall trôi theo thời gian: 0,60 đầu 2024, 0,27 đầu 2025. Trôi như vậy làm méo chính tín hiệu tăng trưởng mà đề tài cần dự báo. Trước khi thử cách mới, luật chọn được ghi vào `docs/DECISIONS.md`. Khi đó chưa có kết quả dự báo nào.
 
-**So các cách lọc** (học nhãn trước kỳ, chấm nhãn của kỳ kế tiếp; 4.827 bài 04/2023–06/2025; chênh AP so với bộ lọc đầu, bootstrap theo thread):
+**So các cách lọc** (học nhãn trước kỳ, chấm nhãn của kỳ kế tiếp; 4.827 bài 04/2023–06/2025; chênh AP so với bộ lọc đầu, bootstrap theo thread; `reports/tables/s2_filter_compare.md`):
 
 | Cách lọc | AP | KTC 95% của chênh AP | Recall khi precision 0,85 / 0,90 |
 |---|---|---|---|
 | Bộ lọc đầu tiên | 0,790 | – | 0,51 / 0,40 |
-| TF-IDF đứng riêng | 0,750 | −0,066 đến −0,016 | 0,47 / 0,30 |
-| MiniLM, nhãn mới | 0,797 | −0,014 đến +0,024 | 0,53 / 0,39 |
-| DistilRoBERTa, nhãn mới | 0,839 | +0,033 đến +0,066 | 0,67 / 0,55 |
-| DeBERTa-v3-base | 0,852 | +0,040 đến +0,085 | 0,63 / 0,54 |
-| MPNet | 0,866 | +0,055 đến +0,098 | 0,69 / 0,64 |
-| RoBERTa-large | 0,880 | +0,065 đến +0,115 | 0,69 / 0,63 |
-| **MPNet + RoBERTa-large + TF-IDF (chọn)** | **0,893** | **+0,082 đến +0,122** | **0,73 / 0,69** |
-| Thêm DeBERTa vào cách trên | 0,895 | +0,085 đến +0,125 | 0,74 / 0,69 |
+| TF-IDF đứng riêng | 0,750 | −0,068 đến −0,013 | 0,47 / 0,30 |
+| MiniLM, nhãn mới | 0,797 | −0,013 đến +0,027 | 0,53 / 0,39 |
+| DistilRoBERTa, nhãn mới | 0,839 | +0,031 đến +0,067 | 0,67 / 0,55 |
+| DeBERTa-v3-base | 0,852 | +0,040 đến +0,083 | 0,63 / 0,54 |
+| MPNet | 0,866 | +0,055 đến +0,096 | 0,69 / 0,64 |
+| RoBERTa-large | 0,880 | +0,062 đến +0,114 | 0,69 / 0,63 |
+| **MPNet + RoBERTa-large + TF-IDF (chọn)** | **0,893** | **+0,081 đến +0,124** | **0,73 / 0,69** |
+| Thêm DeBERTa vào cách trên | 0,895 | +0,084 đến +0,125 | 0,74 / 0,69 |
 
 Thành phần thứ tư chỉ thêm 0,002 AP nên không được dùng. DeBERTa-large thiếu bộ nhớ GPU nên không có kết quả. Số ở bảng này hơi lạc quan với cách được chọn, vì nó là cách tốt nhất trong nhiều cách; con số để báo cáo là mẫu độc lập dưới đây.
+
+**Vì sao ngưỡng 0,5.** Trên cùng phép so, ngưỡng 0,5 / 0,6 / 0,7 cho precision 0,81 / 0,83 / 0,85 và recall 0,77 / 0,76 / 0,73, tức F1 gần như bằng nhau. Ngưỡng 0,5 đã được ghi trước, giữ nhiều bài nhất, và không được đổi sau khi thấy mẫu kiểm tra. `data/interim/topic_scores` lưu điểm từng bài, nên giai đoạn sau có thể thử độ nhạy với ngưỡng chặt hơn mà không phải lọc hay nhúng lại.
 
 **Cổng G1: con số độc lập** (`reports/tables/s2_topic_filter.md`)
 
@@ -85,7 +87,7 @@ Theo kỳ, precision là 0,79; 0,89; 0,91; 0,89; 0,92 và recall là 0,86; 0,67;
 **Bộ phân loại có học đúng khái niệm không?** (`reports/tables/s2_topic_check.md`). Thử trên 900 bài eval4, nhân trọng số về tập ứng viên; 899 bài thuộc thread chưa có trong nhãn quá khứ của mô hình chấm nó.
 
 - *Không chỉ là từ khóa.* AUC 0,960 so với 0,668 của luật "có từ AI và từ lập trình". Che tên AI thì vẫn còn 0,948.
-- *Có dùng ngữ cảnh và thứ tự từ.* AP giảm từ 0,916 xuống 0,830 khi bỏ bài cha và tiêu đề, xuống 0,807 khi xáo trộn thứ tự từ.
+- *Có dùng ngữ cảnh và thứ tự từ.* AP giảm từ 0,916 xuống 0,830 khi bỏ bài cha và tiêu đề, xuống 0,807 khi xáo trộn thứ tự từ. Lượt chấm này xáo từ trước khi cắt văn bản, nên bài dài bị đổi cả nội dung; trên 425 bài không bị cắt, AP giảm từ 0,909 xuống 0,805.
 - *Hơn hẳn baseline túi từ.* TF-IDF đứng riêng có AP 0,733; chênh lệch có KTC 95% +0,137 đến +0,229. **Đính chính:** bản trước của tài liệu này viết rằng không chứng minh được bộ lọc hơn TF-IDF. Kết luận đó dựa trên mẫu 500 bài quá nhỏ; trên 4.827 bài, ngay cả bộ lọc đầu tiên cũng hơn TF-IDF.
 - *Lỗi còn lại.* 12/12 cặp câu tự soạn được xếp đúng thứ tự, nhưng 3/12 câu ngoài chủ đề vẫn qua ngưỡng (ví dụ viết unit test *cho* một chatbot). Bài bị bỏ sót thường ngắn hơn (trung vị 233 so với 312 ký tự) và ít nhắc thẳng tới AI hơn (44% so với 73%).
 
@@ -131,3 +133,5 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 Codex (khác họ với Claude) soát toàn bộ code S2 để tìm rò rỉ: `docs/external/s2_leakage_codex.md`. Nó tìm ra 2 rò rỉ và 4 lỗi, tất cả đã được sửa, rồi toàn bộ S2 được chạy lại. Hai rò rỉ là: cột `parent` vẫn trỏ tới bài đăng sau, và bước sửa giờ dùng cửa sổ giữa. Bốn lỗi là: cache chỉ so id, ngưỡng cắt giữa các điểm bằng nhau, tổng thể rút mẫu G1 lệch với tổng thể dùng làm trọng số, và mẫu G1 không được kiểm tra với bộ lọc hiện tại. Mỗi bản sửa có test tương ứng trong `tests/test_data.py`.
 
 Bộ lọc mới (12/2026) được chạy trên GPU của Colab bằng `scripts/s2_colab.sh`, với đúng mã trong `src/`; id bài và id thread được thay bằng số thứ tự trước khi gửi. `make data` cho cùng quy trình ngay tại máy nhưng lâu hơn nhiều.
+
+Codex cũng soát bộ lọc mới (`docs/external/s2_filter_review_codex.md`): không thấy rò rỉ tương lai, có 7 lỗi về độ chắc chắn của quy trình. Đã sửa: nhập điểm từ Colab nay đối chiếu mã băm văn bản từng bài (kiểm lại 1.401.254 bài, 0 bài lệch); báo lỗi rõ khi thiếu trọng số hoặc thiếu bài; dấu vân tay TF-IDF gồm cả trọng số mẫu; dấu vân tay toàn bộ quyết định giữ/loại đi kèm mẫu kiểm tra; phép xáo từ cắt văn bản trước khi xáo. Không đổi: mã băm cấu hình nhúng không gồm cờ `no_float16`, vì các mô hình được chọn không dùng cờ này và kiểu số đã được ghi trong từng file JSON.
