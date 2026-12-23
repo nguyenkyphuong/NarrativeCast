@@ -28,7 +28,7 @@ LABELS = ["S", "O", "D", "M"]  # cùng, trái, khác, vừa cùng vừa trái
 
 
 def folder(cfg: dict) -> Path:
-    return Path(cfg["paths"]["interim"]) / "s3_eval"
+    return Path(cfg["paths"]["interim"]) / cfg["embedding"]["eval"].get("folder", "s3_eval")
 
 
 def sample_posts(posts: pl.DataFrame, n: int, max_chars: int, seed: int) -> pl.DataFrame:

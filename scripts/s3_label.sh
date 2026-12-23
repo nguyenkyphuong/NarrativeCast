@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gán nhãn cặp bình luận bằng CLI ngoài. Dùng: s3_label.sh codex|agy <thư mục chứa batch_*.jsonl> [số luồng]
+# Gán nhãn cặp bình luận bằng CLI ngoài. Dùng: s3_label.sh codex|agy|claude <thư mục chứa batch_*.jsonl> [số luồng]
 # Kết quả: <thư mục>/<bên gán>_<batch>.csv với cột i,label. Chạy lại chỉ làm batch còn thiếu.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/codex_model.sh"
@@ -15,6 +15,10 @@ $(cat "$1")"
   tmp="$out.tmp"
   if [ "$WHO" = codex ]; then
     printf '%s' "$prompt" | codex exec --model "$CODEX_MODEL" --sandbox read-only --output-last-message "$tmp" - > "logs/s3_label_${WHO}_$b.log" 2>&1
+  elif [ "$WHO" = claude ]; then  # phiên sạch: không công cụ, không đọc CLAUDE.md hay cài đặt
+    log="$PWD/logs/s3_label_${WHO}_$b.log"; full="$(cd "$(dirname "$tmp")" && pwd)/$(basename "$tmp")"
+    (cd "$(mktemp -d)" && printf '%s' "$prompt" | claude -p --model "${CLAUDE_MODEL:-claude-opus-5-6}" \
+      --tools "" --setting-sources "" --strict-mcp-config --no-session-persistence > "$full" 2> "$log")
   else
     agy ${AGY_MODEL:+--model "$AGY_MODEL"} -p "$prompt" > "$tmp" 2> "logs/s3_label_${WHO}_$b.log"
   fi

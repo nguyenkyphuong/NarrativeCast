@@ -15,6 +15,11 @@ C={'small':dict(base='sentence-transformers/all-MiniLM-L6-v2',revision='1110a243
 'robertal':dict(base='FacebookAI/roberta-large',revision='722cf37b1afa9454edce342e7895e588b6ff1d59',max_length=256,epochs=2,lr=1.5e-5,update_lr=1e-5),
 'debertal':dict(base='microsoft/deberta-v3-large',revision='64a8c8eab3e352a784c658aef62be1662607476f',max_length=256,epochs=2,lr=1.5e-5,update_lr=1e-5)}
 d=pl.read_parquet('/content/lab2.parquet'); starts=d['s0'][0],*yaml.safe_load(open('/content/starts.yml')); res=[]
+class Lean:  # DeBERTa-large hết bộ nhớ ở lô 32 trên GPU 22 GB: tính lại kích hoạt khi lan truyền ngược, kết quả không đổi
+    @staticmethod
+    def from_pretrained(*a,**k):
+        m=AUTO.from_pretrained(*a,**k); m.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False}); return m
+AUTO=T.AutoModelForSequenceClassification
 MODELS=open('/content/models3').read().split()
 from huggingface_hub import snapshot_download
 def local(n,sp):
@@ -24,6 +29,7 @@ def local(n,sp):
     return sp|dict(base=o)
 for n in MODELS:
     try:
+        T.AutoModelForSequenceClassification=Lean if n=='debertal' else AUTO
         prev=None; sp=local(n,C[n])|dict(batch_size=32,update_epochs=2); res=[]
         for i in range(len(starts)-1):
             t=time.time(); tr,_=T.split_labels(d,starts[i+1],starts[i],2,42); m,tk=T.fine_tune(tr.with_columns(id=pl.col('row')),sp,42,prev)

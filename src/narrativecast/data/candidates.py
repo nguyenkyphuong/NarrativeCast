@@ -70,23 +70,29 @@ def ai_pattern(words: list[str]) -> str:
     return AI if not words else f"{AI}|{EDGE}(?:{'|'.join(map(re.escape, words))}){EDGE}"
 
 
-def select_candidates(df: pl.DataFrame, context: pl.DataFrame, ai: str = AI) -> pl.DataFrame:
-    """Gắn ngữ cảnh có trước (bài cha, tiêu đề gốc) rồi giữ bài có đủ hai nhóm dấu vết.
+def with_context(df: pl.DataFrame, context: pl.DataFrame) -> pl.DataFrame:
+    """Gắn ngữ cảnh có trước: bài cha và tiêu đề gốc.
 
     `context` có các cột id, title, text và phải chứa bài cha, bài gốc của `df`.
     """
     own = pl.concat_str("title", "text", separator="\n").str.strip_chars()
     parents = context.select(parent="id", parent_text=own)
     roots = context.filter(pl.col("title") != "").select(root="id", root_title="title")
-    df = (
+    return (
         df.with_columns(own=own)
         .join(parents, on="parent", how="left")
         .join(roots, on="root", how="left")
         .with_columns(pl.col("parent_text", "root_title").fill_null(""))
     )
-    evidence = pl.concat_str("own", "quote", "parent_text", "root_title", separator="\n")
-    keep = evidence.str.contains(ai) & evidence.str.contains(CODE)
-    return df.filter(keep).drop("title", "text").sort("id")
+
+
+EVIDENCE = pl.concat_str("own", "quote", "parent_text", "root_title", separator="\n")
+
+
+def select_candidates(df: pl.DataFrame, context: pl.DataFrame, ai: str = AI) -> pl.DataFrame:
+    """Gắn ngữ cảnh rồi giữ bài có đủ hai nhóm dấu vết (AI và lập trình)."""
+    keep = EVIDENCE.str.contains(ai) & EVIDENCE.str.contains(CODE)
+    return with_context(df, context).filter(keep).drop("title", "text").sort("id")
 
 
 def month_epoch(month: str) -> int:

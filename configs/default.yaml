@@ -123,3 +123,7 @@ embedding:                    # S3: biểu diễn văn bản
     max_chars: 1200           # bài dài hơn thì không đưa cho người gán
     confirm_anchors: 300      # vòng xác nhận: bài neo mới, chỉ các phương án vào chung kết
     finalists: [qwen_stance/comment, qwen_stance/passage, qwen_stance/opinion, stance/sentence, minilm/opinion]
+    round2:                   # làm lại trên tập sau khi nới bộ lọc, bài neo mới
+      folder: s3_eval2
+      finalists: [qwen4b_stance/comment, qwen4b_stance/passage, qwen_stance/comment, qwen_stance/passage, minilm/comment]
+      challengers: []

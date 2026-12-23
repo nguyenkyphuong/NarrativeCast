@@ -93,7 +93,7 @@ Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đ
 - *Hơn hẳn baseline túi từ.* TF-IDF đứng riêng có AP 0,733; chênh lệch có KTC 95% +0,137 đến +0,229. **Đính chính:** bản trước của tài liệu này viết rằng không chứng minh được bộ lọc hơn TF-IDF. Kết luận đó dựa trên mẫu 500 bài quá nhỏ; trên 4.827 bài, ngay cả bộ lọc đầu tiên cũng hơn TF-IDF.
 - *Lỗi còn lại.* 12/12 cặp câu tự soạn được xếp đúng thứ tự, nhưng 3/12 câu ngoài chủ đề vẫn qua ngưỡng (ví dụ viết unit test *cho* một chatbot). Bài bị bỏ sót thường ngắn hơn (trung vị 233 so với 312 ký tự) và ít nhắc thẳng tới AI hơn (44% so với 73%).
 
-Bài nằm ngoài tập ứng viên cũng bị bỏ sót, nhưng hiếm. Trong 200 bài ngoài ứng viên lấy từ các thread có bài được giữ (theo bộ lọc đầu), chỉ 1 bài đúng chủ đề.
+**Bài bị loại ngay ở vòng từ khóa** (`reports/tables/s2_outside.md`). 1.000 bài không phải ứng viên, rút theo bốn tầng, ba bên gán mù. Ước lượng khoảng 17.000 bài đúng chủ đề bị sót trong 04/2023–06/2025, tức 14,5% tổng số; **recall của cả hai vòng khoảng 0,66**, không phải 0,77. **Đính chính:** bản trước viết rằng loại sót này "hiếm" (1/200 bài). Mẫu đó quá nhỏ và không nhân về tổng thể. KTC rất rộng (tầng "thread khác, không có từ về AI" có 6,4 triệu bài nhưng mẫu chỉ 100, không bài nào đúng). Phần lớn bài sót có từ về AI nhưng thiếu từ về lập trình, vì danh sách từ không có SQL, regex, API, bash, tên ngôn ngữ.
 
 **Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,86; 1,05; 1,03; 1,01; **1,22** (07/2025); 1,11. Bộ lọc đầu tiên có tỉ số từ 0,83 đến 1,65. Phần biến động do bộ lọc đã nhỏ hơn nhiều nhưng chưa mất, vì mô hình cũ chưa học cách gọi mới. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
 
@@ -120,7 +120,7 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 ## 6. Giới hạn
 
 - **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
-- **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82). Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
+- **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Khoảng 11% bài được giữ là lạc đề** (KTC 8–15%), nhiều hơn ở 04–06/2023 (khoảng 21%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,86–1,22). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.
 - **Chất lượng bộ lọc sau 06/2025 chưa được đo**, vì không ai được đọc nội dung giai đoạn này trước khi khóa phương pháp. Sau khi khóa, một mẫu 2026 sẽ được chấm mù chỉ để báo cáo.

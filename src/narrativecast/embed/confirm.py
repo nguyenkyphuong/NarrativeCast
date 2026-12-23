@@ -9,12 +9,17 @@
   cosine  tỉ lệ S của bài đứng đầu theo tứ phân vị cosine
   report  tính S@1 − O@1 kèm KTC bootstrap theo bài neo, ghi bảng
 
+Thêm `round2` (vd. `confirm build round2`) để làm trên tập sau khi nới bộ lọc: 15.000 bài rút lại,
+300 bài neo chưa dùng ở vòng nào (cấu hình ở embedding.eval.round2). `pool round2` rút bài.
+
 Mọi bài đứng đầu đều được gán nhãn nên phép đo không phụ thuộc cách gộp cặp.
 """
 
 from __future__ import annotations
 
+import json
 import sys
+from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -22,19 +27,60 @@ from sklearn.metrics import cohen_kappa_score
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.embed.pairs import (
+    COLUMNS,
     PAIRS,
     System,
     folder,
     majority,
     pick_anchors,
     read_rater,
+    sample_posts,
     write_batches,
 )
+from narrativecast.embed.units import build_units
 
 CONFIRM = ROOT / "configs" / "embedding_confirm.csv"
+POSTS2 = ROOT / "configs" / "embedding_posts2.csv"
 GEMINI = ROOT / "configs" / "embedding_gemini.csv"
 NEW = 100_000  # số thứ tự của các cặp thêm cho đối thủ bắt đầu từ đây
 RATERS = {"codex": "confirm", "claude": "confirm/second"}
+
+
+def second_round(cfg: dict) -> dict:
+    """Cấu hình của vòng 2: thư mục riêng, danh sách phương án riêng."""
+    e = cfg["embedding"]
+    return cfg | {"embedding": e | {"eval": e["eval"] | e["eval"]["round2"]}}
+
+
+def labels_file(cfg: dict) -> Path:
+    name = "embedding_confirm2.csv" if "folder" in cfg["embedding"]["eval"] else CONFIRM.name
+    return ROOT / "configs" / name
+
+
+def run_pool(cfg: dict) -> None:
+    """Rút bài của vòng 2 từ tập chính hiện tại; danh sách id được khóa ở lần chạy đầu."""
+    ev, out = cfg["embedding"]["eval"], folder(cfg)
+    if "folder" not in ev:
+        raise ValueError("pool chỉ dùng cho round2; vòng đầu dùng `pairs sample`")
+    posts = pl.read_parquet(Path(cfg["paths"]["processed"]) / "topic.parquet")
+    if POSTS2.exists():
+        ids = pl.read_csv(POSTS2)["id"]
+        month = pl.from_epoch("t").dt.strftime("%Y-%m").alias("month")
+        posts = posts.filter(pl.col("id").is_in(ids.implode())).with_columns(month)
+        if len(posts) != len(ids):
+            raise ValueError("tập chính đã đổi: thiếu bài của vòng 2")
+    else:
+        posts = sample_posts(posts, ev["posts"], ev["max_chars"], cfg["seed"] + 10)
+        posts.select("id").write_csv(POSTS2)
+    posts = posts.select(*COLUMNS, "month").sort("t", "id")
+    (out / "units").mkdir(parents=True, exist_ok=True)
+    posts.write_parquet(out / "posts.parquet")
+    vocabulary = json.loads((Path(cfg["paths"]["interim"]) / "vocabulary.json").read_text())
+    units = build_units(posts, vocabulary)
+    for kind in ("comment", "passage"):
+        part = units.filter(pl.col("kind") == kind)
+        part.write_parquet(out / "units" / f"{kind}.parquet")
+        print(kind, len(part))
 
 
 def nearest(cfg: dict, name: str, posts: pl.DataFrame, anchors: list[int]) -> list[tuple]:
@@ -53,6 +99,8 @@ def run_build(cfg: dict) -> None:
     ev, base = cfg["embedding"]["eval"], folder(cfg)
     posts = pl.read_parquet(base / "posts.parquet")
     used = set(pl.read_csv(PAIRS)["a"])
+    if "folder" in ev:  # vòng 2: bỏ cả bài neo của vòng xác nhận đầu
+        used |= set(pl.read_csv(CONFIRM)["a"])
     rng = np.random.default_rng(cfg["seed"] + 1)
     anchors = pick_anchors(posts, ev["confirm_anchors"], rng, exclude=used)
     rows = [r for name in ev["finalists"] for r in nearest(cfg, name, posts, anchors)]
@@ -165,11 +213,11 @@ def run_mixed_report(cfg: dict) -> None:
 
 
 def run_merge(cfg: dict) -> None:
-    merge(cfg).write_csv(CONFIRM)
+    merge(cfg).write_csv(labels_file(cfg))
 
 
 def run_report(cfg: dict) -> None:
-    pairs = pl.read_csv(CONFIRM)
+    pairs = pl.read_csv(labels_file(cfg))
     ev = cfg["embedding"]["eval"]
     systems = ev["finalists"] + ev["challengers"]
     top = outcomes(pairs, systems)
@@ -183,7 +231,8 @@ def run_report(cfg: dict) -> None:
         return f"{v:.3f}".replace(".", ",")
 
     lines = [
-        "# S3 — Vòng xác nhận trên bài neo mới",
+        "# S3 — Vòng xác nhận trên bài neo mới"
+        + (", tập sau khi nới bộ lọc" if "folder" in ev else ""),
         "",
         f"Sinh bởi `python -m narrativecast.embed.confirm report`. {n} bài neo mới "
         f"(04/2023–06/2025), {len(pairs)} cặp. S và O chỉ được tính khi cả Codex và "
@@ -203,7 +252,7 @@ def run_report(cfg: dict) -> None:
             f"| {s} | {f(share['S'])} | {f(share['O'])} | {f(net[s].mean())} ({f(lo)}–{f(hi)}) "
             f"| {f(net[order[0]].mean() - net[s].mean())} ({f(dlo)} đến {f(dhi)}) |"
         )
-    out = cfg["paths"]["tables"] / "s3_confirm.md"
+    out = cfg["paths"]["tables"] / ("s3_confirm2.md" if "folder" in ev else "s3_confirm.md")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[2:]))
 
@@ -245,6 +294,7 @@ def run_cosine(cfg: dict) -> None:
 
 if __name__ == "__main__":
     steps = {
+        "pool": run_pool,
         "build": run_build,
         "challenge": run_challenge,
         "second": run_second,
@@ -255,4 +305,7 @@ if __name__ == "__main__":
         "mixed": run_mixed,
         "mixed_report": run_mixed_report,
     }
-    steps[sys.argv[1]](load_config())
+    config = load_config()
+    if "round2" in sys.argv[2:]:
+        config = second_round(config)
+    steps[sys.argv[1]](config)
