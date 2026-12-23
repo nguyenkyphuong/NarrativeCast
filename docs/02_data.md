@@ -82,7 +82,9 @@ Cổng mới (precision ≥ 0,80 và recall cao hơn bản cũ) **đạt**. Cổ
 
 Theo kỳ, precision là 0,79; 0,89; 0,91; 0,89; 0,92 và recall là 0,86; 0,67; 0,81; 0,91; 0,71 (từ 04/2023 đến 01/2025). Mỗi kỳ chỉ có 35–125 bài được giữ nên các số này còn dao động.
 
-**Người kiểm chứng.** Trên mẫu eval3 của bộ lọc đầu, một người chấm mù 80 bài (`reports/tables/s2_human.md`): khớp đa số AI 75/80 bài, κ = 0,87 (KTC 95% 0,76–0,97). Nghĩa là nhãn của AI dùng được. <!-- eval4 -->
+**Người kiểm chứng.** Trên mẫu eval3 của bộ lọc đầu, một người chấm mù 80 bài (`reports/tables/s2_human.md`): khớp đa số AI 75/80 bài, κ = 0,87 (KTC 95% 0,76–0,97). Trên mẫu eval4 của bộ lọc hiện tại, cùng người đó chấm mù 80 bài khác (`reports/tables/s2_human_eval4.md`): khớp 72/80 bài, κ = 0,79 (KTC 95% 0,64–0,92). Precision của bộ lọc theo nhãn người là 45/50 = 0,90 (0,79–0,96), sát mức 0,890 tính theo nhãn AI.
+
+Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đa số AI chọn ngoài, hai bài ngược lại. Năm trong tám bài được người chấm ghi "không chắc"; trên 66 bài chắc chắn, hai bên khớp 63 bài. Phần lớn là bài ở ranh giới, ví dụ câu đáp không nhắc AI trong một thread có bàn về AI. Người chấm chọn rộng hơn AI một chút, nên recall theo chuẩn của người có thể thấp hơn mức 0,769; 30 bài bị loại là quá ít để ước lượng. Không nhãn, ngưỡng hay mô hình nào được sửa sau lượt chấm này.
 
 **Bộ phân loại có học đúng khái niệm không?** (`reports/tables/s2_topic_check.md`). Thử trên 900 bài eval4, nhân trọng số về tập ứng viên; 899 bài thuộc thread chưa có trong nhãn quá khứ của mô hình chấm nó.
 
@@ -117,7 +119,7 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 
 ## 6. Giới hạn
 
-- **Nhãn chủ đề do LLM gán.** Người chỉ kiểm 80 bài, do một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
+- **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
 - **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82). Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Khoảng 11% bài được giữ là lạc đề** (KTC 8–15%), nhiều hơn ở 04–06/2023 (khoảng 21%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,86–1,22). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.

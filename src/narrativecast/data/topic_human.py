@@ -92,6 +92,8 @@ def run_report(cfg: dict, name: str) -> None:
     kept = df.filter(pl.col("kept") == 1)["human"]
     plo, phi = wilson(int(kept.sum()), len(kept))
 
+    sure = df["unsure"].to_numpy() == 0
+
     def f(v: float) -> str:
         return f"{v:.2f}".replace(".", ",")
 
@@ -103,7 +105,9 @@ def run_report(cfg: dict, name: str) -> None:
         "một người chấm, không thấy nhãn AI. Nhãn AI là đa số của Claude, Gemini, Codex.",
         "",
         f"Trùng khớp {f((x == y).mean())}; κ = {f(cohen_kappa_score(x, y))} "
-        f"(KTC 95% {f(lo)}–{f(hi)}). Số bài ghi không chắc: {int(df['unsure'].sum())}.",
+        f"(KTC 95% {f(lo)}–{f(hi)}). Số bài ghi không chắc: {int(df['unsure'].sum())}. "
+        f"Riêng {sure.sum()} bài người chấm chắc chắn: khớp {(x == y)[sure].sum()} bài, "
+        f"κ = {f(cohen_kappa_score(x[sure], y[sure]))}.",
         "",
         f"Precision của bộ lọc theo người: {f(kept.mean())} (KTC 95% {f(plo)}–{f(phi)}, "
         f"{len(kept)} bài).",
