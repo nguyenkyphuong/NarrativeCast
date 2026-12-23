@@ -3,6 +3,13 @@
 Đọc file này sau mỗi lần nén ngữ cảnh. Tick ngay khi xong và ghi số thật. Không làm S4.
 Quy tắc: kiểm kê trước việc lâu; mỗi kết quả lớn được một bên khác soát; không đụng dự án cạnh bên; không GPT-6.3 Astra; Colab chỉ khi cần và phải tắt phiên.
 
+**Đêm 23–24/12: người dùng đã ngủ, tự làm tới hết mục F rồi `/handoff`, không hỏi.** Yêu cầu của họ: kĩ, không qua loa; tiết kiệm cả tài nguyên lẫn thời gian; giao subagent khi cần; không lấn S4 nhưng làm bước đệm thật cao.
+- Khoảng 2:00 (vài tháng đầu chấm xong trên Kaggle): nếu Kaggle chắc kịp mốc 10:25 và Colab nhanh hơn < 1 giờ thì tắt Colab; nhanh hơn ≥ 1 giờ thì giữ cả hai; Kaggle có nguy cơ quá giờ thì giữ Colab làm chính.
+- Chỉ nhập kết quả của MỘT bên.
+- Nhúng bài mới: ưu tiên Kaggle (miễn phí, còn hạn mức tới 26/12), Colab là dự phòng.
+- Phân việc: `runner` chạy gán nhãn ba bên; hai agent sạch soát cuối (rò rỉ; đối chiếu số docs/02); phiên chính giữ quyết định, sửa mã, kết luận.
+- Để dành cho người dùng khi thức dậy (không chặn việc): chấm khoảng 40 cặp vòng xác nhận 2, một mẫu eval5; xóa hay giữ dataset Kaggle và các bản sao `data/interim/*_v1`, `*_v2`.
+
 ## A. Chốt trước khi huấn luyện
 - [x] Codex soát S2–S3 (`docs/external/s2_s3_review2_codex.md`), sửa lỗi ảnh hưởng lần chạy
 - [x] DeBERTa-large: +0,0101 AP (KTC +0,004 đến +0,017), đạt luật ghi trước, được thêm vào bộ lọc
