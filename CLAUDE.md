@@ -27,7 +27,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
    - Không kết thúc giai đoạn khi còn việc đã giao chưa trả kết quả, trừ khi kênh đó bị chặn.
 5. Tự quyết định, không hỏi người dùng. Chỉ dừng khi cần tài khoản, tiền, hoặc bị chặn đăng nhập.
 6. `docs/PLAN.md` là kế hoạch khởi đầu, không phải ràng buộc: được phép viết lại các giai đoạn sau khi nghiên cứu cho thấy cách tốt hơn (ghi lý do vào DECISIONS.md).
-7. **Mặc định chạy trên máy này (GPU `mps`). Chỉ dùng Google Colab Pro khi thật sự cần**: mô hình không vừa bộ nhớ máy, hoặc đo thử một phần nhỏ cho thấy chạy tại máy mất nhiều giờ (mốc gợi ý: trên 3 giờ). Trước đó thử cách nhẹ hơn: dùng lại cache, chỉ tính phần mới, mô hình nhỏ hơn. Khi dùng: ghi lý do và thời gian ước tính vào DECISIONS.md, gộp việc vào ít phiên, chọn GPU nhỏ nhất đủ dùng, xong thì tải kết quả về, `colab stop` và kiểm tra `colab sessions` trống. Lệnh: `colab --help` (đã đăng nhập).
+7. **Mặc định chạy trên máy này (GPU `mps`). Chỉ dùng Google Colab Pro khi thật sự cần**: mô hình không vừa bộ nhớ máy, hoặc đo thử một phần nhỏ cho thấy chạy tại máy mất nhiều giờ (mốc gợi ý: trên 3 giờ). Trước đó thử cách nhẹ hơn: dùng lại cache, chỉ tính phần mới, mô hình nhỏ hơn. Khi dùng: ghi lý do và thời gian ước tính vào DECISIONS.md, gộp việc vào ít phiên, chọn GPU nhỏ nhất đủ dùng, xong thì tải kết quả về, `colab stop -s <tên phiên của mình>` và kiểm tra `colab sessions` không còn phiên do mình mở. Tài khoản Colab dùng chung với dự án khác: không tắt phiên lạ. Lệnh: `colab --help` (đã đăng nhập).
 
 ## 1. Yêu cầu từ đề (bắt buộc)
 - **Input**: chuỗi bài đăng mạng xã hội theo thời gian, mỗi bài có text, timestamp và metadata nếu dataset có; dữ liệu chia thành các khoảng thời gian liên tiếp.
@@ -67,6 +67,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
 - Mọi quyết định vào `docs/DECISIONS.md`; bàn giao vào `docs/HANDOFF.md`.
 - Không đưa API key vào repo; không gửi dữ liệu cá nhân ra dịch vụ ngoài.
 - Commit nhỏ sau mỗi bước có ý nghĩa.
+- Chỉ đọc và ghi trong thư mục dự án này. Các thư mục cạnh bên như `narrativecast-10diem`, `narrativecast-moi` là dự án riêng, có thể có agent khác đang chạy: không đọc, không sửa, không dừng tiến trình hay phiên Colab của chúng.
 
 ## Compact instructions
 Khi compact, giữ: giai đoạn hiện tại, quyết định đã chốt, lệnh đang chạy, file đã sửa, lỗi chưa giải quyết. Bỏ: output log, nội dung file đã đọc.
