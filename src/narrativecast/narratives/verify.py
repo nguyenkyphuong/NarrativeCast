@@ -81,6 +81,16 @@ def batches(length: np.ndarray, tokens: int):
         at += size
 
 
+def shared_batches(length: np.ndarray, copies: np.ndarray, tokens: int):
+    """Như `batches`, khi mỗi bài được nhân `copies` bản và mọi bản đệm theo bài dài nhất lô."""
+    order, at = np.argsort(-length, kind="stable"), 0
+    while at < len(order):
+        total = np.cumsum(copies[order[at:]]) * int(length[order[at]])
+        size = max(1, int(np.searchsorted(total, tokens, side="right")))
+        yield order[at : at + size]
+        at += size
+
+
 def padded(rows: list[list[int]], pad: int, left: bool):
     """(token, mặt nạ) sau khi đệm về cùng độ dài."""
     width = max(map(len, rows))
@@ -106,12 +116,14 @@ def score(table: pl.DataFrame, repo: str, revision: str, tokens: int = 9_000) ->
     ]
     asked = [[encode(f" {c}{question}{tail}") for c in cs] for cs in table["claims"].to_list()]
     out: list[np.ndarray] = [np.zeros((len(a), 3)) for a in asked]
-    # Mỗi mệnh đề giữ một bản sao phần đã đọc, nên cỡ lô tính theo bài × số mệnh đề.
-    weight = np.array([len(h) * max(1, len(a)) for h, a in zip(heads, asked, strict=True)])
+    # Mỗi mệnh đề giữ một bản sao phần đã đọc (cộng độ dài câu), nên cỡ lô tính theo số bản sao.
+    longest = max(len(a) for each in asked for a in each)
+    length = np.array([len(h) + longest for h in heads])
+    copies = np.array([max(1, len(a)) for a in asked])
     start, done = time.time(), 0
     said = start
     with torch.no_grad():
-        for rows in batches(weight, tokens):
+        for rows in shared_batches(length, copies, tokens):
             ids, mask = padded([heads[r] for r in rows], tok.pad_token_id, left=True)
             at = torch.tensor(mask).cumsum(-1).sub(1).clamp(min=0).to(model.device)
             mask = torch.tensor(mask).to(model.device)

@@ -15,7 +15,7 @@ from narrativecast.narratives.judge import best_claim, cluster_ci, evidence
 from narrativecast.narratives.registry import Registry
 from narrativecast.narratives.space import DAY, Space, epoch, origins, unit_rows
 from narrativecast.narratives.store import Batch, Snapshot, Store, assign, drop_authors
-from narrativecast.narratives.verify import parse_claims
+from narrativecast.narratives.verify import parse_claims, shared_batches
 
 T0 = 1_680_480_000  # 03/04/2023
 P = load_config()["narratives"]["store"] | {
@@ -294,3 +294,12 @@ def test_g5_real_corpus_ignores_everything_after_origin(change, tmp_path):
     b = Feed(Space(fake)).window(cut - 28 * DAY, cut)
     assert a.id.tolist() == b.id.tolist() and a.z.tobytes() == b.z.tobytes()
     assert real[-1].nearest(a.z, 3).tobytes() == again[-1].nearest(b.z, 3).tobytes()
+
+
+def test_shared_batches_respect_memory_after_padding():
+    rng = np.random.default_rng(0)
+    length, copies = rng.integers(200, 900, 500), rng.integers(1, 13, 500)
+    lots = list(shared_batches(length, copies, 9000))
+    assert sorted(np.concatenate(lots).tolist()) == list(range(500))
+    for rows in lots:
+        assert len(rows) == 1 or length[rows].max() * copies[rows].sum() <= 9000
