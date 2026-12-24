@@ -1,7 +1,8 @@
 """Dựng kho narrative qua các origin và chuẩn bị việc cho mô hình kiểm.
 
 Thứ tự (GPU: verify.py): `stores` hình học → `groups` → [GPU viết câu ứng viên] → `support` → [GPU
-chấm bằng chứng và bài nền để chọn câu] → `pairs` → [GPU chấm bài cần gán].
+chấm bằng chứng và bài nền để chọn câu] → `pairs` → [GPU chấm bài cần gán] → `pairs --role second`
+→ [mô hình lớn hơn chấm lại các bài `judge` đã cho qua].
 Câu và điểm được cache theo nội dung (bằng chứng, bài, câu), nên chạy lại chỉ tính phần mới, và
 điểm của một cặp không phụ thuộc vào việc các bài khác có tồn tại hay không.
 
@@ -114,9 +115,9 @@ SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Flo
 
 
 def score_file(cfg: dict, role: str) -> str:
-    """Cache điểm của `writer` (chọn câu) hay `judge` (gán bài); mỗi mô hình một thang điểm."""
+    """Cache điểm: `writer` xếp câu, `judge` và `second` kiểm bài; mỗi mô hình một thang điểm."""
     v = cfg["narratives"]["verifier"]
-    bits = f"_{v['judge_bits']}bit" if role == "judge" and v["judge_bits"] else ""
+    bits = f"_{v['judge_bits']}bit" if role != "writer" and v["judge_bits"] else ""
     return "scores_" + v[role].split("@")[0].split("/")[-1] + bits
 
 
@@ -124,9 +125,9 @@ def claim_file(cfg: dict, role: str) -> str:
     return "claims" if role == "writer" else score_file(cfg, role).replace("scores", "claims")
 
 
-def odds_of(cfg: dict) -> dict[str, float]:
-    """Log-odds của "khẳng định" theo `judge`. P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
-    table = read_cache(cfg, score_file(cfg, "judge"), SCORES)
+def odds_of(cfg: dict, role: str = "judge") -> dict[str, float]:
+    """Log-odds của "khẳng định" theo `role`. P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
+    table = read_cache(cfg, score_file(cfg, role), SCORES)
     p_s, other = table["p_S"].to_numpy(), table["p_O"].to_numpy() + table["p_D"].to_numpy()
     odds = np.log(np.maximum(p_s, 1e-12)) - np.log(np.maximum(other, 1e-12))
     return dict(zip(table["pair"], odds.tolist(), strict=True))
@@ -291,7 +292,14 @@ def do_support(cfg: dict, args: argparse.Namespace) -> None:
 
 
 def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
-    """Mọi cặp (bài, câu) mà một snapshot cần khi gán: tối đa `nearest` narrative gần nhất."""
+    """Mọi cặp (bài, câu của narrative gần nhất) mà một snapshot cần khi gán.
+
+    `second` chỉ chấm cặp `judge` đã cho qua mức `screen`, nên phải chạy sau `judge`.
+    """
+    if args.role == "writer":
+        raise ValueError("pairs chỉ dùng cho judge và second")
+    screen = cfg["narratives"]["verifier"]["screen"]
+    odds = odds_of(cfg) if args.role == "second" else None
     feed, wanted, last = Feed(Space(cfg), after_dev=args.after_dev), {}, 0
     named = []
     for seed in run_seeds(args):
@@ -300,12 +308,11 @@ def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
     for T, a, b in windows(cfg, args):
         batch, last = feed.window(a, b), max(last, b)
         for snaps, claim in named:
-            near = snaps[T].nearest(batch.z, cfg["narratives"]["verifier"]["nearest"])
-            for post, ids in zip(batch.id.tolist(), near.tolist(), strict=True):
-                mine = [claim[i] for i in ids if i >= 0]
-                if mine:
-                    wanted.setdefault(post, []).extend(mine)
-    write_todo(cfg, "judge", wanted, last, args)
+            near = snaps[T].nearest(batch.z, 1)[:, 0]
+            for post, i in zip(batch.id.tolist(), near.tolist(), strict=True):
+                if i >= 0 and (odds is None or odds[pair_key(claim[i], post)] >= screen):
+                    wanted.setdefault(post, []).append(claim[i])
+    write_todo(cfg, args.role, wanted, last, args)
 
 
 def add_claims(cfg: dict, role: str, result: str) -> None:
@@ -346,7 +353,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=steps, help="xem đầu tệp")
     ap.add_argument("result", nargs="?")
-    ap.add_argument("--role", choices=["writer", "judge"], default="judge")
+    ap.add_argument("--role", choices=["writer", "judge", "second"], default="judge")
     ap.add_argument("--last", default="2025-06-30")
     ap.add_argument("--seeds", type=int, nargs="*", default=[])
     ap.add_argument("--origins", nargs="*", default=[])

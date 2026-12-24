@@ -7,10 +7,10 @@ IN="$1"; OUT="$2"; M="$3"; R="${NC_SSH:?cần NC_SSH} -o ConnectTimeout=20 -o Se
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT; mkdir -p "$OUT"
 uv run --locked python -c "import polars as pl, sys; d = pl.read_parquet(sys.argv[1]); d.select([c for c in ('i', 'title', 'post', 'claims', 'posts') if c in d.columns]).write_parquet(sys.argv[2])" "$IN" "$TMP/in.parquet"
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
-JOB="$(openssl md5 -r "$TMP/in.parquet" | cut -c1-12)"; NAME="$(basename "${M%@*}")"
+JOB="$({ cat "$TMP/in.parquet"; echo "$M ${NC_BITS:-}"; cat src/narrativecast/narratives/verify.py; } | openssl md5 -r | cut -c1-12)"; NAME="$(basename "${M%@*}")"
 cat > "$TMP/job.sh" <<J
 set -e
-export PATH="${NC_VENV:-/venv/main}/bin:\$PATH" HF_HOME=~/nc/hf
+export PATH="${NC_VENV:-/venv/main}/bin:\$PATH" HF_HOME="${NC_HF:-/dev/shm/hf}" HF_XET_CACHE=/dev/shm/xet HF_XET_CHUNK_CACHE_SIZE_BYTES=0 USE_HUB_KERNELS=NO PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd ~/nc/$JOB
 [ -f ~/nc/ready ] || { { python -m pip --version > /dev/null 2>&1 && P="python -m pip" || P="uv pip"; } && \$P install -q polars==$(ver polars) transformers==$(ver transformers) accelerate bitsandbytes && touch ~/nc/ready; } # cài một lần
 N=\$(nvidia-smi -L | wc -l)

@@ -226,25 +226,29 @@ def test_parse_claims_survives_broken_json():
     assert parse_claims('["AI writes good code.", "AI is ') == ["AI writes good code."]
 
 
-def make_registry(centers, claims, p_s, accept=0.5):
+def make_registry(centers, claims, first, second):
     reg = Registry.__new__(Registry)
     ids = np.arange(len(centers))
     reg.snapshots = {T0: Snapshot(T0, ids, ids, centers, 0.55, 0.02)}
-    reg.claims, reg.odds, reg.accept = dict(enumerate(claims)), p_s, accept
-    reg.n = {"verifier": {"nearest": 2}}
+    reg.claims, reg.odds, reg.second = dict(enumerate(claims)), first, second
+    reg.n = {"verifier": {"screen": 2.0, "agree": 5.0}}
     return reg
 
 
-def test_label_takes_best_verified_among_nearest():
+def test_label_is_nearest_narrative_that_both_models_accept():
     c = unit_rows(np.stack([AXES[0], AXES[0] + 0.4 * AXES[1], AXES[2]]))
     z = np.repeat(AXES[:1], 3, 0)
     batch = Batch(np.array([1, 2, 3]), np.zeros(3), np.arange(3), np.arange(3), z)
-    p = {pair_key("a", 1): 0.6, pair_key("b", 1): 0.9}  # narrative xa hơn nhưng khớp rõ hơn
-    p |= {pair_key("a", 2): 0.7, pair_key("b", 2): 0.7}  # hòa: lấy tâm gần hơn
-    p |= {pair_key("a", 3): 0.4, pair_key("b", 3): 0.1}  # không cái nào đạt ngưỡng
-    reg = make_registry(c, "abc", p)
-    assert reg.label(T0, batch).tolist() == [1, 0, -1]
-    del p[pair_key("b", 3)]
+    first = {pair_key("a", 1): 3.0, pair_key("a", 2): 3.0, pair_key("a", 3): 1.9}
+    first[pair_key("b", 3)] = 9.0  # narrative xa hơn khớp rõ hơn vẫn không được chọn
+    second = {pair_key("a", 1): 2.0, pair_key("a", 2): 1.9}  # bài 3 dưới `screen`: không cần hỏi
+    reg = make_registry(c, "abc", first, second)
+    assert reg.label(T0, batch).tolist() == [0, -1, -1]
+    del second[pair_key("a", 2)]
+    with pytest.raises(KeyError, match="chưa chấm"):
+        reg.label(T0, batch)
+    second[pair_key("a", 2)] = 1.9
+    del first[pair_key("a", 3)]
     with pytest.raises(KeyError, match="chưa chấm"):
         reg.label(T0, batch)
 
@@ -269,10 +273,11 @@ class FakeScores(dict):
 
 def candidates_with_fake_scores(cfg, data_cfg, snaps, births, T):
     reg = Registry.__new__(Registry)
-    reg.cfg, reg.n, reg.accept = cfg, cfg["narratives"], 0.3
+    reg.cfg, reg.n = cfg, cfg["narratives"] | {"verifier": {"screen": 0.3, "agree": 0.6}}
     reg.snapshots = {s.T: s for s in snaps}
     reg.claims = {b["narrative"]: "câu " + "-".join(map(str, b["evidence"])) for b in births}
-    reg.odds, reg.feed = FakeScores(), Feed(Space(data_cfg))
+    reg.odds = reg.second = FakeScores()
+    reg.feed = Feed(Space(data_cfg))
     return reg.candidates(T)
 
 

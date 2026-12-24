@@ -19,31 +19,30 @@ class Registry:
     def __init__(self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None):
         self.cfg, self.n = cfg, cfg["narratives"]
         self.snapshots, self.births = load_run(cfg, seed)
-        self.odds = odds_of(cfg)
+        self.odds, self.second = odds_of(cfg), odds_of(cfg, "second")
         self.claims = claims_of(cfg, self.births)
         self.feed = feed or Feed(Space(cfg), after_dev=after_dev)
-        self.accept = self.n["verifier"]["accept"]
 
     def label(self, T: int, batch, verified: bool = True) -> np.ndarray:
         """Mã narrative của từng bài, −1 nếu chưa khớp; báo lỗi nếu cặp nào chưa được chấm.
 
-        Trong tối đa `nearest` narrative có tâm trong bán kính, lấy narrative mà bài khẳng định rõ
-        nhất (log-odds lớn nhất, hòa thì tâm gần hơn), với điều kiện đạt ngưỡng `accept`.
+        Hình học chọn narrative (tâm gần nhất trong bán kính), hai mô hình kiểm quyết định bài có
+        được đếm: `judge` ≥ `screen` và tổng log-odds của `judge` với `second` ≥ `agree`.
         """
         if not verified:
             return self.snapshots[T].assign(batch.z)
+        v, near = self.n["verifier"], self.snapshots[T].nearest(batch.z, 1)[:, 0]
         out = np.full(len(batch), -1)
-        near = self.snapshots[T].nearest(batch.z, self.n["verifier"]["nearest"])
-        for k, (post, ids) in enumerate(zip(batch.id.tolist(), near.tolist(), strict=True)):
-            best = self.accept
-            for i in ids:
-                if i < 0:
-                    break
-                p = self.odds.get(pair_key(self.claims[i], post))
-                if p is None:
-                    raise KeyError("có lượt gán chưa chấm: chạy build pairs rồi add-scores")
-                if p > best or (p == best and out[k] < 0):
-                    best, out[k] = p, i
+        for k, (post, i) in enumerate(zip(batch.id.tolist(), near.tolist(), strict=True)):
+            if i < 0:
+                continue
+            key = pair_key(self.claims[i], post)
+            first = self.odds.get(key)
+            second = self.second.get(key) if first is not None and first >= v["screen"] else 0.0
+            if first is None or second is None:
+                raise KeyError("có lượt gán chưa chấm: chạy build pairs rồi add-scores")
+            if first >= v["screen"] and first + second >= v["agree"]:
+                out[k] = i
         return out
 
     def assign(self, T: int, start: int, end: int) -> pl.DataFrame:
