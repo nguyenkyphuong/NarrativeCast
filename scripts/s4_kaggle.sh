@@ -37,7 +37,7 @@ for m in "$MODELS".split():
     repo, rev = m.split("@")
     out = f"/kaggle/working/{repo.split('/')[-1]}.parquet"
     cmd = [sys.executable, "-u", "-W", "ignore", "-m", "narrativecast.narratives.verify", "in.parquet", out, repo, rev]
-    if subprocess.run(cmd, cwd=work, env=os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}"}).returncode: bad.append(repo)
+    if subprocess.run(cmd, cwd=work, env=os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}", "NC_TOKENS": "${NC_TOKENS:-}"}).returncode: bad.append(repo)
 print("XONG", bad, flush=True)
 if bad: raise SystemExit(1)
 PY

@@ -179,6 +179,8 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     released: "2025-04-27"
     nearest: 3                # số narrative gần nhất được hỏi cho mỗi bài
     background_weight: 1.0    # phạt câu mệnh đề cũng đúng với bài bất kỳ
+    shortlist: 3              # số câu của writer được judge chấm lại, cùng 6 câu judge viết
+    softness: 1.0             # độ mềm của ngưỡng khi so câu (đơn vị log-odds)
     accept: 24.5              # ngưỡng log-odds của "khẳng định" (14B); chỉnh trên tune_origins
   active_authors: 5           # tính là narrative khi có từng này tác giả đã xác nhận trong 28 ngày
   prominent:                  # 01_problem.md §4 (dự kiến, S5 khóa)

@@ -119,6 +119,10 @@ def score_file(cfg: dict, role: str) -> str:
     return "scores_" + v[role].split("@")[0].split("/")[-1] + bits
 
 
+def claim_file(cfg: dict, role: str) -> str:
+    return "claims" if role == "writer" else score_file(cfg, role).replace("scores", "claims")
+
+
 def odds_of(cfg: dict) -> dict[str, float]:
     """Log-odds của "khẳng định" theo `judge`. P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
     table = read_cache(cfg, score_file(cfg, "judge"), SCORES)
@@ -133,32 +137,54 @@ def scores_of(cfg: dict) -> dict[str, float]:
 
 
 def with_candidates(cfg: dict, births: pl.DataFrame) -> pl.DataFrame:
-    table = births.join(
-        read_cache(cfg, "claims", CLAIMS), on="key", how="left", maintain_order="left"
-    )
-    if table["claims"].null_count():
-        raise ValueError(f"{table['claims'].null_count()} narrative chưa có câu ứng viên")
-    return table
+    """Câu ứng viên của mỗi narrative: các câu 8B viết được 8B xếp đầu, rồi các câu 14B viết."""
+    table = births
+    for role in ("writer", "judge"):
+        got = read_cache(cfg, claim_file(cfg, role), CLAIMS).rename({"claims": role})
+        table = table.join(got, on="key", how="left", maintain_order="left")
+        if missing := table[role].null_count():
+            raise ValueError(f"{missing} narrative chưa có câu ứng viên của {role}")
+    p_s, v = scores_of(cfg), cfg["narratives"]["verifier"]
+    lists = []
+    for r in table.iter_rows(named=True):
+        value = worth(r["writer"], *grounds(r), p_s, v["background_weight"])
+        first = [r["writer"][k] for k in np.argsort(-value, kind="stable")[: v["shortlist"]]]
+        lists.append(list(dict.fromkeys(first + r["judge"])))
+    return table.drop("writer", "judge").with_columns(claims=pl.Series(lists))
 
 
-def choose(claims: list[str], own: list[int], other: list[int], p_s: dict, weight: float) -> str:
-    """Câu được nhiều bài bằng chứng đỡ, trừ phần nó cũng đúng với bài bất kỳ (câu quá chung)."""
+def grounds(row: dict) -> tuple[list[int], list[int]]:
+    """(bài bằng chứng, bài nền không trùng bằng chứng)."""
+    own = set(row["evidence"])
+    return row["evidence"], [i for i in row["background"] if i not in own]
+
+
+def worth(claims: list[str], own: list[int], other: list[int], p: dict, weight: float):
+    """Mức các bài bằng chứng đỡ câu, trừ phần câu cũng đúng với bài bất kỳ (câu quá chung)."""
 
     def mean(claim: str, posts: list[int]) -> float:
-        return float(np.mean([p_s[pair_key(claim, i)] for i in posts])) if posts else 0.0
+        return float(np.mean([p[pair_key(claim, i)] for i in posts])) if posts else 0.0
 
-    value = [mean(c, own) - weight * mean(c, other) for c in claims]
-    return claims[int(np.argmax(value))]
+    return np.array([mean(c, own) - weight * mean(c, other) for c in claims])
 
 
-def claims_of(cfg: dict, births: pl.DataFrame, p_s: dict | None = None) -> dict[int, str]:
-    """Mã narrative → câu mệnh đề, chọn một lần lúc sinh từ bài đăng trước đó."""
-    p_s, weight = p_s or scores_of(cfg), cfg["narratives"]["verifier"]["background_weight"]
-    out = {}
-    for r in with_candidates(cfg, births).iter_rows(named=True):
-        other = [i for i in r["background"] if i not in set(r["evidence"])]
-        out[r["narrative"]] = choose(r["claims"], r["evidence"], other, p_s, weight)
-    return out
+def claims_of(cfg: dict, births: pl.DataFrame) -> dict[int, str]:
+    """Mã narrative → câu mệnh đề, chọn một lần lúc sinh từ bài đăng trước đó.
+
+    Chọn bằng đúng thước sẽ dùng để gán: tỉ lệ bài bằng chứng mà `judge` cho qua ngưỡng `accept`
+    (làm mềm để phân biệt các câu ngang nhau), trừ tỉ lệ bài nền được cho qua.
+    """
+    v = cfg["narratives"]["verifier"]
+    passed = {
+        k: 1 / (1 + float(np.exp(np.clip((v["accept"] - o) / v["softness"], -50, 50))))
+        for k, o in odds_of(cfg).items()
+    }
+    return {
+        r["narrative"]: r["claims"][
+            int(np.argmax(worth(r["claims"], *grounds(r), passed, v["background_weight"])))
+        ]
+        for r in with_candidates(cfg, births).iter_rows(named=True)
+    }
 
 
 def pair_key(claim: str, post_id: int) -> str:
@@ -185,7 +211,7 @@ def do_stores(cfg: dict, args: argparse.Namespace) -> None:
 
 
 def do_groups(cfg: dict, args: argparse.Namespace) -> None:
-    known = set(read_cache(cfg, "claims", CLAIMS)["key"])
+    known = set(read_cache(cfg, claim_file(cfg, args.role), CLAIMS)["key"])
     births = pl.concat([load_run(cfg, s)[1] for s in run_seeds(args)]).unique("key").sort("key")
     todo = births.filter(~pl.col("key").is_in(list(known)))
     ids = {i for e in todo["evidence"] for i in e}
@@ -244,11 +270,16 @@ def do_support(cfg: dict, args: argparse.Namespace) -> None:
     wanted: dict[int, list[str]] = {}
     last = 0
     for seed in run_seeds(args):
-        for r in with_candidates(cfg, load_run(cfg, seed)[1]).iter_rows(named=True):
+        births = load_run(cfg, seed)[1]
+        if args.role == "writer":
+            births = births.join(read_cache(cfg, "claims", CLAIMS), on="key")
+        else:
+            births = with_candidates(cfg, births)
+        for r in births.iter_rows(named=True):
             last = max(last, r["born"])
             for post in {*r["evidence"], *r["background"]}:
                 wanted.setdefault(post, []).extend(r["claims"])
-    write_todo(cfg, "writer", wanted, last, args.limit)
+    write_todo(cfg, args.role, wanted, last, args.limit)
 
 
 def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
@@ -269,12 +300,12 @@ def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
     write_todo(cfg, "judge", wanted, last, args.limit)
 
 
-def add_claims(cfg: dict, result: str) -> None:
+def add_claims(cfg: dict, role: str, result: str) -> None:
     sent = pl.read_parquet(folder(cfg) / "todo_claims.parquet").select("i", "key")
     got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
     if got.null_count().sum_horizontal().item() or got["claims"].list.len().min() < 1:
         raise ValueError("kết quả không khớp với bảng việc đã gửi, hoặc có nhóm không có câu nào")
-    append(cfg, "claims", got.select(list(CLAIMS)), "key", CLAIMS)
+    append(cfg, claim_file(cfg, role), got.select(list(CLAIMS)), "key", CLAIMS)
 
 
 def add_scores(cfg: dict, role: str, result: str) -> None:
@@ -313,7 +344,7 @@ def main() -> None:
     ap.add_argument("--after-dev", action="store_true")
     args, cfg = ap.parse_args(), load_config()
     if args.step == "add-claims":
-        add_claims(cfg, args.result)
+        add_claims(cfg, args.role, args.result)
     elif args.step == "add-scores":
         add_scores(cfg, args.role, args.result)
     else:

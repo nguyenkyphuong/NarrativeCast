@@ -19,7 +19,7 @@ set -e
 rm -rf /content/out /content/out.tar; cd /content && tar xzf in.tgz && pip install -q polars==$(ver polars) transformers==$(ver transformers) accelerate bitsandbytes
 mkdir -p out
 for m in $MODELS; do
-  NC_BITS=${NC_BITS:-} PYTHONPATH=src python -u -W ignore -m narrativecast.narratives.verify pairs.parquet "out/\$(basename "\${m%@*}").parquet" "\${m%@*}" "\${m#*@}"
+  NC_BITS=${NC_BITS:-} NC_TOKENS=${NC_TOKENS:-} PYTHONPATH=src python -u -W ignore -m narrativecast.narratives.verify pairs.parquet "out/\$(basename "\${m%@*}").parquet" "\${m%@*}" "\${m#*@}"
   tar cf part.tar -C out . && mv part.tar out.tar  # gói sau từng mô hình: hỏng giữa chừng vẫn còn phần trước
 done
 echo ok > status
