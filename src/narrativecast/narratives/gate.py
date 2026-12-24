@@ -21,7 +21,7 @@ from narrativecast.narratives.judge import cluster_ci, merge_votes
 from narrativecast.narratives.registry import Registry
 from narrativecast.narratives.space import DAY, epoch, folder, kappa, write_batches
 
-RATERS = ["codex", "agy", "claude"]
+RATERS = ["codex", "gemini", "claude"]
 
 
 def sample(cfg: dict, name: str, days: Sequence[str], posts: int, items: int, after_dev: bool):

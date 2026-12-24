@@ -112,8 +112,21 @@ CLAIMS = {"key": pl.String, "claims": pl.List(pl.String)}
 SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Float64}
 
 
+def score_file(cfg: dict) -> str:
+    """Mỗi mô hình kiểm một cache riêng, để không trộn thang điểm."""
+    return "scores_" + cfg["narratives"]["verifier"]["repo"].split("/")[-1]
+
+
+def odds_of(cfg: dict) -> dict[str, float]:
+    """Log-odds của "khẳng định". P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
+    table = read_cache(cfg, score_file(cfg), SCORES)
+    p_s, other = table["p_S"].to_numpy(), table["p_O"].to_numpy() + table["p_D"].to_numpy()
+    odds = np.log(np.maximum(p_s, 1e-12)) - np.log(np.maximum(other, 1e-12))
+    return dict(zip(table["pair"], odds.tolist(), strict=True))
+
+
 def scores_of(cfg: dict) -> dict[str, float]:
-    table = read_cache(cfg, "scores", SCORES)
+    table = read_cache(cfg, score_file(cfg), SCORES)
     return dict(zip(table["pair"], table["p_S"], strict=True))
 
 
@@ -268,7 +281,7 @@ def add_scores(cfg: dict, result: str) -> None:
     for r in got.iter_rows(named=True):
         for c, s, o, d in zip(r["claims"], r["p_S"], r["p_O"], r["p_D"], strict=True):
             rows.append((pair_key(c, r["post_id"]), s, o, d))
-    append(cfg, "scores", pl.DataFrame(rows, schema=SCORES, orient="row"), "pair", SCORES)
+    append(cfg, score_file(cfg), pl.DataFrame(rows, schema=SCORES, orient="row"), "pair", SCORES)
 
 
 def append(cfg: dict, name: str, fresh: pl.DataFrame, key: str, schema: dict) -> None:

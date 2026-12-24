@@ -12,6 +12,7 @@ Chạy (GPU): python -m narrativecast.narratives.verify <vào> <ra> <repo> <revi
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import time
@@ -58,6 +59,12 @@ def load(repo: str, revision: str):
 
     tok = AutoTokenizer.from_pretrained(repo, revision=revision, padding_side="left")
     options = {"revision": revision, "dtype": torch.float16}
+    if os.environ.get("NC_BITS") == "4":  # mô hình lớn hơn bộ nhớ: nén 4-bit, chỉ dùng để thử
+        from transformers import BitsAndBytesConfig
+
+        options["quantization_config"] = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
+        )
     if torch.cuda.device_count() > 1:  # Kaggle có hai T4: chia lớp để bản 8B vừa bộ nhớ
         model = AutoModelForCausalLM.from_pretrained(repo, device_map="balanced", **options)
         return tok, model.eval()
@@ -136,10 +143,10 @@ def score(table: pl.DataFrame, repo: str, revision: str, tokens: int = 9_000) ->
             ).past_key_values
             owner = [k for k, r in enumerate(rows) for _ in asked[r]]
             tails = [a for r in rows for a in asked[r]]
-            pick = torch.tensor(owner, device=model.device)
+            pick = torch.tensor(owner)  # để ở CPU: các lớp có thể nằm trên nhiều GPU
             read.batch_select_indices(pick)
             ids, more = padded(tails, tok.pad_token_id, left=False)
-            last = torch.tensor([len(a) - 1 for a in tails], device=model.device)
+            last = torch.tensor([len(a) - 1 for a in tails])
             step = torch.arange(ids.shape[1], device=model.device)[None]
             hidden = model.model(
                 input_ids=torch.tensor(ids).to(model.device),
@@ -148,7 +155,7 @@ def score(table: pl.DataFrame, repo: str, revision: str, tokens: int = 9_000) ->
                 past_key_values=read,
                 use_cache=True,
             ).last_hidden_state
-            ends = hidden[torch.arange(len(tails), device=model.device), last]
+            ends = hidden[torch.arange(len(tails)), last]
             chosen = model.lm_head(ends)[:, letters]
             p = chosen.float().softmax(-1).cpu().numpy()
             k = 0

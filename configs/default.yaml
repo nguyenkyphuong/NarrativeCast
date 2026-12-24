@@ -178,7 +178,7 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     released: "2025-04-27"
     nearest: 3                # số narrative gần nhất được hỏi cho mỗi bài
     background_weight: 0.5    # phạt câu mệnh đề cũng đúng với bài bất kỳ
-    accept: 0.5               # giữ lượt gán khi P(S) từ mức này; chỉnh trên tune_origins
+    accept: 0.0               # ngưỡng log-odds của "khẳng định"; chỉnh trên tune_origins
   prominent:                  # 01_problem.md §4 (dự kiến, S5 khóa)
     top: 10
     authors: 5

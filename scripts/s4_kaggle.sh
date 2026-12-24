@@ -30,14 +30,14 @@ f = next(Path("/kaggle/input").rglob("verify_$MD5.bin"))
 assert hashlib.md5(f.read_bytes()).hexdigest() == "$MD5"
 work = Path("/tmp/nc"); work.mkdir()
 subprocess.run(["tar", "xf", str(f), "-C", str(work)], check=True)
-subprocess.run([sys.executable, "-m", "pip", "install", "-q", "polars==$(ver polars)", "transformers==$(ver transformers)", "accelerate"], check=True)
+subprocess.run([sys.executable, "-m", "pip", "install", "-q", "polars==$(ver polars)", "transformers==$(ver transformers)", "accelerate", "bitsandbytes"], check=True)
 Path("/kaggle/working/bundle.txt").write_text("$MD5")
 bad = []
 for m in "$MODELS".split():
     repo, rev = m.split("@")
     out = f"/kaggle/working/{repo.split('/')[-1]}.parquet"
     cmd = [sys.executable, "-u", "-W", "ignore", "-m", "narrativecast.narratives.verify", "in.parquet", out, repo, rev]
-    if subprocess.run(cmd, cwd=work, env=os.environ | {"PYTHONPATH": "src"}).returncode: bad.append(repo)
+    if subprocess.run(cmd, cwd=work, env=os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}"}).returncode: bad.append(repo)
 print("XONG", bad, flush=True)
 if bad: raise SystemExit(1)
 PY

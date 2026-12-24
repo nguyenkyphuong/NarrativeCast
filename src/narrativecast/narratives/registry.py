@@ -10,19 +10,17 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 
-from narrativecast.narratives.build import claims_of, load_run, pair_key, scores_of
+from narrativecast.narratives.build import claims_of, load_run, odds_of, pair_key
 from narrativecast.narratives.feed import Feed
 from narrativecast.narratives.space import DAY, Space
 
 
 class Registry:
-    def __init__(
-        self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None, p_s=None
-    ):
+    def __init__(self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None):
         self.cfg, self.n = cfg, cfg["narratives"]
         self.snapshots, self.births = load_run(cfg, seed)
-        self.p_s = scores_of(cfg) if p_s is None else p_s
-        self.claims = claims_of(cfg, self.births, self.p_s)
+        self.odds = odds_of(cfg)
+        self.claims = claims_of(cfg, self.births)
         self.feed = feed or Feed(Space(cfg), after_dev=after_dev)
         self.accept = self.n["verifier"]["accept"]
 
@@ -30,7 +28,7 @@ class Registry:
         """Mã narrative của từng bài, −1 nếu chưa khớp; báo lỗi nếu cặp nào chưa được chấm.
 
         Trong tối đa `nearest` narrative có tâm trong bán kính, lấy narrative mà bài khẳng định rõ
-        nhất (P(S) lớn nhất, hòa thì tâm gần hơn), với điều kiện P(S) đạt ngưỡng `accept`.
+        nhất (log-odds lớn nhất, hòa thì tâm gần hơn), với điều kiện đạt ngưỡng `accept`.
         """
         if not verified:
             return self.snapshots[T].assign(batch.z)
@@ -41,7 +39,7 @@ class Registry:
             for i in ids:
                 if i < 0:
                     break
-                p = self.p_s.get(pair_key(self.claims[i], post))
+                p = self.odds.get(pair_key(self.claims[i], post))
                 if p is None:
                     raise KeyError("có lượt gán chưa chấm: chạy build pairs rồi add-scores")
                 if p > best or (p == best and out[k] < 0):
