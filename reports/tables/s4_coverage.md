@@ -19,4 +19,4 @@ Tại mỗi T, tìm độc lập tối đa 10 cụm đông tác giả nhất tro
 | 2025-06-02 | 10 | 3 | 2 | 5 | 0 | 0 |
 | tổng | 108 | 6 | 50 | 50 | 1 | 1 |
 
-**Đọc bảng.** Kho đã có tâm cho 106/108 cụm; 1 cụm hoàn toàn mới, 1 bị bỏ sót. Vậy giới hạn không nằm ở khâu phát hiện mà ở **định nghĩa ứng viên**: chỉ 6 cụm thuộc C_T, 50 cụm đang nổi bật (cố ý loại), 50 cụm mới là mầm (<5 tác giả đã được xác nhận trong 28 ngày). Đo bằng hình học nên một cụm có thể chứa bài mà bộ kiểm không xác nhận. Số nhãn theo từng luật: `s4_candidates.md`.
+**Đọc bảng.** Kho đã có tâm cho 106/108 cụm; 1 cụm hoàn toàn mới, 1 bị bỏ sót. ("Đã có" nghĩa là có tâm trong bán kính cosine 0,55, chưa chắc cùng mệnh đề.) Vậy giới hạn chính nằm ở **định nghĩa ứng viên** hơn là khâu phát hiện: chỉ 6 cụm thuộc C_T, 50 cụm đang nổi bật (cố ý loại), 50 cụm mới là mầm (<5 tác giả đã được xác nhận trong 28 ngày). Đo bằng hình học nên một cụm có thể chứa bài mà bộ kiểm không xác nhận. Số nhãn theo từng luật: `s4_candidates.md`.

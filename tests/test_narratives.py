@@ -348,6 +348,10 @@ def test_g5_real_corpus_ignores_everything_after_origin(change, day, tmp_path):
         moved[rows] = rng.permutation(rows)
         x = x[moved]
         units = units.with_columns(units["hash"][moved].alias("hash"))
+        late = np.flatnonzero((topic["t"] >= cut).to_numpy())
+        swap = np.arange(len(topic))
+        swap[late] = rng.permutation(late)
+        topic = topic.with_columns(topic[c][swap].alias(c) for c in ("text", "root_title"))
     fake = cfg | {"paths": cfg["paths"] | {"processed": tmp_path, "embeddings": tmp_path / "emb"}}
     (tmp_path / "units").mkdir()
     out = tmp_path / "emb" / model / kind

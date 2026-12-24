@@ -1,18 +1,20 @@
 # Nghiệm thu lần 2 (năm mốc dự phòng, rút một lần sau khóa 46f6ff8)
 
-Mục Codex và Claude bất đồng, chưa phân xử, tính là không đạt: các số G2 dưới đây là cận dưới.
+Codex và Claude chấm mù toàn bộ; Gemini Neon (mức Cao) chấm mù 26 mục hai bên bất đồng. Trước khi có phiếu Gemini, tính mọi mục bất đồng là sai, đã đạt cổng: 0,905 và 0,875. 24 mục bài–mệnh đề và 2 mục kho được phân xử trên Gemini web, lô 3 mục, vì AI Studio hết lượt và lô 9 mục bị treo; nhãn cuối là đa số ba bên.
 
 | Chỉ số | Mẫu | Kết quả | KTC 95% (theo narrative) | Từng bên chấm |
 |---|---|---|---|---|
-| đúng mệnh đề | 400 | 0.905 | 0.869–0.941 | codex 0.94, claude 0.93 |
+| đúng mệnh đề | 400 | 0.940 | 0.917–0.961 | codex 0.94, claude 0.93 |
 | trái lập trường | 400 | 0.000 | 0.000–0.000 | codex 0.00, claude 0.00 |
+| gemini phân xử (match) | 24 | | | |
 | κ codex–claude (match) | 400 | 0.51 | | |
-| match theo part | | future: 0.90 (200); past: 0.91 (200) | | |
-| narrative thật | 40 | 0.875 | 0.730–0.978 | codex 0.93, claude 0.88 |
+| match theo part | | future: 0.93 (200); past: 0.95 (200) | | |
+| narrative thật | 40 | 0.925 | 0.800–1.000 | codex 0.93, claude 0.88 |
 | chỉ là topic | 40 | 0.075 | 0.000–0.200 | codex 0.07, claude 0.12 |
 | lẫn | 40 | 0.000 | 0.000–0.000 | codex 0.00, claude 0.00 |
+| gemini phân xử (registry) | 2 | | | |
 | κ codex–claude (registry) | 40 | 0.72 | | |
-| registry theo T | | 1693785600: 1.00 (5); 1711929600: 0.86 (7); 1722816000: 1.00 (5); 1733097600: 0.67 (3); 1746403200: 0.85 (20) | | |
+| registry theo T | | 1693785600: 1.00 (5); 1711929600: 0.86 (7); 1722816000: 1.00 (5); 1733097600: 0.67 (3); 1746403200: 0.95 (20) | | |
 
 ## G3 trên cùng năm mốc
 

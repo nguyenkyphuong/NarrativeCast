@@ -8,6 +8,7 @@ Không gửi id bài, tác giả hay thời điểm; chỉ có số thứ tự t
 """
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -21,6 +22,8 @@ HEAD = (
     "(nhãn là một trong các chữ {marks}), không cần giải thích."
 )
 SIZE = {"SOD": 9, "NTX": 4}  # lô nhỏ: câu trả lời nhanh hơn và mỗi mục được đọc kỹ hơn
+if small := os.environ.get("NC_LOT"):  # lô nhỏ hơn khi trang web treo; pack và read phải dùng cùng số
+    SIZE = dict.fromkeys(SIZE, int(small))
 step, rest = sys.argv[1], sys.argv[2:]
 answers = json.loads(Path(rest.pop(0)).read_text()) if step == "read" else {}
 pack = {}

@@ -30,7 +30,7 @@ import polars as pl
 from narrativecast.config import ROOT, load_config
 from narrativecast.narratives.feed import Feed
 from narrativecast.narratives.judge import evidence
-from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
+from narrativecast.narratives.space import DAY, LABELS, Space, epoch, folder, origins
 from narrativecast.narratives.store import Batch, Snapshot, Store, drop_authors
 
 
@@ -236,10 +236,12 @@ def fingerprint(cfg: dict) -> dict[str, str]:
     n = cfg["narratives"]
     rules = {k: n[k] for k in ("first_origin", "window_days", "claim", "store", "verifier")}
     rules["active_authors"] = n["active_authors"]
+    rules |= {"embedding": cfg["embedding"], "start": cfg["data"]["start_epoch"]}
     names = {claim_file(cfg, r) for r in ("writer", "judge")}
     names |= {score_file(cfg, r) for r in ("writer", "judge", "second")}
     files = [cache(cfg, name) for name in sorted(names)]
     files += [run_dir(cfg, None) / f for f in ("snapshots.pkl", "births.parquet")]
+    files += [LABELS, Path(cfg["paths"]["processed"]) / "topic.parquet"]
     out = {"rules": hashlib.sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest()}
     return out | {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
 
@@ -251,6 +253,8 @@ def check_lock(cfg: dict) -> None:
 
 
 def do_lock(cfg: dict, args: argparse.Namespace) -> None:
+    if LOCK.exists():
+        raise ValueError("kho đã khóa; muốn khóa lại phải tự xóa tệp và ghi lý do vào DECISIONS")
     LOCK.write_text(json.dumps(fingerprint(cfg), indent=1) + "\n")
     print("đã khóa:", LOCK.name)
 

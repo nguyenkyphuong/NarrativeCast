@@ -17,12 +17,12 @@ BACK = 28 * DAY
 
 
 def ranked(table: pl.DataFrame, past: dict, k: int) -> set:
+    """Đúng thứ tự của Registry.prominent: lấy K hạng đầu rồi mới áp sàn tác giả và thread."""
     rows = [
-        (-a, -past.get(i, 0), i)
+        (-a, -past.get(i, 0), i, t)
         for i, a, t in table.select("narrative", "authors", "threads").iter_rows()
-        if a >= 5 and t >= 3
     ]
-    return {i for _, _, i in sorted(rows)[:k]}
+    return {i for a, _, i, t in sorted(rows)[:k] if -a >= 5 and t >= 3}
 
 
 RULES = {
@@ -44,13 +44,17 @@ for T in [t for t in reg.snapshots if t < end]:
         k = top(size)
         out = ranked(now, past, k)
         cand = {i for i, a in past.items() if a >= least} - out
+        if name.startswith("Hiện nay") and cand != set(reg.candidates(T)):
+            raise ValueError("luật hiện nay không khớp Registry.candidates")
         for h, table in ahead.items():
             hit = len(cand & ranked(table, past, k))
             for j, v in enumerate((1, len(cand), hit, hit > 0)):
                 got[name][h][j] += v
 print("# S4 — Số ứng viên và nhãn dương theo từng luật (train, tới 30/06/2025)\n")
 print(
-    "Để S5 chọn trước khi khóa. Nổi bật luôn cần ≥5 tác giả và ≥3 thread trong khoảng đang xét.\n"
+    "Để S5 chọn trước khi khóa. Nổi bật luôn cần ≥5 tác giả và ≥3 thread trong khoảng đang xét. "
+    "A trong K(A) là số narrative có ≥5 tác giả trong 28 ngày trước T "
+    "(không phải số tác giả A_i).\n"
 )
 print(
     "| Luật | h | Origin | Ứng viên/origin | Cặp (i, T) | Dương | Tỉ lệ dương | Origin có dương |"

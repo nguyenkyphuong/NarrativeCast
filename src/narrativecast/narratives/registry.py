@@ -18,7 +18,7 @@ from narrativecast.narratives.space import DAY, Space
 class Registry:
     def __init__(self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None):
         self.cfg, self.n = cfg, cfg["narratives"]
-        if after_dev:
+        if after_dev or (feed is not None and feed.after_dev):
             check_lock(cfg)
         self.snapshots, self.births = load_run(cfg, seed)
         self.odds, self.second = odds_of(cfg), odds_of(cfg, "second")

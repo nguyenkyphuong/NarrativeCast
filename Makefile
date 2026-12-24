@@ -38,7 +38,6 @@ embed-eval: ## Dựng lại bảng so sánh biểu diễn S3 từ nhãn đã com
 
 narratives: ## Dựng lại kho, câu và điểm S4 (cần GPU: đặt NC_SSH hoặc NC_SESSION; ~1 giờ trên 4x RTX 4090)
 	./scripts/s4_full.sh 2026-12-14
-	$(PY) narrativecast.narratives.build lock
 
 TUNE := 2023-07-03 2023-10-02 2024-02-05 2024-06-03 2024-10-07 2025-01-06 2025-03-31 2025-06-02
 HOLD := 2023-09-04 2024-04-01 2024-08-05 2024-12-02 2025-05-05
