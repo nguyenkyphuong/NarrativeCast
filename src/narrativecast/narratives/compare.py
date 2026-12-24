@@ -1,0 +1,131 @@
+"""So các cách dựng kho trên cùng không gian, bộ lọc và luật từ chối: độ ổn định (G3) và độ phủ.
+
+Chạy: python -m narrativecast.narratives.compare stability --origins ... [--methods C A ...]
+      python -m narrativecast.narratives.compare coverage --origins ...
+Mọi số ở đây là gán hình học (trước bộ kiểm), vì phần khác nhau giữa các cách chỉ là tâm.
+Mỗi seed bỏ ngẫu nhiên 10% tác giả khỏi việc học (04_design.md §4.3), với mọi phương pháp.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import pickle
+from concurrent.futures import ProcessPoolExecutor, as_completed
+
+import numpy as np
+
+from narrativecast.config import load_config
+from narrativecast.narratives.baselines import Recluster, WarmStart
+from narrativecast.narratives.build import load_run, settings
+from narrativecast.narratives.feed import LoadedFeed, run_store, stability
+from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
+from narrativecast.narratives.store import Store, find_modes
+
+NAMES = {
+    "C": "C. Kho theo mật độ",
+    "A": "A. Gom lại, nối bằng độ tương đồng",
+    "A+": "A+. Như A, thêm độ phủ hai chiều",
+    "B": "B. k-means khởi động ấm",
+    "B+": "B+. Như B, tâm đầu từ đồng thuận",
+}
+
+
+def maker(method: str, seed: int, k):
+    return {
+        "C": lambda p: Store(p),
+        "A": lambda p: Recluster(p, k, seed),
+        "A+": lambda p: Recluster(p, k, seed, flow=True),
+        "B": lambda p: WarmStart(p, k, seed),
+        "B+": lambda p: WarmStart(p, k, seed, agree=True),
+    }[method]
+
+
+def active(cfg: dict, feed: LoadedFeed, snaps: dict) -> dict[int, int]:
+    """Số phần tử của kho chính có bài trong 28 ngày: số cụm cho các đối chứng."""
+    back = cfg["narratives"]["window_days"] * DAY
+    out = {}
+    for T, snap in snaps.items():
+        at = snap.assign(feed.window(T - back, T).z)
+        out[T] = max(2, len(np.unique(at[at >= 0])))
+    return out
+
+
+def run(cfg: dict, method: str, seed: int, days: list[int], k: dict[int, int]):
+    """Snapshot tại từng origin cần đo và tuần liền trước."""
+    n, start = cfg["narratives"], cfg["data"]["start_epoch"]
+    feed = LoadedFeed(Space(cfg), start, max(days))
+    times = [T for T in origins(n["first_origin"], n["accept_origins"][-1]) if T <= max(days)]
+    snaps = run_store(feed, times, settings(cfg), start, seed, maker(method, seed, k.get))
+    at = {s.T: s for s in snaps}
+    return method, seed, {T: (at[T - 7 * DAY], at[T]) for T in days}
+
+
+def do_stability(cfg: dict, args: argparse.Namespace) -> None:
+    n = cfg["narratives"]
+    days, back = [epoch(d) for d in args.origins], n["window_days"] * DAY
+    feed = LoadedFeed(Space(cfg), cfg["data"]["start_epoch"], max(days))
+    k = active(cfg, feed, {T: s for T, s in load_run(cfg)[0].items() if T <= max(days)})
+    done: dict[tuple[str, int], dict] = {}
+    with ProcessPoolExecutor(args.jobs) as pool:
+        jobs = [pool.submit(run, cfg, m, s, days, k) for m in args.methods for s in (1, 2)]
+        for job in as_completed(jobs):
+            method, seed, snaps = job.result()
+            done[method, seed] = snaps
+            print("xong", method, seed, flush=True)
+    (folder(cfg) / "compare.pkl").write_bytes(pickle.dumps(done))
+    print("| Cách | Origin | ARI hai seed | Cùng gán | ARI kể cả chưa khớp | ARI hai tuần | Gán |")
+    print("|---|---|---|---|---|---|---|")
+    for m in args.methods:
+        rows = []
+        for day, T in zip(args.origins, days, strict=True):
+            z, old = feed.window(T - back, T).z, feed.window(T - back, T - 7 * DAY).z
+            seeds = stability(*(done[m, s][T][1].assign(z) for s in (1, 2)))
+            weeks = [stability(*(snap.assign(old) for snap in done[m, s][T])) for s in (1, 2)]
+            week = float(np.mean([w["ari"] for w in weeks]))
+            rate = (seeds["rate_a"] + seeds["rate_b"]) / 2
+            rows.append([seeds["ari"], seeds["shared"], seeds["ari_all"], week, rate])
+            print(f"| {NAMES[m]} | {day} | " + " | ".join(f"{x:.2f}" for x in rows[-1]) + " |")
+        mean = np.mean(rows, axis=0)
+        print(f"| {NAMES[m]} | trung bình | " + " | ".join(f"{x:.2f}" for x in mean) + " |")
+
+
+def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
+    """10 cụm lớn nhất tìm độc lập trong [T, T+14): kho tại T đã có chưa, hay là mới, hay sót."""
+    n, p, snaps = cfg["narratives"], settings(cfg), load_run(cfg)[0]
+    days, back = [epoch(d) for d in args.origins], n["window_days"] * DAY
+    feed = LoadedFeed(Space(cfg), min(days) - back, max(days) + 14 * DAY)
+    print("| Origin | Cụm | Kho đã có | Hoàn toàn mới | Bị bỏ sót |")
+    print("|---|---|---|---|---|")
+    for day, T in zip(args.origins, days, strict=True):
+        past, future = feed.window(T - back, T), feed.window(T, T + 14 * DAY)
+        modes = find_modes(future, np.empty((0, future.z.shape[1])), p, p["min_authors"])
+
+        def crowd(batch, c: np.ndarray) -> int:
+            return len(np.unique(batch.author[batch.z @ c >= p["radius"]]))
+
+        modes = sorted(modes, key=lambda c: -crowd(future, c))[:10]
+        need = max(p["min_authors"], p["min_author_share"] * len(np.unique(past.author)))
+        tally = {"kho": 0, "mới": 0, "sót": 0}
+        for c in modes:
+            if len(snaps[T].centers) and float((snaps[T].centers @ c).max()) >= p["radius"]:
+                tally["kho"] += 1
+            else:
+                tally["mới" if crowd(past, c) < need else "sót"] += 1
+        print(f"| {day} | {len(modes)} | {tally['kho']} | {tally['mới']} | {tally['sót']} |")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=["stability", "coverage"])
+    ap.add_argument("--origins", nargs="+", required=True)
+    ap.add_argument("--methods", nargs="+", default=list(NAMES), choices=list(NAMES))
+    ap.add_argument("--jobs", type=int, default=3)
+    args, cfg = ap.parse_args(), load_config()
+    {"stability": do_stability, "coverage": do_coverage}[args.step](cfg, args)
+
+
+if __name__ == "__main__":
+    # Mỗi tiến trình một luồng đại số, để chạy song song không quá tải máy.
+    os.environ.setdefault("VECLIB_MAXIMUM_THREADS", "1")
+    main()

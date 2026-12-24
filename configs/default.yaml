@@ -166,6 +166,9 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     min_author_share: 0.0025
     min_threads: 3
     shift_steps: 30
+    link_similarity: 0.60     # đối chứng A: cosine tối thiểu để nối hai tuần
+    consensus_runs: 10        # đối chứng B+: số lần gom, số bài tối đa của ma trận đồng thuận
+    consensus_sample: 3000
     evidence: 16              # số bài bằng chứng lúc sinh, để đặt câu mệnh đề
     background: 12            # số bài nền của tuần, để loại câu quá chung
     drop_share: 0.10          # phép thử độ ổn định: tỉ lệ tác giả bị bỏ khi học
