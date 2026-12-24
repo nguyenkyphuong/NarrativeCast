@@ -1,0 +1,101 @@
+"""Điểm chấm bù cho bài trong [T+14, T+28), để h = 28 được đếm trọn bằng kho đóng băng tại T.
+
+Cùng hai mô hình, cùng lời nhắc và ngưỡng đã khóa ở S4; điểm nằm ở tệp riêng nên khóa không đổi.
+Bảng việc gồm cả giai đoạn test (thuê GPU một lần, như S4); chỉ in tổng, không in theo giai đoạn.
+
+python -m narrativecast.forecast.extra todo judge|second
+python -m narrativecast.forecast.extra add judge|second <kết quả.parquet>
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import polars as pl
+
+from narrativecast.config import load_config
+from narrativecast.narratives.build import ASK, pair_key, texts
+from narrativecast.narratives.registry import Registry
+from narrativecast.narratives.space import DAY
+
+AHEAD = 28
+
+
+def folder(cfg: dict) -> Path:
+    out = Path(cfg["paths"]["interim"]) / "s5"
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def odds(cfg: dict, role: str) -> dict[str, float]:
+    path = folder(cfg) / f"scores_{role}.parquet"
+    if not path.exists():
+        return {}
+    d = pl.read_parquet(path)
+    return dict(zip(d["pair"], d["odds"], strict=True))
+
+
+def registry(cfg: dict, after_dev: bool) -> Registry:
+    """Kho đã khóa cộng điểm bù; điểm cũ luôn được ưu tiên."""
+    reg = Registry(cfg, after_dev=after_dev)
+    reg.odds = odds(cfg, "judge") | reg.odds
+    reg.second = odds(cfg, "second") | reg.second
+    return reg
+
+
+def todo(cfg: dict, role: str) -> None:
+    reg, end = registry(cfg, True), cfg["data"]["end_epoch"]
+    screen, wanted = cfg["narratives"]["verifier"]["screen"], {}
+    for T, snap in reg.snapshots.items():
+        if T + 14 * DAY >= end:
+            continue
+        batch = reg.feed.window(T + 14 * DAY, min(T + AHEAD * DAY, end))
+        for post, i in zip(batch.id.tolist(), snap.nearest(batch.z, 1)[:, 0].tolist(), strict=True):
+            if i < 0:
+                continue
+            key = pair_key(reg.claims[i], post)
+            if role == "judge":
+                need = key not in reg.odds
+            else:
+                need = reg.odds[key] >= screen and key not in reg.second
+            if need:
+                wanted.setdefault(post, set()).add(reg.claims[i])
+    rows = [(p, sorted(c)[k : k + ASK]) for p, c in wanted.items() for k in range(0, len(c), ASK)]
+    text = texts(cfg, {p for p, _ in rows}, end)
+    pl.DataFrame(
+        {
+            "i": range(len(rows)),
+            "post_id": [p for p, _ in rows],
+            "claims": [c for _, c in rows],
+            "title": [text[p][0] for p, _ in rows],
+            "post": [text[p][1] for p, _ in rows],
+        }
+    ).write_parquet(folder(cfg) / f"todo_{role}.parquet")
+    print("cặp cần chấm:", sum(len(c) for _, c in rows))
+
+
+def add(cfg: dict, role: str, result: str) -> None:
+    import numpy as np
+
+    sent = pl.read_parquet(folder(cfg) / f"todo_{role}.parquet").select("i", "post_id", "claims")
+    got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
+    if got.null_count().sum_horizontal().item():
+        raise ValueError("kết quả không khớp với bảng việc đã gửi")
+    rows = [
+        (pair_key(c, r["post_id"]), s, o + d)
+        for r in got.iter_rows(named=True)
+        for c, s, o, d in zip(r["claims"], r["p_S"], r["p_O"], r["p_D"], strict=True)
+    ]
+    d = pl.DataFrame(rows, schema=["pair", "yes", "no"], orient="row")
+    value = np.log(np.maximum(d["yes"], 1e-12)) - np.log(np.maximum(d["no"], 1e-12))
+    d.select("pair", odds=pl.Series(value)).write_parquet(folder(cfg) / f"scores_{role}.parquet")
+    print("đã thêm", len(d), role)
+
+
+if __name__ == "__main__":
+    step, role = sys.argv[1:3]
+    if step == "todo":
+        todo(load_config(), role)
+    else:
+        add(load_config(), role, sys.argv[3])

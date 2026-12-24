@@ -84,3 +84,69 @@ Tỉ lệ nền; mức 28 ngày; mức cùng độ dài h; đà; EWMA; co về t
 | 71 nhãn dương quá ít cho nhiều đặc trưng | Phạt mạnh, ít đặc trưng, báo MDE; validation được nối vào tập học khi chấm test |
 | Test dày hơn train nhiều lần, sàn cố định sẽ lỏng | Khi đó điều kiện hạng quyết định, và hạng không phụ thuộc quy mô. Báo tỉ lệ nền theo tháng |
 | Hòa hạng làm tập nổi bật phình ra | Sàn chặn đuôi hòa ở mức thấp; báo cỡ trung bình của tập nổi bật |
+
+## 8. Sửa trước khi code (25/12/2026, chỉ dùng train; **thay** phần tương ứng ở trên)
+
+Nguồn: người dùng cho tự chọn horizon; phản biện của GPT-6.2 (`docs/external/s5_critique_codex.md`).
+
+1. **Horizon: 14 ngày là chính, 7 và 28 là phụ, bỏ 3.** Trên train, K = 5:
+
+| h | Nhãn dương | AP nền | AP mức 28 ngày | AP logistic T | AUC mức / logistic | Origin test độc lập (gần đúng) |
+|---|---|---|---|---|---|---|
+| 3 | 51 | 0,030 | 0,153 | 0,157 | 0,78 / 0,77 | – |
+| 7 | 71 | 0,041 | 0,190 | 0,210 | 0,77 / 0,77 | 50 |
+| **14** | 107 | 0,060 | 0,171 | 0,202 | 0,70 / 0,73 | 25 |
+| 28 | 156 | 0,081 | 0,127 | 0,166 | 0,59 / 0,70 | 12 |
+
+   h = 14 được chọn vì: nhiều nhãn dương hơn h = 7 một nửa; dùng cùng sàn (5 / 3) với cửa sổ quá khứ; đếm trọn bằng kho đóng băng tại T; còn khoảng 25 giai đoạn không chồng nhau trong test. Không chọn theo AP cao nhất (đó là h = 7). h = 3 bị bỏ vì sàn 3 người và ít nhãn nhất.
+   - h = 28 có hai cửa sổ dài bằng nhau, là nơi "mức hiện tại" yếu nhất và mô hình có đất nhất. Điểm chấm sẵn chỉ tới T+14, nên bài trong [T+14, T+28) được đếm bằng kho T+14, chỉ nhận narrative đã có ở T. Hai kho cách nhau một tuần gán giống nhau 92% số bài. Vì thước đo bị nối, h = 28 chỉ là kết quả phụ.
+2. **Nhãn dương dù hạng đứng yên.** Cửa sổ quá khứ dài hơn cửa sổ tương lai nên một narrative có thể trượt sàn ở quá khứ rồi đạt sàn mà hạng không đổi. Báo tách ba loại: *vượt hạng*, *chỉ qua sàn*, và tỉ lệ đạt nhãn chặt.
+3. **Kỳ vọng của nhãn chặt**: (ΣA_i + 0,5) / (ΣN + 1) × N tương lai, N là số tác giả khác nhau của từng cửa sổ.
+4. **Null thứ hai**: giữ C_T, rút lại thread tương lai từ 28 ngày quá khứ. Null này coi thị phần quá khứ là đúng tuyệt đối nên đánh giá thấp nhiễu; báo cạnh null hoán vị.
+5. **G4(c)** đổi thành: so chênh AP quan sát với phân bố khi xáo nhãn trong từng origin (200 lần), cần p < 0,05. Phép này giữ nguyên khác biệt giữa các tuần, nên kiểm đúng khả năng xếp hạng **trong** tuần.
+6. **G4(a), (b)** áp dụng ở horizon chính mới (14). **H1** cũng chuyển sang h = 14.
+7. **MDE**: rút khối 4 tuần từ dự đoán ngoài mẫu trên train đến đủ số origin của test, cấy cải thiện, kiểm sai lầm loại I ở hiệu ứng 0. Độ nhạy khối 2 và 8.
+8. "Phần dự báo được là cường độ nền" là **giả thuyết phù hợp với số liệu**, chưa phải kết luận.
+9. **Tỉ số "nhãn / null" không phải thước đo tốt.** Ở cửa sổ cách nhau 26–39 tuần, tỉ số vẫn 0,7–1,1.
+
+## 9. Horizon chính là 28 ngày (25/12/2026, chốt trước khi tính nhãn validation; **thay** §8.1 và §8.6)
+
+Người dùng nhận xét: hướng thảo luận mới không hình thành trong vài ngày mà cỡ một tháng, và thường cần một tác động từ ngoài (ví dụ một mô hình mạnh ra mắt). Kiểm trên train:
+
+| h | Nhãn dương | Tương quan (số ca nổi lên mỗi origin, mức tăng lượng bài của cả chủ đề) | Thread lớn nhất chiếm bao nhiêu bài của ca dương |
+|---|---|---|---|
+| 7 | 71 | 0,32 (p < 0,001) | 0,37 |
+| 14 | 107 | 0,36 (p < 0,001) | 0,32 |
+| **28** | 156 | −0,06 (p = 0,51) | 0,29 |
+
+1. Ở h = 7 và 14, sàn cố định làm tuần đông bài sinh nhiều nhãn hơn: nhãn đo lẫn độ sôi động của chủ đề. Ở 28 ngày điều đó biến mất.
+2. Hai cửa sổ 28 ngày dài bằng nhau, cùng sàn: "bốn tuần qua chưa nổi bật, bốn tuần tới nổi bật". Đây là phát biểu tự nhiên nhất và chữa hẳn lỗi ở §8.2.
+3. Trôi thị phần giữa hai cửa sổ 28 ngày chỉ rõ khi đếm bằng khoảng cách (z = 1,4 ở 4 tuần, 2,1 ở 8 tuần); với bài đã xác nhận thì yếu (z ≈ 0,5). Vậy số liệu **phù hợp** với thang một tháng, chưa chứng minh.
+4. MDE thử ở h = 28 ngang h = 14 (khoảng 0,06 AP).
+
+**Cái giá**: phần [T+14, T+28) đếm bằng kho T+14 (§8.1); origin kề nhau chồng nhãn 3/4, test chỉ có khoảng 12 giai đoạn độc lập, nên khối bootstrap chính vẫn là 4 tuần và phải báo thêm khối 8.
+G4 và H1 áp dụng ở h = 28. h = 14 và 7 là phụ.
+
+**Tác động từ ngoài.** Không dự báo được cú sốc chưa xảy ra. Hệ thống chỉ có thể nhận ra cú sốc **đã** bắt đầu trước T. S6 thử đặc trưng "chủ đề vừa tăng đột ngột" và "từ mới xuất hiện"; S7 tách lỗi do sự kiện ngoài.
+
+## 10. Kiểm chứng horizon (ghi luật trước khi chạy, 25/12/2026)
+
+§9 mới là giả thuyết: người dùng yêu cầu thực nghiệm, không chốt theo cảm nhận. Chỉ dùng train; so h = 3, 7, 14, 21, 28, 42 trên **cùng các origin**. Mã: `scripts/s5_horizon.py`.
+
+- **A. Thay đổi có thật không** (chính): chia ngẫu nhiên thread thành hai nửa, đo độ lệch thị phần (tương lai so với 28 ngày trước) của từng narrative ở mỗi nửa, lấy tương quan. Nhiễu thread cho 0. Đếm cặp (tác giả, thread) để số đếm cộng được; bỏ narrative sinh trong 28 ngày trước T, vì lúc sinh chúng được chọn do đông bất thường.
+- **B. Nhãn có lẫn độ sôi động của chủ đề không**: tương quan số ca dương với mức tăng lượng bài.
+- **C. Có gì để học ngoài mức hiện tại không**: AP logistic T trừ AP mức 28 ngày, KTC khối 4 tuần.
+- **D. Đủ mẫu**: số nhãn dương và số giai đoạn test không chồng nhau.
+
+**Luật chọn**: trong các h có D ≥ 100 nhãn dương và ≥ 10 giai đoạn test, lấy h có A cao nhất; nếu KTC của A chồng nhau thì lấy h có |B| nhỏ nhất. Nếu A không khác 0 ở mọi h thì ghi rõ rằng không h nào được chứng minh là đúng thang thời gian.
+
+## 11. Kết quả lượt đầu và sửa thước đo (25/12/2026)
+
+Lượt đầu (`reports/tables/s5_horizon_stitched.md`) cho A tăng theo h và luật §10 chọn 28. **Kết quả này không dùng được**, vì hai đối chứng thêm sau đó:
+- Dùng đúng một kho, A không tăng theo khoảng cách giữa hai cửa sổ (0,049 → 0,052).
+- Giữ nguyên h = 14 và bài, chỉ đếm tương lai bằng kho T+14 thay vì kho T: A nhảy từ −0,006 lên 0,071 (đã xác nhận) và từ 0,062 lên 0,180 (gần nghĩa). Tâm kho dịch chuyển tạo "thay đổi" giống nhau ở cả hai nửa.
+
+Vậy cách nối kho ở §8.1 làm bẩn cả phép đo lẫn nhãn h = 28. **Sửa**: chấm bù 7.603 cặp (bài trong [T+14, T+28), narrative gần nhất theo kho T) bằng đúng hai mô hình, lời nhắc và ngưỡng đã khóa ở S4. Điểm bù ở `data/interim/s5`, không đụng tệp nào trong `s4_lock.json`. Mọi h từ nay được đếm trọn bằng kho đóng băng tại T.
+
+Chạy lại §10 với **đúng luật chọn cũ**, h ∈ {3, 7, 14, 21, 28}; bỏ 42 vì chưa đủ điểm và chỉ có 8 giai đoạn test. Horizon chính chỉ được chốt sau lượt này.
+Phải khai: bảng việc gồm cả giai đoạn test (thuê GPU một lần, như ngoại lệ ở `04_design.md` §9.19); chỉ xem tổng số cặp.

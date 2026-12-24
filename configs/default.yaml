@@ -189,3 +189,23 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     top: 10
     authors: 5
     threads: 3
+forecast:                     # S5: nhãn, ứng viên, đánh giá (docs/05_design.md)
+  horizons: [7, 14, 28]       # 28 là chính (docs/05_design.md §9)
+  main: 28
+  top: 5                      # nổi bật: ít hơn từng này narrative có nhiều tác giả hơn hẳn
+  floors: {7: [4, 3], 14: [5, 3], 28: [5, 3]}   # sàn (tác giả, thread) theo độ dài cửa sổ
+  candidate_authors: 2        # ứng viên: từ mức này trong 28 ngày và chưa nổi bật
+  strict: 1.5                 # nhãn chặt: tăng ít nhất từng này lần so với kỳ vọng
+  burst: 0.05
+  val_first: "2025-07-07"
+  val_end: "2026-01-01"       # nhãn phải chín trước mốc này; mã từ chối đi xa hơn
+  warm: 26                    # số origin đầu chỉ để học
+  score_from: 39              # chấm trên train từ origin này (đếm từ 0)
+  block: 4                    # khối bootstrap, tính bằng tuần
+  boot: 2000
+  bertrend: {decay: 0.01, low: 10, high: 50}
+  grid:                       # cùng ngân sách cho mọi tầng: 4 cấu hình mỗi bộ học
+    logistic: [0.01, 0.03, 0.1, 1.0]
+    boosting: [[2, 50], [2, 100], [3, 50], [3, 100]]   # (độ sâu, số vòng)
+  tabpfn: v2
+  chronos: amazon/chronos-2

@@ -33,21 +33,21 @@ subprocess.run(["tar", "xf", str(f), "-C", str(work)], check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "polars==$(ver polars)", "transformers==$(ver transformers)", "accelerate", "bitsandbytes"], check=True)
 Path("/kaggle/working/bundle.txt").write_text("$MD5")
 bad = []
-# Mỗi T4 giữ một bản mô hình và chấm một nửa bảng: nhanh gấp đôi so với chia một mô hình ra hai máy.
+# NC_PARTS=1: một mô hình chia trên hai T4 (cho 32B). Mặc định mỗi T4 giữ một bản mô hình và chấm một nửa bảng: nhanh gấp đôi so với chia một mô hình ra hai máy.
 split = """import polars as pl
 d = pl.read_parquet("in.parquet")
-for k in range(2): d.gather_every(2, k).write_parquet(f"in{k}.parquet")"""
+for k in range(${NC_PARTS:-2}): d.gather_every(${NC_PARTS:-2}, k).write_parquet(f"in{k}.parquet")"""
 subprocess.run([sys.executable, "-c", split], cwd=work, check=True)
 for m in "$MODELS".split():
     repo, rev = m.split("@")
     name = repo.split("/")[-1]
     env = os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}", "NC_TOKENS": "${NC_TOKENS:-}"}
     cmd = [sys.executable, "-u", "-W", "ignore", "-m", "narrativecast.narratives.verify"]
-    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"CUDA_VISIBLE_DEVICES": str(k)}) for k in range(2)]
+    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"CUDA_VISIBLE_DEVICES": str(k) if ${NC_PARTS:-2} == 2 else "0,1"}) for k in range(${NC_PARTS:-2})]
     if any([j.wait() for j in jobs]):
         bad.append(repo)
         continue
-    join = f"import polars as pl; pl.concat([pl.read_parquet(f'out{{k}}.parquet') for k in range(2)]).sort('i').write_parquet('/kaggle/working/{name}.parquet')"
+    join = f"import polars as pl; pl.concat([pl.read_parquet(f'out{{k}}.parquet') for k in range(${NC_PARTS:-2})]).sort('i').write_parquet('/kaggle/working/{name}.parquet')"
     subprocess.run([sys.executable, "-c", join], cwd=work, check=True)
 print("XONG", bad, flush=True)
 if bad: raise SystemExit(1)
