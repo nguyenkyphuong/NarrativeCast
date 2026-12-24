@@ -8,6 +8,7 @@ Gán nhãn: scripts/s2_label.sh codex|claude|agy data/interim/s2_labels/outside3
 
 from __future__ import annotations
 
+import itertools
 import json
 import sys
 from pathlib import Path
@@ -25,7 +26,7 @@ from narrativecast.data.candidates import (
     with_context,
 )
 from narrativecast.data.download import months
-from narrativecast.data.labeling import gather, guard, independent, majority
+from narrativecast.data.labeling import RATERS, gather, guard, independent, majority
 from narrativecast.data.topic_eval import decision_stamp, known_labels, load_pool
 
 LABELS = ROOT / "configs" / "topic_outside_labels.csv"
@@ -171,17 +172,19 @@ def run_report(cfg: dict) -> None:
     def pct(v: float) -> str:
         return f"{100 * v:.1f}%".replace(".", ",")
 
-    d = independent(df, "claude", "agy")
-    kappa = cohen_kappa_score(d["claude"].to_list(), d["agy"].to_list())
-    apart = df.filter(pl.col("claude") != pl.col("agy"))
-    controls = df.filter(pl.col("tie") & (pl.col("claude") == pl.col("agy")))
-    same = int((controls["codex"] == controls["claude"]).sum())
+    agree = []
+    for a, b in itertools.combinations(RATERS, 2):
+        d = independent(df, a, b)
+        kappa = cohen_kappa_score(d[a].to_list(), d[b].to_list()) if len(d) else float("nan")
+        agree.append(f"{a}–{b} {kappa:.2f} ({len(d)} bài)".replace(".", ","))
+    how = "Claude, Gemini và Codex gán mù cả mẫu, nhãn theo đa số. "
+    if df["tie"].any():
+        how = "Claude và Gemini gán mù cả mẫu, Codex phân xử các bài hai bên trái nhau. "
     text = [
         "# S2 — Bài đúng chủ đề bị loại ở vòng từ khóa",
         "",
         f"Sinh bởi `python -m narrativecast.data.topic_outside report`. {len(df)} bài không phải "
-        "ứng viên, 04/2023–06/2025. Claude và Gemini gán mù cả mẫu; mô hình họ GPT phân xử mù "
-        "các bài hai bên trái nhau (khi hai bên đã trùng thì phiếu thứ ba không đổi được đa số). "
+        f"ứng viên, 04/2023–06/2025. {how}"
         "KTC 95%: Jeffreys theo tầng, bootstrap cho mẫu eval5.",
         "",
         "| Tầng | Số bài | Mẫu | Đúng chủ đề | Ước lượng số bài sót (KTC 95%) |",
@@ -199,9 +202,7 @@ def run_report(cfg: dict) -> None:
         f"- Trong đó {num(known_kept + known_lost)} bài đã có nhãn từ trước được đếm thẳng. Khoảng "
         "tin cậy ghép bootstrap (trong ứng viên) với hậu nghiệm Jeffreys (ngoài ứng viên), nên là "
         "khoảng xấp xỉ; tầng không thấy bài đúng nào đóng góp phần lớn độ rộng.",
-        f"- Đồng thuận Claude–Gemini: κ {kappa:.2f}".replace(".", ",")
-        + f", trái nhau {len(apart)} bài. Ở {len(controls)} bài đối chứng trộn vào phần phân xử, "
-        f"GPT trùng với hai bên {same} bài.",
+        f"- Đồng thuận κ: {'; '.join(agree)}.",
     ]
     (cfg["paths"]["tables"] / "s2_outside.md").write_text("\n".join(text) + "\n", "utf-8")
     print("\n".join(text))

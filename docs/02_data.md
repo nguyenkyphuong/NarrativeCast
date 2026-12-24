@@ -81,7 +81,7 @@ Mẫu eval5 được rút mới từ bộ lọc hiện tại: 400 bài được 
 
 Cổng (precision ≥ 0,80 và recall cao hơn bộ lọc đầu tiên) **đạt**.
 
-**So với bản trước** (ba thành phần, mẫu eval4 gồm 900 bài): precision 0,890 (0,850–0,921), recall trong ứng viên 0,769 (0,718–0,824). Hai mẫu khác nhau và tập ứng viên mới rộng hơn 34%, nên hai cặp số này không so trực tiếp được; khoảng tin cậy của chúng chồng lên nhau. Lợi ích chính của lần nới là ở vòng từ khóa (xem mục "Bài bị loại ngay ở vòng từ khóa").
+**So với bản trước** (ba thành phần, mẫu eval4 gồm 900 bài): precision 0,890 (0,850–0,921), recall trong ứng viên 0,769 (0,718–0,824). Hai mẫu khác nhau và tập ứng viên mới rộng hơn 34%, nên hai cặp số này không so trực tiếp được; khoảng tin cậy của chúng chồng lên nhau.
 
 Theo kỳ, precision là 0,80; 0,90; 0,83; 0,81; 0,90 và recall là 0,75; 0,83; 0,75; 0,78; 0,80 (từ 04/2023 đến 01/2025). Mỗi kỳ chỉ có 51–176 bài được giữ nên các số này còn dao động, nhưng recall không còn trôi theo thời gian như bộ lọc đầu.
 
@@ -97,7 +97,15 @@ Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đ
 - *Phân biệt cặp câu cùng từ khóa, khác nghĩa.* 12/12 cặp tự soạn được xếp đúng thứ tự và cả 24 câu nằm đúng phía ngưỡng (bản trước có 3/12 câu ngoài chủ đề qua ngưỡng). Đây là câu tự soạn, chỉ mang tính minh họa.
 - *Lỗi còn lại.* Bài bị bỏ sót ngắn hơn hẳn (trung vị 138 so với 318 ký tự) và ít nhắc thẳng tới AI hơn (27% so với 71%). Tức là bộ lọc yếu nhất ở câu đáp ngắn dựa vào ngữ cảnh.
 
-**Bài bị loại ngay ở vòng từ khóa** (`reports/tables/s2_outside.md`). 1.000 bài không phải ứng viên, rút theo bốn tầng, ba bên gán mù. Ước lượng khoảng 17.000 bài đúng chủ đề bị sót trong 04/2023–06/2025, tức 14,5% tổng số; **recall của cả hai vòng khoảng 0,66**, không phải 0,77. **Đính chính:** bản trước viết rằng loại sót này "hiếm" (1/200 bài). Mẫu đó quá nhỏ và không nhân về tổng thể. KTC rất rộng (tầng "thread khác, không có từ về AI" có 6,4 triệu bài nhưng mẫu chỉ 100, không bài nào đúng). Phần lớn bài sót có từ về AI nhưng thiếu từ về lập trình, vì danh sách từ không có SQL, regex, API, bash, tên ngôn ngữ.
+**Bài bị loại ngay ở vòng từ khóa** (`reports/tables/s2_outside.md`). 1.500 bài không phải ứng viên, rút mới theo bốn tầng, ba bên gán mù (κ 0,84 / 0,83 / 0,76). Ước lượng khoảng 17.000 bài đúng chủ đề bị sót trong 04/2023–06/2025, tức **13,2%** tổng số (KTC 9,1–30,8%); **recall của cả hai vòng khoảng 0,69** (KTC 0,54–0,73), không phải 0,79.
+
+| | Trước khi nới (`s2_outside_v1.md`) | Sau khi nới |
+|---|---|---|
+| Sót ở vòng từ khóa | 14,5% (12,1–64,8%) | 13,2% (9,1–30,8%) |
+| Phần sót có từ về AI (hai tầng) | khoảng 14.900 bài | khoảng 6.500 bài |
+| Recall hai vòng | 0,66 (0,27–0,69) | 0,69 (0,54–0,73) |
+
+Lần nới **không đưa mức sót xuống dưới 10%** như mong muốn, và hai khoảng tin cậy chồng lên nhau nên chưa thể nói tổng mức sót đã giảm. Phần sót có từ về AI giảm khoảng một nửa theo ước lượng điểm (10 và 1 bài trong 600, nay là 6 và 0). Phần còn lại chủ yếu là câu đáp ngắn chỉ hiểu được nhờ thread ("Cline", "một app tôi tự làm"), không có từ khóa nào để bắt. Muốn lấy nốt phải chấm bằng mô hình cả thread có bài được giữ (khoảng 1,1 triệu bài trong 27 tháng) để thêm chừng 17.000 bài; đã quyết định dừng ở đây (`docs/DECISIONS.md`). Độ rộng của KTC đến từ tầng "thread khác, không có từ về AI": 6,4 triệu bài, 0/600 bài đúng.
 
 **Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,94; 1,00; 1,07; 1,03; **1,13** (07/2025); 1,09. Bộ lọc đầu tiên có tỉ số từ 0,83 đến 1,65, bản ba thành phần từ 0,86 đến 1,22. Phần biến động do bộ lọc đã nhỏ hơn nhiều nhưng chưa mất, vì mô hình cũ chưa học cách gọi mới. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
 
@@ -126,7 +134,7 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 57–326 bài đúng ch
 - **Thiết kế bộ lọc được chọn trên giai đoạn phát triển.** Từng mô hình chỉ học nhãn quá khứ, nhưng nhóm từ kỹ thuật (đều có trước 2023), tổ hợp mô hình và ngưỡng 0,5 được chọn khi đã thấy kết quả 04/2023–06/2025. Vài nhãn học còn đến từ mẫu rút trên cả giai đoạn này. Vì vậy số đo dự báo trên giai đoạn phát triển có thể hơi lạc quan; số để kết luận là tập test từ 01/2026. Giai đoạn 07–12/2025 không tham gia chọn bộ lọc, nhưng sẽ được dùng để chọn siêu tham số dự báo.
 - **Mất ngữ cảnh ở 87 bài** (33 bài thiếu bài cha, 54 bài thiếu tiêu đề, 2023–2025) vì tổ tiên nằm ngoài dải 450.000 id được tra. Quá ít để ảnh hưởng số đếm nên giữ nguyên.
 - **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,87–0,92, cùng codebook công khai.
-- **Recall khoảng 0,79** trong tập ứng viên (KTC 0,73–0,84), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
+- **Recall khoảng 0,79** trong tập ứng viên (KTC 0,73–0,84), khoảng 0,69 (KTC 0,54–0,73) nếu tính cả bài bị loại ở vòng từ khóa. Bài sót nghiêng về câu đáp ngắn, không nhắc thẳng tới AI. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Khoảng 14% bài được giữ là lạc đề** (KTC 11–17%), nhiều hơn ở 04–06/2023 (khoảng 20%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,94–1,13). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.
 - **Chất lượng bộ lọc sau 06/2025 chưa được đo**, vì không ai được đọc nội dung giai đoạn này trước khi khóa phương pháp. Sau khi khóa, một mẫu 2026 sẽ được chấm mù chỉ để báo cáo.
