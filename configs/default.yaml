@@ -178,8 +178,8 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     judge_bits: 4             # nén 4-bit (nf4) để vừa L4; là một phần của định nghĩa phép đo
     released: "2025-04-27"
     nearest: 3                # số narrative gần nhất được hỏi cho mỗi bài
-    background_weight: 0.5    # phạt câu mệnh đề cũng đúng với bài bất kỳ
-    accept: 23.0              # ngưỡng log-odds của "khẳng định" (14B); chỉnh trên tune_origins
+    background_weight: 1.0    # phạt câu mệnh đề cũng đúng với bài bất kỳ
+    accept: 24.5              # ngưỡng log-odds của "khẳng định" (14B); chỉnh trên tune_origins
   active_authors: 5           # tính là narrative khi có từng này tác giả đã xác nhận trong 28 ngày
   prominent:                  # 01_problem.md §4 (dự kiến, S5 khóa)
     top: 10
