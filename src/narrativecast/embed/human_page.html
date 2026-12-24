@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gán nhãn 50 cặp bình luận</title>
+<title>Gán nhãn __N__ cặp bình luận</title>
 <style>
 :root{--bg:#f6f6f3;--card:#fff;--ink:#1d1f21;--sub:#63676b;--line:#d9d9d3;--acc:#1f5fa8}
 @media(prefers-color-scheme:dark){:root{--bg:#17191b;--card:#212427;--ink:#e9e9e6;--sub:#a3a8ac;--line:#3a3e42;--acc:#7db3ee}}
@@ -19,8 +19,8 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 [hidden]{display:none!important}
 </style></head><body>
 <main id="guide">
-<h1>Gán nhãn 50 cặp bình luận</h1>
-<p>Bạn sẽ đọc từng cặp bình luận về AI trong lập trình, của hai người khác nhau, rồi trả lời: <b>hai người này có nói cùng một ý không?</b> Mất khoảng 30–40 phút, nghỉ giữa chừng được vì trang tự lưu trên trình duyệt này.</p>
+<h1>Gán nhãn __N__ cặp bình luận</h1>
+<p>Bạn sẽ đọc từng cặp bình luận về AI trong lập trình, của hai người khác nhau, rồi trả lời: <b>hai người này có nói cùng một ý không?</b> Mất khoảng __MINUTES__ phút, nghỉ giữa chừng được vì trang tự lưu trên trình duyệt này.</p>
 <h2>Cách làm mỗi cặp</h2>
 <ol><li>Đọc A, tự hỏi: người này <b>khẳng định</b> điều gì?</li><li>Đọc B, hỏi câu tương tự.</li><li>Chọn một trong bốn nút:</li></ol>
 <table><tr><th>Nút</th><th>Chọn khi</th></tr>
@@ -35,7 +35,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <li>Để ý câu mỉa mai: ý thật có thể ngược với câu chữ.</li>
 <li>Bản dịch do AI làm. Chỗ nào lạ thì xem bản gốc tiếng Anh ngay bên dưới; nếu hai bản khác nhau, tin bản gốc.</li>
 <li>Vẫn phân vân thì chọn phương án gần nhất rồi đánh dấu “Không chắc”.</li></ul>
-<h2>Ví dụ (tự soạn, không nằm trong 50 cặp)</h2>
+<h2>Ví dụ (tự soạn, không nằm trong __N__ cặp)</h2>
 <div class="ex"><b>A:</b> Copilot viết mấy đoạn code lặp lại nhanh hơn tôi nhiều.<br><b>B:</b> Tôi giao hết phần boilerplate cho ChatGPT, đỡ tốn cả buổi.<br>→ <b>Cùng ý</b>: AI giúp viết code lặp lại nhanh hơn. Khác công cụ không sao.</div>
 <div class="ex"><b>A:</b> Code do AI viết toàn lỗi ngầm, sửa còn lâu hơn tự viết.<br><b>B:</b> Code AI đưa ra gần như chạy được ngay, tôi hiếm khi phải sửa.<br>→ <b>Trái ý</b>: cùng nói về chất lượng code AI, kết luận ngược nhau.</div>
 <div class="ex"><b>A:</b> AI viết test rất tốt, nhưng thiết kế hệ thống thì vô dụng.<br><b>B:</b> AI viết test tốt thật, và nó cũng giúp tôi thiết kế hệ thống tốt hơn.<br>→ <b>Vừa cùng vừa trái</b>: cùng ý về test, trái ý về thiết kế.</div>
@@ -43,7 +43,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <h2>Để kết quả có giá trị</h2>
 <ul><li>Tự làm một mình, không hỏi AI và không nhờ người khác.</li><li>Không cần đoán AI đã chọn gì, cũng không cần chia đều các nút. Bất đồng với AI là thông tin có ích.</li></ul>
 <h2>Làm xong thì sao?</h2>
-<p>Bấm <b>Tải kết quả</b>. File <code>nhan_nguoi.csv</code> sẽ nằm trong thư mục Tải về (Downloads). Nhắn Claude “gán xong rồi” là đủ.</p>
+<p>Bấm <b>Tải kết quả</b>. File <code>__RESULT__</code> sẽ nằm trong thư mục Tải về (Downloads). Nhắn Claude “gán xong rồi” là đủ.</p>
 <p><button class="primary" id="start">Bắt đầu</button></p>
 </main>
 <main id="work" hidden><h1 id="title" tabindex="-1"></h1><div class="pair" id="pair"></div></main>
@@ -53,7 +53,7 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 <label><input type="checkbox" id="en" checked> Hiện bản tiếng Anh</label><span class="grow"></span><span id="count" role="status"></span>
 <button id="help">Hướng dẫn</button><button id="save" class="primary">Tải kết quả</button></div></footer>
 <script>
-const DATA=__DATA__,KEY="nc-s3-human",L=[["S","1. Cùng ý"],["O","2. Trái ý"],["M","3. Vừa cùng vừa trái"],["D","4. Khác ý"]];
+const DATA=__DATA__,KEY="nc-s3-human-__ROUND__",L=[["S","1. Cùng ý"],["O","2. Trái ý"],["M","3. Vừa cùng vừa trái"],["D","4. Khác ý"]];
 const $=id=>document.getElementById(id);let st={at:0,ans:{},unsure:{}};
 try{st=Object.assign(st,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
 const el=(c,t)=>{const d=document.createElement("div");d.className=c;d.textContent=t;return d};
@@ -72,7 +72,7 @@ $("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);$("unsure").onchange=e=
 $("en").onchange=e=>$("work").classList.toggle("hide",!e.target.checked);
 $("save").onclick=()=>{const miss=DATA.findIndex(r=>!st.ans[r.i]);if(miss>=0){st.at=miss;draw();$("count").textContent="Còn "+(DATA.length-Object.keys(st.ans).length)+" cặp chưa gán, đây là cặp đầu tiên";return}
 const csv="i,human,unsure\n"+DATA.map(r=>r.i+","+st.ans[r.i]+","+(st.unsure[r.i]?1:0)).join("\n")+"\n";
-const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="nhan_nguoi.csv";a.click();$("count").textContent="Đã tải nhan_nguoi.csv"};
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="__RESULT__";a.click();$("count").textContent="Đã tải __RESULT__"};
 addEventListener("keydown",e=>{if($("work").hidden||e.ctrlKey||e.metaKey||e.altKey)return;if("1234".includes(e.key))pick(L[e.key-1][0]);else if(e.key==="ArrowRight")go(1);else if(e.key==="ArrowLeft")go(-1)});
 if(Object.keys(st.ans).length)$("start").textContent="Làm tiếp";
 </script></body></html>
