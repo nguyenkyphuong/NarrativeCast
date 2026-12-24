@@ -109,6 +109,7 @@ def score(table: pl.DataFrame, repo: str, revision: str, tokens: int = 9_000) ->
     # Mỗi mệnh đề giữ một bản sao phần đã đọc, nên cỡ lô tính theo bài × số mệnh đề.
     weight = np.array([len(h) * max(1, len(a)) for h, a in zip(heads, asked, strict=True)])
     start, done = time.time(), 0
+    said = start
     with torch.no_grad():
         for rows in batches(weight, tokens):
             ids, mask = padded([heads[r] for r in rows], tok.pad_token_id, left=True)
@@ -143,6 +144,9 @@ def score(table: pl.DataFrame, repo: str, revision: str, tokens: int = 9_000) ->
                 out[r] = p[k : k + len(asked[r])]
                 k += len(asked[r])
             done += len(rows)
+            if time.time() - said > 15:
+                said = time.time()
+                print(f"tiến độ {done}/{len(table)} sau {said - start:.0f} giây", flush=True)
     spent = time.time() - start
     print(f"{repo}: {done / spent:.1f} bài/giây, {sum(map(len, asked)) / spent:.1f} cặp/giây")
     return table.select("i").with_columns(

@@ -9,7 +9,8 @@ PAIRS="$1"; OUT="$2"; MODELS="$3"; GPUS="${4:-L4 A100}"
 S="${NC_SESSION:-nc-s4-$$}"; TMP="$(mktemp -d)"
 if [ -n "${NC_SESSION:-}" ]; then trap 'rm -rf "$TMP"' EXIT; else trap 'colab stop -s "$S" >/dev/null 2>&1 || echo "CẢNH BÁO: chưa tắt được $S, kiểm tra colab sessions"; rm -rf "$TMP"' EXIT; fi
 mkdir -p "$OUT"
-retry() { for n in 1 2 3 4 5; do "$@" && return 0; sleep $((n * 5)); done; return 1; }
+# Mỗi lệnh gọi từ xa có giới hạn thời gian: lệnh colab đôi khi treo mãi mà không báo lỗi.
+retry() { for n in 1 2 3 4 5; do perl -e "alarm shift; exec @ARGV" "${LIMIT:-60}" "$@" && return 0; sleep $((n * 5)); done; return 1; }
 uv run --locked python -c "import polars as pl, sys; d = pl.read_parquet(sys.argv[1]); d.select([c for c in ('i', 'title', 'post', 'claims', 'posts') if c in d.columns]).write_parquet(sys.argv[2])" "$PAIRS" "$TMP/pairs.parquet"
 COPYFILE_DISABLE=1 tar czf "$TMP/in.tgz" --exclude __pycache__ -C "$PWD" src configs/default.yaml -C "$TMP" pairs.parquet
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
@@ -36,8 +37,8 @@ ok="${NC_SESSION:-}"; [ -n "$ok" ] || for g in $GPUS; do if colab new -s "$S" --
 echo "GPU $ok"
 printf 'import os\nfor f in ("status", "job.log"):\n    if os.path.exists("/content/" + f): os.remove("/content/" + f)\n' > "$TMP/clean.py"
 retry colab exec -s "$S" -f "$TMP/clean.py" > /dev/null 2>&1
-retry colab upload -s "$S" "$TMP/in.tgz" /content/in.tgz
-retry colab upload -s "$S" "$TMP/job.sh" /content/job.sh
+LIMIT=300 retry colab upload -s "$S" "$TMP/in.tgz" /content/in.tgz
+LIMIT=300 retry colab upload -s "$S" "$TMP/job.sh" /content/job.sh
 retry colab exec -s "$S" -f "$TMP/start.py"  # start.py tự bỏ qua nếu việc đã chạy
 misses=0
 while :; do
@@ -49,6 +50,6 @@ while :; do
   case "$out" in *"STATUS ok"*) break ;; *"STATUS fail"*) echo "Error: việc trên máy ảo thất bại"
       colab download -s "$S" /content/out.tar "$TMP/out.tar" && tar xf "$TMP/out.tar" -C "$OUT" && echo "Đã tải phần làm xong về $OUT"; exit 1 ;; esac
 done
-retry colab download -s "$S" /content/out.tar "$TMP/out.tar"
+LIMIT=300 retry colab download -s "$S" /content/out.tar "$TMP/out.tar"
 tar xf "$TMP/out.tar" -C "$OUT"
 echo "Xong: $OUT"
