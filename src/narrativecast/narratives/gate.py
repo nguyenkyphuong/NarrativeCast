@@ -101,12 +101,16 @@ def summary(cfg: dict, name: str) -> list[str]:
         table = rows.join(given, on="i", how="left")
         # Không đủ hai phiếu giống nhau thì tính là KHÔNG đạt, không bỏ ra khỏi mẫu.
         group = table["narrative"].to_numpy()
+        # Bên chỉ phân xử mục bất đồng không có tỉ lệ riêng hay κ trên cả mẫu.
+        full = [r for r in have if table[r].null_count() < len(table) / 2]
         for mark, meaning in checks:
             hit = (table["label"].fill_null("?") == mark).to_numpy().astype(float)
             mean, lo, hi = cluster_ci(hit, group)
-            alone = ", ".join(f"{r} {(table[r] == mark).mean():.2f}" for r in have)
+            alone = ", ".join(f"{r} {(table[r] == mark).mean():.2f}" for r in full)
             lines.append(f"| {meaning} | {len(table)} | {mean:.3f} | {lo:.3f}–{hi:.3f} | {alone} |")
-        pairs = [(a, b) for k, a in enumerate(have) for b in have[k + 1 :]]
+        pairs = [(a, b) for k, a in enumerate(full) for b in full[k + 1 :]]
+        for r in [r for r in have if r not in full]:
+            lines.append(f"| {r} phân xử ({kind}) | {len(table) - table[r].null_count()} | | | |")
         for a, b in pairs:
             both = table.drop_nulls([a, b])
             lines.append(
