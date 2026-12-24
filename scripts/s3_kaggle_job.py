@@ -28,6 +28,8 @@ if not LOCAL:
     if found.strip() != "2":
         raise SystemExit("Kaggle không cấp đủ hai GPU")
     subprocess.run(f"{sys.executable} -m pip install -q @PKGS@", shell=True, check=True)
+(ROOT / "emb").mkdir(exist_ok=True)
+(ROOT / "emb/bundle.txt").write_text("@MD5@")  # để máy nhà biết gói này thuộc lượt gửi nào
 for job in "@JOBS@".split():
     model, kind = job.split("/")
     print(time.strftime("%H:%M"), "BƯỚC", job, flush=True)

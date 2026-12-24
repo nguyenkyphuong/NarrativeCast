@@ -15,7 +15,7 @@ import polars as pl
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import month_epoch
-from narrativecast.data.labeling import RATERS, gather, independent, majority, write_batches
+from narrativecast.data.labeling import RATERS, gather, majority, write_batches
 from narrativecast.data.quality import markdown
 
 N_KEPT, N_DROPPED = 400, 800
@@ -115,6 +115,13 @@ def run_collect() -> None:
     (ROOT / cfg["topic"]["eval_stamp"]).write_text(stamp)
 
 
+def eval_matches(cfg: dict, lab: pl.DataFrame, pool: pl.DataFrame) -> bool:
+    """Mẫu kiểm tra đã commit có đúng là mẫu của bộ lọc hiện tại không."""
+    now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
+    same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
+    return same and (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() == decision_stamp(pool)
+
+
 def run_report(strict: bool = True) -> None:
     """Bảng precision, recall và mức đồng thuận từ nhãn đã commit.
 
@@ -124,9 +131,7 @@ def run_report(strict: bool = True) -> None:
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     pool = load_pool(cfg).select("id", "t", "kept").collect()
-    now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
-    same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
-    if not same or (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() != decision_stamp(pool):
+    if not eval_matches(cfg, lab, pool):
         text = "Mẫu đánh giá được rút từ một bộ lọc khác bộ lọc hiện tại: rút mẫu mới"
         if strict:
             raise ValueError(text)
@@ -146,7 +151,7 @@ def run_report(strict: bool = True) -> None:
         (f"Recall trong tập ứng viên ({len(m)} bài bị loại)", f"{r:.3f}", f"{rlo:.3f}–{rhi:.3f}"),
     ]
     for rater in RATERS:
-        p = independent(kept, rater, rater)[rater].to_numpy()
+        p = kept[rater].to_numpy()
         lo, hi = wilson(p.sum(), len(p))
         rows.append(
             (
@@ -156,9 +161,8 @@ def run_report(strict: bool = True) -> None:
             )
         )
     for a, b in itertools.combinations(RATERS, 2):
-        d = independent(lab, a, b)
-        kappa = cohen_kappa(d[a].to_numpy(), d[b].to_numpy())
-        rows.append((f"Kappa {a}–{b} ({len(d)} bài)", f"{kappa:.3f}", ""))
+        kappa = cohen_kappa(lab[a].to_numpy(), lab[b].to_numpy())
+        rows.append((f"Kappa {a}–{b} ({len(lab)} bài)", f"{kappa:.3f}", ""))
     text = "# S2 — Chất lượng bộ lọc chủ đề\n\nSinh tự động bởi `narrativecast.data.topic_eval`. "
     text += (
         "Mẫu mới của giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba mô hình ngôn ngữ "

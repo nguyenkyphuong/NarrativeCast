@@ -13,4 +13,4 @@ Sinh bởi `python -m narrativecast.data.topic_outside report`. 1500 bài không
 - Recall của vòng từ khóa: 86,8% (KTC 69,2%–90,9%).
 - **Recall của cả hai vòng: 68,5%** (KTC 54,2%–73,1%).
 - Trong đó 6.784 bài đã có nhãn từ trước được đếm thẳng. Khoảng tin cậy ghép bootstrap (trong ứng viên) với hậu nghiệm Jeffreys (ngoài ứng viên), nên là khoảng xấp xỉ; tầng không thấy bài đúng nào đóng góp phần lớn độ rộng.
-- Đồng thuận κ: claude–agy 0,84 (1500 bài); claude–codex 0,83 (1500 bài); agy–codex 0,76 (1500 bài).
+- Đồng thuận κ: claude–agy 0,84; claude–codex 0,83; agy–codex 0,76.

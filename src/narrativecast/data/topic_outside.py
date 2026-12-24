@@ -26,8 +26,8 @@ from narrativecast.data.candidates import (
     with_context,
 )
 from narrativecast.data.download import months
-from narrativecast.data.labeling import RATERS, gather, guard, independent, majority
-from narrativecast.data.topic_eval import decision_stamp, known_labels, load_pool
+from narrativecast.data.labeling import RATERS, gather, guard, majority
+from narrativecast.data.topic_eval import decision_stamp, eval_matches, known_labels, load_pool
 
 LABELS = ROOT / "configs" / "topic_outside_labels.csv"
 SIZES = ROOT / "configs" / "topic_outside_strata.csv"
@@ -146,6 +146,8 @@ def run_report(cfg: dict) -> None:
         lines.append((title, sizes[s], n, k, k / n * sizes[s], lo, hi))
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     pool = load_pool(cfg).select("id", "t", "kept").collect()
+    if not eval_matches(cfg, lab, pool):
+        raise ValueError("Mẫu kiểm tra trong ứng viên thuộc một bộ lọc khác: rút và gán mẫu mới")
     if STAMP.read_text().strip() != decision_stamp(pool):
         raise ValueError("Mẫu ngoài ứng viên được rút với một bộ lọc khác: rút mẫu mới")
     n = {bool(k): v for k, v in pool.group_by("kept").len().iter_rows()}
@@ -174,17 +176,13 @@ def run_report(cfg: dict) -> None:
 
     agree = []
     for a, b in itertools.combinations(RATERS, 2):
-        d = independent(df, a, b)
-        kappa = cohen_kappa_score(d[a].to_list(), d[b].to_list()) if len(d) else float("nan")
-        agree.append(f"{a}–{b} {kappa:.2f} ({len(d)} bài)".replace(".", ","))
-    how = "Claude, Gemini và Codex gán mù cả mẫu, nhãn theo đa số. "
-    if df["tie"].any():
-        how = "Claude và Gemini gán mù cả mẫu, Codex phân xử các bài hai bên trái nhau. "
+        kappa = cohen_kappa_score(df[a].to_list(), df[b].to_list())
+        agree.append(f"{a}–{b} {kappa:.2f}".replace(".", ","))
     text = [
         "# S2 — Bài đúng chủ đề bị loại ở vòng từ khóa",
         "",
         f"Sinh bởi `python -m narrativecast.data.topic_outside report`. {len(df)} bài không phải "
-        f"ứng viên, 04/2023–06/2025. {how}"
+        "ứng viên, 04/2023–06/2025. Claude, Gemini và Codex gán mù cả mẫu, nhãn theo đa số. "
         "KTC 95%: Jeffreys theo tầng, bootstrap cho mẫu eval5.",
         "",
         "| Tầng | Số bài | Mẫu | Đúng chủ đề | Ước lượng số bài sót (KTC 95%) |",

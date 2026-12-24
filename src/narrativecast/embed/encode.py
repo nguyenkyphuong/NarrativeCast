@@ -13,9 +13,11 @@ Chạy: python -m narrativecast.embed.encode [--models qwen --kinds comment]
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from importlib.metadata import version
 from pathlib import Path
@@ -173,19 +175,48 @@ def known_vectors(stem: Path, spec: str) -> dict[str, np.ndarray]:
     return dict(zip(hashes, np.load(names[2]), strict=True))
 
 
+def publish(out: Path, month: str) -> None:
+    """Đưa bộ ba file `new_<tháng>` vào chỗ thật; gọi lại được nếu lần trước bị ngắt giữa chừng.
+
+    `new_<tháng>.json` được ghi sau cùng, nên có nó nghĩa là cả bộ mới đã đủ trên đĩa. Nó cũng được
+    chuyển sau cùng: còn nó thì lần chạy sau biết phải chuyển nốt.
+    """
+    fresh, stem = out / f"new_{month}", out / month
+    if not fresh.with_suffix(".json").exists():
+        return
+    for kind_of_file in (".npy", ".hashes", ".json"):
+        if fresh.with_suffix(kind_of_file).exists():
+            fresh.with_suffix(kind_of_file).replace(stem.with_suffix(kind_of_file))
+
+
+@contextmanager
+def month_lock(out: Path, month: str):
+    """Không cho hai tiến trình ghi cùng một tháng (các tháng khác nhau vẫn chạy song song được)."""
+    folder = out.parent / ".locks"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / f"{out.name}_{month}").open("w") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"tiến trình khác đang ghi {out} {month}") from None
+        yield
+
+
 def missing_units(
     units: pl.DataFrame, spec: dict, params: dict, out: Path, extra: Path | None = None
 ) -> pl.DataFrame:
     """Văn bản chưa có vector, so theo (tháng, mã băm) như `encode_months`: phần cần thuê GPU."""
     mine, parts = spec_hash(spec, params["max_length"]), []
     for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
+        if is_cached(out / month, mine, texts_hash(part["hash"]), len(part)):
+            continue
         known = set()
         for source in filter(None, (extra and extra / month, out / month)):
             known |= known_vectors(source, mine).keys()
         parts.append(
             part.filter(~pl.col("hash").is_in(list(known))).unique("hash", maintain_order=True)
         )
-    return pl.concat(parts).select("month", "text", "hash")
+    return pl.concat(parts or [units.clear()]).select("month", "text", "hash")
 
 
 def encode_months(
@@ -205,57 +236,65 @@ def encode_months(
     mine = spec_hash(spec, params["max_length"])
     out.mkdir(parents=True, exist_ok=True)
     for (month,), part in units.partition_by("month", as_dict=True, maintain_order=True).items():
-        texts = texts_hash(part["hash"])
-        stem = out / month
-        if is_cached(stem, mine, texts, len(part)):
-            continue
-        start, known, weights = time.time(), {}, None
-        for source in filter(None, (extra and extra / month, stem)):
-            if found := known_vectors(source, mine):
-                old = json.loads(source.with_suffix(".json").read_text())
-                if weights not in (None, old["weights_sha256"]):
-                    raise ValueError(f"hai nguồn vector khác trọng số: {source}")
-                weights, known = old["weights_sha256"], known | found
-        todo = part.filter(~pl.col("hash").is_in(list(known))).unique("hash", maintain_order=True)
-        if len(todo):
-            if not allow_model:
-                raise ValueError(f"{name} {month}: còn {len(todo)} văn bản chưa có vector")
-            if encoder is None:
-                kind = NliPolarity if spec.get("hypotheses") else Encoder
-                encoder = kind(spec, params["max_length"], params["batch_tokens"])
-            if weights not in (None, encoder.weights):
-                raise ValueError(f"vector cũ khác trọng số với mô hình đang chạy: {name} {month}")
-            weights = encoder.weights
-            known |= dict(zip(todo["hash"], encoder.encode(todo["text"].to_list()), strict=True))
-        matrix = np.stack([known[h] for h in part["hash"]])
-        if not np.isfinite(matrix).all():
-            raise ValueError(f"vector hỏng: {name} {month}")
-        # Ghi xong file tạm rồi mới thay, để bị ngắt giữa chừng cũng không mất vector cũ. Phiếu
-        # được xóa trước khi thay: không có lúc nào ma trận và phiếu lệch nhau.
-        fresh = out / f"new_{month}"
-        np.save(fresh.with_suffix(".npy"), matrix)
-        save_hashes(fresh, part["hash"])
-        stem.with_suffix(".json").unlink(missing_ok=True)
-        for kind_of_file in (".npy", ".hashes"):
-            fresh.with_suffix(kind_of_file).replace(stem.with_suffix(kind_of_file))
-        meta = {
-            "model": name,
-            **{k: spec.get(k) for k in ("repo", "revision", "adapter", "adapter_revision")},
-            "released": spec["released"],
-            "prompt": spec.get("prompt"),
-            "hypotheses": spec.get("hypotheses"),
-            "weights_sha256": weights,
-            "spec_hash": mine,
-            "texts_hash": texts,
-            "n": len(part),
-            "dim": int(matrix.shape[1]),
-            "encoded_now": len(todo),
-            "device": encoder.device if encoder else None,  # None: mọi vector đều dùng lại
-            "dtype": encoder.dtype if encoder else str(matrix.dtype),
-            "versions": {p: version(p) for p in ("torch", "transformers", "sentence-transformers")},
-        }
-        stem.with_suffix(".json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
-        print(f"{name} {month}: {len(part)} trong {time.time() - start:.0f} giây", flush=True)
+        with month_lock(out, month):
+            publish(out, month)  # chuyển nốt nếu lần trước bị ngắt
+            texts = texts_hash(part["hash"])
+            stem = out / month
+            if is_cached(stem, mine, texts, len(part)):
+                continue
+            start, known, weights = time.time(), {}, None
+            for source in filter(None, (extra and extra / month, stem)):
+                if found := known_vectors(source, mine):
+                    old = json.loads(source.with_suffix(".json").read_text())
+                    if weights not in (None, old["weights_sha256"]):
+                        raise ValueError(f"hai nguồn vector khác trọng số: {source}")
+                    weights, known = old["weights_sha256"], known | found
+            todo = part.filter(~pl.col("hash").is_in(list(known))).unique(
+                "hash", maintain_order=True
+            )
+            if len(todo):
+                if not allow_model:
+                    raise ValueError(f"{name} {month}: còn {len(todo)} văn bản chưa có vector")
+                if encoder is None:
+                    kind = NliPolarity if spec.get("hypotheses") else Encoder
+                    encoder = kind(spec, params["max_length"], params["batch_tokens"])
+                if weights not in (None, encoder.weights):
+                    raise ValueError(
+                        f"vector cũ khác trọng số với mô hình đang chạy: {name} {month}"
+                    )
+                weights = encoder.weights
+                known |= dict(
+                    zip(todo["hash"], encoder.encode(todo["text"].to_list()), strict=True)
+                )
+            matrix = np.stack([known[h] for h in part["hash"]])
+            if not np.isfinite(matrix).all():
+                raise ValueError(f"vector hỏng: {name} {month}")
+            fresh = out / f"new_{month}"
+            np.save(fresh.with_suffix(".npy"), matrix)
+            save_hashes(fresh, part["hash"])
+            meta = {
+                "model": name,
+                **{k: spec.get(k) for k in ("repo", "revision", "adapter", "adapter_revision")},
+                "released": spec["released"],
+                "prompt": spec.get("prompt"),
+                "hypotheses": spec.get("hypotheses"),
+                "weights_sha256": weights,
+                "spec_hash": mine,
+                "texts_hash": texts,
+                "n": len(part),
+                "dim": int(matrix.shape[1]),
+                "encoded_now": len(todo),
+                "device": encoder.device if encoder else None,  # None: mọi vector đều dùng lại
+                "dtype": encoder.dtype if encoder else str(matrix.dtype),
+                "versions": {
+                    p: version(p) for p in ("torch", "transformers", "sentence-transformers")
+                },
+            }
+            draft = out / f"draft_{month}.json"
+            draft.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+            draft.replace(fresh.with_suffix(".json"))
+            publish(out, month)
+            print(f"{name} {month}: {len(part)} trong {time.time() - start:.0f} giây", flush=True)
 
 
 def load_embeddings(folder: Path, units: pl.DataFrame, spec: dict, max_length: int) -> np.ndarray:

@@ -17,7 +17,9 @@ pull)
   [ ! -e "$OUT" ] || { echo "Error: $OUT đã có; dùng thư mục mới để không đè lên vector cũ"; exit 1; }
   T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
   K kernels output "$USER_NAME/$SLUG" -p "$T" -o
-  mkdir -p "$T/emb"; tar xf "$T/emb.tar" -C "$T/emb"; mkdir -p "$(dirname "$OUT")"; mv "$T/emb" "$OUT"
+  mkdir -p "$T/emb"; tar xf "$T/emb.tar" -C "$T/emb"
+  grep -q "$(cat "$T/emb/bundle.txt")" "$KERNEL/job.py" || { echo "Error: kết quả thuộc một lượt gửi khác"; exit 1; }
+  rm -rf "$T/emb/bundle.txt" "$T"/emb/*/.locks; mkdir -p "$(dirname "$OUT")"; mv "$T/emb" "$OUT"
   du -sh "$OUT"; exit ;;
 start)
   msg="$(K kernels push -p "$KERNEL" --accelerator NvidiaTeslaT4 2>&1)"; echo "$msg"

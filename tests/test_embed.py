@@ -1,6 +1,7 @@
 """Kiểm tra khâu biểu diễn: cắt đơn vị, cache theo mã băm, và tính độc lập với tương lai."""
 
 import json
+from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -222,3 +223,58 @@ def test_changed_month_keeps_old_vectors_and_never_loads_a_model_silently(tmp_pa
         "2024-01.json",
         "2024-01.npy",
     ]
+
+
+def test_interrupted_write_never_loses_or_mixes_vectors(tmp_path, monkeypatch):
+    """Ngắt ở bất kỳ bước chuyển file nào: chạy lại vẫn ra đúng bộ mới, không cần mô hình."""
+    params = {"max_length": 8, "batch_tokens": 64}
+    spec = {"repo": "r", "revision": "v", "released": "2021-01-01", "prompt": ""}
+
+    class Fake:
+        weights, device, dtype = {"w": "1"}, "cpu", "float16"
+
+        def __init__(self, *_):
+            pass
+
+        def encode(self, texts):
+            return np.array([[len(t), 1] for t in texts], dtype=np.float16)
+
+    def table(words):
+        return pl.DataFrame({"month": "2024-01", "text": words, "hash": [f"h{w}" for w in words]})
+
+    real = Path.replace
+    for stop in range(1, 5):  # draft, .npy, .hashes, .json
+        monkeypatch.setattr(enc, "Encoder", Fake)
+        out = tmp_path / str(stop) / "m"
+        enc.encode_months(table(["a", "bb"]), "m", spec, params, out)
+        calls = []
+
+        def broken(self, target, stop=stop, calls=calls):
+            calls.append(target)
+            if len(calls) == stop:
+                raise KeyboardInterrupt
+            return real(self, target)
+
+        new = table(["ccc", "a"])
+        monkeypatch.setattr(Path, "replace", broken)
+        with pytest.raises(KeyboardInterrupt):
+            enc.encode_months(new, "m", spec, params, out)
+        monkeypatch.setattr(Path, "replace", real)
+        if stop > 1:  # bộ mới đã đủ trên đĩa: không được gọi lại mô hình
+            monkeypatch.setattr(enc, "Encoder", None)
+        enc.encode_months(new, "m", spec, params, out)
+        assert np.load(out / "2024-01.npy")[:, 0].tolist() == [3, 1]
+        assert enc.is_cached(
+            out / "2024-01", enc.spec_hash(spec, 8), enc.texts_hash(new["hash"]), 2
+        )
+
+
+def test_two_writers_cannot_share_a_month(tmp_path):
+    with enc.month_lock(tmp_path / "m", "2024-01"):
+        with enc.month_lock(tmp_path / "m", "2024-02"):
+            pass
+        with (
+            pytest.raises(RuntimeError, match="tiến trình khác"),
+            enc.month_lock(tmp_path / "m", "2024-01"),
+        ):
+            pass

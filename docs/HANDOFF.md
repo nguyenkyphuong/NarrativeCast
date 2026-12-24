@@ -17,26 +17,34 @@
 - `data/processed/topic.parquet`: **432.030 bài, 73.978 tác giả, 68.663 thread, 0 ngày trống**.
 - Vector: 4 bộ × 48 tháng, đủ và đã kiểm (`03_representation.md` §6).
 - Nạp tại origin T: `corpus_window(cfg, start, T, "main")` trong `narrativecast.embed.encode`: trả bảng đơn vị và ma trận float32 cùng thứ tự; 28 ngày mất 0,2 giây; tự chặn mốc sau 06/2025 nếu không ghi `after_dev=True`. **Đừng dùng `corpus_embeddings` hay đọc thẳng `topic.parquet` khi mô phỏng origin**: chúng không chặn tương lai.
-- Lệnh: `make data`, `make embed` (bỏ qua phần đã có), `make embed-eval`, `make test` (41 xanh).
+- Lệnh: `make data`, `make embed` (bỏ qua phần đã có), `make embed-eval`, `make test` (43 xanh).
 - Con số chính:
   - Bộ lọc (eval5, 1.200 bài mới, ba AI gán mù): precision 0,865 (0,828–0,895); recall trong ứng viên 0,786 (0,733–0,841); tính cả vòng từ khóa khoảng 0,69 (0,54–0,73).
   - Người chấm 80 bài ở bản lọc trước: κ 0,79 với AI. eval5 chưa có người chấm.
   - Biểu diễn chính, vòng xác nhận hai: S@1 − O@1 = 0,367 (0,310–0,423); 0.6B 0,260; MiniLM 0,183. Người chấm 50 cặp: κ 0,75.
 
 ## Việc dở dang / lỗi đã biết
-- **Độ gần không đủ để kết luận cùng narrative**: ở vòng xác nhận hai, bài gần nhất cùng mệnh đề chỉ 37%. Cần thêm bước kiểm (NLI theo cặp có dấu hiệu giúp, chưa xác nhận). LLM chỉ được đặt câu mệnh đề và chấm chất lượng, **không** được quyết định gán hay gộp (`01_problem.md` §3).
-- Nhãn cặp S/O/D dùng lại được cho S4; đọc cảnh báo ở `03_representation.md` §6 trước (ô `label` trống phần lớn là D).
+- **Độ gần không đủ để kết luận cùng narrative**: ở vòng xác nhận hai (đo trên tập 395.237 bài, láng giềng cả trước lẫn sau), bài gần nhất cùng mệnh đề chỉ 37%. Cần thêm bước kiểm (NLI theo cặp có dấu hiệu giúp, chưa xác nhận). LLM chỉ được đặt câu mệnh đề và chấm chất lượng, **không** được quyết định gán hay gộp (`01_problem.md` §3).
+- Nhãn cặp S/O/D dùng lại được cho S4; đọc cảnh báo ở `03_representation.md` §6 trước (ô `label` trống phần lớn là D). Khi chỉnh cho origin T, chỉ dùng cặp có cả hai bài đăng trước T.
 - ARI giữa hai seed mới 0,41–0,51, cổng G3 đòi ≥ 0,60: việc khó nhất của S4.
-- Bộ lọc nhảy bậc ở mốc kỳ: 07/2025 +13%, 01/2026 +9%, 07/2024 +7%, 07/2023 −6%, 01/2025 +3%, 01/2024 0%. Mốc là ngày 1 của tháng, thường rơi giữa tuần của một origin. Thị phần ít bị ảnh hưởng hơn số đếm thô.
+- Bộ lọc nhảy bậc ở mốc kỳ: 07/2025 +13%, 01/2026 +9%, 07/2024 +7%, 07/2023 −6%, 01/2025 +3%, 01/2024 0%. Mốc là ngày 1 của tháng, thường rơi giữa tuần của một origin. Đây là số bài mỗi tháng; ảnh hưởng lên thị phần của từng narrative chưa đo.
 - Quý 1/2023 được chấm một phần trong mẫu học: S5 nên thử bỏ các origin đầu tháng 4/2023.
 - Bộ lọc sót nhiều câu đáp ngắn; 37% bình luận có bài cha ngoài tập chính (văn bản cha có ở `data/interim/candidates`, cột `parent_text`).
 - Tập tăng mạnh theo thời gian: khoảng 57–326 bài/ngày tới 06/2025, khoảng 700 bài/ngày năm 2026. Tham số cố định theo số bài sẽ lệch.
 - Trọng số bộ lọc không có tại máy (chỉ có điểm từng bài ở `data/interim/topic_scores`). Lọc bài mới phải huấn luyện lại.
 - Đã hứa: chấm mù một mẫu 2026 cho bộ lọc, **chỉ để báo cáo**, sau khi khóa phương pháp.
 
+## Chỗ định nghĩa còn hở, S4 phải chốt vào `01_problem.md` TRƯỚC khi xem điểm (Codex nêu, chưa xử lý)
+1. Mẫu nào để chỉnh, mẫu nào để nghiệm thu cổng G2, và làm gì khi trượt: §2 vừa nói validation để "khóa định nghĩa", vừa chỉ cho chọn siêu tham số.
+2. G2 có hai đơn vị chấm (bài gán đúng mệnh đề; phần tử kho là narrative thật): cần hai mẫu riêng.
+3. ARI (G3): tính trên cùng tập bài nào, bài "chưa khớp" xử lý ra sao, báo kèm tỉ lệ gán được.
+4. Độ phủ: tách độ phủ của kho và của tập ứng viên (narrative đang nổi bị loại khỏi ứng viên là đúng thiết kế).
+5. Luật ID khi tách/nhập, và lịch sử 28 ngày được kế thừa hay gán lại.
+6. G5 ở S4 chỉ gồm kho, lượt gán, tập ứng viên; khi thử xóa tương lai phải dựng lại cả đơn vị và cache, vì hàm nạp kiểm mã băm cả tháng.
+
 ## Đang chờ từ công cụ ngoài
 WAITING_FOR_USER: no
-- (không). Soát cuối: `leakage-auditor` không thấy rò rỉ (tóm tắt ở `02_data.md` §7).
+- (không). Soát cuối: `leakage-auditor` không thấy rò rỉ (`02_data.md` §7); Codex: `docs/external/s3_final_review_codex.md`.
 
 ## Ghi chú cho session sau
 - Máy: Apple M4, RAM 16 GB, dùng chung với agent dự án khác. Mặc định chạy tại máy; GPU thuê: ưu tiên Kaggle miễn phí (`scripts/s3_kaggle.sh`, 2×T4, 30 giờ/tuần, phải xếp hàng 5–30 phút), rồi mới tới Colab.
