@@ -16,6 +16,7 @@ Chạy: python -m narrativecast.narratives.build stores --last 2025-06-30 --seed
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import pickle
 import time
@@ -239,7 +240,11 @@ def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
     return out
 
 
-def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, limit: int):
+def todo_file(cfg: dict, role: str, args: argparse.Namespace) -> Path:
+    return folder(cfg) / f"todo_{role}{'_tail' if args.tail else ''}.parquet"
+
+
+def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, args):
     """Bảng việc cho GPU: bài và các câu cần hỏi chưa có trong cache.
 
     Mỗi dòng tối đa `ASK` câu: GPU giữ một bản sao bài cho mỗi câu, hỏi quá nhiều sẽ hết bộ nhớ.
@@ -249,7 +254,9 @@ def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, lim
     for post, claims in wanted.items():
         fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
         rows += [(post, fresh[k : k + ASK]) for k in range(0, len(fresh), ASK)]
-    left, rows = len(rows), rows[:limit] if limit else rows  # việc dài chạy theo đợt
+    left = len(rows)
+    if args.limit:  # việc dài chạy theo đợt; máy thứ hai lấy từ cuối bảng (--tail)
+        rows = rows[-args.limit :] if args.tail else rows[: args.limit]
     text = texts(cfg, {p for p, _ in rows}, end) if rows else {}
     table = pl.DataFrame(
         {
@@ -260,7 +267,7 @@ def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, lim
             "post": [text[p][1] for p, _ in rows],
         }
     )
-    table.write_parquet(folder(cfg) / f"todo_{role}.parquet")
+    table.write_parquet(todo_file(cfg, role, args))
     print(
         f"cần chấm {len(text)} bài, {sum(len(c) for _, c in rows)} cặp; còn {left - len(rows)} dòng"
     )
@@ -279,7 +286,7 @@ def do_support(cfg: dict, args: argparse.Namespace) -> None:
             last = max(last, r["born"])
             for post in {*r["evidence"], *r["background"]}:
                 wanted.setdefault(post, []).extend(r["claims"])
-    write_todo(cfg, args.role, wanted, last, args.limit)
+    write_todo(cfg, args.role, wanted, last, args)
 
 
 def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
@@ -297,7 +304,7 @@ def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
                 mine = [claim[i] for i in ids if i >= 0]
                 if mine:
                     wanted.setdefault(post, []).extend(mine)
-    write_todo(cfg, "judge", wanted, last, args.limit)
+    write_todo(cfg, "judge", wanted, last, args)
 
 
 def add_claims(cfg: dict, role: str, result: str) -> None:
@@ -308,8 +315,9 @@ def add_claims(cfg: dict, role: str, result: str) -> None:
     append(cfg, claim_file(cfg, role), got.select(list(CLAIMS)), "key", CLAIMS)
 
 
-def add_scores(cfg: dict, role: str, result: str) -> None:
-    sent = pl.read_parquet(folder(cfg) / f"todo_{role}.parquet").select("i", "post_id", "claims")
+def add_scores(cfg: dict, role: str, args: argparse.Namespace) -> None:
+    result, sent = args.result, pl.read_parquet(todo_file(cfg, role, args))
+    sent = sent.select("i", "post_id", "claims")
     got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
     if got.null_count().sum_horizontal().item():
         raise ValueError("kết quả không khớp với bảng việc đã gửi")
@@ -323,10 +331,12 @@ def add_scores(cfg: dict, role: str, result: str) -> None:
 
 
 def append(cfg: dict, name: str, fresh: pl.DataFrame, key: str, schema: dict) -> None:
-    table = pl.concat([read_cache(cfg, name, schema), fresh.cast(schema)])
-    draft = cache(cfg, name).with_suffix(".new")
-    table.unique(key, keep="first", maintain_order=True).write_parquet(draft)
-    draft.replace(cache(cfg, name))
+    with open(cache(cfg, name).with_suffix(".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # hai máy có thể trả kết quả cùng lúc
+        table = pl.concat([read_cache(cfg, name, schema), fresh.cast(schema)])
+        draft = cache(cfg, name).with_suffix(".new")
+        table.unique(key, keep="first", maintain_order=True).write_parquet(draft)
+        draft.replace(cache(cfg, name))
     print(f"{name}: thêm {len(fresh)}")
 
 
@@ -341,12 +351,13 @@ def main() -> None:
     ap.add_argument("--origins", nargs="*", default=[])
     ap.add_argument("--previous", action="store_true", help="thêm cặp cho phép thử hai tuần")
     ap.add_argument("--limit", type=int, default=0, help="số dòng tối đa của bảng việc")
+    ap.add_argument("--tail", action="store_true", help="lấy việc từ cuối bảng (máy thứ hai)")
     ap.add_argument("--after-dev", action="store_true")
     args, cfg = ap.parse_args(), load_config()
     if args.step == "add-claims":
         add_claims(cfg, args.role, args.result)
     elif args.step == "add-scores":
-        add_scores(cfg, args.role, args.result)
+        add_scores(cfg, args.role, args)
     else:
         work = {"stores": do_stores, "groups": do_groups, "support": do_support, "pairs": do_pairs}
         work[args.step](cfg, args)
