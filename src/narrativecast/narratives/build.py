@@ -241,7 +241,7 @@ def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
 
 
 def todo_file(cfg: dict, role: str, args: argparse.Namespace) -> Path:
-    return folder(cfg) / f"todo_{role}{'_tail' if args.tail else ''}.parquet"
+    return folder(cfg) / f"todo_{role}{f'_tail{args.skip}' if args.tail else ''}.parquet"
 
 
 def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, args):
@@ -254,6 +254,7 @@ def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, arg
     for post, claims in wanted.items():
         fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
         rows += [(post, fresh[k : k + ASK]) for k in range(0, len(fresh), ASK)]
+    rows = rows[: len(rows) - args.skip]  # phần cuối đã giao cho máy khác
     left = len(rows)
     if args.limit:  # việc dài chạy theo đợt; máy thứ hai lấy từ cuối bảng (--tail)
         rows = rows[-args.limit :] if args.tail else rows[: args.limit]
@@ -352,6 +353,7 @@ def main() -> None:
     ap.add_argument("--previous", action="store_true", help="thêm cặp cho phép thử hai tuần")
     ap.add_argument("--limit", type=int, default=0, help="số dòng tối đa của bảng việc")
     ap.add_argument("--tail", action="store_true", help="lấy việc từ cuối bảng (máy thứ hai)")
+    ap.add_argument("--skip", type=int, default=0, help="bỏ số dòng này ở cuối bảng")
     ap.add_argument("--after-dev", action="store_true")
     args, cfg = ap.parse_args(), load_config()
     if args.step == "add-claims":

@@ -4,7 +4,7 @@
 # Chỉ gửi mã nguồn, cấu hình và bảng vào không có id bài hay tác giả.
 set -euo pipefail
 K() { uvx kaggle "$@"; }
-SLUG=nc-verify; KERNEL=data/interim/s4/kaggle_kernel
+SLUG="${NC_SLUG:-nc-verify}"; KERNEL="data/interim/s4/kaggle_$SLUG"  # NC_SLUG khác để chạy hai lượt cùng lúc
 USER_NAME="$(K config view | sed -n 's/^- username: //p')"
 [ -n "$USER_NAME" ] && [ "$USER_NAME" != None ] || { echo "Error: chưa đăng nhập Kaggle"; exit 1; }
 case "${1:?push|status|pull}" in

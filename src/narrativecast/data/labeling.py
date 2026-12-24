@@ -65,7 +65,10 @@ def gather(folder: Path) -> pl.DataFrame:
     """Phiếu của cả ba bên cho mọi bài trong mẫu: i và ba cột phiếu; thiếu phiếu thì báo lỗi."""
     df = pl.read_parquet(folder / "sample.parquet", columns=["i"])
     for r in RATERS:
-        df = df.join(read_labels(folder, r), on="i", how="left")
+        votes = read_labels(folder, r)
+        if n := len(votes.join(df, on="i", how="anti")):
+            raise ValueError(f"{folder}: {r} có {n} phiếu cho bài không nằm trong mẫu")
+        df = df.join(votes, on="i", how="left")
     if n := df.select(pl.any_horizontal(pl.col(r).is_null() for r in RATERS).sum()).item():
         raise ValueError(f"{folder}: {n} bài chưa đủ ba phiếu")
     return df

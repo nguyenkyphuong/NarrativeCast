@@ -117,7 +117,8 @@ def run_collect() -> None:
 
 def eval_matches(cfg: dict, lab: pl.DataFrame, pool: pl.DataFrame) -> bool:
     """Mẫu kiểm tra đã commit có đúng là mẫu của bộ lọc hiện tại không."""
-    now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
+    both = lab.join(pool, on="id", how="left", maintain_order="left")
+    now = both.select(pl.col("kept_right").cast(pl.Int8))
     same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
     return same and (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() == decision_stamp(pool)
 
