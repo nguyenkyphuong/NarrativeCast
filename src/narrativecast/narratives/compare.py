@@ -90,6 +90,28 @@ def do_stability(cfg: dict, args: argparse.Namespace) -> None:
         print(f"| {NAMES[m]} | trung bình | " + " | ".join(f"{x:.2f}" for x in mean) + " |")
 
 
+def do_verified(cfg: dict, args: argparse.Namespace) -> None:
+    """Cổng G3 trên lượt gán cuối cùng (sau bộ kiểm) của kho chính. Cần `build pairs --previous`."""
+    from narrativecast.narratives.registry import Registry
+
+    days, back = [epoch(d) for d in args.origins], cfg["narratives"]["window_days"] * DAY
+    feed = LoadedFeed(Space(cfg), min(days) - back, max(days))
+    main_, one, two = (Registry(cfg, seed, feed=feed) for seed in (None, 1, 2))
+    print(
+        "| Origin | ARI hai seed | Cùng gán | ARI kể cả chưa khớp | ARI hai tuần | Cùng gán | Gán |"
+    )
+    print("|---|---|---|---|---|---|---|")
+    rows = []
+    for day, T in zip(args.origins, days, strict=True):
+        now, old = feed.window(T - back, T), feed.window(T - back, T - 7 * DAY)
+        s = stability(one.label(T, now), two.label(T, now))
+        w = stability(main_.label(T - 7 * DAY, old), main_.label(T, old))
+        rate = float((main_.label(T, now) >= 0).mean())
+        rows.append([s["ari"], s["shared"], s["ari_all"], w["ari"], w["shared"], rate])
+        print(f"| {day} | " + " | ".join(f"{x:.2f}" for x in rows[-1]) + " |")
+    print("| trung bình | " + " | ".join(f"{x:.2f}" for x in np.mean(rows, axis=0)) + " |")
+
+
 def do_links(cfg: dict, args: argparse.Namespace) -> None:
     """Ablation nối. ARI không nhìn mã, nên đo thẳng: bài có giữ mã narrative qua một tuần không.
 
@@ -145,12 +167,14 @@ def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["stability", "links", "coverage"])
+    ap.add_argument("step", choices=["stability", "verified", "links", "coverage"])
     ap.add_argument("--origins", nargs="+", required=True)
     ap.add_argument("--methods", nargs="+", default=list(NAMES), choices=list(NAMES))
     ap.add_argument("--jobs", type=int, default=3)
     args, cfg = ap.parse_args(), load_config()
-    {"stability": do_stability, "links": do_links, "coverage": do_coverage}[args.step](cfg, args)
+    steps = {"stability": do_stability, "verified": do_verified}
+    steps |= {"links": do_links, "coverage": do_coverage}
+    steps[args.step](cfg, args)
 
 
 if __name__ == "__main__":

@@ -241,6 +241,23 @@ def test_births_evidence_and_background_come_from_the_window(world):
     assert len(snaps) == len(times())
 
 
+class FakeScores(dict):
+    def __missing__(self, key):
+        return int(key[:4], 16) / 0xFFFF
+
+    def get(self, key, default=None):
+        return self[key]
+
+
+def candidates_with_fake_scores(cfg, data_cfg, snaps, births, T):
+    reg = Registry.__new__(Registry)
+    reg.cfg, reg.n, reg.accept = cfg, cfg["narratives"], 0.3
+    reg.snapshots = {s.T: s for s in snaps}
+    reg.claims = {b["narrative"]: "câu " + "-".join(map(str, b["evidence"])) for b in births}
+    reg.p_s, reg.feed = FakeScores(), Feed(Space(data_cfg))
+    return reg.candidates(T)
+
+
 CORPUS = load_config()["paths"]["processed"] / "topic.parquet"
 
 
@@ -294,6 +311,12 @@ def test_g5_real_corpus_ignores_everything_after_origin(change, tmp_path):
     b = Feed(Space(fake)).window(cut - 28 * DAY, cut)
     assert a.id.tolist() == b.id.tolist() and a.z.tobytes() == b.z.tobytes()
     assert real[-1].nearest(a.z, 3).tobytes() == again[-1].nearest(b.z, 3).tobytes()
+    # C_T: điểm kiểm giả nhưng là hàm của (câu, id bài) như thật, vì cache thật chưa có mốc này.
+    table = [
+        candidates_with_fake_scores(cfg, c, snaps, births, cut)
+        for c, snaps, births in ((cfg, real, real_births), (fake, again, again_births))
+    ]
+    assert table[0] == table[1] and len(table[0]) >= 3
 
 
 def test_shared_batches_respect_memory_after_padding():

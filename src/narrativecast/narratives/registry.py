@@ -16,10 +16,12 @@ from narrativecast.narratives.space import DAY, Space
 
 
 class Registry:
-    def __init__(self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None):
+    def __init__(
+        self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None, p_s=None
+    ):
         self.cfg, self.n = cfg, cfg["narratives"]
         self.snapshots, self.births = load_run(cfg, seed)
-        self.p_s = scores_of(cfg)
+        self.p_s = scores_of(cfg) if p_s is None else p_s
         self.claims = claims_of(cfg, self.births, self.p_s)
         self.feed = feed or Feed(Space(cfg), after_dev=after_dev)
         self.accept = self.n["verifier"]["accept"]

@@ -191,7 +191,11 @@ def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
     ahead = max(n["horizons"]) * DAY
     limit = cfg["data"]["end_epoch" if args.after_dev else "dev_end_epoch"]
     days = [epoch(d) for d in args.origins] or origins(n["first_origin"], args.last)
-    return [(T, T - n["window_days"] * DAY, min(T + ahead, limit)) for T in days]
+    back = n["window_days"] * DAY
+    out = [(T, T - back, min(T + ahead, limit)) for T in days]
+    if args.previous:  # G3 hai tuần: bài [T−28, T−7) cũng được gán bằng kho tuần trước
+        out += [(T - 7 * DAY, T - back, T - 7 * DAY) for T in days]
+    return out
 
 
 def write_todo(cfg: dict, wanted: dict[int, list[str]], end: int) -> None:
@@ -283,6 +287,7 @@ def main() -> None:
     ap.add_argument("--last", default="2025-06-30")
     ap.add_argument("--seeds", type=int, nargs="*", default=[])
     ap.add_argument("--origins", nargs="*", default=[])
+    ap.add_argument("--previous", action="store_true", help="thêm cặp cho phép thử hai tuần")
     ap.add_argument("--after-dev", action="store_true")
     args, cfg = ap.parse_args(), load_config()
     if args.step == "add-claims":
