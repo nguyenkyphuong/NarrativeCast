@@ -21,7 +21,7 @@
 - Con số chính:
   - Bộ lọc (eval5, 1.200 bài mới, ba AI gán mù): precision 0,865 (0,828–0,895); recall trong ứng viên 0,786 (0,733–0,841); tính cả vòng từ khóa khoảng 0,69 (0,54–0,73).
   - Người chấm 80 bài ở bản lọc trước: κ 0,79 với AI. eval5 chưa có người chấm.
-  - Biểu diễn chính, vòng xác nhận hai: S@1 − O@1 = 0,367 (0,310–0,423); 0.6B 0,260; MiniLM 0,183. Người chấm: κ 0,75 (50 cặp vòng trước), 0,70 (40 cặp vòng hai; AI chấm S chặt hơn người).
+  - Biểu diễn chính, vòng xác nhận hai: S@1 − O@1 = 0,367 (0,310–0,423); 0.6B 0,260; MiniLM 0,183. Người chấm: κ 0,75 (50 cặp vòng trước), 0,70 (40 cặp vòng hai; bất đồng chủ yếu là AI cho D, người cho S).
 
 ## Việc dở dang / lỗi đã biết
 - **Độ gần không đủ để kết luận cùng narrative**: ở vòng xác nhận hai (đo trên tập 395.237 bài, láng giềng cả trước lẫn sau), bài gần nhất cùng mệnh đề chỉ 37%. Cần thêm bước kiểm (NLI theo cặp có dấu hiệu giúp, chưa xác nhận). LLM chỉ được đặt câu mệnh đề và chấm chất lượng, **không** được quyết định gán hay gộp (`01_problem.md` §3).

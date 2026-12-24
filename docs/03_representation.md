@@ -93,11 +93,11 @@ Bộ lọc chủ đề được làm lại sau vòng trên, và 300 bài neo cũ
 
 ### Người kiểm chứng nhãn AI
 Một người gán mù 50 cặp, lấy theo tầng của nhãn AI (20 S, 10 O, 20 D), không thấy nhãn AI (`reports/tables/s3_human.md`). Trùng khớp 84%, κ = 0,75 (KTC 95% 0,56–0,91). 40 cặp thuộc vòng 1 và 10 cặp thuộc vòng xác nhận đầu.
-
-Cùng người đó gán mù thêm 40 cặp của vòng xác nhận thứ hai (16 S, 8 O, 16 D theo AI; `reports/tables/s3_human2.md`): trùng khớp 80%, κ = 0,70 (KTC 95% 0,50–0,87), 12 cặp ghi không chắc. Người đồng ý với 15/16 cặp AI cho là cùng mệnh đề, và cho là cùng mệnh đề ở 4/16 cặp AI cho là khác. Vậy AI có xu hướng chấm chặt hơn người, tỉ lệ cùng mệnh đề 37,0% có thể là ước lượng thấp; mẫu quá nhỏ để hiệu chỉnh, nên không số nào được sửa. Hạn chế: chỉ một người gán, chỉ bài tối đa 600 ký tự, các cặp hai AI bất đồng không nằm trong mẫu, và bản dịch do Claude (cũng là một bên gán nhãn) làm, có kèm bản gốc.
 - Trái lập trường: cả 10 cặp AI cho là O, người cũng cho là O.
 - Cùng mệnh đề: trong 20 cặp AI cho là S, người đồng ý 17, một cặp là M, hai cặp là D.
 - Khác mệnh đề: trong 20 cặp AI cho là D, người cho 5 cặp là S. Khi đọc lại, vài cặp trong số này còn tranh cãi được (chẳng hạn hai bài cùng nói AI thay thế lập trình viên nhưng có vẻ khác chiều), nên không kết luận AI khắt khe quá hay người dễ tính quá. Nhãn của người được giữ nguyên, không sửa sau khi so.
+
+Cùng người đó gán mù thêm 40 cặp của vòng xác nhận thứ hai (16 S, 8 O, 16 D theo AI; `reports/tables/s3_human2.md`): trùng khớp 80%, κ = 0,70 (KTC 95% 0,50–0,87), 12 cặp ghi không chắc. Người đồng ý với 15/16 cặp AI cho là cùng mệnh đề, và cho là cùng mệnh đề ở 4/16 cặp AI cho là khác. Cả hai lần, bất đồng hay gặp nhất là AI cho D còn người cho S (tổng 9/36 cặp D). Nếu người đúng thì tỉ lệ 37,0% là ước lượng thấp, nhưng mẫu nhỏ và nhiều cặp tranh cãi được, nên không kết luận và không sửa số nào. Hạn chế: chỉ một người gán, chỉ bài tối đa 600 ký tự, các cặp hai AI bất đồng không nằm trong mẫu, và bản dịch do Claude (cũng là một bên gán nhãn) làm, có kèm bản gốc.
 
 Gemini cũng gán mù 150 cặp chọn ngẫu nhiên từ 572 cặp trộn ở trên, để có họ mô hình thứ ba: khớp Codex 86,7% (κ = 0,76). Ở 68 cặp mà Codex và Claude cùng một nhãn, Gemini đồng ý 88%; chỗ lệch chủ yếu là Gemini cho D khi hai bên kia cho S (7 cặp), nên S@1 tuyệt đối có thể hơi cao nếu tính theo Gemini.
 
