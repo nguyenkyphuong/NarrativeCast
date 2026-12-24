@@ -43,6 +43,7 @@ Nghiệm thu 2 là đa số ba bên (cận dưới khi chưa có Gemini: 0,905 v
 ## Việc dở dang / lỗi đã biết
 - **Chờ người chấm**: `data/interim/s4/cham_tay.html` (100 mục, tiếng Việt, bấm phím 1/2/3, tải về `cham_tay.csv`). Có thì tính κ người–AI cho báo cáo.
 - Chưa làm: độ nhạy khi đổi mô hình nhúng (MiniLM) cho kho; phiếu Codex cho mẫu test của bộ dò mệnh đề; đo bước nhảy bộ lọc 01/2026 (thuộc test, để sau lần chấm khóa; mốc 07/2025 đã đo, không thấy tăng giả).
+- Đã xóa 24/12 theo ý người dùng: mô hình, ứng viên và điểm của các bản lọc S2 cũ (v1, v2, m0). `scripts/s2_label_batches/9_p7.py` vì vậy không chạy lại được; nhãn và bảng vẫn còn. Log cũ: `logs/logs_S0-S4.tgz`; mẫu nháp S4: `data/interim/s4/archive`.
 - Khóa cache điểm không gồm lời nhắc và revision mô hình: đổi lời nhắc phải đổi tên tệp cache. Dựng lại từ cache rỗng có thể lệch số học nhẹ.
 - Quý 1/2023 được chấm một phần trong mẫu học: S5 nên thử bỏ các origin đầu tháng 4/2023.
 - 37% bình luận có bài cha ngoài tập chính (văn bản cha có ở `data/interim/candidates`, cột `parent_text`).
