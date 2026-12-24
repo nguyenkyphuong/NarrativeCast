@@ -15,11 +15,10 @@ import polars as pl
 
 from narrativecast.config import ROOT, load_config
 from narrativecast.data.candidates import month_epoch
-from narrativecast.data.labeling import read_labels, write_batches
+from narrativecast.data.labeling import RATERS, gather, independent, majority, write_batches
 from narrativecast.data.quality import markdown
 
 N_KEPT, N_DROPPED = 400, 800
-RATERS = ["claude", "agy", "codex"]
 
 
 def load_pool(cfg: dict) -> pl.LazyFrame:
@@ -107,11 +106,10 @@ def run_collect() -> None:
     cfg = load_config()
     folder = cfg["paths"]["interim"] / "s2_labels" / cfg["topic"]["eval_sample"]
     df = pl.read_parquet(folder / "sample.parquet").select("i", "id", pl.col("kept").cast(pl.Int8))
-    for rater in RATERS:
-        df = df.join(read_labels(folder, rater), on="i")
+    df = df.join(gather(folder), on="i", maintain_order="left")
     if len(df) != N_KEPT + N_DROPPED:
-        raise ValueError(f"Chỉ có {len(df)} bài đủ ba nhãn")
-    df = df.with_columns(y=(pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8))
+        raise ValueError(f"Mẫu có {len(df)} bài, cần {N_KEPT + N_DROPPED}")
+    df = df.with_columns(majority(df))
     df.drop("i").sort("id").write_csv(ROOT / cfg["topic"]["eval_labels"])
     stamp = (folder / "stamp.txt").read_text()  # ghi lúc rút mẫu, không phải lúc thu nhãn
     (ROOT / cfg["topic"]["eval_stamp"]).write_text(stamp)
@@ -140,13 +138,19 @@ def run_report() -> None:
         (f"Recall trong tập ứng viên ({len(m)} bài bị loại)", f"{r:.3f}", f"{rlo:.3f}–{rhi:.3f}"),
     ]
     for rater in RATERS:
-        p = kept[rater].to_numpy()
+        p = independent(kept, rater, rater)[rater].to_numpy()
         lo, hi = wilson(p.sum(), len(p))
-        rows.append((f"Precision nếu chỉ theo {rater}", f"{p.mean():.3f}", f"{lo:.3f}–{hi:.3f}"))
-    for a, b in itertools.combinations(RATERS, 2):
         rows.append(
-            (f"Kappa {a}–{b}", f"{cohen_kappa(lab[a].to_numpy(), lab[b].to_numpy()):.3f}", "")
+            (
+                f"Precision nếu chỉ theo {rater} ({len(p)} bài)",
+                f"{p.mean():.3f}",
+                f"{lo:.3f}–{hi:.3f}",
+            )
         )
+    for a, b in itertools.combinations(RATERS, 2):
+        d = independent(lab, a, b)
+        kappa = cohen_kappa(d[a].to_numpy(), d[b].to_numpy())
+        rows.append((f"Kappa {a}–{b} ({len(d)} bài)", f"{kappa:.3f}", ""))
     text = "# S2 — Chất lượng bộ lọc chủ đề\n\nSinh tự động bởi `narrativecast.data.topic_eval`. "
     text += (
         "Mẫu mới của giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện. Ba mô hình ngôn ngữ "

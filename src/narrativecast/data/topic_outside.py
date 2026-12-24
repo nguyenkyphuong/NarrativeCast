@@ -8,7 +8,6 @@ Gán nhãn: scripts/s2_label.sh codex|claude|agy data/interim/s2_labels/outside3
 
 from __future__ import annotations
 
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -26,7 +25,7 @@ from narrativecast.data.candidates import (
     with_context,
 )
 from narrativecast.data.download import months
-from narrativecast.data.labeling import guard, read_labels
+from narrativecast.data.labeling import gather, guard, independent, majority
 from narrativecast.data.topic_eval import decision_stamp, known_labels, load_pool
 
 LABELS = ROOT / "configs" / "topic_outside_labels.csv"
@@ -39,7 +38,6 @@ STRATA = {
     "other_ai": ("Thread khác, có từ về AI", 300),
     "other_no_ai": ("Thread khác, không có từ về AI", 600),
 }
-RATERS = ("claude", "codex", "agy")
 
 
 def folder(cfg: dict) -> Path:
@@ -116,12 +114,8 @@ def run_sample(cfg: dict) -> None:
 def collect(cfg: dict) -> None:
     out = folder(cfg)
     df = pl.read_parquet(out / "sample.parquet").select("i", "id", "stratum")
-    for r in RATERS:
-        df = df.join(read_labels(out, r), on="i", how="left")
-    if df.null_count().select(RATERS).sum_horizontal().item():
-        raise ValueError("còn bài chưa đủ ba nhãn")
-    y = (pl.sum_horizontal(RATERS) >= 2).cast(pl.Int8)
-    df.with_columns(y=y).sort("id").drop("i").write_csv(LABELS)
+    df = df.join(gather(out), on="i", maintain_order="left")
+    df.with_columns(majority(df)).sort("id").drop("i").write_csv(LABELS)
 
 
 def labelled(cfg: dict) -> tuple[int, int]:
@@ -177,15 +171,17 @@ def run_report(cfg: dict) -> None:
     def pct(v: float) -> str:
         return f"{100 * v:.1f}%".replace(".", ",")
 
-    agree = [
-        f"{a}–{b} {cohen_kappa_score(df[a].to_list(), df[b].to_list()):.2f}".replace(".", ",")
-        for a, b in itertools.combinations(RATERS, 2)
-    ]
+    d = independent(df, "claude", "agy")
+    kappa = cohen_kappa_score(d["claude"].to_list(), d["agy"].to_list())
+    apart = df.filter(pl.col("claude") != pl.col("agy"))
+    controls = df.filter(pl.col("tie") & (pl.col("claude") == pl.col("agy")))
+    same = int((controls["codex"] == controls["claude"]).sum())
     text = [
         "# S2 — Bài đúng chủ đề bị loại ở vòng từ khóa",
         "",
         f"Sinh bởi `python -m narrativecast.data.topic_outside report`. {len(df)} bài không phải "
-        "ứng viên, 04/2023–06/2025, ba bên gán mù (Claude, Codex, Gemini), nhãn theo đa số. "
+        "ứng viên, 04/2023–06/2025. Claude và Gemini gán mù cả mẫu; mô hình họ GPT phân xử mù "
+        "các bài hai bên trái nhau (khi hai bên đã trùng thì phiếu thứ ba không đổi được đa số). "
         "KTC 95%: Jeffreys theo tầng, bootstrap cho mẫu eval5.",
         "",
         "| Tầng | Số bài | Mẫu | Đúng chủ đề | Ước lượng số bài sót (KTC 95%) |",
@@ -203,7 +199,9 @@ def run_report(cfg: dict) -> None:
         f"- Trong đó {num(known_kept + known_lost)} bài đã có nhãn từ trước được đếm thẳng. Khoảng "
         "tin cậy ghép bootstrap (trong ứng viên) với hậu nghiệm Jeffreys (ngoài ứng viên), nên là "
         "khoảng xấp xỉ; tầng không thấy bài đúng nào đóng góp phần lớn độ rộng.",
-        f"- Đồng thuận κ: {'; '.join(agree)}.",
+        f"- Đồng thuận Claude–Gemini: κ {kappa:.2f}".replace(".", ",")
+        + f", trái nhau {len(apart)} bài. Ở {len(controls)} bài đối chứng trộn vào phần phân xử, "
+        f"GPT trùng với hai bên {same} bài.",
     ]
     (cfg["paths"]["tables"] / "s2_outside.md").write_text("\n".join(text) + "\n", "utf-8")
     print("\n".join(text))
