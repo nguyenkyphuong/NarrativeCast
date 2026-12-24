@@ -107,6 +107,7 @@ def read_cache(cfg: dict, name: str, schema: dict) -> pl.DataFrame:
     return pl.read_parquet(path) if path.exists() else pl.DataFrame(schema=schema)
 
 
+ASK = 12
 CLAIMS = {"key": pl.String, "claims": pl.List(pl.String)}
 SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Float64}
 
@@ -194,25 +195,27 @@ def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
 
 
 def write_todo(cfg: dict, wanted: dict[int, list[str]], end: int) -> None:
-    """Bảng việc cho GPU: mỗi bài một dòng kèm mọi câu cần hỏi (chưa có trong cache)."""
+    """Bảng việc cho GPU: bài và các câu cần hỏi chưa có trong cache.
+
+    Mỗi dòng tối đa `ASK` câu: GPU giữ một bản sao bài cho mỗi câu, hỏi quá nhiều sẽ hết bộ nhớ.
+    """
     known = scores_of(cfg)
-    rows = {}
+    rows = []
     for post, claims in wanted.items():
         fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
-        if fresh:
-            rows[post] = fresh
-    text = texts(cfg, set(rows), end) if rows else {}
+        rows += [(post, fresh[k : k + ASK]) for k in range(0, len(fresh), ASK)]
+    text = texts(cfg, {p for p, _ in rows}, end) if rows else {}
     table = pl.DataFrame(
         {
             "i": range(len(rows)),
-            "post_id": list(rows),
-            "claims": list(rows.values()),
-            "title": [text[p][0] for p in rows],
-            "post": [text[p][1] for p in rows],
+            "post_id": [p for p, _ in rows],
+            "claims": [c for _, c in rows],
+            "title": [text[p][0] for p, _ in rows],
+            "post": [text[p][1] for p, _ in rows],
         }
     )
     table.write_parquet(folder(cfg) / "todo_pairs.parquet")
-    print(f"cần chấm {len(table)} bài, {sum(map(len, rows.values()))} cặp")
+    print(f"cần chấm {len(text)} bài, {sum(len(c) for _, c in rows)} cặp")
 
 
 def do_support(cfg: dict, args: argparse.Namespace) -> None:
