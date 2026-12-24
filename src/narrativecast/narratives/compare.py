@@ -20,7 +20,7 @@ from narrativecast.narratives.baselines import Recluster, WarmStart
 from narrativecast.narratives.build import load_run, settings
 from narrativecast.narratives.feed import LoadedFeed, run_store, stability
 from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
-from narrativecast.narratives.store import Store, find_modes
+from narrativecast.narratives.store import Store, drop_authors, find_modes
 
 NAMES = {
     "C": "C. Kho theo mật độ",
@@ -90,6 +90,34 @@ def do_stability(cfg: dict, args: argparse.Namespace) -> None:
         print(f"| {NAMES[m]} | trung bình | " + " | ".join(f"{x:.2f}" for x in mean) + " |")
 
 
+def do_links(cfg: dict, args: argparse.Namespace) -> None:
+    """Ablation nối. ARI không nhìn mã, nên đo thẳng: bài có giữ mã narrative qua một tuần không.
+
+    Chỉ dùng bài [T−28, T−7) của các tác giả bị bỏ khi học, để luật nối không được chấm trên chính
+    các bài nó đã dùng. "Nối đúng": cặp cùng mã chia sẻ ít nhất 30% bài theo cả hai chiều.
+    """
+    n, p = cfg["narratives"], settings(cfg)
+    done = pickle.loads((folder(cfg) / "compare.pkl").read_bytes())
+    days, back = [epoch(d) for d in args.origins], n["window_days"] * DAY
+    feed = LoadedFeed(Space(cfg), min(days) - back, max(days))
+    print("| Cách | Bài | Giữ mã | Cặp nối có bài | Nối đúng |")
+    print("|---|---|---|---|---|")
+    for m in args.methods:
+        kept = both = linked = good = 0
+        for T in days:
+            for seed in (1, 2):
+                batch = feed.window(T - back, T - 7 * DAY)
+                out = ~drop_authors(batch.author, seed, p["drop_share"])
+                a, b = (snap.assign(batch.z[out]) for snap in done[m, seed][T])
+                use = (a >= 0) & (b >= 0)
+                both, kept = both + int(use.sum()), kept + int((a[use] == b[use]).sum())
+                for i in np.intersect1d(a[use], done[m, seed][T][1].ids):
+                    old, new = a[use] == i, b[use] == i
+                    share = (old & new).sum() / max(old.sum(), new.sum())
+                    linked, good = linked + 1, good + int(share >= p["coverage"])
+        print(f"| {NAMES[m]} | {both} | {kept / both:.2f} | {linked} | {good / linked:.2f} |")
+
+
 def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
     """10 cụm lớn nhất tìm độc lập trong [T, T+14): kho tại T đã có chưa, hay là mới, hay sót."""
     n, p, snaps = cfg["narratives"], settings(cfg), load_run(cfg)[0]
@@ -117,12 +145,12 @@ def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=["stability", "coverage"])
+    ap.add_argument("step", choices=["stability", "links", "coverage"])
     ap.add_argument("--origins", nargs="+", required=True)
     ap.add_argument("--methods", nargs="+", default=list(NAMES), choices=list(NAMES))
     ap.add_argument("--jobs", type=int, default=3)
     args, cfg = ap.parse_args(), load_config()
-    {"stability": do_stability, "coverage": do_coverage}[args.step](cfg, args)
+    {"stability": do_stability, "links": do_links, "coverage": do_coverage}[args.step](cfg, args)
 
 
 if __name__ == "__main__":
