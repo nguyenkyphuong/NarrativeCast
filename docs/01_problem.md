@@ -52,6 +52,7 @@ Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả
 | Tính đặc trưng, nhãn bằng mã | Có | Có | Chỉ trong lần chấm khóa |
 | Chọn tham số, ngưỡng, mô hình | Có | Có (chỉ siêu tham số; ghi lại số lần thử) | Không |
 | LLM viết câu mệnh đề, chấm chất lượng | Có | Có, chỉ từ bằng chứng đăng trước T; kết quả không quay lại sửa phương pháp | Như validation, sau khi khóa |
+| Mô hình mở đóng băng, phát hành trước 07/2025, đặt câu và kiểm bài khi gán (§3) | Có (hồi cứu, như embedding) | Có, tính bằng mã | Chỉ trong lần chấm khóa |
 | LLM gán nhãn chủ đề cho bộ lọc | Có | Đã làm, chỉ để học mô hình lọc kỳ 2026-01 | Không; trừ mẫu chấm mù để báo cáo sau khi khóa |
 
 Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'. Origin có nhãn vắt qua ranh giới tập bị loại khỏi tập trước. Trong test, mô hình được cập nhật cuốn chiếu theo đúng luật này; thiết kế và siêu tham số giữ nguyên.
@@ -63,13 +64,15 @@ Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'.
 - "AI viết code" là **topic**. "Code do AI sinh ra làm tăng nợ kỹ thuật" là **narrative**. Ý ngược lại là narrative khác.
 - Cơ sở: SemEval-2025 Task 10 coi narrative là tầng mịn hơn topic; Upravitelev và cs. (2026) coi là khuôn diễn giải lặp lại; Chua và cs. (2026) dùng cặp thực thể–đánh giá vì embedding chỉ bắt nghĩa bề mặt.
 
-**Cách đo.** Tại T, kho narrative G_T gồm các phần tử i = (tâm ngữ nghĩa c_i, bán kính ρ_i, câu mệnh đề, văn bản làm bằng chứng, ngày sinh). Kho **bền vững**: tuần sau thừa hưởng tuần trước, cập nhật chậm, cho phép sinh, ngủ, tách, nhập. Văn bản d được gán vào i gần nhất nếu độ tương đồng đạt ρ_i và cách biệt đủ với tâm thứ hai; nếu không thì là **"chưa khớp"**.
+**Cách đo.** Tại T, kho narrative G_T gồm các phần tử i = (tâm ngữ nghĩa c_i, bán kính ρ_i, câu mệnh đề, văn bản làm bằng chứng, ngày sinh). Kho **bền vững**: tuần sau thừa hưởng tuần trước, cập nhật chậm, cho phép sinh, ngủ, tách, nhập. Khi **học tâm**, văn bản vào phần tử gần nhất nếu độ tương đồng đạt ρ và cách biệt đủ với tâm thứ hai. Khi **đếm**, xét tối đa 3 phần tử có tâm trong bán kính ρ và lấy phần tử mà văn bản khẳng định câu mệnh đề rõ nhất theo bộ kiểm, nếu P(khẳng định) đạt ngưỡng; nếu không thì là **"chưa khớp"** *(sửa ở S4, xem dưới)*.
 
 **Vì sao kho bền vững.** Gom lại từ đầu mỗi tuần không đủ ổn định: ARI giữa hai seed chỉ 0,25–0,37 trong phép thử. Kho bền vững đạt ARI khoảng 0,92 giữa hai tuần, nhưng giữa hai seed vẫn chỉ 0,41–0,51. Đây là việc phải giải quyết ở S4.
 
-**LLM** chỉ đặt câu mệnh đề từ văn bản bằng chứng đăng trước T và hỗ trợ chấm chất lượng. Đầu ra LLM **không** vào đặc trưng hay nhãn, vì LLM có thể đã biết tương lai (Zhang & Stadie 2026).
+**LLM.** Các mô hình có thể đã biết tương lai (Claude, GPT, Gemini) chỉ được chấm chất lượng; đầu ra của chúng **không** vào kho, đặc trưng hay nhãn (Zhang & Stadie 2026).
 
-**Đã loại:** topic LDA hoặc từ khóa (không có lập trường); danh mục narrative soạn tay (thiên lệch nhìn lại); gom cụm toàn bộ dữ liệu một lần (rò rỉ); LLM gán từng văn bản (chi phí, khó tái lập).
+**Ngoại lệ, thêm ở S4 sau khi thấy điểm trên origin chỉnh.** Một mô hình mở, đóng băng theo revision và phát hành **trước 07/2025** (Qwen3-8B, 04/2025) được đặt câu mệnh đề lúc narrative sinh ra và kiểm bài có khẳng định câu đó không. Lý do: chỉ dùng khoảng cách embedding thì không tách được bài đúng mệnh đề (AUC 0,65, so với 0,84 của bộ kiểm). Mô hình ra đời trước validation và test nên không thể biết diễn biến ở hai tập đó. Trên train nó là hồi cứu, giống embedding Qwen3, nên kết quả train không được coi là bằng chứng dự báo. Hệ quả phải khai rõ: đầu ra của mô hình này **có** quyết định số đếm, tức có vào đặc trưng và nhãn. Chi tiết: `04_design.md` §9.
+
+**Đã loại:** topic LDA hoặc từ khóa (không có lập trường); danh mục narrative soạn tay (thiên lệch nhìn lại); gom cụm toàn bộ dữ liệu một lần (rò rỉ); LLM thương mại gán từng văn bản (có thể biết tương lai, khó tái lập).
 
 ## 4. Mức nổi bật
 
@@ -97,7 +100,7 @@ y_i(T, h) = 1 nếu i ∈ C_T và i nổi bật trong [T, T+h); ngược lại 0
 
 **Đầu ra tại T:** với mỗi h, danh sách Top-5 ứng viên kèm câu mệnh đề, bằng chứng, xác suất p̂_i(T, h) đã hiệu chuẩn. Phiếu dự đoán được ghi file kèm mã băm trước khi tính nhãn, theo tinh thần *Sealed bets*.
 
-**Kiểm chứng.** Tâm và bán kính được **đóng băng tại T**; văn bản tương lai được gán bằng đúng luật đó rồi đếm. Vì vậy nhãn là phép tính xác định, không cần phán xét sau. Thiên lệch có thể có: narrative đổi cách diễn đạt bị đếm thiếu. Kiểm tra bằng bộ gán thứ hai (mô hình embedding khác) và mẫu gán nhãn độc lập.
+**Kiểm chứng.** Tâm, bán kính, câu mệnh đề và bộ kiểm được **đóng băng tại T**; văn bản tương lai được gán bằng đúng luật đó rồi đếm. Vì vậy nhãn là phép tính xác định, không cần phán xét sau. Thiên lệch có thể có: narrative đổi cách diễn đạt bị đếm thiếu. Kiểm tra bằng bộ gán thứ hai (mô hình embedding khác) và mẫu gán nhãn độc lập.
 
 **Đã loại:** hồi quy số lượng tương lai (không trực tiếp trả lời "có nổi bật không"); nhãn v1 "vượt ngưỡng cũ + kiểm định nhị thức": vượt ngưỡng cũ không đồng nghĩa lọt Top-K tương lai, và kiểm định giả định bình luận độc lập là sai.
 
@@ -140,7 +143,7 @@ Không qua cổng thì sửa ở giai đoạn đó, không đi tiếp. Ngưỡng
 |---|---|---|
 | **G1 Dữ liệu** | Không thiếu ngày nào; bộ lọc chủ đề có precision ≥ 0,80 và recall cao hơn bộ lọc đầu (đổi ở S3, trước khi đo; ngưỡng ban đầu là precision ≥ 0,85) | S2 |
 | **G2 Narrative** | Văn bản khớp đúng mệnh đề ≥ 0,80; lẫn lập trường ≤ 0,15; ít nhất 80% phần tử của kho là narrative thật, không phải topic | S4 |
-| **G3 Ổn định** | ARI giữa hai tuần ≥ 0,80 và giữa hai seed ≥ 0,60 | S4 |
+| **G3 Ổn định** | ARI giữa hai tuần ≥ 0,80 và giữa hai seed ≥ 0,60; tính trên bài cả hai bên cùng gán, mỗi seed bỏ ngẫu nhiên 10% tác giả (`04_design.md` §4.3) | S4 |
 | **G4 Tín hiệu** | Số nhãn dương ≥ 3 lần mô phỏng "thị phần không đổi" có phụ thuộc theo thread; baseline tầng T hơn tỉ lệ nền với khoảng tin cậy 95% không chứa 0 | S5 |
 | **G5 Chống rò rỉ** | Xóa hoặc xáo trộn mọi dữ liệu từ T trở đi thì kho, đặc trưng và dự đoán tại T không đổi một bit | S4–S6 |
 
