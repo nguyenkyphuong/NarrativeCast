@@ -70,7 +70,7 @@ Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'.
 
 **LLM.** Các mô hình có thể đã biết tương lai (Claude, GPT, Gemini) chỉ được chấm chất lượng; đầu ra của chúng **không** vào kho, đặc trưng hay nhãn (Zhang & Stadie 2026).
 
-**Ngoại lệ, thêm ở S4 sau khi thấy điểm trên origin chỉnh.** Một mô hình mở, đóng băng theo revision và phát hành **trước 07/2025** (Qwen3-8B, 04/2025) được đặt câu mệnh đề lúc narrative sinh ra và kiểm bài có khẳng định câu đó không. Lý do: chỉ dùng khoảng cách embedding thì không tách được bài đúng mệnh đề (AUC 0,65, so với 0,84 của bộ kiểm). Mô hình ra đời trước validation và test nên không thể biết diễn biến ở hai tập đó. Trên train nó là hồi cứu, giống embedding Qwen3, nên kết quả train không được coi là bằng chứng dự báo. Hệ quả phải khai rõ: đầu ra của mô hình này **có** quyết định số đếm, tức có vào đặc trưng và nhãn. Chi tiết: `04_design.md` §9.
+**Ngoại lệ, thêm ở S4 sau khi thấy điểm trên origin chỉnh.** Một mô hình mở, đóng băng theo revision và phát hành **trước 07/2025** (Qwen3, 04/2025: bản 8B và 14B) được đặt câu mệnh đề lúc narrative sinh ra (8B) và kiểm bài có khẳng định câu đó không (14B). Lý do: chỉ dùng khoảng cách embedding thì không tách được bài đúng mệnh đề (AUC khoảng 0,65, so với 0,8 trở lên của bộ kiểm). Mô hình ra đời trước validation và test nên không thể biết diễn biến ở hai tập đó. Trên train nó là hồi cứu, giống embedding Qwen3, nên kết quả train không được coi là bằng chứng dự báo. Hệ quả phải khai rõ: đầu ra của mô hình này **có** quyết định số đếm, tức có vào đặc trưng và nhãn. Chi tiết: `04_design.md` §9.
 
 **Đã loại:** topic LDA hoặc từ khóa (không có lập trường); danh mục narrative soạn tay (thiên lệch nhìn lại); gom cụm toàn bộ dữ liệu một lần (rò rỉ); LLM thương mại gán từng văn bản (có thể biết tương lai, khó tái lập).
 
@@ -89,7 +89,7 @@ Hòa hạng được phân xử bằng A_i trong 28 ngày trước T, rồi mã 
 
 ## 5. Ứng viên, nhãn và đầu ra
 
-**Ứng viên** C_T = {i ∈ G_T : có văn bản trong 28 ngày qua và **chưa** nổi bật trong 28 ngày qua}. Loại narrative đang nổi bật để mô hình không được điểm nhờ đoán "cái đang nổi sẽ còn nổi". Dùng 28 ngày thay vì 7 ngày để không ưu tiên những narrative vừa tụt hạng ngẫu nhiên.
+**Ứng viên** C_T = {i ∈ G_T : có ít nhất 5 tác giả khẳng định trong 28 ngày qua và **chưa** nổi bật trong 28 ngày qua} *(mức 5 tác giả thêm ở S4; phần tử dưới mức là "mầm", chưa phải narrative)*. Loại narrative đang nổi bật để mô hình không được điểm nhờ đoán "cái đang nổi sẽ còn nổi". Dùng 28 ngày thay vì 7 ngày để không ưu tiên những narrative vừa tụt hạng ngẫu nhiên.
 
 **Nhãn chính (emergence)**
 y_i(T, h) = 1 nếu i ∈ C_T và i nổi bật trong [T, T+h); ngược lại 0.

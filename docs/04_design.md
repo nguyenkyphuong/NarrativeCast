@@ -99,3 +99,8 @@ Mọi số ở mục này đo trên ba origin **chỉnh**, do Claude chấm; kh�
 6. **Mỗi bài xét tối đa 3 narrative trong bán kính**, lấy narrative có P(S) cao nhất. Điều kiện cách biệt δ chỉ còn dùng khi học tâm.
 7. **Bán kính 0,55, nhập ở 0,65**, bộ dò mệnh đề 0,5: nền rộng nhất đã thử mà vẫn ổn định (ARI hai seed 0,77–0,86 trên origin chỉnh, đo trước bộ kiểm).
 
+8. **Mô hình kiểm là Qwen3-14B (nén 4-bit), không phải 8B.** Mục 4 dựa trên câu do Claude viết. Với câu do 8B viết và bài thật, 8B quá dễ dãi: trên mẫu chỉnh thứ hai (200 bài, ba bên chấm) chỉ 0,61 bài đúng mệnh đề, và điểm của nó gần như không xếp hạng được (AUC 0,66). 14B trên cùng 200 bài: AUC 0,81. Vì vậy 8B viết và chọn câu, 14B quyết định bài nào được đếm. 14B cũng phát hành 04/2025.
+   - Giới hạn: 14B được chọn trên các bài 8B đã cho qua; bài 8B từ chối mà 14B nhận chỉ được kiểm từ mẫu chỉnh thứ ba.
+9. **Ngưỡng đặt trên log-odds**, vì P(S) dồn sát 1.
+10. **Narrative đang hoạt động cần ít nhất 5 tác giả đã xác nhận trong 28 ngày.** Dưới mức này là "mầm": vẫn theo dõi, không vào C_T. Lý do: định nghĩa ở `01_problem.md` §3 đòi nhiều tác giả độc lập, và phần tử ít người phần lớn bị chấm là topic. Cái giá: narrative bật lên từ dưới 5 tác giả sẽ không nằm trong C_T; tỉ lệ bỏ sót phải được báo cáo.
+11. **Bên chấm Gemini** dùng `gemini-4-hydrogen` (High, tắt tìm kiếm) qua AI Studio, vì hạn mức Antigravity đã hết. Nhãn cuối của mọi mẫu từ đây là đa số của Codex, Gemini, Claude, cả ba đều chấm mù mọi mục (thay cho "Claude chỉ phân xử" ở mục 6); mục không có hai phiếu giống nhau tính là không đạt.
