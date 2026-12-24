@@ -8,8 +8,9 @@ import pytest
 
 from narrativecast.config import load_config
 from narrativecast.embed.encode import texts_hash
+from narrativecast.narratives import build
 from narrativecast.narratives.baselines import Recluster, WarmStart, link
-from narrativecast.narratives.build import choose, pair_key, settings, simulate
+from narrativecast.narratives.build import pair_key, settings, simulate, worth
 from narrativecast.narratives.feed import Feed, run_store, stability
 from narrativecast.narratives.judge import best_claim, cluster_ci, evidence
 from narrativecast.narratives.registry import Registry
@@ -194,10 +195,27 @@ def test_claim_choice_prefers_specific_over_always_true():
     p = {pair_key("quá chung", i): 0.9 for i in (1, 2, 8, 9)}
     p |= {pair_key("riêng", i): v for i, v in {1: 0.8, 2: 0.8, 8: 0.0, 9: 0.0}.items()}
     p |= {pair_key("sai", i): 0.0 for i in (1, 2, 8, 9)}
-    assert choose(claims, own, other, p, 0.5) == "riêng"
-    assert choose(claims, own, other, p, 0.0) == "quá chung"
+    assert claims[worth(claims, own, other, p, 0.5).argmax()] == "riêng"
+    assert claims[worth(claims, own, other, p, 0.0).argmax()] == "quá chung"
     with pytest.raises(KeyError):
-        choose(["chưa chấm"], own, other, p, 0.5)
+        worth(["chưa chấm"], own, other, p, 0.5)
+
+
+def test_claim_is_chosen_with_the_assignment_yardstick(monkeypatch):
+    """Câu thắng là câu được `judge` cho qua ngưỡng ở nhiều bài bằng chứng, không phải P(S) cao."""
+    births = pl.DataFrame({"narrative": [7], "evidence": [[1, 2, 3]], "background": [[3, 8, 9]]})
+    odds = {"hẹp": [26, 26, 10, 0, 0], "đúng": [26, 26, 26, 0, 0], "chung": [30, 30, 30, 30, 30]}
+    scored = {
+        pair_key(c, i): float(o)
+        for c, row in odds.items()
+        for i, o in zip([1, 2, 3, 8, 9], row, strict=True)
+    }
+    monkeypatch.setattr(build, "odds_of", lambda cfg: scored)
+    monkeypatch.setattr(
+        build, "with_candidates", lambda cfg, b: b.with_columns(claims=pl.Series([list(odds)]))
+    )
+    v = {"accept": 24.5, "softness": 1.0, "background_weight": 1.0}
+    assert build.claims_of({"narratives": {"verifier": v}}, births) == {7: "đúng"}
 
 
 def test_parse_claims_survives_broken_json():
