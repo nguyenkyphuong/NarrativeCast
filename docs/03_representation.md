@@ -7,7 +7,7 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `s3_confirm.md` (vòng 
 
 **Biểu diễn chính: Qwen3-Embedding-4B kèm chỉ dẫn nêu rõ lập trường, trên cả bình luận** (`qwen4b_stance/comment`, 2.560 chiều, cắt ngắn được).
 
-- Trên tập bài đã nới và 300 bài neo chưa từng làm neo (vòng xác nhận thứ hai), bài gần nhất cùng mệnh đề ở 37,0% và trái lập trường ở 0,3% trường hợp (chỉ tính khi hai bên cùng gán; theo riêng Claude thì trái lập trường là 2,7%). Hiệu S@1 − O@1 là 0,367 (KTC 95% 0,310–0,423); bản 0.6B đạt 0,260; MiniLM 0,183.
+- Trên tập 395.237 bài (bộ lọc thứ hai) và 300 bài neo chưa từng làm neo (vòng xác nhận thứ hai), bài gần nhất cùng mệnh đề ở 37,0% và trái lập trường ở 0,3% trường hợp (chỉ tính khi hai bên cùng gán; theo riêng Claude thì trái lập trường là 2,7%). Hiệu S@1 − O@1 là 0,367 (KTC 95% 0,310–0,423); bản 0.6B đạt 0,260; MiniLM 0,183.
 - Vòng xác nhận đầu, trên tập bài cũ, cho 0,450 (0,393–0,507), so với 0.6B 0,307 và mô hình tinh chỉnh lập trường của Ghafouri và cs. 0,230. 4B đứng đầu ở cả hai vòng.
 - Đơn vị là cả bình luận: ở bản 0.6B, cắt thành đoạn hơn 0,027 nhưng KTC (−0,027 đến 0,080) chứa 0, nên theo luật ghi trước chọn đơn vị rẻ hơn. Ở bản 4B, cả bình luận hơn đoạn 0,043 (KTC −0,007 đến 0,093), cũng chưa phân định.
 
@@ -17,12 +17,12 @@ Bảng: `reports/tables/s3_representation.md` (vòng 1), `s3_confirm.md` (vòng 
 
 | Đơn vị | Cách cắt | Số đơn vị | Mỗi bài |
 |---|---|---|---|
-| comment | cả bài | 395.237 | 1,00 |
-| passage | các câu liền nhau, khoảng 60 từ, không chồng lấn | 611.994 | 1,55 |
-| sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 1.655.372 | 4,19 |
-| opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 977.485 | 2,47 |
+| comment | cả bài | 432.030 | 1,00 |
+| passage | các câu liền nhau, khoảng 60 từ, không chồng lấn | 661.415 | 1,53 |
+| sentence | từng câu; mảnh dưới 5 từ nhập vào câu trước | 1.777.218 | 4,11 |
+| opinion | câu trần thuật có từ về AI hoặc lập trình; không có câu nào thì giữ mọi câu | 1.043.202 | 2,41 |
 
-Vòng 1, vòng xác nhận đầu và phép thử 4B ở mục 4 được làm trên tập trước khi nới bộ lọc (189.691 bài). Vòng xác nhận thứ hai làm lại phép so trên tập đã nới; kết luận chọn mô hình không đổi.
+Vòng 1, vòng xác nhận đầu và phép thử 4B ở mục 4 được làm trên tập của bộ lọc đầu tiên (189.691 bài). Vòng xác nhận thứ hai làm lại phép so trên tập của bộ lọc thứ hai (395.237 bài); kết luận chọn mô hình không đổi. Tập hiện tại (432.030 bài, bộ lọc thứ ba) giữ lại 371.095 bài trong số đó và thêm 60.935 bài; phép so không được làm lại trên tập này.
 
 Đoạn trích lời người khác đã được tách từ S2 nên không được nhúng. Bảng từ dùng cho `opinion` là bảng của tháng đăng, chỉ học từ các tháng trước.
 
@@ -75,8 +75,8 @@ S@1 = 0,35 là điểm yếu lớn nhất cho S4, nên một mô hình lớn hơ
 
 Chênh lệch 0,143 (KTC 0,073–0,213). Cặp của 4B được gán ở một lượt riêng, nên có thể bị lệch do người gán đổi mức khắt khe. Để kiểm tra, 572 cặp của hai phương án được trộn lẫn và Codex gán lại mù: chênh lệch 0,180 (KTC 0,110–0,257), Codex khớp với chính nó ở 94,9% số cặp. Kết luận không đổi. Bài neo ở đây đã được dùng một lần cho vòng xác nhận, nên 4B là phương án thứ sáu được so trên cùng tập neo.
 
-### Vòng xác nhận thứ hai, trên tập bài đã nới
-Bộ lọc chủ đề được nới sau vòng trên, và 300 bài neo cũ đã dùng nhiều lần. Vì vậy phép so được làm lại trên 15.012 bài rút lại từ tập mới, với 300 bài neo chưa từng dùng và năm phương án (`reports/tables/s3_confirm2.md`, `configs/embedding_confirm2.csv`). Luật ghi trước: chỉ đổi biểu diễn chính nếu một phương án hơn `qwen4b_stance/comment` với KTC nằm hẳn trên 0.
+### Vòng xác nhận thứ hai, trên tập 395.237 bài
+Bộ lọc chủ đề được làm lại sau vòng trên, và 300 bài neo cũ đã dùng nhiều lần. Vì vậy phép so được làm lại trên 15.012 bài rút lại từ tập mới, với 300 bài neo chưa từng dùng và năm phương án (`reports/tables/s3_confirm2.md`, `configs/embedding_confirm2.csv`). Luật ghi trước: chỉ đổi biểu diễn chính nếu một phương án hơn `qwen4b_stance/comment` với KTC nằm hẳn trên 0.
 
 | Phương án | S@1 | O@1 | S@1 − O@1 (KTC 95%) | 4B/comment hơn (KTC 95%) |
 |---|---|---|---|---|
@@ -109,16 +109,17 @@ Mẫu người kiểm lấy theo tầng nên 84% là độ khớp trên mẫu n�
 
 ## 6. Lưu trữ
 
-`data/embeddings/<mô hình>/<đơn vị>/<tháng>.npy` (float16, đã chuẩn hóa) kèm `<tháng>.json`: mã băm trọng số, revision, ngày phát hành, câu dẫn, mã băm văn bản theo thứ tự, phiên bản thư viện, kiểu số. Khi đọc, hàm `corpus_embeddings(cfg, "main")` đối chiếu lại mã băm văn bản và mô hình rồi báo lỗi nếu lệch.
+`data/embeddings/<mô hình>/<đơn vị>/<tháng>.npy` (float16, đã chuẩn hóa) kèm `<tháng>.hashes` (mã băm từng văn bản theo thứ tự dòng) và `<tháng>.json`: mã băm trọng số, revision, ngày phát hành, câu dẫn, mã băm văn bản theo thứ tự, phiên bản thư viện, kiểu số. Khi đọc, hàm `corpus_embeddings(cfg, "main")` đối chiếu lại mã băm văn bản và mô hình rồi báo lỗi nếu lệch.
 
-Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,3 GB): ba bộ trên 395.237 bình luận (4B, 0.6B, MiniLM) và một bộ 0.6B trên 611.994 đoạn. Sau khi nới bộ lọc, chỉ văn bản chưa từng nhúng mới được tính (211.215 bình luận, 322.617 đoạn): 4B và 0.6B trên GPU T4 của Colab, MiniLM tại máy; phần còn lại dùng lại theo mã băm. Kiểm sau khi ghép:
-- đủ số dòng ở cả 48 tháng, mã băm văn bản khớp, chuẩn trong khoảng 0,9995–1,0005, không có giá trị hỏng;
-- cosine của 4B và 0.6B trên cùng 20.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,58 (cũ–cũ), 0,56 (mới–cũ); xáo dòng thì về 0, nên vector không bị gắn nhầm bài và hai phần mới, cũ dùng chung được;
-- MiniLM tính lại 80 bài tại máy: cosine với bản lưu thấp nhất 0,9999. Bản 0.6B tính lại 96 văn bản (48 bình luận, 48 đoạn; nửa mới, nửa cũ): thấp nhất 0,9997. Bản 4B không vừa bộ nhớ máy nên được tính lại 200 bài trong một phiên Colab riêng: thấp nhất 0,9995, đạt ngưỡng 0,99 đã ghi trước.
+Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,7 GB): ba bộ trên 432.030 bình luận và bài gốc (4B, 0.6B, MiniLM) và một bộ 0.6B trên 661.415 đoạn. Chỉ văn bản chưa từng nhúng mới được tính (60.784 bài, 82.777 đoạn khác nhau): 4B và 0.6B trên hai GPU T4 của Kaggle (`scripts/s3_kaggle.sh`, 42 phút), MiniLM tại máy; phần còn lại dùng lại theo mã băm. Kiểm sau khi ghép:
+- đủ 48 tháng ở cả bốn bộ, thứ tự dòng trùng `topic.parquet`, mã băm văn bản khớp, chuẩn trong khoảng 0,9995–1,0005, không có giá trị hỏng;
+- toàn bộ vector cũ (371.095 bài, 578.460 đoạn) giống từng bit với bản sao trước khi ghép; mọi vector mới của 4B và 0.6B trùng với gói tải về;
+- cosine của 4B và 0.6B trên cùng 6.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,56 (cũ–cũ), 0,55 (mới–cũ), nên hai phần mới, cũ dùng chung được; ghép sai một vế thì chỉ còn 0,15–0,20;
+- tính lại một mẫu (nửa mới, nửa cũ) rồi so với bản lưu, cosine thấp nhất: MiniLM 0,9999 (80 bài), 0.6B 0,9998 (48 bài và 48 đoạn), 4B @4B@.
 
 ### Cách nạp
 
-`corpus_window(cfg, start, end, role)` trong `narrativecast.embed.encode` là cách nên dùng tại một origin T: gọi với `end = T`. Hàm chỉ đọc các tháng cần, trả bảng đơn vị (kèm `t, author, root, parent, type`) và ma trận float32 cùng thứ tự dòng, báo lỗi khi cache lệch, và từ chối mốc sau 06/2025 nếu không ghi `after_dev=True`. Cửa sổ 28 ngày giữa 2025 (8.642 bài): 0,2 giây; nạp cả bốn bộ tốn 0,57 GB bộ nhớ. `corpus_embeddings` nạp mọi tháng, kể cả test; chỉ dùng khi thật sự cần toàn bộ. Nhân ma trận phải ở float32: float16 trên CPU chậm hơn hàng trăm lần.
+`corpus_window(cfg, start, end, role)` trong `narrativecast.embed.encode` là cách nên dùng tại một origin T: gọi với `end = T`. Hàm chỉ đọc các tháng cần, trả bảng đơn vị (kèm `t, author, root, parent, type`) và ma trận float32 cùng thứ tự dòng, báo lỗi khi cache lệch, và từ chối mốc sau 06/2025 nếu không ghi `after_dev=True`. Cửa sổ 28 ngày giữa 2025 (9.044 bài): dưới 0,2 giây; nạp cả bốn bộ tốn khoảng 0,56 GB bộ nhớ. `corpus_embeddings` nạp mọi tháng, kể cả test; chỉ dùng khi thật sự cần toàn bộ. Nhân ma trận phải ở float32: float16 trên CPU chậm hơn hàng trăm lần.
 
 Khóa nối: `post_id` của đơn vị = `id` của bài. Trong `topic.parquet`, `type` 1 là bài gốc (story), 2 là bình luận; `t` là giây UTC; bài gốc có `root` = `id` và `parent` = 0.
 
@@ -128,7 +129,7 @@ Khóa nối: `post_id` của đơn vị = `id` của bài. Trong `topic.parquet`
 |---|---|---|---|
 | `configs/embedding_pairs.csv` | vòng 1: 2.542 | bài đứng đầu của các phương án và cặp ngẫu nhiên | Codex, Gemini (`agy`), Claude phân xử |
 | `configs/embedding_confirm.csv` | vòng xác nhận 1: 1.554 | bài đứng đầu trên bài neo mới | Codex mọi cặp, Claude các cặp khác D |
-| `configs/embedding_confirm2.csv` | vòng xác nhận 2: 1.126 | như trên, tập bài đã nới | Claude mọi cặp, Codex các cặp khác D |
+| `configs/embedding_confirm2.csv` | vòng xác nhận 2: 1.126 | như trên, tập 395.237 bài | Claude mọi cặp, Codex các cặp khác D |
 
 Trước khi dùng lại cần biết:
 - **`label` trống không có nghĩa là thiếu nhãn.** Ở hai file xác nhận, phần lớn ô trống là cặp bên gán đầu cho D (929/1.007 và 651/780); phần còn lại là hai bên bất đồng. Hai file này không có nhãn D nào ở cột `label`, nên lọc bỏ ô trống sẽ mất toàn bộ cặp D.
@@ -140,7 +141,7 @@ Trước khi dùng lại cần biết:
 
 ## 7. Giới hạn
 
-- **Bình luận được nhúng một mình, không kèm bài cha.** Câu trả lời ngắn ("đúng vậy") mất nghĩa: khoảng 15% số bài dưới 100 ký tự và khoảng 38% bình luận có bài cha nằm ngoài tập chính. Ngữ cảnh có sẵn ở `parent_text`, `root_title` trong `data/interim/candidates`.
+- **Bình luận được nhúng một mình, không kèm bài cha.** Câu trả lời ngắn ("đúng vậy") mất nghĩa: khoảng 15% số bài dưới 100 ký tự và khoảng 37% bình luận có bài cha nằm ngoài tập chính. Ngữ cảnh có sẵn ở `parent_text`, `root_title` trong `data/interim/candidates`.
 
 - Nhãn do các họ LLM gán. Người chỉ kiểm 50 cặp (mục 4), do một người gán, chỉ gồm bình luận ngắn (tối đa 600 ký tự), đọc bản dịch kèm bản gốc. Vòng xác nhận dùng Codex và Claude; Gemini chỉ gán 150 cặp để đối chiếu.
 - Ở vòng xác nhận, Claude chỉ gán các cặp Codex không cho là D (vòng thứ hai thì ngược lại). Cách này không làm S hay O tăng sai, nhưng bỏ sót cặp S mà Codex cho là D.
