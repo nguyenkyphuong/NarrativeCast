@@ -1,10 +1,22 @@
 # HANDOFF — bàn giao giữa các session
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
+## S4 ĐANG DỞ — đọc mục này trước (dừng 24/12/2026, 14:30, người dùng gập máy)
+Thiết kế và mọi thay đổi sau khi thấy điểm: `docs/04_design.md` (§9). Mã: `src/narrativecast/narratives/`. Phần dưới của file này là bàn giao S3, còn đúng về dữ liệu.
+- **Đã xong:** kho theo mật độ; bộ kiểm Qwen3-8B; câu mệnh đề cho kho chính và seed 1, 2 tới origin 23/06/2025; điểm cặp cho 3 origin chỉnh; so 4 cách (`reports/tables/s4_compare.md`); ngưỡng (`s4_threshold.md`); test G5 cho kho.
+- **Số (origin chỉnh, KHÔNG phải nghiệm thu):** ARI hai seed 0,81, hai tuần 0,98 (trước bộ kiểm); narrative đủ người trong 7 ngày ở ngưỡng 0,5: 2 / 5 / 11; ứng viên 26 / 34 / 58. Độ đúng của câu do Qwen viết CHƯA chấm.
+- **Làm tiếp, theo thứ tự:**
+  1. `python -m narrativecast.narratives.gate sample tune2 --origins <3 origin chỉnh>`, chấm bằng `scripts/s4_label.sh`, `gate report tune2`; chọn `verifier.accept`, khóa cấu hình. `gate.py` chưa từng chạy trên dữ liệu thật.
+  2. Nghiệm thu G2, G3 trên 5 origin nghiệm thu (Codex + Gemini chấm, Claude phân xử). GPU: `build pairs --origins ... --seeds 1 2` rồi `NC_SESSION=<phiên> scripts/s4_gpu.sh pairs`. G3 phải đo lại trên lượt gán sau bộ kiểm; việc so hai tuần cần điểm của kho T−7, `build pairs` chưa sinh các cặp đó.
+  3. Thêm C_T vào test G5; độ phủ của ứng viên; độ nhạy MiniLM; tăng giả ở mốc bộ lọc; phiếu Codex cho mẫu test bộ dò.
+  4. Kho đầy đủ tới 12/2026, chấm mọi origin, validation một lần sau khóa, hình dòng thời gian, Makefile, trang chấm tay; lỗi nhỏ còn lại của S3 (`topic_eval.py:120`, `topic_outside.py:135`, `labeling.py:56`); `leakage-auditor`; `/handoff`.
+- **GPU:** phiên Colab `nc-l4` đã trả. Xin lại: `scripts/colab_get.sh "A100 G4 L4" 30`. Cache câu và điểm: `data/interim/s4/{claims,scores}.parquet`, chạy lại chỉ tính phần mới.
+- **Lo nhất:** ít nhãn dương ở các năm đầu (h = 3 chỉ 1 / 1 / 5 narrative đủ người); một số câu còn quá chung ("AI makes engineers more efficient").
+
 ## Giai đoạn vừa xong
 - S3 — Tiền xử lý & biểu diễn (2026-12-24), gồm cả lần làm lại thứ hai của bộ lọc S2. **Số cũ gắn với 189.691 hoặc 395.237 bài là của các bản lọc trước.**
 
-## Giai đoạn tiếp theo
+## Giai đoạn đang làm
 - S4 — Phát hiện & theo dõi narrative (Opus). Đọc thêm: `docs/01_problem.md` §2–6, §9 (cổng G2, G3, G5); `docs/03_representation.md` §1, §5–7; `docs/02_data.md` §6.
 
 ## Những điều đã chốt (chi tiết trong các docs trên và `docs/DECISIONS.md`)
