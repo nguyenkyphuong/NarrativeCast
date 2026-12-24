@@ -1,0 +1,295 @@
+"""Dựng kho narrative qua các origin và chuẩn bị việc cho mô hình kiểm.
+
+Thứ tự (GPU: verify.py): `stores` hình học → `groups` → [GPU viết câu ứng viên] → `support` → [GPU
+chấm bằng chứng và bài nền để chọn câu] → `pairs` → [GPU chấm bài cần gán].
+Câu và điểm được cache theo nội dung (bằng chứng, bài, câu), nên chạy lại chỉ tính phần mới, và
+điểm của một cặp không phụ thuộc vào việc các bài khác có tồn tại hay không.
+
+Chạy: python -m narrativecast.narratives.build stores --last 2025-06-30 --seeds 1 2
+      python -m narrativecast.narratives.build groups          # nhóm bằng chứng chưa có câu
+      python -m narrativecast.narratives.build support         # cặp để chọn câu cho từng nhóm
+      python -m narrativecast.narratives.build add-claims <kết quả GPU>
+      python -m narrativecast.narratives.build pairs --origins 2023-10-02 ...
+      python -m narrativecast.narratives.build add-scores <kết quả GPU>
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import pickle
+import time
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+from narrativecast.config import load_config
+from narrativecast.narratives.feed import Feed
+from narrativecast.narratives.judge import evidence
+from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
+from narrativecast.narratives.store import Batch, Snapshot, Store, drop_authors
+
+
+def digest(*parts: object) -> str:
+    return hashlib.sha256("\x1f".join(map(str, parts)).encode()).hexdigest()[:20]
+
+
+def settings(cfg: dict) -> dict:
+    n = cfg["narratives"]
+    return n["store"] | {"window_days": n["window_days"]}
+
+
+def run_dir(cfg: dict, seed: int | None) -> Path:
+    return Path(cfg["paths"]["processed"]) / "registry" / ("main" if seed is None else f"s{seed}")
+
+
+def background(ids: np.ndarray, T: int, size: int) -> list[int]:
+    """Bài nền của tuần T: rút giả ngẫu nhiên theo mã băm từ chính cửa sổ kho đã thấy."""
+    return sorted(ids.tolist(), key=lambda i: digest(T, i))[:size]
+
+
+def simulate(feed, times: list[int], p: dict, start: int, seed: int | None = None):
+    """(snapshot từng origin, bằng chứng lúc sinh). Mỗi bước chỉ thấy cửa sổ kết thúc ở T."""
+    store, snaps, births = Store(p), [], []
+    for k, T in enumerate(times):
+        batch: Batch = feed.window(start if k == 0 else T - p["window_days"] * DAY, T)
+        if seed is not None:
+            batch = batch.take(drop_authors(batch.author, seed, p["drop_share"]))
+        snap: Snapshot = store.step(T, batch)
+        snaps.append(snap)
+        new = {e[1] for e in snap.events if e[0] == "birth"}
+        for i, rows in evidence(snap, batch, p["evidence"]).items():
+            if i in new:
+                births.append(
+                    {
+                        "narrative": i,
+                        "born": T,
+                        "evidence": batch.id[rows].tolist(),
+                        "background": background(batch.id, T, p["background"]),
+                    }
+                )
+    return snaps, births
+
+
+def texts(cfg: dict, ids: set[int], end: int) -> dict[int, tuple[str, str]]:
+    """id → (tiêu đề thread, văn bản), chỉ cho bài đăng trước `end`."""
+    path = Path(cfg["paths"]["processed"]) / "topic.parquet"
+    rows = pl.scan_parquet(path).filter(pl.col("t") < end, pl.col("id").is_in(list(ids)))
+    got = {i: (t or "", x) for i, t, x in rows.select("id", "root_title", "text").collect().rows()}
+    if missing := len(ids) - len(got):
+        raise ValueError(f"{missing} bài không có trong tập trước mốc")
+    return got
+
+
+def save_run(cfg: dict, seed: int | None, snaps: list[Snapshot], births: list[dict]) -> None:
+    out = run_dir(cfg, seed)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "snapshots.pkl").write_bytes(pickle.dumps(snaps))
+    table = pl.DataFrame(births).with_columns(
+        key=pl.col("evidence").map_elements(lambda e: digest(*e), return_dtype=pl.String)
+    )
+    table.write_parquet(out / "births.parquet")
+
+
+def load_run(cfg: dict, seed: int | None = None) -> tuple[dict[int, Snapshot], pl.DataFrame]:
+    out = run_dir(cfg, seed)
+    snaps = pickle.loads((out / "snapshots.pkl").read_bytes())
+    return {s.T: s for s in snaps}, pl.read_parquet(out / "births.parquet")
+
+
+def cache(cfg: dict, name: str) -> Path:
+    return folder(cfg) / f"{name}.parquet"
+
+
+def read_cache(cfg: dict, name: str, schema: dict) -> pl.DataFrame:
+    path = cache(cfg, name)
+    return pl.read_parquet(path) if path.exists() else pl.DataFrame(schema=schema)
+
+
+CLAIMS = {"key": pl.String, "claims": pl.List(pl.String)}
+SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Float64}
+
+
+def scores_of(cfg: dict) -> dict[str, float]:
+    table = read_cache(cfg, "scores", SCORES)
+    return dict(zip(table["pair"], table["p_S"], strict=True))
+
+
+def with_candidates(cfg: dict, births: pl.DataFrame) -> pl.DataFrame:
+    table = births.join(
+        read_cache(cfg, "claims", CLAIMS), on="key", how="left", maintain_order="left"
+    )
+    if table["claims"].null_count():
+        raise ValueError(f"{table['claims'].null_count()} narrative chưa có câu ứng viên")
+    return table
+
+
+def choose(claims: list[str], own: list[int], other: list[int], p_s: dict, weight: float) -> str:
+    """Câu được nhiều bài bằng chứng đỡ, trừ phần nó cũng đúng với bài bất kỳ (câu quá chung)."""
+
+    def mean(claim: str, posts: list[int]) -> float:
+        return float(np.mean([p_s[pair_key(claim, i)] for i in posts])) if posts else 0.0
+
+    value = [mean(c, own) - weight * mean(c, other) for c in claims]
+    return claims[int(np.argmax(value))]
+
+
+def claims_of(cfg: dict, births: pl.DataFrame, p_s: dict | None = None) -> dict[int, str]:
+    """Mã narrative → câu mệnh đề, chọn một lần lúc sinh từ bài đăng trước đó."""
+    p_s, weight = p_s or scores_of(cfg), cfg["narratives"]["verifier"]["background_weight"]
+    out = {}
+    for r in with_candidates(cfg, births).iter_rows(named=True):
+        other = [i for i in r["background"] if i not in set(r["evidence"])]
+        out[r["narrative"]] = choose(r["claims"], r["evidence"], other, p_s, weight)
+    return out
+
+
+def pair_key(claim: str, post_id: int) -> str:
+    return digest(claim, post_id)
+
+
+def run_seeds(args: argparse.Namespace) -> list[int | None]:
+    return [None, *args.seeds]
+
+
+def do_stores(cfg: dict, args: argparse.Namespace) -> None:
+    n, p = cfg["narratives"], settings(cfg)
+    times = origins(n["first_origin"], args.last)
+    feed = Feed(Space(cfg), after_dev=args.after_dev)
+    for seed in run_seeds(args):
+        start = time.time()
+        snaps, births = simulate(feed, times, p, cfg["data"]["start_epoch"], seed)
+        save_run(cfg, seed, snaps, births)
+        print(
+            f"{run_dir(cfg, seed).name}: {len(times)} origin, {len(births)} lượt sinh, "
+            f"{len(snaps[-1].ids)} còn sống, {time.time() - start:.0f} giây",
+            flush=True,
+        )
+
+
+def do_groups(cfg: dict, args: argparse.Namespace) -> None:
+    known = set(read_cache(cfg, "claims", CLAIMS)["key"])
+    births = pl.concat([load_run(cfg, s)[1] for s in run_seeds(args)]).unique("key").sort("key")
+    todo = births.filter(~pl.col("key").is_in(list(known)))
+    ids = {i for e in todo["evidence"] for i in e}
+    text = texts(cfg, ids, int(todo["born"].max() or 0)) if len(todo) else {}
+    table = pl.DataFrame(
+        {
+            "i": range(len(todo)),
+            "key": todo["key"],
+            "posts": [[text[i][1][:600] for i in e] for e in todo["evidence"]],
+        }
+    )
+    table.write_parquet(folder(cfg) / "todo_claims.parquet")
+    print("nhóm cần đặt câu:", len(table))
+
+
+def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
+    n = cfg["narratives"]
+    ahead = max(n["horizons"]) * DAY
+    limit = cfg["data"]["end_epoch" if args.after_dev else "dev_end_epoch"]
+    days = [epoch(d) for d in args.origins] or origins(n["first_origin"], args.last)
+    return [(T, T - n["window_days"] * DAY, min(T + ahead, limit)) for T in days]
+
+
+def write_todo(cfg: dict, wanted: dict[int, list[str]], end: int) -> None:
+    """Bảng việc cho GPU: mỗi bài một dòng kèm mọi câu cần hỏi (chưa có trong cache)."""
+    known = scores_of(cfg)
+    rows = {}
+    for post, claims in wanted.items():
+        fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
+        if fresh:
+            rows[post] = fresh
+    text = texts(cfg, set(rows), end) if rows else {}
+    table = pl.DataFrame(
+        {
+            "i": range(len(rows)),
+            "post_id": list(rows),
+            "claims": list(rows.values()),
+            "title": [text[p][0] for p in rows],
+            "post": [text[p][1] for p in rows],
+        }
+    )
+    table.write_parquet(folder(cfg) / "todo_pairs.parquet")
+    print(f"cần chấm {len(table)} bài, {sum(map(len, rows.values()))} cặp")
+
+
+def do_support(cfg: dict, args: argparse.Namespace) -> None:
+    wanted: dict[int, list[str]] = {}
+    last = 0
+    for seed in run_seeds(args):
+        for r in with_candidates(cfg, load_run(cfg, seed)[1]).iter_rows(named=True):
+            last = max(last, r["born"])
+            for post in {*r["evidence"], *r["background"]}:
+                wanted.setdefault(post, []).extend(r["claims"])
+    write_todo(cfg, wanted, last)
+
+
+def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
+    """Mọi cặp (bài, câu) mà một snapshot cần khi gán: tối đa `nearest` narrative gần nhất."""
+    feed, wanted, last = Feed(Space(cfg), after_dev=args.after_dev), {}, 0
+    named = []
+    for seed in run_seeds(args):
+        snaps, births = load_run(cfg, seed)
+        named.append((snaps, claims_of(cfg, births)))
+    for T, a, b in windows(cfg, args):
+        batch, last = feed.window(a, b), max(last, b)
+        for snaps, claim in named:
+            near = snaps[T].nearest(batch.z, cfg["narratives"]["verifier"]["nearest"])
+            for post, ids in zip(batch.id.tolist(), near.tolist(), strict=True):
+                mine = [claim[i] for i in ids if i >= 0]
+                if mine:
+                    wanted.setdefault(post, []).extend(mine)
+    write_todo(cfg, wanted, last)
+
+
+def add_claims(cfg: dict, result: str) -> None:
+    sent = pl.read_parquet(folder(cfg) / "todo_claims.parquet").select("i", "key")
+    got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
+    if got.null_count().sum_horizontal().item() or got["claims"].list.len().min() < 1:
+        raise ValueError("kết quả không khớp với bảng việc đã gửi, hoặc có nhóm không có câu nào")
+    append(cfg, "claims", got.select(list(CLAIMS)), "key", CLAIMS)
+
+
+def add_scores(cfg: dict, result: str) -> None:
+    sent = pl.read_parquet(folder(cfg) / "todo_pairs.parquet").select("i", "post_id", "claims")
+    got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
+    if got.null_count().sum_horizontal().item():
+        raise ValueError("kết quả không khớp với bảng việc đã gửi")
+    rows = []
+    for r in got.iter_rows(named=True):
+        for c, s, o, d in zip(r["claims"], r["p_S"], r["p_O"], r["p_D"], strict=True):
+            rows.append((pair_key(c, r["post_id"]), s, o, d))
+    append(cfg, "scores", pl.DataFrame(rows, schema=SCORES, orient="row"), "pair", SCORES)
+
+
+def append(cfg: dict, name: str, fresh: pl.DataFrame, key: str, schema: dict) -> None:
+    table = pl.concat([read_cache(cfg, name, schema), fresh.cast(schema)])
+    draft = cache(cfg, name).with_suffix(".new")
+    table.unique(key, keep="first", maintain_order=True).write_parquet(draft)
+    draft.replace(cache(cfg, name))
+    print(f"{name}: thêm {len(fresh)}")
+
+
+def main() -> None:
+    steps = ["stores", "groups", "add-claims", "support", "pairs", "add-scores"]
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step", choices=steps, help="xem đầu tệp")
+    ap.add_argument("result", nargs="?")
+    ap.add_argument("--last", default="2025-06-30")
+    ap.add_argument("--seeds", type=int, nargs="*", default=[])
+    ap.add_argument("--origins", nargs="*", default=[])
+    ap.add_argument("--after-dev", action="store_true")
+    args, cfg = ap.parse_args(), load_config()
+    if args.step == "add-claims":
+        add_claims(cfg, args.result)
+    elif args.step == "add-scores":
+        add_scores(cfg, args.result)
+    else:
+        work = {"stores": do_stores, "groups": do_groups, "support": do_support, "pairs": do_pairs}
+        work[args.step](cfg, args)
+
+
+if __name__ == "__main__":
+    main()

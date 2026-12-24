@@ -1,0 +1,182 @@
+"""Kho narrative: tất định, không nhìn tương lai, đúng luật sinh, nhập, tách, ngủ."""
+
+import numpy as np
+import pytest
+
+from narrativecast.config import load_config
+from narrativecast.narratives.baselines import Recluster, WarmStart, link
+from narrativecast.narratives.feed import run_store, stability
+from narrativecast.narratives.judge import best_claim, cluster_ci, evidence
+from narrativecast.narratives.space import DAY, unit_rows
+from narrativecast.narratives.store import Batch, Snapshot, Store, assign, drop_authors
+
+T0 = 1_680_480_000  # 03/04/2023
+P = load_config()["narratives"]["store"] | {
+    "window_days": 28,
+    "link_similarity": 0.6,
+    "consensus_runs": 3,
+    "consensus_sample": 500,
+}
+
+
+def posts(means, n, start, days, seed, noise=0.02, first=0):
+    """`n` bài quanh mỗi hướng trong `means`, rải đều theo thời gian, mỗi bài một tác giả."""
+    rng = np.random.default_rng(seed)
+    z = np.concatenate([m + rng.normal(0, noise, (n, len(m))) for m in means])
+    t = np.sort(rng.integers(start, start + days * DAY, len(z)))
+    z = unit_rows(z[rng.permutation(len(z))].astype(np.float32))
+    i = np.arange(first, first + len(z))
+    return Batch(i, t, i * 7 + 1, i % 50, z)
+
+
+def join(*parts):
+    order = np.argsort(np.concatenate([p.t for p in parts]), kind="stable")
+    fields = ("id", "t", "author", "root", "z")
+    return Batch(*[np.concatenate([getattr(p, f) for p in parts])[order] for f in fields])
+
+
+class Fixed:
+    def __init__(self, batch):
+        self.all = batch
+
+    def window(self, start, end):
+        a, b = np.searchsorted(self.all.t, [start, end])
+        return self.all.take(np.arange(a, b))
+
+
+AXES = np.eye(40, dtype=np.float32)
+START = T0 - 90 * DAY
+
+
+@pytest.fixture
+def world():
+    old = posts(AXES[:3], 60, START, 150, seed=1)
+    new = posts(AXES[3:4], 40, T0 + 20 * DAY, 40, seed=2, first=10_000)
+    return join(old, new)
+
+
+def times(n=8):
+    return [T0 + k * 7 * DAY for k in range(n)]
+
+
+def same(a: Snapshot, b: Snapshot) -> bool:
+    return (
+        a.ids.tobytes() == b.ids.tobytes()
+        and a.born.tobytes() == b.born.tobytes()
+        and a.centers.tobytes() == b.centers.tobytes()
+        and a.events == b.events
+    )
+
+
+def test_finds_groups_and_births_new_one_later(world):
+    snaps = run_store(Fixed(world), times(), P, START)
+    assert len(snaps[0].ids) == 3 and len(snaps[-1].ids) == 4
+    assert snaps[-1].born.max() > T0
+    assert (snaps[-1].centers @ AXES[3]).max() > 0.95
+
+
+def test_deleting_or_scrambling_the_future_changes_nothing(world):
+    full = run_store(Fixed(world), times(), P, START)
+    cut = times()[4]
+    past = world.take(world.t < cut)
+    noise = posts(-AXES[:6], 30, cut, 60, seed=9, first=50_000)
+    for other in (past, join(past, noise)):
+        again = run_store(Fixed(other), times()[:5], P, START)
+        assert all(same(a, b) for a, b in zip(full, again, strict=False))
+
+
+def test_store_rejects_future_posts_and_going_back(world):
+    store = Store(P)
+    with pytest.raises(ValueError, match="từ T trở đi"):
+        store.step(T0, world)
+    store.step(T0, world.take(world.t < T0))
+    with pytest.raises(ValueError, match="tính tiến"):
+        store.step(T0, world.take(world.t < T0))
+    for method in (Recluster(P, lambda T: 3, 0), WarmStart(P, lambda T: 3, 0)):
+        with pytest.raises(ValueError, match="từ T trở đi"):
+            method.step(T0, world)
+
+
+def test_far_and_ambiguous_posts_stay_unmatched():
+    c = unit_rows(np.stack([AXES[0], AXES[0] + 0.5 * AXES[1]]))
+    middle = unit_rows((c[0] + c[1])[None])
+    got = assign(np.vstack([AXES[2:3], middle, AXES[:1]]), c, 0.6, 0.02)
+    assert got.tolist() == [-1, -1, 0]
+
+
+def test_sleeping_item_keeps_its_id_and_wakes():
+    a = posts(AXES[:1], 40, START, 60, seed=3)
+    b = posts(AXES[:1], 40, T0 + 60 * DAY, 20, seed=4, first=1000)
+    c = posts(AXES[1:2], 80, START, 200, seed=5, first=2000)
+    snaps = run_store(Fixed(join(a, b, c)), times(12), P, START)
+    who = int(snaps[0].assign(AXES[:1])[0])
+    assert who >= 0
+    assert all(int(s.assign(AXES[:1])[0]) == who for s in snaps)
+
+
+def test_merge_keeps_older_id_and_needs_shared_posts():
+    near = unit_rows((AXES[0] + 0.3 * AXES[1])[None])[0]
+    shared = posts([unit_rows((AXES[0] + near)[None])[0]], 40, T0 - 20 * DAY, 20, seed=6)
+
+    def two(batch):
+        store = Store(P)
+        store.step(T0 - 7 * DAY, batch.take(np.zeros(len(batch), bool)))
+        from narrativecast.narratives.store import Narrative
+
+        store.items = [Narrative(0, 1, AXES[0], AXES[0]), Narrative(1, 2, near, near)]
+        store.next_id = 2
+        store.step(T0, batch)
+        return store
+
+    assert two(shared).items[1].merged_into == 0
+    assert two(shared.take(np.zeros(len(shared), bool))).items[1].merged_into == 0  # gần như trùng
+    P_far = P | {"identical": 0.99}
+    apart = Store(P_far)
+    from narrativecast.narratives.store import Narrative
+
+    apart.items = [Narrative(0, 1, AXES[0], AXES[0]), Narrative(1, 2, near, near)]
+    apart.step(T0, shared.take(np.zeros(len(shared), bool)))
+    assert apart.items[1].merged_into is None
+
+
+def test_dropping_authors_is_fixed_per_author():
+    a = np.array([5, 9, 5, 7, 9] * 40)
+    keep = drop_authors(a, 1, 0.5)
+    assert all(len(set(keep[a == x])) == 1 for x in set(a))
+    many = np.arange(4000)
+    assert 0.87 < drop_authors(many, 1, 0.1).mean() < 0.93
+    assert (drop_authors(many, 1, 0.1) != drop_authors(many, 2, 0.1)).any()
+
+
+def test_stability_ignores_relabelling_but_reports_coverage():
+    a = np.array([0, 0, 1, 1, -1, 2])
+    s = stability(a, np.array([7, 7, 3, 3, 3, -1]))
+    assert s["ari"] == 1 and s["shared"] == pytest.approx(4 / 6)
+    assert s["ari_all"] < 1
+
+
+def test_link_with_flow_drops_similar_pair_without_shared_posts():
+    old = AXES[:2]
+    new = unit_rows(np.stack([AXES[0] + 0.1 * AXES[2], AXES[1] + 0.9 * AXES[3]]))
+    z = np.vstack([np.repeat(new[:1], 5, 0), np.repeat(AXES[1:2], 9, 0), np.repeat(new[1:], 1, 0)])
+    assert set(link(old, new, z, P, flow=False)) == {0, 1}
+    z = np.vstack([np.repeat(new[:1], 5, 0), np.repeat(unit_rows((AXES[3])[None]), 5, 0)])
+    assert set(link(old, new, z, P, flow=True)) == {0}
+
+
+def test_evidence_is_past_only_and_one_post_per_author(world):
+    snap = run_store(Fixed(world), times(1), P, START)[0]
+    past = world.take(world.t < T0)
+    past.author[:] = np.arange(len(past)) % 6
+    chosen = evidence(snap, past, 4)
+    for rows in chosen.values():
+        assert len(set(past.author[rows])) == len(rows) <= 4
+    with pytest.raises(ValueError, match="trước T"):
+        evidence(snap, world, 4)
+
+
+def test_claim_choice_and_cluster_interval():
+    assert best_claim(["a", "b"], ["SD", "SS", "DS", "DS"]) == ("b", 0.75)
+    hit = np.array([1, 1, 1, 1, 0, 0, 0, 0.0])
+    mean, lo, hi = cluster_ci(hit, np.array([0, 0, 0, 0, 1, 1, 1, 1]))
+    assert mean == 0.5 and lo == 0 and hi == 1

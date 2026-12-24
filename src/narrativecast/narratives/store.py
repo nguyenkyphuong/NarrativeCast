@@ -146,6 +146,15 @@ class Snapshot:
         at = assign(z, self.centers, self.radius, self.margin)
         return np.where(at >= 0, self.ids[at], -1) if len(self.ids) else at
 
+    def nearest(self, z: np.ndarray, m: int) -> np.ndarray:
+        """Tối đa `m` narrative trong bán kính, gần trước; ô trống là −1."""
+        if not len(self.ids) or not len(z):
+            return np.full((len(z), m), -1)
+        s = z @ self.centers.T
+        order = np.argsort(-s, axis=1, kind="stable")[:, :m]
+        out = np.where(np.take_along_axis(s, order, 1) >= self.radius, self.ids[order], -1)
+        return np.pad(out, ((0, 0), (0, m - out.shape[1])), constant_values=-1)
+
 
 class Store:
     def __init__(self, params: dict):

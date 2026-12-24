@@ -91,3 +91,11 @@ Mọi số ở mục này đo trên ba origin **chỉnh**, do Claude chấm; kh�
 1. **Câu mệnh đề phải là một mệnh đề đơn.** Câu ghép ("hữu ích cho X nhưng hỏng ở Y") làm bài đúng ý cũng bị tính là không khớp: trên cùng các cặp, độ đúng (cosine ≥ 0,60) tăng từ 0,61 lên 0,69.
 2. **Đã thử và không giúp:** siết bộ dò mệnh đề từ 0,5 lên 0,8 hoặc 0,9 (0,68 và 0,67); viết 5 câu rồi chọn câu được bằng chứng đỡ nhiều nhất (0,60); Qwen3-Reranker-0.6B zero-shot với câu trích từ bài người viết (AUC 0,54, thua cosine 0,64); đầu phân loại trên embedding học từ nhãn cặp S3 (AUC 0,67).
 3. **Siết bán kính thì đúng hơn nhưng cạn dữ liệu.** Cosine ≥ 0,75 cho độ đúng 0,84, nhưng ở bán kính 0,70 chỉ còn 1, 1 và 5 narrative đủ 5 tác giả, 3 thread trong 7 ngày: S5 sẽ gần như không có nhãn dương.
+4. **Thêm bộ kiểm khi gán (thay đổi lớn nhất).** Qwen3-8B, trọng số mở, đóng băng, phát hành 04/2025, đọc bài cùng câu mệnh đề và cho P(S), P(O), P(D) từ logit. Trên 1.068 cặp đã có nhãn: AUC 0,84, so với 0,65 của cosine; ngưỡng 0,5 giữ 63% số cặp với độ đúng 0,84 (Qwen3-4B kém hơn: 0,74, đo với thứ tự câu hỏi cũ).
+   - *Vì sao không vi phạm lệnh cấm LLM ở `01_problem.md` §3.* Lệnh cấm có hai lý do. (a) LLM có thể biết tương lai: mô hình này ra đời trước validation và test, cùng lập luận với embedding Qwen3; trên train nó là hồi cứu, giống embedding. (b) Chi phí và khó tái lập: trọng số khóa theo revision, không lấy mẫu ngẫu nhiên, mỗi cặp chỉ chấm một lần.
+   - *Câu mệnh đề dùng khi gán cũng do Qwen3-8B viết*, một lần lúc narrative sinh ra, từ bằng chứng đăng trước T. Claude, Codex, Gemini chỉ chấm nghiệm thu, không có đầu ra nào đi vào kho.
+   - *Tâm vẫn thuần hình học.* Bộ kiểm chỉ quyết định bài nào được đếm, không dời tâm, nên phép thử ổn định và G5 của kho không phụ thuộc GPU.
+5. **Chọn câu:** viết 6 câu ngắn, chọn câu có P(S) trung bình trên bằng chứng cao nhất sau khi trừ một nửa P(S) trung bình trên bài nền cùng tuần, để tránh câu quá chung.
+6. **Mỗi bài xét tối đa 3 narrative trong bán kính**, lấy narrative có P(S) cao nhất. Điều kiện cách biệt δ chỉ còn dùng khi học tâm.
+7. **Bán kính 0,55, nhập ở 0,65**, bộ dò mệnh đề 0,5: nền rộng nhất đã thử mà vẫn ổn định (ARI hai seed 0,77–0,86 trên origin chỉnh, đo trước bộ kiểm).
+

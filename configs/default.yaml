@@ -143,6 +143,7 @@ embedding:                    # S3: biểu diễn văn bản
 narratives:                   # S4: kho narrative (docs/04_design.md)
   first_origin: "2023-04-03"  # mọi thứ học một lần (trung bình, bộ dò) chỉ dùng bài trước mốc này
   window_days: 28
+  horizons: [3, 7, 14]
   tune_origins: ["2023-10-02", "2024-06-03", "2025-03-31"]
   accept_origins: ["2023-07-03", "2024-02-05", "2024-10-07", "2025-01-06", "2025-06-02"]
   spare_origins: ["2023-09-04", "2024-04-01", "2024-08-05", "2024-12-02", "2025-05-05"]
@@ -152,10 +153,10 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     C: 1.0
     limit: 0.5
   store:                      # kho theo mật độ; các số dưới đây được chỉnh trên tune_origins
-    radius: 0.60              # rho: cosine tối thiểu tới tâm
+    radius: 0.55              # rho: cosine tối thiểu tới tâm
     margin: 0.02              # delta: phải hơn tâm thứ hai chừng này
     seed_radius: 0.50         # bán kính đếm mật độ quanh một bài
-    separate: 0.75            # hai tâm gần hơn mức này là cùng một ý
+    separate: 0.65            # hai tâm gần hơn mức này là cùng một ý
     identical: 0.90           # nhập phần tử đang ngủ khi gần như trùng
     coverage: 0.30            # độ phủ hai chiều (BERTilda)
     rate: 0.20                # eta: tốc độ dời tâm mỗi tuần
@@ -165,4 +166,17 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     min_author_share: 0.0025
     min_threads: 3
     shift_steps: 30
+    evidence: 16              # số bài bằng chứng lúc sinh, để đặt câu mệnh đề
+    background: 12            # số bài nền của tuần, để loại câu quá chung
     drop_share: 0.10          # phép thử độ ổn định: tỉ lệ tác giả bị bỏ khi học
+  verifier:                   # mô hình mở đặt câu và kiểm bài khi gán; phát hành trước 07/2025
+    repo: Qwen/Qwen3-8B
+    revision: b968826d9c46dd6066d109eabc6255188de91218
+    released: "2025-04-27"
+    nearest: 3                # số narrative gần nhất được hỏi cho mỗi bài
+    background_weight: 0.5    # phạt câu mệnh đề cũng đúng với bài bất kỳ
+    accept: 0.5               # giữ lượt gán khi P(S) từ mức này; chỉnh trên tune_origins
+  prominent:                  # 01_problem.md §4 (dự kiến, S5 khóa)
+    top: 10
+    authors: 5
+    threads: 3
