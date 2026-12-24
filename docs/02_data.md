@@ -41,10 +41,10 @@ Chạy lại từ đầu: `make data` (chạy tiếp được nếu bị ngắt)
 
 Định nghĩa nhãn: `docs/02_codebook_topic.md`. Bộ lọc chạy hai vòng, cả hai chỉ đọc **bài đó và các bài tổ tiên** (bài cha, tiêu đề bài gốc), không đọc bài trả lời đến sau.
 
-1. **Vòng ứng viên (regex).** Bài có từ về AI và có từ về lập trình. Danh sách từ AI ban đầu chỉ gồm tên có trước 2023. Mỗi tháng nó tự mở rộng bằng thống kê của 3 tháng *trước*. Một từ được thêm khi có mặt ở ≥ 300 bài, và ≥ 40% số bài đó cũng chứa một từ AI gốc. Số đếm theo tháng bỏ các từ dưới 5 bài; tháng đệm 12/2022 cũng góp số đếm. Kết quả: 1.401.254 ứng viên.
-2. **Vòng phân loại.** Ba thành phần chấm mỗi ứng viên: RoBERTa-large, MPNet (cả hai được tinh chỉnh) và TF-IDF + hồi quy logistic. Hai mô hình nền đều phát hành trước 2023. Mô hình được **cập nhật theo kỳ**: 04/2023, 07/2023, rồi mỗi 6 tháng. Từ 04/2023, tháng m được chấm bằng mô hình chỉ học nhãn của bài đăng trước kỳ chứa m; ba tháng khởi động 01–03/2023 dùng mô hình 04/2023 nên không được làm mốc dự báo. Hồi quy logistic học trên nhãn giữ lại của quá khứ (tách theo thread) ghép ba điểm thành xác suất. Bài được giữ khi xác suất ≥ 0,5; ngưỡng này giống nhau ở mọi kỳ. Test tự động chứng minh việc xóa mọi nhãn sau một mốc không làm đổi dữ liệu học của các kỳ trước mốc đó.
+1. **Vòng ứng viên (regex).** Bài có từ về AI và có từ về lập trình. Danh sách từ AI ban đầu chỉ gồm tên có trước 2023. Mỗi tháng nó tự mở rộng bằng thống kê của 3 tháng *trước*. Một từ được thêm khi có mặt ở ≥ 300 bài, và ≥ 40% số bài đó cũng chứa một từ AI gốc. Số đếm theo tháng bỏ các từ dưới 5 bài; tháng đệm 12/2022 cũng góp số đếm. Nhóm từ về lập trình gồm từ chung (code, programming, bug...) và từ kỹ thuật phổ thông có từ trước 2023 (tên ngôn ngữ, SQL, regex, API, bash...); nhóm sau được thêm ngày 23/12/2026 vì vòng từ khóa cũ để sót quá mức 10% đã ghi trước. Kết quả: 1.878.540 ứng viên (trước đó 1.401.254).
+2. **Vòng phân loại.** Bốn thành phần chấm mỗi ứng viên: DeBERTa-v3-large, RoBERTa-large, MPNet (cả ba được tinh chỉnh) và TF-IDF + hồi quy logistic. Ba mô hình nền đều phát hành trước 2023. Mô hình được **cập nhật theo kỳ**: 04/2023, 07/2023, rồi mỗi 6 tháng. Từ 04/2023, tháng m được chấm bằng mô hình chỉ học nhãn của bài đăng trước kỳ chứa m; ba tháng khởi động 01–03/2023 dùng mô hình 04/2023 nên không được làm mốc dự báo. Hồi quy logistic học trên nhãn giữ lại của quá khứ (tách theo thread) ghép bốn điểm thành xác suất. Bài được giữ khi xác suất ≥ 0,5; ngưỡng này giống nhau ở mọi kỳ. Test tự động chứng minh việc xóa mọi nhãn sau một mốc không làm đổi dữ liệu học của các kỳ trước mốc đó.
 
-Nhãn huấn luyện gồm 30.927 bài, do Codex, Gemini và Claude gán theo codebook. Đồng thuận trên các bài chung: Codex–Gemini κ = 0,90 (300 bài, đợt đầu) và 0,82 (200 bài, đợt cuối); Codex–Claude κ = 0,89 (350 bài). Repo chỉ chứa id và nhãn (`configs/topic_labels.csv`).
+Nhãn huấn luyện gồm 35.967 bài, do Codex, Gemini và Claude gán theo codebook. Đồng thuận trên các bài chung: Codex–Gemini κ = 0,90 (300 bài, đợt đầu) và 0,82 (200 bài, đợt cuối); Codex–Claude κ = 0,89 (350 bài). Repo chỉ chứa id và nhãn (`configs/topic_labels.csv`). Trọng số nhãn khi ghép điểm (`fit_weight`) được chỉnh để tổng mỗi ô kỳ × nhóm ứng viên bằng số ứng viên thật, vì các đợt nhãn cũ có khung chồng nhau.
 
 **Vì sao đổi bộ lọc.** Bộ lọc đầu tiên (MiniLM + DistilRoBERTa, 20.777 nhãn, ngưỡng 0,752) đạt precision 0,905 nhưng recall chỉ 0,384 (mẫu eval3), và recall trôi theo thời gian: 0,60 đầu 2024, 0,27 đầu 2025. Trôi như vậy làm méo chính tín hiệu tăng trưởng mà đề tài cần dự báo. Trước khi thử cách mới, luật chọn được ghi vào `docs/DECISIONS.md`. Khi đó chưa có kết quả dự báo nào.
 
@@ -52,19 +52,21 @@ Nhãn huấn luyện gồm 30.927 bài, do Codex, Gemini và Claude gán theo co
 
 | Cách lọc | AP | KTC 95% của chênh AP | Recall khi precision 0,85 / 0,90 |
 |---|---|---|---|
-| Bộ lọc đầu tiên | 0,790 | – | 0,51 / 0,40 |
-| TF-IDF đứng riêng | 0,750 | −0,068 đến −0,013 | 0,47 / 0,30 |
-| MiniLM, nhãn mới | 0,797 | −0,013 đến +0,027 | 0,53 / 0,39 |
-| DistilRoBERTa, nhãn mới | 0,839 | +0,031 đến +0,067 | 0,67 / 0,55 |
-| DeBERTa-v3-base | 0,852 | +0,040 đến +0,083 | 0,63 / 0,54 |
-| MPNet | 0,866 | +0,055 đến +0,096 | 0,69 / 0,64 |
-| RoBERTa-large | 0,880 | +0,062 đến +0,114 | 0,69 / 0,63 |
-| **MPNet + RoBERTa-large + TF-IDF (chọn)** | **0,893** | **+0,081 đến +0,124** | **0,73 / 0,69** |
-| Thêm DeBERTa vào cách trên | 0,895 | +0,084 đến +0,125 | 0,74 / 0,69 |
+| Bộ lọc đầu tiên | 0,791 | – | 0,51 / 0,40 |
+| TF-IDF đứng riêng | 0,751 | −0,068 đến −0,013 | 0,48 / 0,30 |
+| MiniLM, nhãn mới | 0,798 | −0,012 đến +0,027 | 0,53 / 0,40 |
+| DistilRoBERTa, nhãn mới | 0,840 | +0,032 đến +0,067 | 0,67 / 0,56 |
+| DeBERTa-v3-base | 0,853 | +0,040 đến +0,084 | 0,64 / 0,54 |
+| MPNet | 0,867 | +0,055 đến +0,097 | 0,69 / 0,64 |
+| RoBERTa-large | 0,882 | +0,063 đến +0,115 | 0,69 / 0,63 |
+| DeBERTa-v3-large | 0,890 | +0,072 đến +0,125 | 0,77 / 0,70 |
+| MPNet + RoBERTa-large + TF-IDF (bản trước) | 0,893 | +0,081 đến +0,124 | 0,73 / 0,69 |
+| Bản trước + DeBERTa-v3-base | 0,896 | +0,084 đến +0,125 | 0,74 / 0,69 |
+| **Bản trước + DeBERTa-v3-large (chọn)** | **0,904** | **+0,091 đến +0,133** | **0,76 / 0,69** |
 
-Thành phần thứ tư chỉ thêm 0,002 AP nên không được dùng. DeBERTa-large thiếu bộ nhớ GPU nên không có kết quả. Số ở bảng này hơi lạc quan với cách được chọn, vì nó là cách tốt nhất trong nhiều cách; con số để báo cáo là mẫu độc lập dưới đây.
+DeBERTa-v3-large được thêm theo luật ghi trước khi có số: AP tăng ít nhất 0,01 và KTC của mức tăng không chứa 0. Mức tăng là 0,0103 (KTC +0,004 đến +0,017), tức chỉ vừa qua ngưỡng. Số ở bảng này hơi lạc quan với cách được chọn, vì nó là cách tốt nhất trong nhiều cách; con số để báo cáo là mẫu độc lập dưới đây.
 
-**Vì sao ngưỡng 0,5.** Trên cùng phép so, ngưỡng 0,5 / 0,6 / 0,7 cho precision 0,81 / 0,83 / 0,85 và recall 0,77 / 0,76 / 0,73, tức F1 gần như bằng nhau. Ngưỡng 0,5 đã được ghi trước, giữ nhiều bài nhất, và không được đổi sau khi thấy mẫu kiểm tra. `data/interim/topic_scores` lưu điểm từng bài, nên giai đoạn sau có thể thử độ nhạy với ngưỡng chặt hơn mà không phải lọc hay nhúng lại.
+**Vì sao ngưỡng 0,5.** Khi chọn ngưỡng (bộ ba thành phần), ngưỡng 0,5 / 0,6 / 0,7 cho precision 0,81 / 0,83 / 0,85 và recall 0,77 / 0,76 / 0,73, tức F1 gần như bằng nhau. Ngưỡng 0,5 đã được ghi trước, giữ nhiều bài nhất, và không được đổi sau khi thấy mẫu kiểm tra. `data/interim/topic_scores` lưu điểm từng bài, nên giai đoạn sau có thể thử độ nhạy với ngưỡng chặt hơn mà không phải lọc hay nhúng lại.
 
 **Cổng G1: con số độc lập** (`reports/tables/s2_topic_filter.md`)
 
@@ -95,7 +97,7 @@ Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đ
 
 **Bài bị loại ngay ở vòng từ khóa** (`reports/tables/s2_outside.md`). 1.000 bài không phải ứng viên, rút theo bốn tầng, ba bên gán mù. Ước lượng khoảng 17.000 bài đúng chủ đề bị sót trong 04/2023–06/2025, tức 14,5% tổng số; **recall của cả hai vòng khoảng 0,66**, không phải 0,77. **Đính chính:** bản trước viết rằng loại sót này "hiếm" (1/200 bài). Mẫu đó quá nhỏ và không nhân về tổng thể. KTC rất rộng (tầng "thread khác, không có từ về AI" có 6,4 triệu bài nhưng mẫu chỉ 100, không bài nào đúng). Phần lớn bài sót có từ về AI nhưng thiếu từ về lập trình, vì danh sách từ không có SQL, regex, API, bash, tên ngôn ngữ.
 
-**Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,86; 1,05; 1,03; 1,01; **1,22** (07/2025); 1,11. Bộ lọc đầu tiên có tỉ số từ 0,83 đến 1,65. Phần biến động do bộ lọc đã nhỏ hơn nhiều nhưng chưa mất, vì mô hình cũ chưa học cách gọi mới. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
+**Bước nhảy ở mốc đổi mô hình** (`reports/tables/s2_topic_boundary.md`). Tháng đầu mỗi kỳ được chấm thêm bằng mô hình kỳ trước; cả hai mô hình đều chỉ học nhãn trước tháng đó. Tỉ số (mô hình mới / mô hình cũ) là 0,94; 1,00; 1,07; 1,03; **1,13** (07/2025); 1,09. Bộ lọc đầu tiên có tỉ số từ 0,83 đến 1,65, bản ba thành phần từ 0,86 đến 1,22. Phần biến động do bộ lọc đã nhỏ hơn nhiều nhưng chưa mất, vì mô hình cũ chưa học cách gọi mới. Phương án còn lại là đóng băng mô hình, nhưng ở S2 đã thấy nó làm precision rơi xuống 0,77.
 
 ## 5. Tập dữ liệu cuối và chất lượng
 
@@ -104,18 +106,18 @@ Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đ
 | Đại lượng | Giá trị |
 |---|---|
 | Bài có nội dung, 01/2023–20/12/2026 | 15.844.178 |
-| Ứng viên / **tập cuối** | 1.401.254 / **395.237** |
-| Tác giả / thread trong tập cuối | 69.581 / 62.394 |
+| Ứng viên / **tập cuối** | 1.878.540 / **432.030** |
+| Tác giả / thread trong tập cuối | 73.978 / 68.663 |
 | Ngày trống, toàn HN (trên 1.450 ngày) | **0** (ngày ít nhất: 5.304 bài) |
-| Ngày không có bài đúng chủ đề | 0 (ngày ít nhất: 8 bài) |
+| Ngày không có bài đúng chủ đề | 0 (ngày ít nhất: 11 bài) |
 | Dải > 300 id liên tiếp không có dữ liệu | 1: 322 id là lựa chọn của một bài bình chọn, không phải thiếu dữ liệu |
-| id trùng / bài ≥ 40 ký tự trùng nguyên văn (khác tác giả) | 0 / 0,43% |
-| Độ dài P5 / trung vị / P95 | 56 / 309 / 1.255 ký tự |
-| 1% tác giả nhiều bài nhất chiếm | 23,7% số bài |
-| Thread lớn nhất chiếm, mỗi tuần (trung vị / tối đa) | 12,6% / 50,3% |
-| Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất) | 13 / 810 / 3.920 |
+| id trùng / bài ≥ 40 ký tự trùng nguyên văn (khác tác giả) | 0 / 0,44% |
+| Độ dài P5 / trung vị / P95 | 54 / 301 / 1.235 ký tự |
+| 1% tác giả nhiều bài nhất chiếm | 24,2% số bài |
+| Thread lớn nhất chiếm, mỗi tuần (trung vị / tối đa) | 12,1% / 45,2% |
+| Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất) | 15 / 881 / 4.117 |
 
-Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng chủ đề mỗi ngày (trung bình tháng). Từ 07/2025 số bài tăng mạnh; một phần nhỏ là do bước nhảy bộ lọc nêu ở mục 4. Với 2026 chỉ có số đếm và kiểm tra đầy đủ. Chưa ai đọc nội dung sau 06/2025.
+Giai đoạn phát triển (đến 06/2025) có khoảng 57–326 bài đúng chủ đề mỗi ngày (trung bình tháng). Từ 07/2025 số bài tăng mạnh; một phần nhỏ là do bước nhảy bộ lọc nêu ở mục 4. Với 2026 chỉ có số đếm và kiểm tra đầy đủ. Chưa ai đọc nội dung sau 06/2025.
 
 ## 6. Giới hạn
 
@@ -124,9 +126,9 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 - **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
 - **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
 - **Khoảng 11% bài được giữ là lạc đề** (KTC 8–15%), nhiều hơn ở 04–06/2023 (khoảng 21%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
-- **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,86–1,22). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.
+- **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,94–1,13). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.
 - **Chất lượng bộ lọc sau 06/2025 chưa được đo**, vì không ai được đọc nội dung giai đoạn này trước khi khóa phương pháp. Sau khi khóa, một mẫu 2026 sẽ được chấm mù chỉ để báo cáo.
-- **Thread lớn chi phối tuần**: có tuần một thread chiếm 50% số bài. 1% tác giả viết khoảng 24% số bài.
+- **Thread lớn chi phối tuần**: có tuần một thread chiếm 45% số bài. 1% tác giả viết khoảng 24% số bài.
 - **Kiểm duyệt sau khi đăng**: nội dung bài bị ẩn (`dead`, 2,7% toàn HN) đã bị nguồn thay bằng chuỗi giữ chỗ, nên gần như không có trong tập cuối (dưới 0,001%). Dữ liệu phản ánh HN *sau* kiểm duyệt. Nội dung có thể đã bị sửa hoặc xóa sau khi đăng, và kho không ghi lịch sử sửa.
 - **Giờ đăng**: 39 bài bị đẩy lại lên trang chủ được trả về giờ gốc; khoảng 51 bài lệch dưới 4 giờ vẫn giữ giờ muộn hơn thật (an toàn về rò rỉ).
 - **Không tái lập từng bit**: huấn luyện trên GPU không tất định tuyệt đối. Seed, phiên bản thư viện và revision mô hình nền đều đã khóa, nên kết quả chạy lại sẽ sai khác nhỏ.
@@ -136,6 +138,6 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 47–282 bài đúng ch
 
 Codex (khác họ với Claude) soát toàn bộ code S2 để tìm rò rỉ: `docs/external/s2_leakage_codex.md`. Nó tìm ra 2 rò rỉ và 4 lỗi, tất cả đã được sửa, rồi toàn bộ S2 được chạy lại. Hai rò rỉ là: cột `parent` vẫn trỏ tới bài đăng sau, và bước sửa giờ dùng cửa sổ giữa. Bốn lỗi là: cache chỉ so id, ngưỡng cắt giữa các điểm bằng nhau, tổng thể rút mẫu G1 lệch với tổng thể dùng làm trọng số, và mẫu G1 không được kiểm tra với bộ lọc hiện tại. Mỗi bản sửa có test tương ứng trong `tests/test_data.py`.
 
-Bộ lọc mới (12/2026) được chạy trên GPU của Colab bằng `scripts/s2_colab.sh`, với đúng mã trong `src/`; id bài và id thread được thay bằng số thứ tự trước khi gửi. `make data` cho cùng quy trình ngay tại máy nhưng lâu hơn nhiều.
+Bộ lọc hiện tại được huấn luyện và chấm ngày 23–24/12/2026 trên hai GPU T4 của Kaggle bằng `scripts/s2_kaggle.sh` (bản trước chạy trên Colab), với đúng mã trong `src/`; id bài và id thread được thay bằng số thứ tự trước khi gửi. `make data` cho cùng quy trình ngay tại máy nhưng lâu hơn nhiều.
 
-Codex cũng soát bộ lọc mới (`docs/external/s2_filter_review_codex.md`): không thấy rò rỉ tương lai, có 7 lỗi về độ chắc chắn của quy trình. Đã sửa: nhập điểm từ Colab nay đối chiếu mã băm văn bản từng bài (kiểm lại 1.401.254 bài, 0 bài lệch); báo lỗi rõ khi thiếu trọng số hoặc thiếu bài; dấu vân tay TF-IDF gồm cả trọng số mẫu; dấu vân tay toàn bộ quyết định giữ/loại đi kèm mẫu kiểm tra; phép xáo từ cắt văn bản trước khi xáo. Không đổi: mã băm cấu hình nhúng không gồm cờ `no_float16`, vì các mô hình được chọn không dùng cờ này và kiểu số đã được ghi trong từng file JSON.
+Codex cũng soát bộ lọc mới (`docs/external/s2_filter_review_codex.md`): không thấy rò rỉ tương lai, có 7 lỗi về độ chắc chắn của quy trình. Đã sửa: nhập điểm từ Colab nay đối chiếu mã băm văn bản từng bài (kiểm lại 1.401.254 bài của bản trước và 1.878.540 bài của bản này, 0 bài lệch); báo lỗi rõ khi thiếu trọng số hoặc thiếu bài; dấu vân tay TF-IDF gồm cả trọng số mẫu; dấu vân tay toàn bộ quyết định giữ/loại đi kèm mẫu kiểm tra; phép xáo từ cắt văn bản trước khi xáo. Không đổi: mã băm cấu hình nhúng không gồm cờ `no_float16`, vì các mô hình được chọn không dùng cờ này và kiểu số đã được ghi trong từng file JSON.
