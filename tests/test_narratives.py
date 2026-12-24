@@ -212,7 +212,7 @@ def make_registry(centers, claims, p_s, accept=0.5):
     reg = Registry.__new__(Registry)
     ids = np.arange(len(centers))
     reg.snapshots = {T0: Snapshot(T0, ids, ids, centers, 0.55, 0.02)}
-    reg.claims, reg.p_s, reg.accept = dict(enumerate(claims)), p_s, accept
+    reg.claims, reg.odds, reg.accept = dict(enumerate(claims)), p_s, accept
     reg.n = {"verifier": {"nearest": 2}}
     return reg
 
@@ -254,7 +254,7 @@ def candidates_with_fake_scores(cfg, data_cfg, snaps, births, T):
     reg.cfg, reg.n, reg.accept = cfg, cfg["narratives"], 0.3
     reg.snapshots = {s.T: s for s in snaps}
     reg.claims = {b["narrative"]: "câu " + "-".join(map(str, b["evidence"])) for b in births}
-    reg.p_s, reg.feed = FakeScores(), Feed(Space(data_cfg))
+    reg.odds, reg.feed = FakeScores(), Feed(Space(data_cfg))
     return reg.candidates(T)
 
 
