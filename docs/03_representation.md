@@ -115,7 +115,7 @@ Bốn bộ vector của tập hiện tại (`embedding.chosen`, 4,7 GB): ba bộ
 - đủ 48 tháng ở cả bốn bộ, thứ tự dòng trùng `topic.parquet`, mã băm văn bản khớp, chuẩn trong khoảng 0,9995–1,0005, không có giá trị hỏng;
 - toàn bộ vector cũ (371.095 bài, 578.460 đoạn) giống từng bit với bản sao trước khi ghép; mọi vector mới của 4B và 0.6B trùng với gói tải về;
 - cosine của 4B và 0.6B trên cùng 6.000 cặp ngẫu nhiên tương quan 0,57 (mới–mới), 0,56 (cũ–cũ), 0,55 (mới–cũ), nên hai phần mới, cũ dùng chung được; ghép sai một vế thì chỉ còn 0,15–0,20;
-- tính lại một mẫu (nửa mới, nửa cũ) rồi so với bản lưu, cosine thấp nhất: MiniLM 0,9999 (80 bài), 0.6B 0,9998 (48 bài và 48 đoạn), 4B @4B@.
+- tính lại một mẫu (nửa mới, nửa cũ) rồi so với bản lưu, cosine thấp nhất: MiniLM 0,9999 (80 bài), 0.6B 0,9998 (48 bài và 48 đoạn), 4B 0,9995 (200 bài, ở một phiên Kaggle riêng; ngưỡng ghi trước là 0,99).
 
 ### Cách nạp
 
