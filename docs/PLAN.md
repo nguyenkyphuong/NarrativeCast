@@ -22,7 +22,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
   - `reports/refs.bib`.
 
 ## S2 — Dữ liệu · **Opus** ✅
-- Phạm vi: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–21/08/2026 (`docs/01_problem.md` §0–1). Không mở rộng chủ đề.
+- Phạm vi: tranh luận về AI viết phần mềm trên Hacker News, 01/2023–20/12/2026 (`docs/01_problem.md` §0–1). Không mở rộng chủ đề.
 - [x] Script tải `open-index/hacker-news` theo tháng, chỉ lấy cột được phép; ghi revision và mã băm. Bỏ `score`, `descendants`, `kids`, `dead`, `deleted`.
 - [x] Dựng thread gốc từ `parent`; làm sạch HTML; băm tác giả bằng khóa bí mật không commit.
 - [x] Bộ lọc chủ đề chỉ nhìn văn bản và tổ tiên của nó. Đo precision trên 200 văn bản và ước lượng phần bị bỏ sót.

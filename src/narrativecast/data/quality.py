@@ -98,7 +98,9 @@ def run() -> None:
     gap = order.diff().fill_null(1)
     n_chars = topic["text"].str.len_chars()
     per_author = topic.group_by("author").len().sort("len", descending=True)["len"]
-    windows = topic.with_columns(w=(pl.col("t") - MONDAY) // WEEK)
+    # Chỉ tính tuần đủ bảy ngày: 01/01/2023 là Chủ nhật, nên tuần đầu chỉ có một ngày.
+    first = lo + (MONDAY - lo) % WEEK
+    windows = topic.filter(pl.col("t") >= first).with_columns(w=(pl.col("t") - first) // WEEK)
     thread_share = (
         windows.group_by("w", "root")
         .len()

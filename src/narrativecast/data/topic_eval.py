@@ -115,15 +115,23 @@ def run_collect() -> None:
     (ROOT / cfg["topic"]["eval_stamp"]).write_text(stamp)
 
 
-def run_report() -> None:
-    """Bảng precision, recall và mức đồng thuận từ nhãn đã commit."""
+def run_report(strict: bool = True) -> None:
+    """Bảng precision, recall và mức đồng thuận từ nhãn đã commit.
+
+    `strict=False` (trong `make data`): bộ lọc vừa huấn luyện lại có thể lệch vài quyết định so với
+    bản đã đo; khi đó giữ nguyên bảng cũ và nói rõ, vì mẫu cũ không đo được bộ lọc mới.
+    """
     cfg = load_config()
     lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
     pool = load_pool(cfg).select("id", "t", "kept").collect()
     now = lab.join(pool, on="id", how="left").select(pl.col("kept_right").cast(pl.Int8))
     same = now["kept_right"].equals(lab["kept"].cast(pl.Int8), check_names=False)
     if not same or (ROOT / cfg["topic"]["eval_stamp"]).read_text().strip() != decision_stamp(pool):
-        raise ValueError("Mẫu đánh giá được rút từ một bộ lọc khác bộ lọc hiện tại: rút mẫu mới")
+        text = "Mẫu đánh giá được rút từ một bộ lọc khác bộ lọc hiện tại: rút mẫu mới"
+        if strict:
+            raise ValueError(text)
+        print(f"BỎ QUA BÁO CÁO. {text}. s2_topic_filter.md vẫn là số của bản đã đo.")
+        return
     n = dict(pool.group_by("kept").len().iter_rows())
     kept, dropped = lab.filter(pl.col("kept") == 1), lab.filter(pl.col("kept") == 0)
     k, m = kept["y"].to_numpy(), dropped["y"].to_numpy()
@@ -167,4 +175,4 @@ if __name__ == "__main__":
     elif sys.argv[1] == "collect":
         run_collect()
     else:
-        run_report()
+        run_report(strict="--if-same" not in sys.argv)

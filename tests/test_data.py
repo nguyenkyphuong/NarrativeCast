@@ -1,5 +1,7 @@
 """Kiểm tra khâu dữ liệu: băm tác giả, thread, sửa giờ, làm sạch, và luật chỉ nhìn về trước."""
 
+import json
+
 import numpy as np
 import polars as pl
 import pytest
@@ -252,3 +254,50 @@ def test_decision_stamp_survives_renumbering_but_not_new_decisions():
     assert stamp == topic_eval.decision_stamp(pool.with_columns(id=pl.Series([0, 1, 2])))
     assert stamp != topic_eval.decision_stamp(pool.with_columns(t=pl.Series([1, 2, 4])))
     assert stamp != topic_eval.decision_stamp(pool.with_columns(kept=pl.lit(True)))
+
+
+def test_no_model_input_changes_when_later_labels_are_erased(tmp_path, monkeypatch):
+    """Đầu–cuối phần học: xóa mọi nhãn từ mốc T thì mọi thứ các kỳ tới T được học vẫn y nguyên."""
+    n = 600
+    rng = np.random.default_rng(0)
+    labels = pl.DataFrame({"id": range(n), "root": range(n), "y": rng.integers(0, 2, n)})
+    labels = labels.with_columns(
+        t=pl.lit(1_672_531_200) + pl.col("id") * 100_000,  # từ 01/2023, trải khoảng 23 tháng
+        weight=pl.lit(1.0),
+        own=pl.format("bài {}", "id"),
+        parent_text=pl.lit(""),
+        root_title=pl.lit(""),
+    )
+    cfg = load_config()
+    periods = ["2023-04", "2023-07", "2024-01", "2024-07"]
+    params = cfg["topic"] | {"periods": periods, "models": {}}
+
+    class Fake:
+        def __init__(self, spec):
+            pass
+
+        def fit(self, df, weight):
+            seen.append((df["id"].to_list(), weight.tolist()))
+            return self
+
+    def learn(cut, folder):
+        paths = cfg["paths"] | {"interim": folder}
+        monkeypatch.setattr(topic, "load_config", lambda: cfg | {"topic": params, "paths": paths})
+        monkeypatch.setattr(topic, "load_training", lambda _: labels.filter(pl.col("t") < cut))
+        seen.clear()
+        topic.run_train()
+        stacks = json.loads((folder / "topic_model" / "calibration.json").read_text())
+        return list(seen), stacks
+
+    seen = []
+    monkeypatch.setattr(topic, "Tfidf", Fake)
+    monkeypatch.setattr(topic.joblib, "dump", lambda *a, **k: None)
+    monkeypatch.setattr(topic, "predict_tfidf", lambda m, d: (d["y"] + d["id"] % 7 / 4).to_numpy())
+    cut = topic.month_epoch("2024-01")
+    full, stacks = learn(10**11, tmp_path / "a")
+    past, stacks_past = learn(cut, tmp_path / "b")
+    upto = periods.index("2024-01") + 1
+    assert full[:upto] == past[:upto] and full[upto:] != past[upto:]
+    assert all(stacks[p] == stacks_past[p] for p in periods[:upto])
+    last = [labels["t"][max(ids)] for ids, _ in full]
+    assert all(t < topic.month_epoch(p) for t, p in zip(last, periods, strict=True))

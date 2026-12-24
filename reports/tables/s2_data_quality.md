@@ -17,7 +17,7 @@ Sinh tự động bởi `narrativecast.data.quality`.
 | Độ dài (ký tự) P5 / trung vị / P95 | 54 / 301 / 1235 |
 | 1% tác giả nhiều bài nhất chiếm | 24.2% số bài |
 | Thread lớn nhất chiếm bao nhiêu bài mỗi tuần (trung vị / tối đa) | 12.1% / 45.2% |
-| Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất) | 15 / 881 / 4117 |
+| Tác giả khác nhau mỗi tuần (ít nhất / trung vị / nhiều nhất) | 242 / 898 / 4117 |
 | Bài bị Hacker News ẩn (`dead`): toàn HN / tập cuối | 2.7% / 0.000% |
 
 ## Theo tháng

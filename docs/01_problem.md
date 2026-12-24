@@ -21,7 +21,7 @@ Không phải "AI" nói chung, cũng không phải "công nghệ". Ví dụ narr
 | giáo dục | 465 | 818 | 1.035 |
 | năng lượng | 325 | 398 | 1.118 |
 
-Đếm bằng từ khóa trên lời của tác giả, chưa qua bộ phân loại (`scripts/s1_probe/5_topic_volume.py`). Các chủ đề còn lại chỉ có khoảng 10–75 văn bản/ngày, quá mỏng khi chia cho hàng chục narrative và horizon 3 ngày. Ngoài ra, cộng đồng Hacker News chính là người trong cuộc của chủ đề này.
+Đếm bằng từ khóa trên lời của tác giả, chưa qua bộ phân loại (`scripts/s1_probe/5_topic_volume.py`). Các chủ đề còn lại chỉ có khoảng 10–75 văn bản/ngày, quá mỏng khi chia cho hàng chục narrative và horizon 3 ngày. Số đếm 07/2026 thuộc giai đoạn test nhưng chỉ được dùng để biết chủ đề có đủ dày hay không; không nội dung, nhãn hay kết quả dự báo nào của giai đoạn này được xem. Ngoài ra, cộng đồng Hacker News chính là người trong cuộc của chủ đề này.
 
 ## 1. Dữ liệu vào
 
@@ -29,7 +29,7 @@ Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả
 
 - **Lọc chủ đề**: hai vòng (`docs/02_data.md` §4). Vòng từ khóa đòi văn bản khớp cả nhóm từ "AI" và nhóm từ về phần mềm; danh sách ban đầu tổng quát, chỉ gồm từ có trước 2023, và nhóm "AI" tự mở rộng mỗi tháng từ thống kê của ba tháng trước. Vòng hai là bộ phân loại chỉ học nhãn trước kỳ. Danh sách soạn tay **không chứa** tên xuất hiện về sau ("vibe coding", "Claude Code"...), vì chọn từ khóa theo hiểu biết hiện tại là rò rỉ. Mỗi văn bản được xét theo chính nội dung của nó hoặc của tổ tiên đăng trước nó, không bao giờ theo phản hồi đăng sau.
 - **Trường bị cấm**: `score`, `descendants`, `kids`, `dead`, `deleted`. Đây là giá trị tại lúc thu thập, không phải tại T.
-- **Hạn chế**: nội dung có thể đã bị sửa hoặc xóa sau khi đăng; kho dữ liệu không lưu lịch sử sửa.
+- **Hạn chế**: nội dung, kể cả tiêu đề bài gốc, có thể đã bị sửa hoặc xóa sau khi đăng; kho dữ liệu không lưu lịch sử sửa.
 
 ## 2. Thời gian
 
@@ -82,7 +82,7 @@ Narrative **nổi bật** trong [a, b) nếu đồng thời:
 
 Hòa hạng được phân xử bằng A_i trong 28 ngày trước T, rồi mã narrative. Tất cả đều biết tại T.
 
-**Đã loại:** điểm vote (không có mốc thời gian); số bình luận thô (phụ thuộc trong thread); ngưỡng tuyệt đối (số bài đúng chủ đề năm 2026 gấp hơn 7 lần năm 2024).
+**Đã loại:** điểm vote (không có mốc thời gian); số bình luận thô (phụ thuộc trong thread); ngưỡng tuyệt đối (số bài đúng chủ đề tăng nhiều lần theo năm: tới 20/12, năm 2026 gấp hơn 7 lần cả năm 2024; đây là số đếm gộp, không phải kết quả dự báo).
 
 ## 5. Ứng viên, nhãn và đầu ra
 

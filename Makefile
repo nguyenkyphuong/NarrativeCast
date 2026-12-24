@@ -20,7 +20,7 @@ data:    ## Tải và dựng lại toàn bộ dữ liệu S2 (chạy tiếp đư
 	$(PY) narrativecast.data.dataset
 	$(PY) narrativecast.data.quality
 	$(PY) narrativecast.data.boundary
-	$(PY) narrativecast.data.topic_eval report
+	$(PY) narrativecast.data.topic_eval report --if-same
 
 embed:   ## Cắt đơn vị và nhúng toàn bộ tập chính (bỏ qua tháng đã có; quá lâu thì mới dùng scripts/s3_colab.sh)
 	$(PY) narrativecast.embed.units
