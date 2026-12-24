@@ -132,7 +132,13 @@ def labelled(cfg: dict) -> tuple[int, int]:
 
 
 def run_report(cfg: dict) -> None:
-    if folder(cfg).exists():
+    lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
+    pool = load_pool(cfg).select("id", "t", "kept").collect()
+    if not eval_matches(cfg, lab, pool):
+        raise ValueError("Mẫu kiểm tra trong ứng viên thuộc một bộ lọc khác: rút và gán mẫu mới")
+    if STAMP.read_text().strip() != decision_stamp(pool):
+        raise ValueError("Mẫu ngoài ứng viên được rút với một bộ lọc khác: rút mẫu mới")
+    if folder(cfg).exists():  # chỉ ghi nhãn sau khi biết mẫu còn khớp với bộ lọc
         collect(cfg)
     df, sizes = pl.read_csv(LABELS), dict(pl.read_csv(SIZES).iter_rows())
     rng = np.random.default_rng(cfg["seed"])
@@ -144,12 +150,6 @@ def run_report(cfg: dict) -> None:
         lo, hi = np.quantile(draw, [0.025, 0.975])
         missed, draws = missed + k / n * sizes[s], draws + draw
         lines.append((title, sizes[s], n, k, k / n * sizes[s], lo, hi))
-    lab = pl.read_csv(ROOT / cfg["topic"]["eval_labels"])
-    pool = load_pool(cfg).select("id", "t", "kept").collect()
-    if not eval_matches(cfg, lab, pool):
-        raise ValueError("Mẫu kiểm tra trong ứng viên thuộc một bộ lọc khác: rút và gán mẫu mới")
-    if STAMP.read_text().strip() != decision_stamp(pool):
-        raise ValueError("Mẫu ngoài ứng viên được rút với một bộ lọc khác: rút mẫu mới")
     n = {bool(k): v for k, v in pool.group_by("kept").len().iter_rows()}
     kept, dropped = (lab.filter(pl.col("kept") == k)["y"].to_numpy() for k in (1, 0))
     # Tổng thể của eval5 là ứng viên trừ các bài đã có nhãn; phần đã có nhãn được cộng thẳng.

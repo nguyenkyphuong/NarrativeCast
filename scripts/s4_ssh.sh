@@ -3,7 +3,7 @@
 # Dùng: NC_SSH="ssh -p <cổng> -i <khóa> root@<địa chỉ>" s4_ssh.sh <bảng vào.parquet> <thư mục ra> "<repo@revision>"
 # Máy của người lạ: chỉ gửi mã nguồn, cấu hình và văn bản đã che; không id bài, tác giả, khóa hay token.
 set -euo pipefail
-IN="$1"; OUT="$2"; M="$3"; R="${NC_SSH:?cần NC_SSH} -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=8"
+IN="$1"; OUT="$2"; M="$3"; R="${NC_SSH:?cần NC_SSH} -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT; mkdir -p "$OUT"
 uv run --locked python -c "import polars as pl, sys; d = pl.read_parquet(sys.argv[1]); d.select([c for c in ('i', 'title', 'post', 'claims', 'posts') if c in d.columns]).write_parquet(sys.argv[2])" "$IN" "$TMP/in.parquet"
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }

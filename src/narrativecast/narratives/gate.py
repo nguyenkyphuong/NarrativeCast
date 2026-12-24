@@ -118,7 +118,8 @@ def summary(cfg: dict, name: str) -> list[str]:
             )
         part = "part" if kind == "match" else "T"
         good = "S" if kind == "match" else "N"
-        by = table.group_by(part).agg(pl.len(), (pl.col("label") == good).mean().alias("m"))
+        hit = (pl.col("label").fill_null("?") == good).mean().alias("m")
+        by = table.group_by(part).agg(pl.len(), hit)
         detail = "; ".join(f"{r[0]}: {r[2]:.2f} ({r[1]})" for r in by.sort(part).iter_rows())
         lines.append(f"| {kind} theo {part} | | {detail} | | |")
     return lines
