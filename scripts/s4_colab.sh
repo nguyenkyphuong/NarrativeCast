@@ -16,10 +16,10 @@ COPYFILE_DISABLE=1 tar czf "$TMP/in.tgz" --exclude __pycache__ -C "$PWD" src con
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
 cat > "$TMP/job.sh" <<J
 set -e
-rm -rf /content/out /content/out.tar; cd /content && tar xzf in.tgz && pip install -q polars==$(ver polars) transformers==$(ver transformers) accelerate
+rm -rf /content/out /content/out.tar; cd /content && tar xzf in.tgz && pip install -q polars==$(ver polars) transformers==$(ver transformers) accelerate bitsandbytes
 mkdir -p out
 for m in $MODELS; do
-  PYTHONPATH=src python -u -W ignore -m narrativecast.narratives.verify pairs.parquet "out/\$(basename "\${m%@*}").parquet" "\${m%@*}" "\${m#*@}"
+  NC_BITS=${NC_BITS:-} PYTHONPATH=src python -u -W ignore -m narrativecast.narratives.verify pairs.parquet "out/\$(basename "\${m%@*}").parquet" "\${m%@*}" "\${m#*@}"
   tar cf part.tar -C out . && mv part.tar out.tar  # gói sau từng mô hình: hỏng giữa chừng vẫn còn phần trước
 done
 echo ok > status

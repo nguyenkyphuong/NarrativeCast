@@ -33,8 +33,9 @@ def sample(cfg: dict, name: str, days: Sequence[str], posts: int, items: int, af
     for day in days:
         T = epoch(day)
         last = max(last, T + ahead)
+        active = reg.active(T)
         for part, (a, b) in {"past": (T - back, T), "future": (T, T + ahead)}.items():
-            got = reg.assign(T, a, b).filter(pl.col("narrative") >= 0)
+            got = reg.assign(T, a, b).filter(pl.col("narrative").is_in(active))
             pools[part].append(got.with_columns(T=pl.lit(T), part=pl.lit(part)))
         past = pools["past"][-1]
         for i in sorted(past["narrative"].unique()):

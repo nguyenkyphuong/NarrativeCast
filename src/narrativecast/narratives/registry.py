@@ -80,8 +80,15 @@ class Registry:
         big = (pl.col("authors") >= rule["authors"]) & (pl.col("threads") >= rule["threads"])
         return rank.filter(big)["narrative"].to_list()
 
+    def active(self, T: int) -> list[int]:
+        """Phần tử đang là narrative: đủ tác giả độc lập khẳng định câu mệnh đề trong 28 ngày qua.
+
+        Phần tử chưa đủ người là "mầm": vẫn được theo dõi, nhưng chưa được gọi là narrative.
+        """
+        now = self.strength(T, T - self.n["window_days"] * DAY, T)
+        return sorted(now.filter(pl.col("authors") >= self.n["active_authors"])["narrative"])
+
     def candidates(self, T: int) -> list[int]:
-        """C_T: có bài trong cửa sổ nhìn lại và chưa nổi bật trong cửa sổ đó."""
-        start = T - self.n["window_days"] * DAY
-        out = set(self.prominent(T, start, T))
-        return sorted(i for i in self.strength(T, start, T)["narrative"].to_list() if i not in out)
+        """C_T: narrative đang hoạt động và chưa nổi bật trong 28 ngày qua."""
+        out = set(self.prominent(T, T - self.n["window_days"] * DAY, T))
+        return [i for i in self.active(T) if i not in out]

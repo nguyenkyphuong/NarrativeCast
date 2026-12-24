@@ -112,21 +112,23 @@ CLAIMS = {"key": pl.String, "claims": pl.List(pl.String)}
 SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Float64}
 
 
-def score_file(cfg: dict) -> str:
-    """Mỗi mô hình kiểm một cache riêng, để không trộn thang điểm."""
-    return "scores_" + cfg["narratives"]["verifier"]["repo"].split("/")[-1]
+def score_file(cfg: dict, role: str) -> str:
+    """Cache điểm của `writer` (chọn câu) hay `judge` (gán bài); mỗi mô hình một thang điểm."""
+    v = cfg["narratives"]["verifier"]
+    bits = f"_{v['judge_bits']}bit" if role == "judge" and v["judge_bits"] else ""
+    return "scores_" + v[role].split("@")[0].split("/")[-1] + bits
 
 
 def odds_of(cfg: dict) -> dict[str, float]:
-    """Log-odds của "khẳng định". P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
-    table = read_cache(cfg, score_file(cfg), SCORES)
+    """Log-odds của "khẳng định" theo `judge`. P(S) dồn sát 1 nên ngưỡng phải đặt trên thang này."""
+    table = read_cache(cfg, score_file(cfg, "judge"), SCORES)
     p_s, other = table["p_S"].to_numpy(), table["p_O"].to_numpy() + table["p_D"].to_numpy()
     odds = np.log(np.maximum(p_s, 1e-12)) - np.log(np.maximum(other, 1e-12))
     return dict(zip(table["pair"], odds.tolist(), strict=True))
 
 
 def scores_of(cfg: dict) -> dict[str, float]:
-    table = read_cache(cfg, score_file(cfg), SCORES)
+    table = read_cache(cfg, score_file(cfg, "writer"), SCORES)
     return dict(zip(table["pair"], table["p_S"], strict=True))
 
 
@@ -211,16 +213,17 @@ def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
     return out
 
 
-def write_todo(cfg: dict, wanted: dict[int, list[str]], end: int) -> None:
+def write_todo(cfg: dict, role: str, wanted: dict[int, list[str]], end: int, limit: int):
     """Bảng việc cho GPU: bài và các câu cần hỏi chưa có trong cache.
 
     Mỗi dòng tối đa `ASK` câu: GPU giữ một bản sao bài cho mỗi câu, hỏi quá nhiều sẽ hết bộ nhớ.
     """
-    known = scores_of(cfg)
+    known = set(read_cache(cfg, score_file(cfg, role), SCORES)["pair"])
     rows = []
     for post, claims in wanted.items():
         fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
         rows += [(post, fresh[k : k + ASK]) for k in range(0, len(fresh), ASK)]
+    left, rows = len(rows), rows[:limit] if limit else rows  # việc dài chạy theo đợt
     text = texts(cfg, {p for p, _ in rows}, end) if rows else {}
     table = pl.DataFrame(
         {
@@ -231,8 +234,10 @@ def write_todo(cfg: dict, wanted: dict[int, list[str]], end: int) -> None:
             "post": [text[p][1] for p, _ in rows],
         }
     )
-    table.write_parquet(folder(cfg) / "todo_pairs.parquet")
-    print(f"cần chấm {len(text)} bài, {sum(len(c) for _, c in rows)} cặp")
+    table.write_parquet(folder(cfg) / f"todo_{role}.parquet")
+    print(
+        f"cần chấm {len(text)} bài, {sum(len(c) for _, c in rows)} cặp; còn {left - len(rows)} dòng"
+    )
 
 
 def do_support(cfg: dict, args: argparse.Namespace) -> None:
@@ -243,7 +248,7 @@ def do_support(cfg: dict, args: argparse.Namespace) -> None:
             last = max(last, r["born"])
             for post in {*r["evidence"], *r["background"]}:
                 wanted.setdefault(post, []).extend(r["claims"])
-    write_todo(cfg, wanted, last)
+    write_todo(cfg, "writer", wanted, last, args.limit)
 
 
 def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
@@ -261,7 +266,7 @@ def do_pairs(cfg: dict, args: argparse.Namespace) -> None:
                 mine = [claim[i] for i in ids if i >= 0]
                 if mine:
                     wanted.setdefault(post, []).extend(mine)
-    write_todo(cfg, wanted, last)
+    write_todo(cfg, "judge", wanted, last, args.limit)
 
 
 def add_claims(cfg: dict, result: str) -> None:
@@ -272,8 +277,8 @@ def add_claims(cfg: dict, result: str) -> None:
     append(cfg, "claims", got.select(list(CLAIMS)), "key", CLAIMS)
 
 
-def add_scores(cfg: dict, result: str) -> None:
-    sent = pl.read_parquet(folder(cfg) / "todo_pairs.parquet").select("i", "post_id", "claims")
+def add_scores(cfg: dict, role: str, result: str) -> None:
+    sent = pl.read_parquet(folder(cfg) / f"todo_{role}.parquet").select("i", "post_id", "claims")
     got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
     if got.null_count().sum_horizontal().item():
         raise ValueError("kết quả không khớp với bảng việc đã gửi")
@@ -281,7 +286,9 @@ def add_scores(cfg: dict, result: str) -> None:
     for r in got.iter_rows(named=True):
         for c, s, o, d in zip(r["claims"], r["p_S"], r["p_O"], r["p_D"], strict=True):
             rows.append((pair_key(c, r["post_id"]), s, o, d))
-    append(cfg, score_file(cfg), pl.DataFrame(rows, schema=SCORES, orient="row"), "pair", SCORES)
+    append(
+        cfg, score_file(cfg, role), pl.DataFrame(rows, schema=SCORES, orient="row"), "pair", SCORES
+    )
 
 
 def append(cfg: dict, name: str, fresh: pl.DataFrame, key: str, schema: dict) -> None:
@@ -297,16 +304,18 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=steps, help="xem đầu tệp")
     ap.add_argument("result", nargs="?")
+    ap.add_argument("--role", choices=["writer", "judge"], default="judge")
     ap.add_argument("--last", default="2025-06-30")
     ap.add_argument("--seeds", type=int, nargs="*", default=[])
     ap.add_argument("--origins", nargs="*", default=[])
     ap.add_argument("--previous", action="store_true", help="thêm cặp cho phép thử hai tuần")
+    ap.add_argument("--limit", type=int, default=0, help="số dòng tối đa của bảng việc")
     ap.add_argument("--after-dev", action="store_true")
     args, cfg = ap.parse_args(), load_config()
     if args.step == "add-claims":
         add_claims(cfg, args.result)
     elif args.step == "add-scores":
-        add_scores(cfg, args.result)
+        add_scores(cfg, args.role, args.result)
     else:
         work = {"stores": do_stores, "groups": do_groups, "support": do_support, "pairs": do_pairs}
         work[args.step](cfg, args)

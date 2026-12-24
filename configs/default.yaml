@@ -173,12 +173,14 @@ narratives:                   # S4: kho narrative (docs/04_design.md)
     background: 12            # số bài nền của tuần, để loại câu quá chung
     drop_share: 0.10          # phép thử độ ổn định: tỉ lệ tác giả bị bỏ khi học
   verifier:                   # mô hình mở đặt câu và kiểm bài khi gán; phát hành trước 07/2025
-    repo: Qwen/Qwen3-8B
-    revision: b968826d9c46dd6066d109eabc6255188de91218
+    writer: Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218    # viết và chọn câu mệnh đề
+    judge: Qwen/Qwen3-14B@40c069824f4251a91eefaf281ebe4c544efd3e18    # quyết định bài nào được đếm
+    judge_bits: 4             # nén 4-bit (nf4) để vừa L4; là một phần của định nghĩa phép đo
     released: "2025-04-27"
     nearest: 3                # số narrative gần nhất được hỏi cho mỗi bài
     background_weight: 0.5    # phạt câu mệnh đề cũng đúng với bài bất kỳ
-    accept: 0.0               # ngưỡng log-odds của "khẳng định"; chỉnh trên tune_origins
+    accept: 23.0              # ngưỡng log-odds của "khẳng định" (14B); chỉnh trên tune_origins
+  active_authors: 5           # tính là narrative khi có từng này tác giả đã xác nhận trong 28 ngày
   prominent:                  # 01_problem.md §4 (dự kiến, S5 khóa)
     top: 10
     authors: 5

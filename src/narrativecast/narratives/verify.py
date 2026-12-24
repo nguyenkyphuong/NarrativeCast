@@ -59,17 +59,18 @@ def load(repo: str, revision: str):
 
     tok = AutoTokenizer.from_pretrained(repo, revision=revision, padding_side="left")
     options = {"revision": revision, "dtype": torch.float16}
-    if os.environ.get("NC_BITS") == "4":  # mô hình lớn hơn bộ nhớ: nén 4-bit, chỉ dùng để thử
+    if os.environ.get("NC_BITS") == "4":  # mô hình lớn hơn bộ nhớ: nén 4-bit
         from transformers import BitsAndBytesConfig
 
         options["quantization_config"] = BitsAndBytesConfig(
             load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.float16
         )
-    if torch.cuda.device_count() > 1:  # Kaggle có hai T4: chia lớp để bản 8B vừa bộ nhớ
-        model = AutoModelForCausalLM.from_pretrained(repo, device_map="balanced", **options)
+    if torch.cuda.is_available():  # hai T4 của Kaggle: chia lớp cho vừa bộ nhớ
+        place = "balanced" if torch.cuda.device_count() > 1 else {"": 0}
+        model = AutoModelForCausalLM.from_pretrained(repo, device_map=place, **options)
         return tok, model.eval()
     model = AutoModelForCausalLM.from_pretrained(repo, **options)
-    return tok, model.to("cuda" if torch.cuda.is_available() else "mps").eval()
+    return tok, model.to("mps").eval()
 
 
 def chat(tok, content: str) -> str:
