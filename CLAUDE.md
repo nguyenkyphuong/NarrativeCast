@@ -7,7 +7,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
 
 ## 0. Quy trình mỗi session (tiết kiệm token)
 1. Đầu session: đọc `CLAUDE.md`, `docs/HANDOFF.md` và mục giai đoạn hiện tại trong `docs/PLAN.md`. Không đọc lan man cả repo.
-2. Mỗi session làm một giai đoạn tới tiêu chí "Done khi", rồi chạy skill `/handoff`.
+2. Mỗi session làm một giai đoạn tới tiêu chí "Done khi", rồi chạy skill `/handoff`. **Cuối giai đoạn gọi subagent `leakage-auditor` và sửa mọi lỗi nghiêm trọng** trước khi `/handoff`.
 3. Lệnh chạy lâu: chạy bằng script, log vào `logs/`, chỉ đọc phần cuối log (hoặc giao subagent `runner`). Không in dữ liệu lớn ra màn hình.
    **Trước việc quan trọng hoặc chạy lâu phải kiểm kê để không làm lại**: đầu vào đúng phiên bản, mọi quyết định ảnh hưởng kết quả đã chốt, code đã được soát, chạy thử cả chuỗi lệnh ở cỡ nhỏ, có ước lượng thời gian.
 4. **Dùng công cụ nào mạnh nhất cho từng việc**, kể cả chính Claude. Tự chọn và tự giao, không bắt người dùng dán tay. Gợi ý (được đổi khi có lý do):
@@ -21,7 +21,7 @@ File này chỉ ghi **mục tiêu, yêu cầu và tiêu chuẩn**. Mọi lựa c
    | Phản biện phương pháp, suy luận toán | ChatGPT web (`/web-llm`) |
    | Tìm tài liệu diện rộng | Gemini Deep Research (`/web-llm`); chậm, nên gửi sớm và làm việc khác trong lúc chờ |
 
-   - Được phép tự gọi subagent Claude khi có lợi, không cần hỏi. Việc nhỏ thì làm thẳng, vì giao việc cũng tốn token.
+   - Được phép tự gọi subagent Claude khi có lợi để tránh việc agent chính "quên" nữa, không cần hỏi. Việc nhỏ thì làm thẳng, vì giao việc cũng tốn token.
    - **Tuyệt đối không dùng GPT‑6.3 Astra** (cả Codex CLI lẫn ChatGPT web). Model GPT khác đều được; mặc định là `gpt-6.2-astra`, ghim trong `scripts/codex_model.sh`. Gọi `codex` trực tiếp phải kèm `--model`, vì mặc định của CLI là 6.3 Astra.
    - Kết quả quan trọng cần ít nhất một mô hình **khác họ** với bên làm ra nó kiểm tra lại.
    - Kết quả ngoài lưu ở `docs/external/` và phải được kiểm chứng; session chính chịu trách nhiệm cuối. Cách giao: skill `/delegate`.
