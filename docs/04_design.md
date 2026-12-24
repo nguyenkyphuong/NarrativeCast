@@ -1,0 +1,89 @@
+# S4 — Thiết kế: phát hiện và theo dõi narrative
+
+Viết trước khi có điểm nào (24/12/2026). Mọi thay đổi sau khi thấy điểm được ghi ở mục 9, không sửa lùi các mục trên.
+
+## 1. Bài toán của giai đoạn này
+
+Tại mỗi thứ Hai T, từ văn bản đăng trước T, dựng kho G_T gồm các narrative có tâm, bán kính, ngày sinh, bằng chứng; gán văn bản 28 ngày qua; sinh tập ứng viên C_T. Ba khó khăn đo được ở S1, S3:
+- bài gần nhất trong không gian embedding chỉ cùng mệnh đề 37%, nên gán hết mọi bài thì G2 trượt;
+- k-means cho ARI giữa hai seed 0,41–0,51, dưới cổng 0,60;
+- số bài tăng hàng chục lần theo thời gian, nên tham số tính theo số cụm hoặc số bài cố định sẽ lệch.
+
+## 2. Cách làm được chọn: kho theo mật độ, bán kính cố định
+
+**Không gian.** z = chuẩn hóa(x − μ), với μ là trung bình vector của bài đăng trước 03/04/2023 (origin đầu tiên), đóng băng mãi. Trên một cửa sổ train, cosine trung vị của cặp ngẫu nhiên giảm từ 0,72 xuống 0,01, nên ngưỡng có nghĩa hơn. Không dùng gì sau origin đầu tiên.
+
+**Lọc bài có khẳng định.** Nhiều bài chỉ hỏi, chia sẻ link hoặc đáp cụt; chúng tạo ra cụm "topic" chứ không phải narrative. Một bộ dò tuyến tính (hồi quy logistic trên z) đoán bài có tự nêu một mệnh đề có lập trường hay không. Nhãn học do LLM gán và **chỉ lấy từ bài quý 1/2023**, trước mọi origin, nên bộ dò sạch với mọi T. Đây là cùng nguyên tắc với bộ lọc chủ đề S2: LLM gán nhãn quá khứ để dạy một mô hình nhỏ; LLM không quyết định việc gán hay gộp narrative.
+
+**Bước hằng tuần tại T**, trên bài có khẳng định trong [T−28 ngày, T):
+1. *Gán*: bài vào tâm gần nhất nếu cosine ≥ ρ và hơn tâm thứ hai ít nhất δ; không thì "chưa khớp".
+2. *Cập nhật*: tâm nhích một phần η về trung bình của các **tác giả** được gán (mỗi tác giả một phiếu). Tâm không được trôi xa tâm lúc sinh quá một giới hạn; quá giới hạn thì đứng yên, và ý mới sẽ tự sinh phần tử mới.
+3. *Nhập*: hai phần tử nhập khi tâm đủ gần **và** độ phủ hai chiều ≥ 0,30 (BERTilda, arXiv 2608.18101).
+4. *Sinh*: trên phần chưa khớp, tìm đỉnh mật độ tính bằng số tác giả khác nhau trong bán kính ρ, dời đỉnh theo mean-shift tới khi đứng yên. Đỉnh thành phần tử mới khi đủ số tác giả tối thiểu và ≥ 3 thread. Số tác giả tối thiểu = max(5, tỉ lệ cố định × số tác giả của cửa sổ), để không lệch khi dữ liệu dày lên.
+5. *Tách*: phần tử mới có ≥ 30% bài từng thuộc phần tử cũ i ở tuần trước, và tâm gần i, được ghi là tách từ i.
+6. *Ngủ*: không có bài nào trong 28 ngày. Phần tử ngủ vẫn nhận bài và tự thức.
+
+Mọi bước tất định: cùng đầu vào thì cùng đầu ra; hòa thì phá bằng mã nhỏ hơn.
+
+**Vì sao cách này có cơ hội qua cổng.** Bán kính cố định cho phép từ chối (G2). Đỉnh mật độ là tính chất của dữ liệu, không phải của điểm khởi tạo (G3). Bán kính không phụ thuộc số bài nên không trôi theo khối lượng.
+
+## 3. Đối chứng và phương án đã loại
+
+| Cách | Vai trò |
+|---|---|
+| A. Gom lại mỗi tuần bằng k-means rồi nối với tuần trước | Đối chứng; cách phổ biến trong tài liệu |
+| B. k-means khởi động ấm (phép thử S1) | Đối chứng |
+| B+. Như B, tâm đầu lấy từ đồng thuận nhiều seed | Thử đồng thuận (hướng của TriTopic, arXiv 2602.19079) |
+| **C. Kho theo mật độ (mục 2)** | Phương án chính dự kiến |
+
+Cả bốn dùng chung không gian, bộ lọc khẳng định và luật từ chối (ρ, δ); số cụm của A, B, B+ đặt bằng số phần tử đang hoạt động của C. Khác biệt đo được vì thế đến từ cách tìm và giữ tâm.
+
+Ablation nối (trên A): chỉ độ tương đồng, so với thêm độ phủ hai chiều.
+
+**Đã loại:** HDBSCAN từng tuần (không giữ danh tính, nhạy với mật độ thay đổi; bản trực tuyến ở arXiv 2601.20680 giải quyết tốc độ chứ không phải danh tính); LLM gán từng bài (đã loại ở S1); tinh chỉnh embedding hoặc học phép chiếu trên nhãn cặp (nhãn trải tới 06/2025, rò rỉ vào origin train); reranker trên 432 nghìn bài (chỉ xét lại nếu C trượt G2).
+
+## 4. Sáu định nghĩa còn hở, chốt tại đây
+
+1. **Mẫu chỉnh và mẫu nghiệm thu.** Chỉnh trên origin 02/10/2023, 03/06/2024, 31/03/2025. Nghiệm thu trên origin 03/07/2023, 05/02/2024, 07/10/2024, 06/01/2025, 02/06/2025. Trượt thì sửa trên origin chỉnh, rồi nghiệm thu lại bằng bộ origin dự phòng 04/09/2023, 01/04/2024, 05/08/2024, 02/12/2024, 05/05/2025; mọi lần nghiệm thu đều được báo cáo. Trượt cả hai thì ghi là trượt, không hạ ngưỡng. Validation (07–12/2025) được chấm đúng một lần sau khi khóa, chỉ để báo cáo; không ai đọc nội dung và kết quả không quay lại sửa phương pháp. "Khóa định nghĩa" ở `01_problem.md` §2 nghĩa là: định nghĩa narrative và cách gán khóa ở cuối S4, trên train; validation chỉ chọn siêu tham số dự báo.
+2. **G2 có hai mẫu.** (a) *Bài–mệnh đề*: 250 lượt gán, rút đều trên mọi lượt gán của các origin nghiệm thu, một nửa từ [T−28, T), một nửa từ [T, T+14) vì đó là phần tạo nhãn; loại bài đã dùng để viết mệnh đề. Đúng = bài khẳng định mệnh đề; lẫn lập trường = bài khẳng định điều ngược lại. (b) *Phần tử kho*: tới 150 phần tử đang hoạt động, chấm narrative, topic, hay cụm lẫn.
+3. **ARI (G3).** Tính trên cùng tập bài và chỉ trên bài **cả hai bên cùng gán**. Báo kèm tỉ lệ gán của từng bên và tỉ lệ bài cả hai cùng gán trên bài ít nhất một bên gán. Vì bỏ bài chưa khớp có thể làm đẹp số, báo thêm ARI khi coi "chưa khớp" là một cụm. Giữa hai tuần: bài trong [T−28, T−7), gán bằng G_{T−7} và G_T. Giữa hai seed: bài trong [T−28, T).
+   **"Seed" của phương pháp tất định.** C không có khởi tạo ngẫu nhiên, nên ARI giữa hai seed sẽ bằng 1 một cách vô nghĩa. Vì vậy với *mọi* phương pháp, mỗi seed còn bỏ ngẫu nhiên 10% tác giả khỏi việc học kho suốt lịch sử; bài của họ vẫn được gán khi chấm. Cổng G3 tính trên phép thử này.
+4. **Độ phủ.** Phát hiện độc lập trên [T, T+14) bằng cùng bộ dò đỉnh, lấy 10 cụm đứng đầu theo số tác giả. *Phủ của kho*: cụm có tâm cách một phần tử của G_T không quá bán kính. *Phủ của ứng viên*: phần tử đó thuộc C_T; phần tử đang nổi bị loại đúng thiết kế nên đếm riêng. Cụm không phủ: "hoàn toàn mới" nếu trong [T−28, T) số tác giả quanh tâm nó dưới ngưỡng sinh, ngược lại "bị bỏ sót".
+5. **ID và lịch sử.** Nhập: ID già hơn sống tiếp, ID kia trỏ vào nó. Tách: phần tử cũ giữ ID, phần mới nhận ID mới. Lịch sử 28 ngày (và dài hơn) tại T được **gán lại** bằng kho đóng băng tại T, cùng cây thước với tương lai [T, T+h); không kế thừa số đếm cũ. Nhờ vậy tăng trưởng không bị lẫn với việc tâm đổi, và bài nằm trong hai cửa sổ tuần không bị đếm hai lần.
+6. **G5 ở S4.** So kho, lượt gán, C_T giữa hai lần dựng: dữ liệu đủ, và dữ liệu bị xóa hoặc xáo trộn từ T trở đi với bảng đơn vị và cache vector dựng lại nhất quán. Phải trùng từng bit. Đặc trưng và dự đoán được kiểm ở S5–S6.
+
+## 5. Chống rò rỉ tương lai
+
+- Mọi thứ học được: μ và bộ dò khẳng định chỉ từ trước origin đầu; tâm chỉ từ bài trước T. Kho tại T được tính tiến tuần tự, không bao giờ quay lại.
+- Dữ liệu vào chỉ đi qua `corpus_window(..., end=T)`.
+- Siêu tham số (ρ, δ, η...) chọn trên origin chỉnh, nên kết quả trên train là hồi cứu; validation và test sạch.
+- LLM viết mệnh đề chỉ từ bằng chứng trước T, và chỉ để hiển thị, chấm điểm. Kho không đọc lại mệnh đề.
+- Embedding ra đời 06/2025 có thể biết ngôn ngữ của giai đoạn train; chạy lại kho với MiniLM (2021) để xem kết luận có đổi không.
+
+## 6. Cách đánh giá
+
+- **Mệnh đề**: Claude viết từ tối đa 12 bài gần tâm nhất, mỗi tác giả một bài.
+- **Chấm**: Codex và Gemini chấm mù, độc lập; bất đồng thì một phiên Claude sạch phân xử. Báo κ. Claude cũng là bên viết mệnh đề, nên báo riêng số chỉ tính theo hai bên kia. Chuẩn bị trang chấm khoảng 100 mục cho người.
+- **Độ bất định**: bootstrap theo narrative (không theo bài, vì các bài cùng narrative phụ thuộc nhau).
+- **So bốn cách** trên origin chỉnh: ARI hai seed, ARI hai tuần, tỉ lệ gán, độ đúng mệnh đề, tỉ lệ narrative thật.
+- **Luật chọn**: trong các cách đạt cả G2 và G3 trên origin chỉnh, lấy cách có tỉ lệ gán cao nhất. Tỉ lệ gán không có cổng, nhưng phải báo cáo.
+
+## 7. Tự phản biện
+
+| Phản biện | Trả lời |
+|---|---|
+| Ngưỡng cao thì precision đẹp nhưng bỏ phần lớn bài | Đúng, đó là đánh đổi. Báo tỉ lệ gán cạnh mọi con số. Số đếm là của "bài diễn đạt rõ mệnh đề", không phải mọi bài liên quan |
+| Tất định rồi khoe ổn định | Vì thế seed phải bỏ 10% tác giả (mục 4.3) |
+| ARI chỉ trên bài cùng được gán là tự làm đẹp | Báo thêm tỉ lệ cùng gán và ARI có cụm "chưa khớp" |
+| Mệnh đề viết rộng thì bài nào cũng khớp | Mẫu (b) chấm riêng: quá rộng là topic, tính trượt |
+| Bộ dò khẳng định học từ quý 1/2023 sẽ cũ dần | Đo trên bài của origin chỉnh; câu hỏi "có nêu mệnh đề không" ít đổi hơn từ vựng chủ đề |
+| Nhãn bộ dò đến từ LLM | Cùng tiền lệ với S2, chỉ hỏi về bài quá khứ, không hỏi về diễn biến sau đó |
+| Narrative đổi cách nói bị đếm thiếu | Tâm nhích dần, và phần tử mới được ghi là tách; vẫn là giới hạn |
+
+## 8. Sản phẩm
+
+`src/narrativecast/narratives/` (không gian, bộ dò, kho, đối chứng, chấm), `data/processed/registry/` (snapshot theo tuần), bảng `reports/tables/s4_*.md`, hình dòng thời gian, test G5.
+
+## 9. Thay đổi sau khi thấy điểm
+
+(chưa có)
