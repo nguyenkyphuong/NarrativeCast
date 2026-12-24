@@ -4,11 +4,11 @@ Sinh tự động bởi `narrativecast.data.topic_eval`. Mẫu mới của giai 
 
 | Đại lượng | Giá trị | KTC 95% |
 |---|---|---|
-| **Precision** (300 bài được giữ, nhãn đa số) | 0.890 | 0.850–0.921 |
-| Recall trong tập ứng viên (600 bài bị loại) | 0.769 | 0.718–0.824 |
-| Precision nếu chỉ theo claude | 0.880 | 0.838–0.912 |
-| Precision nếu chỉ theo agy | 0.863 | 0.820–0.898 |
-| Precision nếu chỉ theo codex | 0.893 | 0.853–0.923 |
-| Kappa claude–agy | 0.903 |  |
-| Kappa claude–codex | 0.936 |  |
-| Kappa agy–codex | 0.913 |  |
+| **Precision** (400 bài được giữ, nhãn đa số) | 0.865 | 0.828–0.895 |
+| Recall trong tập ứng viên (800 bài bị loại) | 0.786 | 0.733–0.841 |
+| Precision nếu chỉ theo claude (400 bài) | 0.855 | 0.817–0.886 |
+| Precision nếu chỉ theo agy (400 bài) | 0.820 | 0.779–0.855 |
+| Precision nếu chỉ theo codex (400 bài) | 0.902 | 0.869–0.928 |
+| Kappa claude–agy (1200 bài) | 0.920 |  |
+| Kappa claude–codex (1200 bài) | 0.877 |  |
+| Kappa agy–codex (1200 bài) | 0.867 |  |

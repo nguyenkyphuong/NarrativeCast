@@ -70,30 +70,32 @@ DeBERTa-v3-large được thêm theo luật ghi trước khi có số: AP tăng 
 
 **Cổng G1: con số độc lập** (`reports/tables/s2_topic_filter.md`)
 
-Mẫu eval4 được rút mới từ bộ lọc cuối: 300 bài được giữ và 600 bài bị loại, giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện hay eval3. Ba họ mô hình (Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ; nhãn cuối theo đa số.
+Mẫu eval5 được rút mới từ bộ lọc hiện tại: 400 bài được giữ và 800 bài bị loại, giai đoạn 04/2023–06/2025, không trùng nhãn huấn luyện hay mọi mẫu kiểm tra cũ. Ba họ mô hình (Claude, Gemini, Codex) gán độc lập, không biết bài nào được giữ; nhãn cuối theo đa số.
 
 | | Giá trị | KTC 95% |
 |---|---|---|
-| **Precision** | **0,890** | 0,850–0,921 (Wilson) |
-| **Recall trong tập ứng viên** | **0,769** | 0,718–0,824 (bootstrap phân tầng) |
-| Precision nếu chỉ theo từng bên (Claude / Gemini / Codex) | 0,88 / 0,86 / 0,89 | |
-| κ giữa các cặp người gán | 0,90 / 0,94 / 0,91 | |
-| Bộ lọc đầu tiên, tính trên cùng mẫu | precision 0,93, recall 0,41 | |
+| **Precision** | **0,865** | 0,828–0,895 (Wilson) |
+| **Recall trong tập ứng viên** | **0,786** | 0,733–0,841 (bootstrap phân tầng) |
+| Precision nếu chỉ theo từng bên (Claude / Gemini / Codex) | 0,86 / 0,82 / 0,90 | |
+| κ Claude–Gemini / Claude–Codex / Gemini–Codex | 0,92 / 0,88 / 0,87 | |
 
-Cổng mới (precision ≥ 0,80 và recall cao hơn bản cũ) **đạt**. Cổng cũ (cận dưới > 0,85) **hụt sát nút**: cận dưới là 0,8495. Đây là cái giá có chủ ý để đổi lấy recall gần gấp đôi.
+Cổng (precision ≥ 0,80 và recall cao hơn bộ lọc đầu tiên) **đạt**.
 
-Theo kỳ, precision là 0,79; 0,89; 0,91; 0,89; 0,92 và recall là 0,86; 0,67; 0,81; 0,91; 0,71 (từ 04/2023 đến 01/2025). Mỗi kỳ chỉ có 35–125 bài được giữ nên các số này còn dao động.
+**So với bản trước** (ba thành phần, mẫu eval4 gồm 900 bài): precision 0,890 (0,850–0,921), recall trong ứng viên 0,769 (0,718–0,824). Hai mẫu khác nhau và tập ứng viên mới rộng hơn 34%, nên hai cặp số này không so trực tiếp được; khoảng tin cậy của chúng chồng lên nhau. Lợi ích chính của lần nới là ở vòng từ khóa (xem mục "Bài bị loại ngay ở vòng từ khóa").
 
-**Người kiểm chứng.** Trên mẫu eval3 của bộ lọc đầu, một người chấm mù 80 bài (`reports/tables/s2_human.md`): khớp đa số AI 75/80 bài, κ = 0,87 (KTC 95% 0,76–0,97). Trên mẫu eval4 của bộ lọc hiện tại, cùng người đó chấm mù 80 bài khác (`reports/tables/s2_human_eval4.md`): khớp 72/80 bài, κ = 0,79 (KTC 95% 0,64–0,92). Precision của bộ lọc theo nhãn người là 45/50 = 0,90 (0,79–0,96), sát mức 0,890 tính theo nhãn AI.
+Theo kỳ, precision là 0,80; 0,90; 0,83; 0,81; 0,90 và recall là 0,75; 0,83; 0,75; 0,78; 0,80 (từ 04/2023 đến 01/2025). Mỗi kỳ chỉ có 51–176 bài được giữ nên các số này còn dao động, nhưng recall không còn trôi theo thời gian như bộ lọc đầu.
 
-Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đa số AI chọn ngoài, hai bài ngược lại. Năm trong tám bài được người chấm ghi "không chắc"; trên 66 bài chắc chắn, hai bên khớp 63 bài. Phần lớn là bài ở ranh giới, ví dụ câu đáp không nhắc AI trong một thread có bàn về AI. Người chấm chọn rộng hơn AI một chút, nên recall theo chuẩn của người có thể thấp hơn mức 0,769; 30 bài bị loại là quá ít để ước lượng. Không nhãn, ngưỡng hay mô hình nào được sửa sau lượt chấm này.
+**Người kiểm chứng** (đo trên hai bộ lọc trước, chưa lặp lại trên eval5). Trên mẫu eval3 của bộ lọc đầu, một người chấm mù 80 bài (`reports/tables/s2_human.md`): khớp đa số AI 75/80 bài, κ = 0,87 (KTC 95% 0,76–0,97). Trên mẫu eval4 của bản ba thành phần, cùng người đó chấm mù 80 bài khác (`reports/tables/s2_human_eval4.md`): khớp 72/80 bài, κ = 0,79 (KTC 95% 0,64–0,92). Precision của bộ lọc theo nhãn người là 45/50 = 0,90 (0,79–0,96), sát mức 0,890 tính theo nhãn AI trên eval4.
 
-**Bộ phân loại có học đúng khái niệm không?** (`reports/tables/s2_topic_check.md`). Thử trên 900 bài eval4, nhân trọng số về tập ứng viên; 899 bài thuộc thread chưa có trong nhãn quá khứ của mô hình chấm nó.
+Tám bài lệch ở eval4: sáu bài người chọn đúng chủ đề còn đa số AI chọn ngoài, hai bài ngược lại. Năm trong tám bài được người chấm ghi "không chắc"; trên 66 bài chắc chắn, hai bên khớp 63 bài. Phần lớn là bài ở ranh giới, ví dụ câu đáp không nhắc AI trong một thread có bàn về AI. Người chấm chọn rộng hơn AI một chút, nên recall theo chuẩn của người có thể thấp hơn mức đo bằng nhãn AI; 30 bài bị loại là quá ít để ước lượng. Không nhãn, ngưỡng hay mô hình nào được sửa sau lượt chấm này.
 
-- *Không chỉ là từ khóa.* AUC 0,960 so với 0,668 của luật "có từ AI và từ lập trình". Che tên AI thì vẫn còn 0,948.
-- *Có dùng ngữ cảnh và thứ tự từ.* AP giảm từ 0,916 xuống 0,830 khi bỏ bài cha và tiêu đề, xuống 0,807 khi xáo trộn thứ tự từ. Lượt chấm này xáo từ trước khi cắt văn bản, nên bài dài bị đổi cả nội dung; trên 425 bài không bị cắt, AP giảm từ 0,909 xuống 0,805.
-- *Hơn hẳn baseline túi từ.* TF-IDF đứng riêng có AP 0,733; chênh lệch có KTC 95% +0,137 đến +0,229. **Đính chính:** bản trước của tài liệu này viết rằng không chứng minh được bộ lọc hơn TF-IDF. Kết luận đó dựa trên mẫu 500 bài quá nhỏ; trên 4.827 bài, ngay cả bộ lọc đầu tiên cũng hơn TF-IDF.
-- *Lỗi còn lại.* 12/12 cặp câu tự soạn được xếp đúng thứ tự, nhưng 3/12 câu ngoài chủ đề vẫn qua ngưỡng (ví dụ viết unit test *cho* một chatbot). Bài bị bỏ sót thường ngắn hơn (trung vị 233 so với 312 ký tự) và ít nhắc thẳng tới AI hơn (44% so với 73%).
+**Bộ phân loại có học đúng khái niệm không?** (`reports/tables/s2_topic_check.md`). Thử trên 1.200 bài eval5, nhân trọng số về tập ứng viên; 1.199 bài thuộc thread chưa có trong nhãn quá khứ của mô hình chấm nó.
+
+- *Không chỉ là từ khóa.* AUC 0,977 so với 0,667 của luật "có từ AI và từ lập trình". Che tên AI thì vẫn còn 0,964.
+- *Có dùng ngữ cảnh và thứ tự từ.* AP giảm từ 0,912 xuống 0,801 khi bỏ bài cha và tiêu đề, xuống 0,808 khi xáo trộn thứ tự từ. Trên 593 bài không bị cắt (tính theo token), AP giảm từ 0,914 xuống 0,799.
+- *Hơn hẳn baseline túi từ.* TF-IDF đứng riêng có AP 0,752; chênh lệch có KTC 95% +0,104 đến +0,217. **Đính chính:** một bản cũ của tài liệu này viết rằng không chứng minh được bộ lọc hơn TF-IDF; kết luận đó dựa trên mẫu 500 bài quá nhỏ.
+- *Phân biệt cặp câu cùng từ khóa, khác nghĩa.* 12/12 cặp tự soạn được xếp đúng thứ tự và cả 24 câu nằm đúng phía ngưỡng (bản trước có 3/12 câu ngoài chủ đề qua ngưỡng). Đây là câu tự soạn, chỉ mang tính minh họa.
+- *Lỗi còn lại.* Bài bị bỏ sót ngắn hơn hẳn (trung vị 138 so với 318 ký tự) và ít nhắc thẳng tới AI hơn (27% so với 71%). Tức là bộ lọc yếu nhất ở câu đáp ngắn dựa vào ngữ cảnh.
 
 **Bài bị loại ngay ở vòng từ khóa** (`reports/tables/s2_outside.md`). 1.000 bài không phải ứng viên, rút theo bốn tầng, ba bên gán mù. Ước lượng khoảng 17.000 bài đúng chủ đề bị sót trong 04/2023–06/2025, tức 14,5% tổng số; **recall của cả hai vòng khoảng 0,66**, không phải 0,77. **Đính chính:** bản trước viết rằng loại sót này "hiếm" (1/200 bài). Mẫu đó quá nhỏ và không nhân về tổng thể. KTC rất rộng (tầng "thread khác, không có từ về AI" có 6,4 triệu bài nhưng mẫu chỉ 100, không bài nào đúng). Phần lớn bài sót có từ về AI nhưng thiếu từ về lập trình, vì danh sách từ không có SQL, regex, API, bash, tên ngôn ngữ.
 
@@ -123,9 +125,9 @@ Giai đoạn phát triển (đến 06/2025) có khoảng 57–326 bài đúng ch
 
 - **Thiết kế bộ lọc được chọn trên giai đoạn phát triển.** Từng mô hình chỉ học nhãn quá khứ, nhưng nhóm từ kỹ thuật (đều có trước 2023), tổ hợp mô hình và ngưỡng 0,5 được chọn khi đã thấy kết quả 04/2023–06/2025. Vài nhãn học còn đến từ mẫu rút trên cả giai đoạn này. Vì vậy số đo dự báo trên giai đoạn phát triển có thể hơi lạc quan; số để kết luận là tập test từ 01/2026. Giai đoạn 07–12/2025 không tham gia chọn bộ lọc, nhưng sẽ được dùng để chọn siêu tham số dự báo.
 - **Mất ngữ cảnh ở 87 bài** (33 bài thiếu bài cha, 54 bài thiếu tiêu đề, 2023–2025) vì tổ tiên nằm ngoài dải 450.000 id được tra. Quá ít để ảnh hưởng số đếm nên giữ nguyên.
-- **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,90–0,94, cùng codebook công khai.
-- **Recall khoảng 0,77** trong tập ứng viên (KTC 0,72–0,82), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
-- **Khoảng 11% bài được giữ là lạc đề** (KTC 8–15%), nhiều hơn ở 04–06/2023 (khoảng 21%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
+- **Nhãn chủ đề do LLM gán.** Người kiểm hai mẫu, mỗi mẫu 80 bài, do cùng một người chấm, đọc bản dịch kèm bản gốc (mục 4). Ngoài ra có ba họ mô hình độc lập, đồng thuận κ 0,87–0,92, cùng codebook công khai.
+- **Recall khoảng 0,79** trong tập ứng viên (KTC 0,73–0,84), khoảng 0,66 nếu tính cả bài bị loại ở vòng từ khóa. Mọi số đếm ở các giai đoạn sau là số đếm của *bài được lọc*, không phải toàn bộ thảo luận.
+- **Khoảng 14% bài được giữ là lạc đề** (KTC 11–17%), nhiều hơn ở 04–06/2023 (khoảng 20%). Phần lớn là bài nói về AI và phần mềm nhưng không phải AI làm phần mềm.
 - **Bộ lọc nhảy bậc ở mốc kỳ** (tỉ số 0,94–1,13). Các giai đoạn sau cần biết điều này khi đo tăng trưởng quanh 07/2023, 07/2025 và 01/2026.
 - **Chất lượng bộ lọc sau 06/2025 chưa được đo**, vì không ai được đọc nội dung giai đoạn này trước khi khóa phương pháp. Sau khi khóa, một mẫu 2026 sẽ được chấm mù chỉ để báo cáo.
 - **Thread lớn chi phối tuần**: có tuần một thread chiếm 45% số bài. 1% tác giả viết khoảng 24% số bài.
