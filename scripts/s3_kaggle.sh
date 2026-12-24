@@ -18,7 +18,8 @@ pull)
   T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
   K kernels output "$USER_NAME/$SLUG" -p "$T" -o
   mkdir -p "$T/emb"; tar xf "$T/emb.tar" -C "$T/emb"
-  grep -q "$(cat "$T/emb/bundle.txt")" "$KERNEL/job.py" || { echo "Error: kết quả thuộc một lượt gửi khác"; exit 1; }
+  B="$(cat "$T/emb/bundle.txt")"; [ -n "$B" ] || { echo "Error: thiếu mã gói"; exit 1; }
+  grep -qF "$B" "$KERNEL/job.py" || { echo "Error: kết quả thuộc một lượt gửi khác"; exit 1; }
   rm -rf "$T/emb/bundle.txt" "$T"/emb/*/.locks; mkdir -p "$(dirname "$OUT")"; mv "$T/emb" "$OUT"
   du -sh "$OUT"; exit ;;
 start)

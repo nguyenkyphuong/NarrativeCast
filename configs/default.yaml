@@ -140,3 +140,29 @@ embedding:                    # S3: biểu diễn văn bản
       finalists: [qwen4b_stance/comment, qwen4b_stance/passage, qwen_stance/comment, qwen_stance/passage, minilm/comment]
       challengers: []
       raters: [claude, codex]
+narratives:                   # S4: kho narrative (docs/04_design.md)
+  first_origin: "2023-04-03"  # mọi thứ học một lần (trung bình, bộ dò) chỉ dùng bài trước mốc này
+  window_days: 28
+  tune_origins: ["2023-10-02", "2024-06-03", "2025-03-31"]
+  accept_origins: ["2023-07-03", "2024-02-05", "2024-10-07", "2025-01-06", "2025-06-02"]
+  spare_origins: ["2023-09-04", "2024-04-01", "2024-08-05", "2024-12-02", "2025-05-05"]
+  claim:                      # bộ dò bài có nêu mệnh đề, học từ quý 1/2023
+    train: 1500
+    test: 300
+    C: 1.0
+    limit: 0.5
+  store:                      # kho theo mật độ; các số dưới đây được chỉnh trên tune_origins
+    radius: 0.60              # rho: cosine tối thiểu tới tâm
+    margin: 0.02              # delta: phải hơn tâm thứ hai chừng này
+    seed_radius: 0.50         # bán kính đếm mật độ quanh một bài
+    separate: 0.75            # hai tâm gần hơn mức này là cùng một ý
+    identical: 0.90           # nhập phần tử đang ngủ khi gần như trùng
+    coverage: 0.30            # độ phủ hai chiều (BERTilda)
+    rate: 0.20                # eta: tốc độ dời tâm mỗi tuần
+    max_drift: 0.80           # cosine tối thiểu với tâm lúc sinh
+    update_authors: 3
+    min_authors: 5
+    min_author_share: 0.0025
+    min_threads: 3
+    shift_steps: 30
+    drop_share: 0.10          # phép thử độ ổn định: tỉ lệ tác giả bị bỏ khi học

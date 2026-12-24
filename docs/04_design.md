@@ -86,4 +86,8 @@ Ablation nối (trên A): chỉ độ tương đồng, so với thêm độ ph�
 
 ## 9. Thay đổi sau khi thấy điểm
 
-(chưa có)
+Mọi số ở mục này đo trên ba origin **chỉnh**, do Claude chấm; không phải kết quả nghiệm thu.
+
+1. **Câu mệnh đề phải là một mệnh đề đơn.** Câu ghép ("hữu ích cho X nhưng hỏng ở Y") làm bài đúng ý cũng bị tính là không khớp: trên cùng các cặp, độ đúng (cosine ≥ 0,60) tăng từ 0,61 lên 0,69.
+2. **Đã thử và không giúp:** siết bộ dò mệnh đề từ 0,5 lên 0,8 hoặc 0,9 (0,68 và 0,67); viết 5 câu rồi chọn câu được bằng chứng đỡ nhiều nhất (0,60); Qwen3-Reranker-0.6B zero-shot với câu trích từ bài người viết (AUC 0,54, thua cosine 0,64); đầu phân loại trên embedding học từ nhãn cặp S3 (AUC 0,67).
+3. **Siết bán kính thì đúng hơn nhưng cạn dữ liệu.** Cosine ≥ 0,75 cho độ đúng 0,84, nhưng ở bán kính 0,70 chỉ còn 1, 1 và 5 narrative đủ 5 tác giả, 3 thread trong 7 ngày: S5 sẽ gần như không có nhãn dương.

@@ -61,8 +61,12 @@ def is_cached(stem: Path, spec: str, texts: str, n: int) -> bool:
     meta, matrix = stem.with_suffix(".json"), stem.with_suffix(".npy")
     if not (meta.exists() and matrix.exists()):
         return False
+    if stem.with_name(f"new_{stem.name}.json").exists():  # lần ghi trước bị ngắt giữa chừng
+        return False
     m = json.loads(meta.read_text())
-    return m["spec_hash"] == spec and m["texts_hash"] == texts and m["n"] == n
+    if m["spec_hash"] != spec or m["texts_hash"] != texts or m["n"] != n:
+        return False
+    return len(np.load(matrix, mmap_mode="r")) == n
 
 
 def make_batches(lengths: np.ndarray, batch_tokens: int, max_batch: int = 512) -> list[np.ndarray]:
@@ -334,6 +338,8 @@ def corpus_window(
     bài (type 1 là bài gốc, 2 là bình luận). Muốn vượt mốc
     phát triển (01/07/2025) phải ghi rõ `after_dev=True`.
     """
+    if start >= end:
+        raise ValueError("khoảng thời gian rỗng")
     if end > cfg["data"]["dev_end_epoch"] and not after_dev:
         raise ValueError("khoảng thời gian vượt giai đoạn phát triển: cần after_dev=True")
     e = cfg["embedding"]
@@ -347,7 +353,9 @@ def corpus_window(
         pl.col("post_id").is_in(table["post_id"].unique().implode())
     )
     table = table.join(meta.collect(), on="post_id", how="left", maintain_order="left")
-    if table["t"].null_count():
+    inside = pl.scan_parquet(Path(cfg["paths"]["processed"]) / "topic.parquet")
+    inside = inside.filter(pl.col("t").is_between(start, end, closed="left")).select("id").collect()
+    if table["t"].null_count() or not inside["id"].is_in(table["post_id"].implode()).all():
         raise ValueError("đơn vị lệch với tập chính: chạy lại narrativecast.embed.units")
     mine, units, parts = spec_hash(e["models"][model], e["max_length"]), [], []
     for (month,), part in table.partition_by("month", as_dict=True, maintain_order=True).items():
