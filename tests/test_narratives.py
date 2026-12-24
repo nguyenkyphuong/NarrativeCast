@@ -1,14 +1,21 @@
 """Kho narrative: tất định, không nhìn tương lai, đúng luật sinh, nhập, tách, ngủ."""
 
+import json
+
 import numpy as np
+import polars as pl
 import pytest
 
 from narrativecast.config import load_config
+from narrativecast.embed.encode import texts_hash
 from narrativecast.narratives.baselines import Recluster, WarmStart, link
-from narrativecast.narratives.feed import run_store, stability
+from narrativecast.narratives.build import choose, pair_key, settings, simulate
+from narrativecast.narratives.feed import Feed, run_store, stability
 from narrativecast.narratives.judge import best_claim, cluster_ci, evidence
-from narrativecast.narratives.space import DAY, unit_rows
+from narrativecast.narratives.registry import Registry
+from narrativecast.narratives.space import DAY, Space, epoch, origins, unit_rows
 from narrativecast.narratives.store import Batch, Snapshot, Store, assign, drop_authors
+from narrativecast.narratives.verify import parse_claims
 
 T0 = 1_680_480_000  # 03/04/2023
 P = load_config()["narratives"]["store"] | {
@@ -180,3 +187,110 @@ def test_claim_choice_and_cluster_interval():
     hit = np.array([1, 1, 1, 1, 0, 0, 0, 0.0])
     mean, lo, hi = cluster_ci(hit, np.array([0, 0, 0, 0, 1, 1, 1, 1]))
     assert mean == 0.5 and lo == 0 and hi == 1
+
+
+def test_claim_choice_prefers_specific_over_always_true():
+    claims, own, other = ["quá chung", "riêng", "sai"], [1, 2], [8, 9]
+    p = {pair_key("quá chung", i): 0.9 for i in (1, 2, 8, 9)}
+    p |= {pair_key("riêng", i): v for i, v in {1: 0.8, 2: 0.8, 8: 0.0, 9: 0.0}.items()}
+    p |= {pair_key("sai", i): 0.0 for i in (1, 2, 8, 9)}
+    assert choose(claims, own, other, p, 0.5) == "riêng"
+    assert choose(claims, own, other, p, 0.0) == "quá chung"
+    with pytest.raises(KeyError):
+        choose(["chưa chấm"], own, other, p, 0.5)
+
+
+def test_parse_claims_survives_broken_json():
+    assert parse_claims('```json\n["A is good.", "B  is bad.", "A is good."]\n```') == [
+        "A is good.",
+        "B is bad.",
+    ]
+    assert parse_claims('["AI writes good code.", "AI is ') == ["AI writes good code."]
+
+
+def make_registry(centers, claims, p_s, accept=0.5):
+    reg = Registry.__new__(Registry)
+    ids = np.arange(len(centers))
+    reg.snapshots = {T0: Snapshot(T0, ids, ids, centers, 0.55, 0.02)}
+    reg.claims, reg.p_s, reg.accept = dict(enumerate(claims)), p_s, accept
+    reg.n = {"verifier": {"nearest": 2}}
+    return reg
+
+
+def test_label_takes_best_verified_among_nearest():
+    c = unit_rows(np.stack([AXES[0], AXES[0] + 0.4 * AXES[1], AXES[2]]))
+    z = np.repeat(AXES[:1], 3, 0)
+    batch = Batch(np.array([1, 2, 3]), np.zeros(3), np.arange(3), np.arange(3), z)
+    p = {pair_key("a", 1): 0.6, pair_key("b", 1): 0.9}  # narrative xa hơn nhưng khớp rõ hơn
+    p |= {pair_key("a", 2): 0.7, pair_key("b", 2): 0.7}  # hòa: lấy tâm gần hơn
+    p |= {pair_key("a", 3): 0.4, pair_key("b", 3): 0.1}  # không cái nào đạt ngưỡng
+    reg = make_registry(c, "abc", p)
+    assert reg.label(T0, batch).tolist() == [1, 0, -1]
+    del p[pair_key("b", 3)]
+    with pytest.raises(KeyError, match="chưa chấm"):
+        reg.label(T0, batch)
+
+
+def test_births_evidence_and_background_come_from_the_window(world):
+    params = P | {"evidence": 5, "background": 4}
+    snaps, births = simulate(Fixed(world), times(), params, START)
+    when = dict(zip(world.id.tolist(), world.t.tolist(), strict=True))
+    assert {b["narrative"] for b in births} == set(range(4))
+    for b in births:
+        assert all(when[i] < b["born"] for i in b["evidence"] + b["background"])
+    assert len(snaps) == len(times())
+
+
+CORPUS = load_config()["paths"]["processed"] / "topic.parquet"
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(not CORPUS.exists(), reason="cần dữ liệu đã xử lý")
+@pytest.mark.parametrize("change", ["delete", "scramble"])
+def test_g5_real_corpus_ignores_everything_after_origin(change, tmp_path):
+    """G5: xóa hoặc xáo trộn mọi bài từ T rồi dựng lại bảng và cache: không đổi một bit."""
+    cfg = load_config()
+    model, kind = cfg["embedding"]["chosen"]["main"].split("/")
+    cut = epoch("2023-05-08")
+    months = ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05"]
+    units = pl.read_parquet(CORPUS.parent / "units" / f"{kind}.parquet").filter(
+        pl.col("month").is_in(months)
+    )
+    topic = pl.read_parquet(CORPUS)
+    clock = dict(zip(topic["id"], topic["t"], strict=True))
+    future = np.array([clock[i] >= cut for i in units["post_id"]])
+    source = cfg["paths"]["embeddings"] / model / kind
+    x = np.concatenate([np.load(source / f"{m}.npy") for m in months])
+    rng = np.random.default_rng(0)
+    if change == "delete":
+        units, x = units.filter(~future), x[~future]
+        topic = topic.filter(pl.col("t") < cut)
+    else:  # tráo vector và văn bản giữa các bài tương lai
+        rows = np.flatnonzero(future)
+        moved = np.arange(len(units))
+        moved[rows] = rng.permutation(rows)
+        x = x[moved]
+        units = units.with_columns(units["hash"][moved].alias("hash"))
+    fake = cfg | {"paths": cfg["paths"] | {"processed": tmp_path, "embeddings": tmp_path / "emb"}}
+    (tmp_path / "units").mkdir()
+    out = tmp_path / "emb" / model / kind
+    out.mkdir(parents=True)
+    topic.write_parquet(tmp_path / "topic.parquet")
+    units.write_parquet(tmp_path / "units" / f"{kind}.parquet")
+    where = units["month"].to_numpy()
+    for m in months:
+        part = units.filter(pl.col("month") == m)
+        np.save(out / f"{m}.npy", x[where == m])
+        meta = json.loads((source / f"{m}.json").read_text())
+        meta |= {"n": len(part), "texts_hash": texts_hash(part["hash"])}
+        (out / f"{m}.json").write_text(json.dumps(meta))
+    steps = origins("2023-04-03", "2023-05-08")
+    p, start = settings(cfg), cfg["data"]["start_epoch"]
+    real, real_births = simulate(Feed(Space(cfg)), steps, p, start)
+    again, again_births = simulate(Feed(Space(fake)), steps, p, start)
+    assert all(same(a, b) for a, b in zip(real, again, strict=True))
+    assert real_births == again_births
+    a = Feed(Space(cfg)).window(cut - 28 * DAY, cut)
+    b = Feed(Space(fake)).window(cut - 28 * DAY, cut)
+    assert a.id.tolist() == b.id.tolist() and a.z.tobytes() == b.z.tobytes()
+    assert real[-1].nearest(a.z, 3).tobytes() == again[-1].nearest(b.z, 3).tobytes()
