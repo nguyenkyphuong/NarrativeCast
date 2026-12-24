@@ -1,5 +1,6 @@
 """Kho narrative: tất định, không nhìn tương lai, đúng luật sinh, nhập, tách, ngủ."""
 
+import argparse
 import json
 
 import numpy as np
@@ -10,11 +11,11 @@ from narrativecast.config import load_config
 from narrativecast.embed.encode import texts_hash
 from narrativecast.narratives import build
 from narrativecast.narratives.baselines import Recluster, WarmStart, link
-from narrativecast.narratives.build import pair_key, settings, simulate, worth
-from narrativecast.narratives.feed import Feed, run_store, stability
+from narrativecast.narratives.build import pair_key, simulate, worth
+from narrativecast.narratives.feed import run_store, stability
 from narrativecast.narratives.judge import best_claim, cluster_ci, evidence
 from narrativecast.narratives.registry import Registry
-from narrativecast.narratives.space import DAY, Space, epoch, origins, unit_rows
+from narrativecast.narratives.space import DAY, epoch, origins, unit_rows
 from narrativecast.narratives.store import Batch, Snapshot, Store, assign, drop_authors
 from narrativecast.narratives.verify import parse_claims, shared_batches
 
@@ -263,22 +264,54 @@ def test_births_evidence_and_background_come_from_the_window(world):
     assert len(snaps) == len(times())
 
 
-class FakeScores(dict):
-    def __missing__(self, key):
-        return int(key[:4], 16) / 0xFFFF
-
-    def get(self, key, default=None):
-        return self[key]
+def chance(*parts):
+    return int(build.digest(*parts)[:8], 16) / 2**32
 
 
-def candidates_with_fake_scores(cfg, data_cfg, snaps, births, T):
-    reg = Registry.__new__(Registry)
-    reg.cfg, reg.n = cfg, cfg["narratives"] | {"verifier": {"screen": 0.3, "agree": 0.6}}
-    reg.snapshots = {s.T: s for s in snaps}
-    reg.claims = {b["narrative"]: "câu " + "-".join(map(str, b["evidence"])) for b in births}
-    reg.odds = reg.second = FakeScores()
-    reg.feed = Feed(Space(data_cfg))
-    return reg.candidates(T)
+def fake_scores(cfg, role, args):
+    """Thay GPU: điểm chỉ phụ thuộc (vai, tiêu đề, bài, câu); các vai độc lập với nhau."""
+    todo = pl.read_parquet(build.todo_file(cfg, role, args))
+    low, span = {"writer": (-2, 4), "judge": (19, 8), "second": (8, 14)}[role]
+    odds = [
+        [low + span * chance(role, r["title"], r["post"], c) for c in r["claims"]]
+        for r in todo.iter_rows(named=True)
+    ]
+    args.result = build.cache(cfg, "answer")
+    pl.DataFrame(
+        {
+            "i": todo["i"],
+            "p_S": [[1.0 if o > 0 else np.exp(o) for o in row] for row in odds],
+            "p_O": [[np.exp(-o) if o > 0 else 1.0 for o in row] for row in odds],
+            "p_D": [[0.0] * len(row) for row in odds],
+        },
+        schema_overrides=dict.fromkeys(["p_S", "p_O", "p_D"], pl.List(pl.Float64)),
+    ).write_parquet(args.result)
+    build.add_scores(cfg, role, args)
+
+
+def whole_pipeline(cfg, last):
+    """Đúng chuỗi lệnh của scripts/s4_full.sh, chỉ thay lời đáp của ba mô hình."""
+    build.folder(cfg).mkdir(parents=True)
+    args = argparse.Namespace(
+        last=last, seeds=[], origins=[], previous=False, limit=0, tail=False, skip=0,
+        after_dev=False, role="writer", result=None,
+    )  # fmt: skip
+    build.do_stores(cfg, args)
+    for role in ("writer", "judge"):
+        args.role = role
+        build.do_groups(cfg, args)
+        todo = pl.read_parquet(build.folder(cfg) / "todo_claims.parquet")
+        words = [[f"{role} {k} {build.digest(*p)}" for k in range(4)] for p in todo["posts"]]
+        answer = build.cache(cfg, "answer")
+        pl.DataFrame({"i": todo["i"], "claims": words}).write_parquet(answer)
+        build.add_claims(cfg, role, answer)
+        build.do_support(cfg, args)
+        fake_scores(cfg, role, args)
+    for role in ("judge", "second"):
+        args.role = role
+        build.do_pairs(cfg, args)
+        fake_scores(cfg, role, args)
+    return Registry(cfg)
 
 
 CORPUS = load_config()["paths"]["processed"] / "topic.parquet"
@@ -286,13 +319,17 @@ CORPUS = load_config()["paths"]["processed"] / "topic.parquet"
 
 @pytest.mark.slow
 @pytest.mark.skipif(not CORPUS.exists(), reason="cần dữ liệu đã xử lý")
+@pytest.mark.parametrize("day", ["2023-05-08", "2023-07-03"])
 @pytest.mark.parametrize("change", ["delete", "scramble"])
-def test_g5_real_corpus_ignores_everything_after_origin(change, tmp_path):
-    """G5: xóa hoặc xáo trộn mọi bài từ T rồi dựng lại bảng và cache: không đổi một bit."""
+def test_g5_real_corpus_ignores_everything_after_origin(change, day, tmp_path):
+    """G5: xóa hoặc xáo trộn mọi bài từ T rồi chạy lại cả chuỗi thật: không đổi một bit.
+
+    Đi qua kho, bài bằng chứng, bài nền, chọn câu, bảng việc, hai mô hình kiểm, lượt gán và C_T.
+    """
     cfg = load_config()
     model, kind = cfg["embedding"]["chosen"]["main"].split("/")
-    cut = epoch("2023-05-08")
-    months = ["2023-01", "2023-02", "2023-03", "2023-04", "2023-05"]
+    cut = epoch(day)
+    months = [f"2023-0{m}" for m in range(1, int(day[6]) + 1)]
     units = pl.read_parquet(CORPUS.parent / "units" / f"{kind}.parquet").filter(
         pl.col("month").is_in(months)
     )
@@ -324,22 +361,29 @@ def test_g5_real_corpus_ignores_everything_after_origin(change, tmp_path):
         meta = json.loads((source / f"{m}.json").read_text())
         meta |= {"n": len(part), "texts_hash": texts_hash(part["hash"])}
         (out / f"{m}.json").write_text(json.dumps(meta))
-    steps = origins("2023-04-03", "2023-05-08")
-    p, start = settings(cfg), cfg["data"]["start_epoch"]
-    real, real_births = simulate(Feed(Space(cfg)), steps, p, start)
-    again, again_births = simulate(Feed(Space(fake)), steps, p, start)
-    assert all(same(a, b) for a, b in zip(real, again, strict=True))
-    assert real_births == again_births
-    a = Feed(Space(cfg)).window(cut - 28 * DAY, cut)
-    b = Feed(Space(fake)).window(cut - 28 * DAY, cut)
-    assert a.id.tolist() == b.id.tolist() and a.z.tobytes() == b.z.tobytes()
-    assert real[-1].nearest(a.z, 3).tobytes() == again[-1].nearest(b.z, 3).tobytes()
-    # C_T: điểm kiểm giả nhưng là hàm của (câu, id bài) như thật, vì cache thật chưa có mốc này.
-    table = [
-        candidates_with_fake_scores(cfg, c, snaps, births, cut)
-        for c, snaps, births in ((cfg, real, real_births), (fake, again, again_births))
-    ]
-    assert table[0] == table[1] and len(table[0]) >= 3
+    full = cfg | {
+        "paths": cfg["paths"] | {"processed": tmp_path / "full", "interim": tmp_path / "a"}
+    }
+    fake["paths"]["interim"] = tmp_path / "b"
+    (tmp_path / "full").mkdir()
+    for name in ("topic.parquet", "units"):
+        (tmp_path / "full" / name).symlink_to((CORPUS.parent / name).resolve())
+    real, again = whole_pipeline(full, day), whole_pipeline(fake, day)
+    assert real.snapshots.keys() == again.snapshots.keys()
+    assert all(same(real.snapshots[T], again.snapshots[T]) for T in real.snapshots)
+    assert real.births.equals(again.births) and real.claims == again.claims
+    for T in origins(cfg["narratives"]["first_origin"], day):
+        assert real.candidates(T) == again.candidates(T)
+        old = [r.assign(T, T - 28 * DAY, T) for r in (real, again)]
+        assert old[0].equals(old[1])
+    assert len(real.candidates(cut)) >= 3
+    # Phép thử có nghĩa: mô hình thứ hai thật sự loại bài, và phần tương lai thật sự đã đổi.
+    v = cfg["narratives"]["verifier"]
+    passed = [k for k, o in real.odds.items() if o >= v["screen"] and k in real.second]
+    share = np.mean([real.odds[k] + real.second[k] >= v["agree"] for k in passed])
+    assert 0.1 < share < 0.9
+    ahead = [r.assign(cut, cut, cut + 14 * DAY) for r in (real, again)]
+    assert not ahead[0].equals(ahead[1])
 
 
 def test_shared_batches_respect_memory_after_padding():

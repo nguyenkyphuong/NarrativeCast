@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import polars as pl
 
-from narrativecast.narratives.build import claims_of, load_run, odds_of, pair_key
+from narrativecast.narratives.build import check_lock, claims_of, load_run, odds_of, pair_key
 from narrativecast.narratives.feed import Feed
 from narrativecast.narratives.space import DAY, Space
 
@@ -18,6 +18,8 @@ from narrativecast.narratives.space import DAY, Space
 class Registry:
     def __init__(self, cfg: dict, seed: int | None = None, after_dev: bool = False, feed=None):
         self.cfg, self.n = cfg, cfg["narratives"]
+        if after_dev:
+            check_lock(cfg)
         self.snapshots, self.births = load_run(cfg, seed)
         self.odds, self.second = odds_of(cfg), odds_of(cfg, "second")
         self.claims = claims_of(cfg, self.births)

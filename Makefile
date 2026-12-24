@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -35,6 +35,19 @@ embed-eval: ## Dựng lại bảng so sánh biểu diễn S3 từ nhãn đã com
 	$(PY) narrativecast.embed.evaluate
 	$(PY) narrativecast.embed.confirm report
 	$(PY) narrativecast.embed.confirm report round2
+
+narratives: ## Dựng lại kho, câu và điểm S4 (cần GPU: đặt NC_SSH hoặc NC_SESSION; ~1 giờ trên 4x RTX 4090)
+	./scripts/s4_full.sh 2026-12-14
+	$(PY) narrativecast.narratives.build lock
+
+TUNE := 2023-07-03 2023-10-02 2024-02-05 2024-06-03 2024-10-07 2025-01-06 2025-03-31 2025-06-02
+HOLD := 2023-09-04 2024-04-01 2024-08-05 2024-12-02 2025-05-05
+narratives-report: ## Dựng lại bảng và hình S4 từ kho đã chấm (chỉ train)
+	$(PY) narrativecast.narratives.compare verified --origins $(HOLD)
+	$(PY) narrativecast.narratives.gate report accept2
+	$(PY) narrativecast.narratives.compare coverage --origins $(sort $(TUNE) $(HOLD))
+	uv run --locked python scripts/s4_candidates.py > reports/tables/s4_candidates.md
+	$(PY) narrativecast.narratives.timeline
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

@@ -19,6 +19,7 @@ from narrativecast.config import load_config
 from narrativecast.narratives.baselines import Recluster, WarmStart
 from narrativecast.narratives.build import load_run, settings
 from narrativecast.narratives.feed import LoadedFeed, run_store, stability
+from narrativecast.narratives.registry import Registry
 from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
 from narrativecast.narratives.store import Store, drop_authors, find_modes
 
@@ -92,7 +93,6 @@ def do_stability(cfg: dict, args: argparse.Namespace) -> None:
 
 def do_verified(cfg: dict, args: argparse.Namespace) -> None:
     """Cổng G3 trên lượt gán cuối cùng (sau bộ kiểm) của kho chính. Cần `build pairs --previous`."""
-    from narrativecast.narratives.registry import Registry
 
     days, back = [epoch(d) for d in args.origins], cfg["narratives"]["window_days"] * DAY
     feed = LoadedFeed(Space(cfg), min(days) - back, max(days))
@@ -140,13 +140,21 @@ def do_links(cfg: dict, args: argparse.Namespace) -> None:
         print(f"| {NAMES[m]} | {both} | {kept / both:.2f} | {linked} | {good / linked:.2f} |")
 
 
+STATES = ["ứng viên C_T", "đang nổi bật", "mầm", "hoàn toàn mới", "bị bỏ sót"]
+
+
 def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
-    """10 cụm lớn nhất tìm độc lập trong [T, T+14): kho tại T đã có chưa, hay là mới, hay sót."""
-    n, p, snaps = cfg["narratives"], settings(cfg), load_run(cfg)[0]
+    """10 cụm lớn nhất tìm độc lập trong [T, T+14) đang ở đâu tại T (04_design.md §4.4).
+
+    Kho tại T có tâm trong bán kính thì xét trạng thái của narrative đó: thuộc C_T, đang nổi bật
+    (cố ý loại khỏi C_T), hay mầm (chưa đủ tác giả). Kho không có thì là mới hoặc bị bỏ sót.
+    """
+    n, p, reg = cfg["narratives"], settings(cfg), Registry(cfg)
     days, back = [epoch(d) for d in args.origins], n["window_days"] * DAY
     feed = LoadedFeed(Space(cfg), min(days) - back, max(days) + 14 * DAY)
-    print("| Origin | Cụm | Kho đã có | Hoàn toàn mới | Bị bỏ sót |")
-    print("|---|---|---|---|---|")
+    print("| Origin | Cụm | " + " | ".join(STATES) + " |")
+    print("|---" * (len(STATES) + 2) + "|")
+    total = dict.fromkeys(STATES, 0)
     for day, T in zip(args.origins, days, strict=True):
         past, future = feed.window(T - back, T), feed.window(T, T + 14 * DAY)
         modes = find_modes(future, np.empty((0, future.z.shape[1])), p, p["min_authors"])
@@ -156,13 +164,18 @@ def do_coverage(cfg: dict, args: argparse.Namespace) -> None:
 
         modes = sorted(modes, key=lambda c: -crowd(future, c))[:10]
         need = max(p["min_authors"], p["min_author_share"] * len(np.unique(past.author)))
-        tally = {"kho": 0, "mới": 0, "sót": 0}
+        waiting, active = set(reg.candidates(T)), set(reg.active(T))
+        tally = dict.fromkeys(STATES, 0)
         for c in modes:
-            if len(snaps[T].centers) and float((snaps[T].centers @ c).max()) >= p["radius"]:
-                tally["kho"] += 1
+            i = int(reg.snapshots[T].nearest(c[None], 1)[0, 0])
+            if i >= 0:
+                state = STATES[0] if i in waiting else STATES[1] if i in active else STATES[2]
             else:
-                tally["mới" if crowd(past, c) < need else "sót"] += 1
-        print(f"| {day} | {len(modes)} | {tally['kho']} | {tally['mới']} | {tally['sót']} |")
+                state = STATES[3] if crowd(past, c) < need else STATES[4]
+            tally[state] += 1
+            total[state] += 1
+        print(f"| {day} | {len(modes)} | " + " | ".join(str(tally[k]) for k in STATES) + " |")
+    print(f"| tổng | {sum(total.values())} | " + " | ".join(str(total[k]) for k in STATES) + " |")
 
 
 def main() -> None:

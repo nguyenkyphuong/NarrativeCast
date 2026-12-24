@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import hashlib
+import json
 import pickle
 import time
 from pathlib import Path
@@ -26,7 +27,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from narrativecast.config import load_config
+from narrativecast.config import ROOT, load_config
 from narrativecast.narratives.feed import Feed
 from narrativecast.narratives.judge import evidence
 from narrativecast.narratives.space import DAY, Space, epoch, folder, origins
@@ -110,6 +111,7 @@ def read_cache(cfg: dict, name: str, schema: dict) -> pl.DataFrame:
 
 
 ASK = 12
+LOCK = ROOT / "configs" / "s4_lock.json"
 CLAIMS = {"key": pl.String, "claims": pl.List(pl.String)}
 SCORES = {"pair": pl.String, "p_S": pl.Float64, "p_O": pl.Float64, "p_D": pl.Float64}
 
@@ -227,6 +229,30 @@ def do_groups(cfg: dict, args: argparse.Namespace) -> None:
     )
     table.write_parquet(folder(cfg) / "todo_claims.parquet")
     print("nhóm cần đặt câu:", len(table))
+
+
+def fingerprint(cfg: dict) -> dict[str, str]:
+    """Mã băm của mọi thứ quyết định lượt gán; luật `prominent` do S5 khóa."""
+    n = cfg["narratives"]
+    rules = {k: n[k] for k in ("first_origin", "window_days", "claim", "store", "verifier")}
+    rules["active_authors"] = n["active_authors"]
+    names = {claim_file(cfg, r) for r in ("writer", "judge")}
+    names |= {score_file(cfg, r) for r in ("writer", "judge", "second")}
+    files = [cache(cfg, name) for name in sorted(names)]
+    files += [run_dir(cfg, None) / f for f in ("snapshots.pkl", "births.parquet")]
+    out = {"rules": hashlib.sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest()}
+    return out | {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+
+
+def check_lock(cfg: dict) -> None:
+    """Sau 06/2025 chỉ được dùng đúng kho đã khóa ở cuối S4 (04_design.md §9)."""
+    if not LOCK.exists() or json.loads(LOCK.read_text()) != fingerprint(cfg):
+        raise ValueError("kho, điểm hoặc luật gán khác bản đã khóa ở configs/s4_lock.json")
+
+
+def do_lock(cfg: dict, args: argparse.Namespace) -> None:
+    LOCK.write_text(json.dumps(fingerprint(cfg), indent=1) + "\n")
+    print("đã khóa:", LOCK.name)
 
 
 def windows(cfg: dict, args: argparse.Namespace) -> list[tuple[int, int, int]]:
@@ -349,7 +375,7 @@ def append(cfg: dict, name: str, fresh: pl.DataFrame, key: str, schema: dict) ->
 
 
 def main() -> None:
-    steps = ["stores", "groups", "add-claims", "support", "pairs", "add-scores"]
+    steps = ["stores", "groups", "add-claims", "support", "pairs", "add-scores", "lock"]
     ap = argparse.ArgumentParser()
     ap.add_argument("step", choices=steps, help="xem đầu tệp")
     ap.add_argument("result", nargs="?")
@@ -369,6 +395,7 @@ def main() -> None:
         add_scores(cfg, args.role, args)
     else:
         work = {"stores": do_stores, "groups": do_groups, "support": do_support, "pairs": do_pairs}
+        work["lock"] = do_lock
         work[args.step](cfg, args)
 
 
