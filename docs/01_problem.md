@@ -52,7 +52,7 @@ Văn bản d = (x, t, u, r): nội dung, thời điểm đăng (UTC), tác giả
 | Tính đặc trưng, nhãn bằng mã | Có | Có | Chỉ trong lần chấm khóa |
 | Chọn tham số, ngưỡng, mô hình | Có | Có (chỉ siêu tham số; ghi lại số lần thử) | Không |
 | LLM viết câu mệnh đề, chấm chất lượng | Có | Có, chỉ từ bằng chứng đăng trước T; kết quả không quay lại sửa phương pháp | Như validation, sau khi khóa |
-| Mô hình mở đóng băng, phát hành trước 07/2025, đặt câu và kiểm bài khi gán (§3) | Có (hồi cứu, như embedding) | Có, tính bằng mã | Chỉ trong lần chấm khóa |
+| Mô hình mở đóng băng, phát hành trước 07/2025, đặt câu và kiểm bài khi gán (§3) | Có (hồi cứu, như embedding) | Có, tính bằng mã | Điểm đã tính một lần sau khi khóa kho (`04_design.md` §9.19); không xem thống kê nào tới lần chấm khóa |
 | LLM gán nhãn chủ đề cho bộ lọc | Có | Đã làm, chỉ để học mô hình lọc kỳ 2026-01 | Không; trừ mẫu chấm mù để báo cáo sau khi khóa |
 
 Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'. Origin có nhãn vắt qua ranh giới tập bị loại khỏi tập trước. Trong test, mô hình được cập nhật cuốn chiếu theo đúng luật này; thiết kế và siêu tham số giữ nguyên.
@@ -64,13 +64,13 @@ Nhãn của origin T chỉ được dùng để train tại T' khi T + h ≤ T'.
 - "AI viết code" là **topic**. "Code do AI sinh ra làm tăng nợ kỹ thuật" là **narrative**. Ý ngược lại là narrative khác.
 - Cơ sở: SemEval-2025 Task 10 coi narrative là tầng mịn hơn topic; Upravitelev và cs. (2026) coi là khuôn diễn giải lặp lại; Chua và cs. (2026) dùng cặp thực thể–đánh giá vì embedding chỉ bắt nghĩa bề mặt.
 
-**Cách đo.** Tại T, kho narrative G_T gồm các phần tử i = (tâm ngữ nghĩa c_i, bán kính ρ_i, câu mệnh đề, văn bản làm bằng chứng, ngày sinh). Kho **bền vững**: tuần sau thừa hưởng tuần trước, cập nhật chậm, cho phép sinh, ngủ, tách, nhập. Khi **học tâm**, văn bản vào phần tử gần nhất nếu độ tương đồng đạt ρ và cách biệt đủ với tâm thứ hai. Khi **đếm**, xét tối đa 3 phần tử có tâm trong bán kính ρ và lấy phần tử mà văn bản khẳng định câu mệnh đề rõ nhất theo bộ kiểm, nếu P(khẳng định) đạt ngưỡng; nếu không thì là **"chưa khớp"** *(sửa ở S4, xem dưới)*.
+**Cách đo.** Tại T, kho narrative G_T gồm các phần tử i = (tâm ngữ nghĩa c_i, bán kính ρ_i, câu mệnh đề, văn bản làm bằng chứng, ngày sinh). Kho **bền vững**: tuần sau thừa hưởng tuần trước, cập nhật chậm, cho phép sinh, ngủ, tách, nhập. Khi **học tâm**, văn bản vào phần tử gần nhất nếu độ tương đồng đạt ρ và cách biệt đủ với tâm thứ hai. Khi **đếm**, chỉ xét phần tử có tâm gần nhất trong bán kính ρ; văn bản được đếm nếu hai mô hình kiểm (Qwen3-14B và 32B) cùng cho rằng nó khẳng định câu mệnh đề, theo tổng log-odds; nếu không thì là **"chưa khớp"** *(sửa ở S4, xem dưới)*.
 
-**Vì sao kho bền vững.** Gom lại từ đầu mỗi tuần không đủ ổn định: ARI giữa hai seed chỉ 0,25–0,37 trong phép thử. Kho bền vững đạt ARI khoảng 0,92 giữa hai tuần, nhưng giữa hai seed vẫn chỉ 0,41–0,51. Đây là việc phải giải quyết ở S4.
+**Vì sao kho bền vững.** Gom lại từ đầu mỗi tuần không đủ ổn định: ARI giữa hai seed chỉ 0,25–0,37 trong phép thử. Kho bền vững bản thử ở S1 đạt khoảng 0,92 giữa hai tuần nhưng chỉ 0,41–0,51 giữa hai seed. Bản cuối của S4 (mật độ, tất định) đạt 0,99 và 0,80 ở lần nghiệm thu 2, tính trên bài cả hai bên cùng gán; giữa hai seed phần cùng gán chỉ khoảng 0,32 (`reports/tables/s4_accept2.md`).
 
 **LLM.** Các mô hình có thể đã biết tương lai (Claude, GPT, Gemini) chỉ được chấm chất lượng; đầu ra của chúng **không** vào kho, đặc trưng hay nhãn (Zhang & Stadie 2026).
 
-**Ngoại lệ, thêm ở S4 sau khi thấy điểm trên origin chỉnh.** Một mô hình mở, đóng băng theo revision và phát hành **trước 07/2025** (Qwen3, 04/2025: bản 8B và 14B) được đặt câu mệnh đề lúc narrative sinh ra (8B) và kiểm bài có khẳng định câu đó không (14B). Lý do: chỉ dùng khoảng cách embedding thì không tách được bài đúng mệnh đề (AUC khoảng 0,65, so với 0,8 trở lên của bộ kiểm). Mô hình ra đời trước validation và test nên không thể biết diễn biến ở hai tập đó. Trên train nó là hồi cứu, giống embedding Qwen3, nên kết quả train không được coi là bằng chứng dự báo. Hệ quả phải khai rõ: đầu ra của mô hình này **có** quyết định số đếm, tức có vào đặc trưng và nhãn. Chi tiết: `04_design.md` §9.
+**Ngoại lệ, thêm ở S4 sau khi thấy điểm trên origin chỉnh.** Một mô hình mở, đóng băng theo revision và phát hành **trước 07/2025** (Qwen3, 04/2025: bản 8B, 14B, 32B) được đặt câu mệnh đề lúc narrative sinh ra (8B và 14B viết, 14B chọn) và kiểm bài có khẳng định câu đó không (14B lọc trước, 32B chấm lại). Lý do: chỉ dùng khoảng cách embedding thì không tách được bài đúng mệnh đề (AUC khoảng 0,65, so với 0,8 trở lên của bộ kiểm). Mô hình ra đời trước validation và test nên không thể biết diễn biến ở hai tập đó. Trên train nó là hồi cứu, giống embedding Qwen3, nên kết quả train không được coi là bằng chứng dự báo. Hệ quả phải khai rõ: đầu ra của mô hình này **có** quyết định số đếm, tức có vào đặc trưng và nhãn. Chi tiết: `04_design.md` §9.
 
 **Đã loại:** topic LDA hoặc từ khóa (không có lập trường); danh mục narrative soạn tay (thiên lệch nhìn lại); gom cụm toàn bộ dữ liệu một lần (rò rỉ); LLM thương mại gán từng văn bản (có thể biết tương lai, khó tái lập).
 
@@ -107,7 +107,7 @@ y_i(T, h) = 1 nếu i ∈ C_T và i nổi bật trong [T, T+h); ngược lại 0
 ## 6. Narrative chưa xuất hiện
 
 Hệ thống **không** đoán nội dung của narrative chưa có văn bản nào; đoán như vậy không kiểm chứng được một cách công bằng. Thay vào đó:
-- vùng "chưa khớp" sinh narrative non với ngưỡng thấp hơn, và chúng là ứng viên ngay tuần đó;
+- vùng "chưa khớp" sinh phần tử mới mỗi tuần; phần tử dưới 5 tác giả là "mầm", chưa là ứng viên theo luật hiện nay (S5 xem lại, `reports/tables/s4_candidates.md`);
 - báo cáo **độ phủ ứng viên**: chạy phát hiện độc lập trên cửa sổ tương lai (chỉ để chấm), rồi tính tỉ lệ narrative nổi bật nằm ngoài G_T, tách "hoàn toàn mới" và "có từ trước nhưng bị bỏ sót".
 
 ## 7. Mô hình và so sánh

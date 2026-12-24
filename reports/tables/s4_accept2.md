@@ -26,3 +26,5 @@ Mục Codex và Claude bất đồng, chưa phân xử, tính là không đạt:
 | trung bình | 0.80 | 0.32 | 0.42 | 0.99 | 0.96 | 0.08 |
 
 ARI hai seed và hai tuần (cột 2, 5) là chỉ số của cổng, tính trên bài cả hai bên cùng gán. Cột 'Cùng gán' là tỉ lệ bài đó trên số bài ít nhất một bên gán; phải luôn báo kèm.
+
+Lưu ý: 385/400 mục dùng câu mệnh đề đã xuất hiện trong các mẫu chỉnh (35/400 bài từng được gán nhãn; bỏ chúng đi vẫn 0,907). Phép thử độc lập hơn: `s4_validation.md`.

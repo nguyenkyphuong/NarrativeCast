@@ -39,16 +39,17 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Thêm ngoài kế hoạch: Qwen3-Embedding-4B, hai vòng xác nhận trên bài neo mới, người chấm 50 cặp; làm lại bộ lọc S2 (vòng từ khóa rộng hơn, bốn thành phần, đo lại trên eval5 và mẫu ngoài ứng viên).
 - [x] **Done khi**: chạy lại bằng một lệnh, có cache, có bảng so sánh, lựa chọn ghi vào DECISIONS.md.
 
-## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus**
-- [ ] Kho narrative bền vững: khởi tạo 01–03/2023, cập nhật mỗi thứ Hai, có bán kính, ngưỡng từ chối, sinh, ngủ, tách, nhập.
-- [ ] Ablation nối narrative: chỉ độ tương đồng, so với thêm độ phủ hai chiều.
-- [ ] So ít nhất 3 cách: gom lại + ghép (đối chứng), k-means khởi động ấm, và gom theo mật độ hoặc ngưỡng bán kính; thử đồng thuận nhiều seed để nâng độ ổn định.
-- [ ] LLM viết câu mệnh đề từ bằng chứng trước T; mô hình thứ hai chấm: đúng mệnh đề, lẫn lập trường, narrative hay chỉ là topic. Mẫu khoảng 500 cặp, ghi rõ ai/mô hình nào chấm và độ đồng thuận.
-- [ ] Độ phủ ứng viên cho narrative mới (§6).
-- [ ] Test xóa/xáo trộn dữ liệu từ T trở đi.
+## S4 — Phát hiện & theo dõi narrative theo thời gian · **Opus** ✅
+- [x] Kho narrative bền vững: khởi tạo 01–03/2023, cập nhật mỗi thứ Hai, có bán kính, ngưỡng từ chối, sinh, ngủ, tách, nhập.
+- [x] Ablation nối narrative: chỉ độ tương đồng, so với thêm độ phủ hai chiều.
+- [x] So ít nhất 3 cách: gom lại + ghép (đối chứng), k-means khởi động ấm, và gom theo mật độ hoặc ngưỡng bán kính; thử đồng thuận nhiều seed để nâng độ ổn định.
+- [x] LLM viết câu mệnh đề từ bằng chứng trước T; mô hình thứ hai chấm: đúng mệnh đề, lẫn lập trường, narrative hay chỉ là topic. Mẫu khoảng 500 cặp, ghi rõ ai/mô hình nào chấm và độ đồng thuận.
+- [x] Độ phủ ứng viên cho narrative mới (§6).
+- [x] Test xóa/xáo trộn dữ liệu từ T trở đi.
 - **Done khi**: qua **G2, G3, G5**; có hình dòng thời gian narrative; `leakage-auditor` không còn lỗi nghiêm trọng.
 
 ## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus**
+- [ ] **Làm trước tiên:** chốt luật nổi bật và ứng viên từ `reports/tables/s4_candidates.md` (luật hiện nay gần như không có nhãn dương cho h = 3).
 - [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10 và W = 14/28/56.
 - [ ] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
 - [ ] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
