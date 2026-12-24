@@ -23,10 +23,19 @@
   - Người chấm 80 bài ở bản lọc trước: κ 0,79 với AI. eval5 chưa có người chấm.
   - Biểu diễn chính, vòng xác nhận hai: S@1 − O@1 = 0,367 (0,310–0,423); 0.6B 0,260; MiniLM 0,183. Người chấm: κ 0,75 (50 cặp vòng trước), 0,70 (40 cặp vòng hai; bất đồng chủ yếu là AI cho D, người cho S).
 
+## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
+1. **G2 có thể trượt**: cần ≥ 0,80 bài khớp đúng mệnh đề, trong khi bài gần nhất chỉ cùng mệnh đề 37% (hai số không cùng phép đo). Chỉ dựa vào embedding là không đủ.
+2. **G3 có thể trượt**: ARI giữa hai seed mới 0,41–0,51, cần ≥ 0,60; chưa có cách nào được chứng minh là vượt.
+3. **Sáu định nghĩa còn hở** (mục dưới): chốt trước khi xem điểm.
+4. **Tín hiệu "tăng" giả**: bộ lọc nhảy +13% đúng đầu validation (07/2025), +9% đúng đầu test (01/2026); ảnh hưởng lên từng narrative chưa đo.
+5. **Bộ lọc sót khoảng 31% bài đúng chủ đề**, nhiều câu đáp ngắn; bản hiện tại chưa có người chấm.
+6. Lần sửa mã cuối của S3 (`embed/encode.py`, `data/labeling.py`, `topic_eval.py`, `topic_outside.py`) chưa được `leakage-auditor` soát lại; test đều qua. Soát kèm ở cuối S4.
+
+Gợi ý: chốt mục 3, rồi thử nhỏ trên vài tháng train để xem 1 và 2 có đạt nổi không, trước khi dựng cả hệ thống. Không hạ chuẩn sau khi đã thấy điểm.
+
 ## Việc dở dang / lỗi đã biết
 - **Độ gần không đủ để kết luận cùng narrative**: ở vòng xác nhận hai (đo trên tập 395.237 bài, láng giềng cả trước lẫn sau), bài gần nhất cùng mệnh đề chỉ 37%. Cần thêm bước kiểm (NLI theo cặp có dấu hiệu giúp, chưa xác nhận). LLM chỉ được đặt câu mệnh đề và chấm chất lượng, **không** được quyết định gán hay gộp (`01_problem.md` §3).
 - Nhãn cặp S/O/D dùng lại được cho S4; đọc cảnh báo ở `03_representation.md` §6 trước (ô `label` trống phần lớn là D). Khi chỉnh cho origin T, chỉ dùng cặp có cả hai bài đăng trước T.
-- ARI giữa hai seed mới 0,41–0,51, cổng G3 đòi ≥ 0,60: việc khó nhất của S4.
 - Bộ lọc nhảy bậc ở mốc kỳ: 07/2025 +13%, 01/2026 +9%, 07/2024 +7%, 07/2023 −6%, 01/2025 +3%, 01/2024 0%. Mốc là ngày 1 của tháng, thường rơi giữa tuần của một origin. Đây là số bài mỗi tháng; ảnh hưởng lên thị phần của từng narrative chưa đo.
 - Quý 1/2023 được chấm một phần trong mẫu học: S5 nên thử bỏ các origin đầu tháng 4/2023.
 - Bộ lọc sót nhiều câu đáp ngắn; 37% bình luận có bài cha ngoài tập chính (văn bản cha có ở `data/interim/candidates`, cột `parent_text`).
