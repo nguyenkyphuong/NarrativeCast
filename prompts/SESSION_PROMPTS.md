@@ -19,7 +19,18 @@ Từ đó tự chọn định nghĩa, dữ liệu, phương pháp, baseline, cá
 Xong thì /handoff.
 ```
 
-## S4, S6 — giai đoạn khó (Opus)
+## S6 — Mô hình chính (Opus) — dán nguyên khối này
+```
+Bắt đầu giai đoạn S6. Đọc CLAUDE.md, docs/HANDOFF.md, mục S6 trong docs/PLAN.md và docs/05_design.md §12–15.
+Tự chọn cách làm tốt nhất để đạt tiêu chí "Done khi" và tiêu chuẩn ở CLAUDE.md; ghi lý do và nguồn vào docs/DECISIONS.md.
+Viết thiết kế ngắn vào docs/06_design.md và tự phản biện trước khi code. Không dùng plan mode, không dừng chờ tôi.
+Không đổi những gì đã khóa (tag s5-lock, s5-h1). Thử đặc trưng ngữ nghĩa chỉ trên train; khóa bằng commit có tag rồi mới mở test, đúng một lần.
+Trước khi mở test: gọi leakage-auditor và sửa mọi lỗi nghiêm trọng.
+Tự dùng Codex, Antigravity, ChatGPT/Gemini web (/delegate, /web-llm) khi có lợi. Lệnh dài chạy nền hoặc giao runner.
+Cuối giai đoạn soát lại bằng leakage-auditor, rồi /handoff.
+```
+
+## S4 — giai đoạn khó (Opus)
 Thêm vào mẫu chung: `Vào plan mode trước, trình bày thiết kế ngắn rồi mới làm. Cuối giai đoạn gọi subagent leakage-auditor và sửa mọi lỗi nghiêm trọng.`
 
 ## S9 — Báo cáo
