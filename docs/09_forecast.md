@@ -50,3 +50,14 @@ Nguồn: `reports/tables/s6b_train.md`, khớp lại mọi tuần. Hướng, α 
 - Validation ở h = 28 chỉ có khoảng 22 origin, chưa tới 3 khối 8 tuần: chỉ đọc dấu và độ lớn, KTC không đáng tin.
 
 Tra cứu phương pháp: `docs/external/s6b_forecast_methods_agy.md` (chưa mở kiểm từng nguồn).
+
+## 7. Kết quả validation (mở một lần, 25/12/2026, mã c6b105f)
+Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có hiệu chỉnh +7,3%, hơn trộn + đặc trưng +5,7%, hơn không ngữ nghĩa +2,6%. CRPS số người: +6,3% so với trộn. P1, P2 đạt phần validation (chênh dương). Chỉ 22 tuần.
+`reports/tables/s6b_calls.md` (nghĩ ra sau khi mở, mô tả): khi nói "tăng" đúng 36%, đối thủ mạnh nhất 28%; "giảm" 53% so với 47%. **Đoán tăng là chỗ yếu nhất.**
+
+## 8. Hai hướng ngoài khung cũ (luật ghi trước khi thử; chỉ train)
+- **E1, tín hiệu sớm**: thread còn đang sống lúc T, tác giả mới, người từng quay lại, bùng nổ theo ngày, bài mở thread mới.
+- **E2, đếm bớt sót**: dùng cả bài gần nghĩa chưa được xác nhận làm đầu vào ở nhiều thang thời gian. Nhãn không đổi.
+- Mỗi hướng thử cả ở phần chia (thêm thành viên boosting) lẫn ở đầu học hướng. So với bản đã khóa, RPS hướng, α = 0,2.
+- **Nhận** khi ở h = 28 giảm dương với KTC khối 8 trên 0, và ở h = 14 không âm. Không đạt thì bỏ. Mọi biến thể đã thử đều ghi lại.
+- Validation đã dùng: bản nhận được chỉ được chấm lại ở đó như phép mô tả lần hai.
