@@ -73,6 +73,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
 - [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
 - [ ] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
+- [ ] **Đo hệ thống đoán hướng** (việc giá trị nhất của S7): xác suất lên, giữ, xuống cho 7, 14, 28 ngày; so với "luôn đoán giảm" và về trung bình; khi hệ thống nói "chắc" thì đúng bao nhiêu. Tiêu chuẩn ghi trước, làm trên train và validation. Mốc hiện tại: đúng hướng 0,64–0,67 so với 0,60–0,64 (h = 28).
 - [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
 - [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.
