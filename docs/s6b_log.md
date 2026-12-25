@@ -28,3 +28,17 @@ KTC khối 4. AP ở h = 28: logistic T 0,276; trộn N 0,257; trộn S 0,254; q
 **Kết luận: lợi ích trên train không lặp lại.** Mô phỏng đứng riêng còn kém logistic T ở h = 7 (−0,054; khối 4: −0,114 đến −0,004). Nhãn chặt nhích lên 0,005–0,007 ở cả ba horizon, nhưng KTC đều chứa 0. Vì thế **không** đem công thức này chấm lại test 2026. Validation từ đây coi như đã dùng.
 
 **Thăm dò: dự báo trọn Top-5, kể cả narrative đang nổi bật** (`s7_whole_list.py`, train và validation). Tỉ lệ trúng ở h = 28: giữ nguyên bảng 28 ngày qua 0,74 (train), 0,65 (val); λ̂ số đếm 0,74 và 0,67; λ̂ có V3 0,74 và 0,64. Bài toán này dễ vì bảng xếp hạng ít đổi, và không mô hình nào hơn hẳn cách giữ nguyên. Vì vậy mục tiêu chính vẫn là narrative **chưa** nổi bật; con số trọn Top-5 chỉ dùng kèm và luôn đi cùng baseline "giữ nguyên".
+
+## Ngữ nghĩa giúp khi nào (`scripts/explore/s7_when.py`)
+
+Mức giảm độ lệch Poisson của V3 so với đối chứng đếm cứng 336 ngày (KTC khối 4):
+
+| Nhóm | Train h = 28 / 14 / 7 | Validation h = 28 / 14 / 7 |
+|---|---|---|
+| Dưới 28 ngày tuổi | +0,072 / +0,060 / +0,050 (chỉ h = 7 có KTC trên 0) | +0,099 (0,026–0,177) / +0,068 (0,011–0,133) / +0,075 (0,022–0,134) |
+| 28–84 ngày | +0,103 / +0,082 / +0,074 (đều trên 0) | **−0,082** / **−0,055** / 0,000 |
+| Từ 182 ngày | +0,034 / −0,010 / +0,002 | −0,016 / +0,009 / +0,004 |
+
+**Giả thuyết ghi ở `07_design.md` §3 (nhóm 28–84 ngày) bị bác bỏ**: đảo dấu trên validation. Nhóm dưới 28 ngày dương ở cả sáu phép đo. Nó được chú ý sau khi xem hai bảng này, nhưng có lý do độc lập từ trước: phản biện của Codex đã nêu đúng nhóm này, và tài liệu nói văn bản có ích nhất khi chưa có lịch sử.
+
+**H6, ghi trước khi mở** (25/12/2026). Trên test 2026, với narrative có mặt trong kho dưới 28 ngày tại T, h = 28: V3 giảm độ lệch Poisson so với C336. Đạt khi KTC 95% trên 0 ở cả khối 4 và 8 tuần. λ̂ là bản niêm phong của S6, không khớp lại gì. h = 14 và 7 là phụ. Các nhóm tuổi khác chỉ để mô tả. **Phải khai**: test 2026 đã mở ở S6 cho H1 và H2 (mọi narrative), nên đây là lần xem thứ hai; riêng cách chia theo tuổi thì chưa từng xem. Mở một lần, không đổi mốc 28 ngày.
