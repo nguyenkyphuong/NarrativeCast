@@ -22,7 +22,7 @@ Xong thì /handoff.
 ## S6 — Mô hình chính (Opus) — dán nguyên khối này
 ```
 Bắt đầu giai đoạn S6. Đọc CLAUDE.md, docs/HANDOFF.md, mục S6 trong docs/PLAN.md và docs/05_design.md §12–15.
-Tự chọn cách làm tốt nhất để đạt tiêu chí "Done khi" và tiêu chuẩn ở CLAUDE.md; ghi lý do và nguồn vào docs/DECISIONS.md.
+Bạn tự do chọn phương pháp tốt nhất cho phần ngữ nghĩa, không theo gợi ý có sẵn nào; tự nghiên cứu tài liệu mới, đạt "Done khi" và tiêu chuẩn ở CLAUDE.md; ghi lý do và nguồn vào docs/DECISIONS.md.
 Viết thiết kế ngắn vào docs/06_design.md và tự phản biện trước khi code. Không dùng plan mode, không dừng chờ tôi.
 Không đổi những gì đã khóa (tag s5-lock, s5-h1). Thử đặc trưng ngữ nghĩa chỉ trên train; khóa bằng commit có tag rồi mới mở test, đúng một lần.
 Trước khi mở test: gọi leakage-auditor và sửa mọi lỗi nghiêm trọng.

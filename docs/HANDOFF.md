@@ -5,7 +5,7 @@
 - S5 — Nhãn, đặc trưng, baseline & khung đánh giá (25/12/2026). **Qua G4 bản sửa; G4 bản đầu trượt** và phải khai trong báo cáo. Test chưa mở. Thiết kế: `docs/05_design.md` (§12–15 là bản cuối; §2–9 có phần đã bị thay).
 
 ## Giai đoạn tiếp theo
-- S6 — Mô hình chính (Opus). Câu hỏi: thêm ngữ nghĩa có dự báo tốt hơn không (H1). Thứ tự đặc trưng nên thử ở `docs/PLAN.md` mục S6.
+- S6 — Mô hình chính (Opus). Câu hỏi: thêm ngữ nghĩa có dự báo tốt hơn không (H1). Phương pháp do session S6 tự chọn; chỉ luật đã khóa bên dưới là ràng buộc.
 
 ## Những điều đã chốt (tag `s5-lock`, commit 32dbc9f; không đổi)
 - Phạm vi: tranh luận về AI viết phần mềm trên Hacker News. Origin 00:00 UTC thứ Hai. Train tới 06/2025, validation 07–12/2025 (đã chấm, **không chọn gì theo nó**), test khóa từ 05/01/2026.
@@ -28,7 +28,7 @@
 - Không commit, mất thì phải thuê GPU lại: `data/interim/s4/{claims,scores}*.parquet`, `data/interim/s5/scores_*.parquet`. Bản sao cùng ổ đĩa ở `data/backup/`; **nên chép thêm ra ổ ngoài**.
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
-1. **Ngữ nghĩa có thể không vượt MDE.** Cần thêm khoảng 0,06 AP, trong khi tầng X chỉ thêm 0,001 (train) và 0,004 (validation). Gợi ý: đặt cược vào bài gần nghĩa (`near`), nơi thay đổi giữa hai nửa thread khác 0 (A = 0,079; bài đã xác nhận 0,028, KTC chứa 0). Thử ít bộ đặc trưng, ghi số lần thử.
+1. **Ngữ nghĩa có thể không vượt MDE.** Cần thêm khoảng 0,06 AP, trong khi tầng X chỉ thêm 0,001 (train) và 0,004 (validation). Số liệu liên quan: thay đổi giữa hai nửa thread khác 0 khi đếm bài gần nghĩa (A = 0,079), chưa khác 0 với bài đã xác nhận (0,028, KTC chứa 0). Thử càng nhiều phương án thì càng dễ thắng do may rủi, nên phải ghi số lần thử.
 2. **Công thức đơn giản rất mạnh và chưa bị vượt chắc chắn.** Validation: logistic T hơn "mức 28 ngày" 0,029 (KTC −0,017 đến 0,072). Train: hơn "quay về trung bình" 0,023 (KTC −0,008 đến 0,051). Ở h = 14 chúng ngang nhau.
 3. **Test mỏng ở h = 28**: 47 origin, khoảng 12 giai đoạn rời nhau, nhãn chồng 3/4. Báo cả khối 8 tuần; KTC có thể hẹp hơn thực tế.
 4. **Horizon chọn sau khi thấy số train**, G4 sửa sau khi bản đầu trượt. Hội đồng dễ hỏi; trả lời theo `05_design.md` §3 và §13, không gọi là đăng ký trước.
@@ -36,7 +36,7 @@
 6. **Ngữ nghĩa vừa tạo nhãn vừa làm đặc trưng** nên có thể thắng ảo: phải chấm lại H1 bằng bộ gán độc lập (có thể cần GPU).
 7. **Tỉ lệ nền và số ứng viên trôi**: 17 ứng viên/origin ở train, 35 ở validation. Báo tỉ lệ nền theo tháng trên test.
 8. Kế thừa S4: chỉ 8–9% bài được gán; ARI hai seed 0,80 chỉ tính trên phần cả hai cùng gán; độ đúng validation 0,80, sát ngưỡng; vài narrative quá chung hoặc gần nghĩa.
-9. **Mới đo độ đúng của bài đã gán, chưa đo phần bỏ sót.** Người chấm 0,94 chỉ nói bài được gán thì đa số gán đúng; người và mô hình chỉ cùng chỉ ra 2 mục sai. Gợi ý: chấm một mẫu nhỏ bài gần nghĩa nhưng không được gán (chỉ train), nhất là khi S6 dùng cột `near`.
+9. **Mới đo độ đúng của bài đã gán, chưa đo phần bỏ sót.** Người chấm 0,94 chỉ nói bài được gán thì đa số gán đúng; người và mô hình chỉ cùng chỉ ra 2 mục sai. Gợi ý: chấm một mẫu nhỏ bài gần nghĩa nhưng không được gán (chỉ train).
 
 ## Việc dở dang / lỗi đã biết
 - Chưa làm: độ nhạy W = 56; đổi embedding cho kho (MiniLM); bản ablation khâu theo dõi (S7).
