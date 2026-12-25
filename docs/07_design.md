@@ -1,6 +1,6 @@
 # S6b — Cải thiện dự báo và kiểm lại vai trò của ngữ nghĩa
 
-Trạng thái: **bản thiết kế, chưa khóa.** Mọi con số thăm dò dưới đây đo trên train. Test 2026 của chủ đề AI viết phần mềm đã mở ở S6, nên không được dùng để chọn hay để xác nhận điều gì ở đây.
+Trạng thái: **bản thiết kế, chưa khóa; phần dự đoán ở §2 đã trượt validation.** Mọi con số thăm dò dưới đây đo trên train. Test 2026 của chủ đề AI viết phần mềm đã mở ở S6, nên không được dùng để chọn hay để xác nhận điều gì ở đây.
 
 ## 1. Nghiên cứu nói gì
 
@@ -26,6 +26,8 @@ Thăm dò trên train (h = 28: 1.409 hàng, 119 dương; h = 14: 1.493 hàng, 86
 Trung bình trừ logistic T: h = 28 là +0,014 (khối 4: −0,006 đến 0,041; khối 8: −0,004 đến 0,041); h = 14 là +0,020 (−0,003 đến 0,044; 0,000 đến 0,041). **Chưa có ý nghĩa.** Ở h = 28 nửa sau của train còn kém logistic T (0,213 so với 0,227).
 
 Còn phải làm: điều kiện ≥ 3 thread (bản thăm dò bỏ qua); một hệ số chung cho biến động của cả tuần; mục tiêu tăng trưởng riêng cho nhãn chặt; đo hiệu chuẩn.
+
+**Kết quả (25/12):** bản đủ luật nhãn hơn logistic T trên train, có ý nghĩa ở h = 28 và 14, nhưng **không lặp lại trên validation** (−0,019 ở h = 28). Chi tiết: `s6b_log.md`. Không mang sang test.
 
 ## 3. Phần ngữ nghĩa
 

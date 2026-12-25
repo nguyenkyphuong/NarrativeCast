@@ -13,3 +13,16 @@ Trước lượt này đã thử trên train: mô phỏng từng λ̂ riêng (7 
 **Ghi trước khi mở validation** (07–12/2025; S5 đã dùng cho mô hình thời gian, phần ngữ nghĩa chưa từng chấm): công thức giữ nguyên như trên, trừ sàn 4 tác giả ở h = 7 (bản đầu dùng nhầm 5). Phép so chính là trộn N trừ logistic T ở h = 28; phép so ngữ nghĩa là trộn S trừ trộn N. Đoạn này ngắn nên chỉ xem chiều và độ lớn, không đòi có ý nghĩa.
 
 **Trước khi mở validation, sửa một điều:** 2.000 lần mô phỏng còn nhiễu (đổi seed làm AP của S ở h = 14 đi từ 0,255 xuống 0,230), nên tăng lên 20.000. Đã xem AP theo trọng số trộn trên train (0; 0,25; 0,5; 0,75; 1): mọi trọng số dương đều hơn logistic T, nặng về mô phỏng thì cao hơn. Vẫn giữ 0,5.
+
+**Train với 20.000 lần mô phỏng** (seed 0): trộn N trừ logistic T là +0,016 ở h = 28 (khối 4: 0,003–0,038; khối 8: 0,003–0,037) và +0,025 ở h = 14 (0,007–0,040; 0,009–0,039). Đổi sang seed 1, kết luận không đổi.
+
+**Validation, mở một lần** (h = 28: 761 hàng, 45 dương; h = 14: 823, 53; h = 7: 857, 47):
+
+| ΔAP | h = 28 | h = 14 | h = 7 |
+|---|---|---|---|
+| trộn N trừ logistic T | −0,019 (−0,068 đến 0,021) | +0,002 (−0,038 đến 0,031) | −0,015 (−0,043 đến 0,026) |
+| trộn S trừ trộn N | −0,002 (−0,018 đến 0,013) | +0,005 (−0,003 đến 0,011) | +0,008 (−0,017 đến 0,021) |
+
+KTC khối 4. AP ở h = 28: logistic T 0,276; trộn N 0,257; trộn S 0,254; quay về trung bình 0,230.
+
+**Kết luận: lợi ích trên train không lặp lại.** Mô phỏng đứng riêng còn kém logistic T ở h = 7 (−0,054; khối 4: −0,114 đến −0,004). Nhãn chặt nhích lên 0,005–0,007 ở cả ba horizon, nhưng KTC đều chứa 0. Vì thế **không** đem công thức này chấm lại test 2026. Validation từ đây coi như đã dùng.
