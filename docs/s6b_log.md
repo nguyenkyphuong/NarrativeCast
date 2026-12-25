@@ -81,3 +81,12 @@ Cách đọc: M1 hơn C336 mà M3, M4 thì không → lợi ích đến từ d�
 - Khớp từ không phải đối thủ hình nộm: ở narrative già (≥364 ngày), nơi có lịch sử đếm thật để đối chiếu, tương quan Spearman là 0,34; embedding 0,71. Với số tác giả tương lai của narrative mới sinh (h = 28): 0,31 và 0,55.
 - Bootstrap theo narrative, gộp ba giai đoạn (374–379 narrative): V3 so với C336 là 7,6% (0,6 đến 14,1), 6,4% (1,3 đến 11,0), 5,4% (2,1 đến 8,6), đều trên 0; riêng test ở h = 28 vẫn chứa 0. Gộp thì có train và validation, tức phần dữ liệu đã gợi ra H6.
 - **Còn một lối giải thích phải loại**: tâm narrative và nhãn đều qua cùng một không gian embedding (bài phải gần tâm rồi LLM mới xác nhận), nên embedding có lợi thế sân nhà so với TF-IDF. Kiểm bằng nhãn của bộ gán thứ hai (MiniLM + phi-4) khi Kaggle xong.
+
+## Kiểm H6 bằng bộ gán thứ hai (ghi trước khi có nhãn, 25/12/2026)
+
+Mục đích: loại lối giải thích "lợi thế sân nhà" (nhãn và đặc trưng cùng đi qua embedding Qwen). Dự báo giữ nguyên bản đã niêm phong; chỉ số tác giả trong [T, T+h) được đếm lại bằng MiniLM + phi-4 (`06_design.md` §12).
+
+- Hai bộ gán có mức gán khác nhau, nên mỗi mô hình được nhân **một** hệ số chung (tổng số tác giả thật chia tổng dự báo, tính trên nhóm đang chấm) trước khi tính độ lệch Poisson; luật như nhau cho mọi mô hình. Phụ: Spearman trung bình trong tuần.
+- **Phép chính**: narrative dưới 28 ngày, h = 28, V3 so với C336. Phụ: M1 so với C336, M1 so với M2; h = 14, 7.
+- **Cách đọc**: giảm dương và KTC khối 4, 8 trên 0 → lợi ích không phải do sân nhà. Dương nhưng KTC chứa 0 → cùng chiều, chưa loại được. Không dương → phải ghi H6 chỉ đúng với nhãn đo bằng Qwen.
+- Bộ gán thứ hai yếu (chỉ trúng 18% ở khâu chọn câu) nên kéo hiệu ứng về 0; không đạt không tự nó chứng minh là sân nhà. Đây vẫn là dữ liệu test đã xem ở H6.
