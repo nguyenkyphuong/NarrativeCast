@@ -1,7 +1,7 @@
 """Phân xử nhãn hướng (docs/07_arbiter.md).
 
 python scripts/s7_arbiter.py build val|test        # ghi các lô bài
-python scripts/s7_arbiter.py ask val|test opus|gpt [số luồng]   # chạy tiếp được
+python scripts/s7_arbiter.py ask val|test gemini|opus|gpt [số luồng]   # chạy tiếp được
 python scripts/s7_arbiter.py report val|test       # → reports/tables/s7_arbiter_<stage>.md
 """
 
@@ -9,7 +9,6 @@ import hashlib
 import sys
 from pathlib import Path
 
-import numpy as np
 import polars as pl
 import s7_read_open as ro
 
@@ -20,7 +19,11 @@ from narrativecast.narratives.build import texts
 from narrativecast.narratives.space import DAY, epoch
 
 cfg, H, SHARE = load_config(), 28, 0.25
-READERS = {"opus": ("claude", "claude-opus-5-6"), "gpt": ("codex", "gpt-6.2-astra")}
+READERS = {
+    "gemini": ("agy", "gemini-4-neon-medium"),
+    "opus": ("claude", "claude-opus-5-6"),
+    "gpt": ("codex", "gpt-6.2-astra"),
+}  # người đọc chính đứng đầu (luật §6.3)
 FIRST, COUNT = {"test": "2026-01-05", "val": "2025-07-21"}, {"test": 12, "val": 5}
 
 
@@ -53,7 +56,15 @@ def build(stage):
     text, claims = texts(cfg, set(ids), cfg["data"]["end_epoch"]), registry(cfg, True).claims
     claims = {i: claims[i] for i in alive["narrative"].unique().to_list()}
     ro.write(folder(stage), [(i, *text[i]) for i in ids], claims, 40, cfg["seed"])
-    print(stage, len(ids), "bài", len(claims), "mệnh đề", len(list(folder(stage).glob("batch_*.json"))), "lô")  # noqa: E501
+    print(
+        stage,
+        len(ids),
+        "bài",
+        len(claims),
+        "mệnh đề",
+        len(list(folder(stage).glob("batch_*.json"))),
+        "lô",
+    )  # noqa: E501
 
 
 if __name__ == "__main__":

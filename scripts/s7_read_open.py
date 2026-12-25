@@ -70,6 +70,8 @@ def call(who: str, model: str, prompt: str) -> tuple[str, dict]:
             got = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=tmp, timeout=900)  # noqa: E501
             if not last.exists():
                 raise RuntimeError((got.stderr or got.stdout)[-200:])
+            if "usage limit" in got.stderr + got.stdout:
+                raise RuntimeError("hết hạn mức")
             return last.read_text(), {}
         got = subprocess.run(["agy", "--model", model, "-p", prompt], capture_output=True, text=True, cwd=tmp, timeout=900)  # noqa: E501
         if not got.stdout.strip():
@@ -92,11 +94,13 @@ def ask(out: Path, who: str, model: str, jobs: int, limit: int | None = None) ->
     name = re.sub(r"[^a-z0-9]+", "-", model.lower())
     todo = [b for b in sorted(out.glob("batch_*.json"))[:limit]
             if not (out / f"{name}__{b.name}").exists()]  # fmt: skip
-    start, fails = time.time(), []
+    start, fails, good = time.time(), [], [0]
 
     def one(b: Path):
         body = json.loads(b.read_text())
         for _ in range(3):
+            if len(fails) - good[0] > 40:  # kênh đã hết hạn mức: dừng, chạy lại sau
+                return
             try:
                 text, info = call(who, model, body["prompt"])
             except Exception as e:  # hết hạn mức, quá giờ: thử lại rồi bỏ, chạy lại lệnh sẽ làm tiếp
@@ -112,6 +116,7 @@ def ask(out: Path, who: str, model: str, jobs: int, limit: int | None = None) ->
             tmp = out / f".{name}__{b.name}.{os.getpid()}"
             tmp.write_text(json.dumps({"rows": rows} | info))
             tmp.replace(out / f"{name}__{b.name}")
+            good[0] = len(fails)
             return
 
     with ThreadPoolExecutor(jobs) as pool:
