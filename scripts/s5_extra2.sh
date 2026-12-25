@@ -22,17 +22,15 @@ wait_kaggle nc-s5-14b 90
 NC_SLUG=nc-s5-14b ./scripts/s4_kaggle.sh pull $OUT/out_judge
 $PY -m narrativecast.forecast.extra add judge $OUT/out_judge/Qwen3-14B.parquet
 $PY -m narrativecast.forecast.extra todo second
-got=""
-for round in 1 2; do
-  for g in A100 G4 H100 L4; do
-    say "xin $g"; lim 90 colab new -s $S --gpu $g >/dev/null 2>&1 || true
-    if mine; then got=$g; break 2; fi
-  done
+done32=""
+for g in L4 L4 G4 A100 H100; do # GPU nhỏ nhất đủ dùng trước; tràn bộ nhớ thì trả máy, thử loại lớn hơn
+  say "xin $g"; lim 90 colab new -s $S --gpu $g >/dev/null 2>&1 || true
+  mine || continue
+  tokens=9000; [ "$g" = L4 ] && tokens=3000
+  say "được $g, chấm 32B"
+  if NC_SESSION=$S NC_BITS=4 NC_TOKENS=$tokens ./scripts/s4_colab.sh $OUT/todo_second.parquet $OUT/out_second "$M32"; then done32=1; break; fi
+  say "hỏng trên $g, trả máy"; lim 60 colab stop -s $S >/dev/null 2>&1 || true
 done
-if [ -n "$got" ]; then
-  say "Colab $got"; tokens=9000; [ "$got" = L4 ] && tokens=3000
-  if NC_SESSION=$S NC_BITS=4 NC_TOKENS=$tokens ./scripts/s4_colab.sh $OUT/todo_second.parquet $OUT/out_second "$M32"; then done32=1; else say "Colab hỏng, chuyển Kaggle"; fi
-fi
 if [ -z "${done32:-}" ]; then
   say "32B trên Kaggle"
   NC_PARTS=1 NC_TOKENS=5000 NC_BITS=4 NC_SLUG=nc-s5-32b ./scripts/s4_kaggle.sh push $OUT/todo_second.parquet "$M32" 2>&1 | tail -1
