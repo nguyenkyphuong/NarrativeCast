@@ -5,7 +5,7 @@
 - S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt.** Test đã mở, đúng một lần. Thiết kế và kết quả: `docs/06_design.md` (§7–13 là bản cuối; §2, §3, §5 có phần đã bị thay).
 
 ## Giai đoạn tiếp theo
-- **S6b trước S7** (người dùng yêu cầu 25/12): cải thiện dự báo và kiểm lại ngữ nghĩa, theo `docs/07_design.md`. Mô phỏng Top-5 thắng trên train nhưng **trượt validation** (`docs/s6b_log.md`), nên không chấm test. Validation đã dùng hết.
+- **S6b trước S7** (người dùng yêu cầu 25/12): cải thiện dự báo và kiểm lại ngữ nghĩa, theo `docs/07_design.md`. Mô phỏng Top-5 thắng trên train nhưng **trượt validation** (`docs/s6b_log.md`), nên không chấm test. Validation đã dùng hết. **H6 đạt**: ngữ nghĩa giảm 8,0% sai số dự báo số tác giả ở narrative dưới 28 ngày tuổi (lần xem test thứ hai, đã khai; giới hạn ở `docs/s6b_log.md`).
 - S7 — Ablation, phân tích lỗi, case study. Test đã lộ: mọi phân tích mới trên test là **thăm dò**, phải ghi như vậy; không chọn phương pháp theo test.
 
 ## Kết quả test (47 origin, 2.017 ứng viên, 75 dương ở h = 28, nền 0,037)

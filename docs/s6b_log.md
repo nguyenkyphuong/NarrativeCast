@@ -42,3 +42,19 @@ Mức giảm độ lệch Poisson của V3 so với đối chứng đếm cứng
 **Giả thuyết ghi ở `07_design.md` §3 (nhóm 28–84 ngày) bị bác bỏ**: đảo dấu trên validation. Nhóm dưới 28 ngày dương ở cả sáu phép đo. Nó được chú ý sau khi xem hai bảng này, nhưng có lý do độc lập từ trước: phản biện của Codex đã nêu đúng nhóm này, và tài liệu nói văn bản có ích nhất khi chưa có lịch sử.
 
 **H6, ghi trước khi mở** (25/12/2026). Trên test 2026, với narrative có mặt trong kho dưới 28 ngày tại T, h = 28: V3 giảm độ lệch Poisson so với C336. Đạt khi KTC 95% trên 0 ở cả khối 4 và 8 tuần. λ̂ là bản niêm phong của S6, không khớp lại gì. h = 14 và 7 là phụ. Các nhóm tuổi khác chỉ để mô tả. **Phải khai**: test 2026 đã mở ở S6 cho H1 và H2 (mọi narrative), nên đây là lần xem thứ hai; riêng cách chia theo tuổi thì chưa từng xem. Mở một lần, không đổi mốc 28 ngày.
+
+**Kết quả H6 trên test (mở một lần, sau commit b534e1e; bảng `reports/tables/s7_h6.txt`): ĐẠT.**
+
+| h | V3 giảm thêm so với C336, narrative dưới 28 ngày | KTC khối 4 | KTC khối 8 |
+|---|---|---|---|
+| **28 (chính)** | **8,0%** (323 hàng, 88 narrative) | 4,3 đến 11,4 | 4,9 đến 11,0 |
+| 14 | 6,4% | 1,1 đến 11,2 | 2,6 đến 10,4 |
+| 7 | 5,4% | 1,4 đến 8,8 | 1,3 đến 8,9 |
+
+Dương ở cả 9 phép đo (ba giai đoạn × ba horizon). Narrative từ 182 ngày: −0,2%, −1,9%, −1,7%.
+
+**Giới hạn, thăm dò sau khi mở (`s7_h6_robust.py`):**
+1. Bootstrap theo **narrative** thay vì theo tuần: KTC ở h = 28 là −1,2 đến 15,7, tức chứa 0. Kết quả tổng quát sang tuần khác thì vững, sang narrative khác thì chưa chắc. 53% số narrative được lợi; bỏ 5 narrative được lợi nhất còn 1,2%, bỏ 5 thiệt nhất thành 13,5%, bỏ cả hai nhóm 7,8%.
+2. **Không giúp chọn Top-5**: ở h = 28 chỉ 2 trong 271 ứng viên dưới 28 ngày tuổi trở nên nổi bật. Đây là lợi ích ở dự báo số tác giả.
+3. So với T+X (không có đối chứng 336 ngày) thì lợi ích ở h = 14 và 7 chỉ là 2,6% và 0,9%; một phần chênh lệch với C336 là do C336 kém đi ở nhóm này.
+4. Cơ chế **giả định, chưa kiểm**: đặc trưng chiếu ngược (S3) tìm lại các bài cũ gần nghĩa có từ trước khi narrative vào kho, nên dựng được lịch sử mà phép đếm không có. Cần bỏ riêng S3, và một đối chứng chiếu ngược bằng khớp từ.
