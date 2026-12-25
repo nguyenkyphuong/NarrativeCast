@@ -40,4 +40,4 @@ Thêm vào mẫu chung: `Viết docs/report_facts.md trước (mọi con số + 
 Thêm vào mẫu chung: `Clone sạch ra thư mục tạm, chạy lại toàn bộ. Dùng leakage-auditor, /code-review và nhờ Codex review chéo. Tick docs/GRADING_CHECKLIST.md.`
 
 ## S6b — Xây mô hình dự báo (Opus)
-Đọc CLAUDE.md, docs/HANDOFF.md và mục S6b trong docs/PLAN.md. Làm session 6b: xây hẳn hoi mô hình dự báo của đồ án. Mục tiêu là điểm 10 với hội đồng khó tính, đây là phần quyết định, đừng làm cho xong. Tự nghiên cứu và tự quyết mọi thứ. Chỉ làm S6b, xong thì chạy /handoff.
+Đọc CLAUDE.md, docs/HANDOFF.md và mục S6b trong docs/PLAN.md. Làm session 6b: xây hẳn hoi mô hình dự báo của đồ án. Mục tiêu là điểm 10 với hội đồng khó tính, đây là phần quyết định, đừng làm cho xong. Tự nghiên cứu và tự quyết mọi thứ. Dùng mọi công cụ trong docs/TOOLS.md, cần thêm plugin gì thì nói tôi. Chỉ làm S6b, xong thì chạy /handoff.

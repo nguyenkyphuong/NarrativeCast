@@ -9,7 +9,7 @@
 - Các thử nghiệm sau S6, để biết đã làm gì: H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
 
 ## Giai đoạn tiếp theo
-- **S6b — Xây mô hình dự báo, phần quan trọng nhất của đồ án** (`docs/PLAN.md`). Chưa bắt đầu. Session đó tự quyết mọi thứ, theo mục tiêu ở trên và `CLAUDE.md`. Đọc `docs/s6b_pitfalls.md` để không lặp lại lỗi của session trước.
+- **S6b — Xây mô hình dự báo, phần quan trọng nhất của đồ án** (`docs/PLAN.md`). Chưa bắt đầu. Session đó tự quyết mọi thứ, theo mục tiêu ở trên và `CLAUDE.md`. Đọc `docs/s6b_pitfalls.md` để không lặp lại lỗi của session trước, và `docs/TOOLS.md` để biết công cụ; **cần plugin hay quyền gì thì hỏi người dùng, họ sẵn sàng cấp**.
 - Sau đó mới tới S7, bắt đầu bằng `docs/s7_review_checklist.md`: soát phần S6 đã làm lấn, chưa soát thì chưa dùng số nào.
 - Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
 - Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
