@@ -43,7 +43,7 @@ for m in "$MODELS".split():
     name = repo.split("/")[-1]
     env = os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}", "NC_TOKENS": "${NC_TOKENS:-}"}
     cmd = [sys.executable, "-u", "-W", "ignore", "-m", "narrativecast.narratives.verify"]
-    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"XDG_DATA_HOME": f"/tmp/share{k}", "CUDA_VISIBLE_DEVICES": str(k) if ${NC_PARTS:-2} == 2 else "0,1"}) for k in range(${NC_PARTS:-2})]
+    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"XDG_DATA_HOME": f"/tmp/share{k}", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True", "CUDA_VISIBLE_DEVICES": str(k) if ${NC_PARTS:-2} == 2 else "0,1"}) for k in range(${NC_PARTS:-2})]
     ends = [j.wait() for j in jobs]
     for k in range(len(jobs)):  # giữ phần đã xong dù phần kia hỏng
         if (work / f"out{k}.parquet").exists():
