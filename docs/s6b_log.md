@@ -110,3 +110,5 @@ Hai bộ gán bất đồng nhiều, nên phải biết nhãn nào đo đúng na
 - **Đo**: precision từng bộ (gộp tầng theo số cặp thật); độ phủ tương đối (phần cặp đúng của hợp hai bộ mà mỗi bộ giữ được). KTC bootstrap theo narrative.
 - **Cách đọc**: precision bộ chính cao hơn, KTC của chênh lệch trên 0, ở cả hai nhóm tuổi → nhãn chính đáng tin hơn, và việc H6 không lặp lại có thể do bộ thứ hai nhiễu (không chứng minh H6). Ở nhóm mới sinh không hơn → H6 bị bỏ khỏi kết luận. Precision bộ chính dưới 0,6 ở bất kỳ nhóm nào → phải xem lại cách gán trước khi viết báo cáo.
 - Có đọc bài thuộc giai đoạn test để kiểm nhãn; không dùng kết quả này để chọn mô hình dự báo.
+
+**Kết quả tạm** (300/450 cặp đủ hai phiếu; Codex hết hạn mức, 150 cặp còn lại chấm sau 20:37 rồi mới kết luận theo tiêu chuẩn trên). Cả hai bên cho S: precision bộ chính 0,75 (0,66 đến 0,85), bộ thứ hai 0,62 (0,49 đến 0,74). Mới sinh: 0,86 và 0,66, chênh 0,20 (0,05 đến 0,34). Còn lại: 0,74 và 0,61, chênh 0,13 (−0,03 đến 0,30). Gần như không có cặp trái lập trường. **Điểm yếu lộ ra**: bộ chính chỉ giữ được khoảng 49% cặp đúng của hợp hai bộ, và 37% ở narrative mới sinh; tức nó đúng nhưng bỏ sót nhiều.

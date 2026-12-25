@@ -69,7 +69,8 @@ def report():
              f"κ {kappa(both['codex'], both['claude']):.2f}. Đúng = cả hai bên cho S.", ""]  # fmt: skip
     ok = ((pl.col("codex") == "S") & (pl.col("claude") == "S")).fill_null(False)
     one = ((pl.col("codex") == "S") | (pl.col("claude") == "S")).fill_null(False)
-    d = d.with_columns(ok=ok, one=one)
+    # Cặp chưa đủ phiếu bị bỏ, không tính là sai; các lô đã xáo nên phần còn lại vẫn ngẫu nhiên.
+    d = d.with_columns(ok=ok, one=one).drop_nulls(["codex", "claude"])
     lines += [
         "| Tầng | Dưới 28 ngày | Số cặp thật | Mẫu | Codex S | Claude S | Cả hai S | Trái (O, một bên) |",
         "|---|---|---|---|---|---|---|---|",
