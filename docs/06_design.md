@@ -51,3 +51,32 @@ Ngữ nghĩa vừa tạo nhãn vừa làm đặc trưng, nên S có thể thắn
 | Test đông bài hơn train nhiều lần, cột đếm sẽ lệch thang | Cột dài hạn quy theo thị phần; các cột chênh là hiệu hai log. Tầng T và T+X chịu cùng độ lệch |
 | MDE 0,06 trong khi tầng X chỉ thêm 0,001 | Có thể H1 không đạt vì thiếu lực. Tính lại MDE cho cặp thật trước khi mở test |
 | Láng giềng và hình học dễ bắt nhiễu | Vì vậy mỗi họ ít cột, phạt L2, và phải qua cùng một tiêu chí |
+
+## 7. Sửa sau phản biện, trước lần chạy đầu (`docs/external/s6_critique_codex.md`; **thay** phần tương ứng ở §2 và §3)
+
+Lúc viết mục này chưa điểm nào của tầng S được tính.
+
+| Họ | Cột cuối cùng |
+|---|---|
+| S1 | L(M) − L(A) với M = Σ_a max_p π(o_p); đà của M trừ đà của A. Dùng max vì bài của cùng một người không độc lập; bỏ cột L(M) vì gần phụ thuộc tuyến tính với `level` |
+| S2 | L(B), B là số tác giả gần nghĩa **chưa** được xác nhận; đà 14/14 ngày của B. Bỏ tỉ lệ xác nhận vì suy ra được từ A và B |
+| S3 | H = L(D₀ ΣN_b / ΣD_b); L(số tác giả gần nghĩa hiện tại) − H; tỉ lệ khối có mặt |
+| S4 | mức và đà của láng giềng, trọng số mềm (κ = 10). Bỏ cột láng giềng gần nhất vì gần trùng |
+| S5 | gắn kết (mỗi tác giả một phiếu); độ trôi so với lúc sinh; độ biệt lập (1 − cosine tới tâm khác gần nhất) |
+
+L(x) = log(1 + x). π khớp lại ở từng T, chỉ trên bài trong [T−28, T) và câu của narrative đã có ở T; mỗi hàng dùng kho của chính origin đó.
+
+**Luật chọn.** Tính cả 31 tổ hợp để công khai, nhưng chọn bằng đường tham lam ở §3. Bộ hợp lệ phải có ΔAP > 0 ở h = 28 và log-loss (sau hiệu chuẩn Platt) không kém T+X. Hòa thì lấy bộ ít cột hơn. Nếu đường tham lam dừng ở bộ không hợp lệ thì lấy bộ hợp lệ có tiêu chí cao nhất; không có bộ hợp lệ nào thì lấy bộ có tiêu chí cao nhất.
+**Đo lạc quan.** Tại mỗi T chạy lại toàn bộ luật chọn chỉ với dự đoán đã chín trước T.
+**Đối chứng tách nguyên nhân** (phụ, không dùng để chọn): T+X cộng đếm cứng 336 ngày; S3 chỉ chiếu ngược 84 ngày. Nếu đếm cứng 336 ngày cũng thắng như S3 thì lợi ích đến từ lịch sử dài, không từ ngữ nghĩa.
+**Bộ gán độc lập** phải xếp hạng trên toàn kho tại T rồi mới lấy nhãn của ứng viên. Nó chỉ đo độ nhạy với cách gán bài, không chứng minh câu mệnh đề là đúng.
+
+## 8. Kết quả lượt 1 và hướng lượt 2 (ghi trước khi chạy lượt 2)
+
+**Lượt 1 thất bại** (`reports/tables/s6_trials.md`): 31 tổ hợp, không bộ nào có tiêu chí dương; chạy lại luật chọn theo thời gian cho ΔAP = −0,025 ở h = 28. Đếm cứng 336 ngày cũng không giúp.
+
+**Chẩn đoán cần làm.** Hai cách giải thích khác nhau: (a) ngữ nghĩa không có tin; (b) có tin nhưng khoảng 160 nhãn dương không đủ để học thêm 2–12 hệ số. Tách bằng một bài toán phụ nhiều dữ liệu hơn: hồi quy Poisson số tác giả đã xác nhận trong [T, T+h) của **mọi** narrative trong kho (khoảng 9.000 hàng), so độ lệch (deviance) ngoài mẫu của TX với TX+S.
+
+**Lượt 2: phần thêm ngữ nghĩa.** Nếu (b) đúng, tầng S là một cột duy nhất
+δ_i(T) = log λ̂(T+X+S) − log λ̂(T+X),
+với hai λ̂ là hai hồi quy Poisson cùng dữ liệu, cùng mức phạt, chỉ khác phần ngữ nghĩa. Vì trừ đi mô hình không có ngữ nghĩa, cột này không mang lợi ích của việc "học từ số đếm". Đối chứng phụ: thêm log λ̂(T+X) vào T+X.
