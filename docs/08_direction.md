@@ -102,3 +102,10 @@ Giảm sai số so với trộn cuốn chiếu, h = 28 (KTC khối 8):
 - **V3 đạt tiêu chuẩn §8**: hơn cách đếm đơn giản ở cả ba giai đoạn, KTC trên 0 ở test. Bootstrap theo narrative 8,4 đến 18,4%; bỏ 5 narrative lớn nhất còn 14,4%, bỏ 5 narrative lợi nhất còn 10,6%. h = 14: 7,8%; h = 7: 4,3%. So với giữ nguyên: 25,8%, 18,3%, 11,8%. C336 không đạt vì âm trên train.
 - **Ngữ nghĩa không đạt tiêu chuẩn "giúp ổn định"**: dấu đổi giữa các giai đoạn và giữa hai bộ nhãn. Lợi ích đến từ việc **học trên mọi narrative cùng lúc**, không phải từ ngữ nghĩa.
 - **Giới hạn phải nói kèm**: (1) mô tả, vì test đã được xem ba lần trước; (2) với nhãn thứ hai, "giữ nguyên" lại hơn công thức trộn 5,9%, và V3 chỉ hơn "giữ nguyên" 3,1% (theo narrative −2,4 đến 9,4), tức chưa chắc; công thức trộn được chỉnh trên nhãn chính nên bất lợi ở nhãn thứ hai; (3) đây là độ chính xác về số người, không phải về Top-5 (H1 vẫn âm).
+
+## 9. Phân tích lỗi và chọn case (ghi trước khi chạy, 25/12/2026)
+
+Test, h = 28, dự báo V3 (niêm phong), chỉ mô tả.
+- **Lỗi nằm ở đâu**: chia tổng độ lệch theo tuổi narrative (dưới 28 ngày, 28–84, trên 84) và theo n28 (0, 1–4, 5–19, từ 20); kèm mức giảm so với trộn cuốn chiếu.
+- **Bất ngờ**: số thật nằm ngoài khoảng 95% Poisson quanh dự báo. Dự báo cho nhãn thứ hai là cùng dự báo đó, quy về tổng tuần của nhãn thứ hai. *Có dấu hiệu là sự kiện thật* nếu nhãn thứ hai cũng lệch cùng chiều (tỉ số thật/dự báo trên 1,25 hoặc dưới 0,8); *có dấu hiệu lỗi gán* nếu nhãn thứ hai không lệch hoặc lệch ngược. Đây là dấu hiệu, không phải chứng minh: hai bộ gán có thể cùng sai.
+- **Case được máy chọn, không chọn tay** (dự báo chưa quy tổng, m; số thật c; mỗi loại lấy hàng đứng đầu): *đúng*: c ≥ 8 và c ≥ 1,5·n28, giảm lỗi nhiều nhất so với trộn; *báo động giả*: m ≥ 8, m ≥ 1,2·n28, c ≤ n28, lỗi V3 lớn nhất; *bỏ sót*: c ≥ 8 và c ≥ 1,5·n28, lỗi V3 lớn nhất. Nếu trùng narrative thì lấy hàng kế tiếp.
