@@ -78,23 +78,24 @@ def within_week_p(y, s, week, times: int, seed: int) -> tuple[float, float]:
     return (1 + sum(g >= seen for g in got)) / (times + 1), float(np.mean(got))
 
 
-def mde(y, a, noise, week, size, block, effects, sims=200, boots=200, seed=0) -> list[tuple]:
-    """Lực của phép so ghép cặp AP khi mô hình thứ hai hơn mô hình thứ nhất một lượng thật.
+def mde(y, a, b, week, size, block, effects, sims=200, boots=200, seed=0) -> list[tuple]:
+    """Lực của phép so ghép cặp AP giữa hai mô hình có thật (điểm logit `a`, `b`).
 
-    Mô hình thứ hai = điểm logit `a` + nhiễu có độ lệch `noise` + `effect` ở nhãn dương.
+    Giữ nguyên bất đồng giữa hai mô hình, kể cả phần kéo dài nhiều tuần: rút khối cả cặp điểm.
+    `b` được dời ở nhãn dương để AP hai bên bằng nhau (giả thuyết không), rồi cộng `effect`.
     Trả về (effect, chênh AP trung bình, tỉ lệ KTC 95% nằm hẳn trên 0).
     """
+    lo, hi, goal = -5.0, 5.0, ap(y, a)
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        lo, hi = (lo, mid) if ap(y, b + mid * y) > goal else (mid, hi)
     out, rng = [], np.random.default_rng(seed)
     for effect in effects:
-        gain, hit = [], 0
+        moved, gain, hit = b + (hi + effect) * y, [], 0
         for i, w in draws(week, block, sims, seed + 1, size):
-            u, v = y[i], a[i]
-            b = v + rng.normal(0, noise, len(v)) + effect * u
-            # So với một bản nhiễu ngang nhau để effect = 0 là giả thuyết không thật sự.
-            v = v + rng.normal(0, noise, len(v))
-            gain.append(ap(u, b) - ap(u, v))
+            gain.append(ap(y[i], moved[i]) - ap(y[i], a[i]))
             boot = [
-                ap(u[j], b[j]) - ap(u[j], v[j])
+                ap(y[i][j], moved[i][j]) - ap(y[i][j], a[i][j])
                 for j, _ in draws(w, block, boots, int(rng.integers(1 << 31)))
             ]
             hit += np.nanquantile(boot, 0.025) > 0

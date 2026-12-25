@@ -163,3 +163,40 @@ def test_plain_scores_are_finite(h):
     for fn in models.PLAIN.values():
         s = fn(x, h, CFG)
         assert s.shape == (len(x),) and np.isfinite(s).all()
+
+
+def test_nested_choice_uses_only_matured_scores():
+    """Cấu hình thứ hai chỉ tốt ở tuần cuối: không được chọn trước khi các tuần đó chín."""
+    y = np.tile([True, True, False, False], 10)
+    base = pl.DataFrame({"T": np.repeat([T0 + 7 * k * DAY for k in range(10)], 4), "y": y})
+    base = base.with_columns(narrative=pl.Series(np.tile(range(4), 10)))
+    good, bad = np.where(y, 1.0, 0.0), np.where(y, 0.0, 1.0)
+    early = np.arange(40) < 20
+    a = base.with_columns(s=pl.Series(np.where(early, good, bad)))
+    b = base.with_columns(s=pl.Series(np.where(early, bad, good)))
+    got = run.nested([a, b], 14)
+    at = got.filter(pl.col("T") == T0 + 6 * 7 * DAY)
+    assert at["s"].to_list() == a.filter(pl.col("T") == at["T"][0])["s"].to_list()
+
+
+def test_null_volume_is_unbiased():
+    rng = np.random.default_rng(0)
+    size = rng.integers(1, 60, 200)
+    got = []
+    for _ in range(400):
+        s = size[rng.permutation(200)]
+        got.append(s[null.upto(s, 900)].sum())
+    assert abs(np.mean(got) / 900 - 1) < 0.03
+
+
+def test_panel_without_full_horizon_is_refused(tmp_path):
+    cfg = CFG | {"paths": CFG["paths"] | {"processed": str(tmp_path)}}
+    (tmp_path / "forecast").mkdir()
+    rows, alive = world()
+    alive.write_parquet(panel.file_of(cfg, "train", "alive"))
+    rows.write_parquet(panel.file_of(cfg, "train", "panel"))
+    panel.load(cfg, "train")
+    short = rows.filter(pl.col("t") < pl.col("T") + 14 * DAY)
+    short.write_parquet(panel.file_of(cfg, "train", "panel"))
+    with pytest.raises(ValueError, match="panel cũ"):
+        panel.load(cfg, "train")

@@ -24,7 +24,7 @@ COPYFILE_DISABLE=1 tar cf "$TMP/job.bin" --exclude __pycache__ -C "$PWD" src con
 MD5="$(openssl md5 -r "$TMP/job.bin" | cut -d' ' -f1)"; mv "$TMP/job.bin" "$TMP/data/verify_$MD5.bin"
 ver() { uv run --locked python -c "from importlib.metadata import version as v; print(v('$1'))"; }
 cat > "$KERNEL/job.py" <<PY
-import hashlib, os, subprocess, sys
+import hashlib, os, shutil, subprocess, sys
 from pathlib import Path
 f = next(Path("/kaggle/input").rglob("verify_$MD5.bin"))
 assert hashlib.md5(f.read_bytes()).hexdigest() == "$MD5"
@@ -43,8 +43,12 @@ for m in "$MODELS".split():
     name = repo.split("/")[-1]
     env = os.environ | {"PYTHONPATH": "src", "NC_BITS": "${NC_BITS:-}", "NC_TOKENS": "${NC_TOKENS:-}"}
     cmd = [sys.executable, "-u", "-W", "ignore", "-m", "narrativecast.narratives.verify"]
-    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"CUDA_VISIBLE_DEVICES": str(k) if ${NC_PARTS:-2} == 2 else "0,1"}) for k in range(${NC_PARTS:-2})]
-    if any([j.wait() for j in jobs]):
+    jobs = [subprocess.Popen([*cmd, f"in{k}.parquet", f"out{k}.parquet", repo, rev], cwd=work, env=env | {"XDG_DATA_HOME": f"/tmp/share{k}", "CUDA_VISIBLE_DEVICES": str(k) if ${NC_PARTS:-2} == 2 else "0,1"}) for k in range(${NC_PARTS:-2})]
+    ends = [j.wait() for j in jobs]
+    for k in range(len(jobs)):  # giữ phần đã xong dù phần kia hỏng
+        if (work / f"out{k}.parquet").exists():
+            shutil.copy(work / f"out{k}.parquet", f"/kaggle/working/part{k}_{name}.parquet")
+    if any(ends):
         bad.append(repo)
         continue
     join = f"import polars as pl; pl.concat([pl.read_parquet(f'out{{k}}.parquet') for k in range(${NC_PARTS:-2})]).sort('i').write_parquet('/kaggle/working/{name}.parquet')"

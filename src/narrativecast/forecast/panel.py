@@ -60,6 +60,8 @@ def load(cfg: dict, stage: str) -> tuple[pl.DataFrame, pl.DataFrame]:
     panel = pl.read_parquet(file_of(cfg, stage, "panel"))
     if panel["t"].max() >= limit_of(cfg, stage):
         raise ValueError("panel chứa bài sau mốc của giai đoạn")
+    if panel.select((pl.col("t") - pl.col("T")).max()).item() < (AHEAD - 1) * DAY:
+        raise ValueError("panel cũ, chưa có bài tới T+28: chạy lại forecast.panel")
     return panel, pl.read_parquet(file_of(cfg, stage, "alive"))
 
 

@@ -120,7 +120,7 @@ def score_table(cfg: dict, stage: str) -> None:
     ]
     if stage == "train":
         lines.append(
-            "\nSiêu tham số được chọn trên chính các origin này nên số của bộ học hơi cao."
+            "\nSiêu tham số của bộ học tại mỗi T chọn bằng AP trên các origin đã chín trước T."
         )
     for h in sorted(f["horizons"], key=lambda h: h != f["main"]):
         d = all_.filter(pl.col("h") == h)
@@ -141,6 +141,7 @@ def score_table(cfg: dict, stage: str) -> None:
 
             lo, hi = score.interval(gain, w, f["block"], f["boot"], cfg["seed"])
             row = [name, vn(a), f"{vn(a - y.mean())} ({vn(lo)} đến {vn(hi)})"]
+            row.append(vn(score.ap(y, g["p"].to_numpy())))
             row += [vn(score.auc(y, s), 2), vn(score.precision_at(y, s, w), 2)]
             row.append(vn(score.brier_skill(y, g["p"].to_numpy(), g["base"].to_numpy())))
             rows.append((a, row, (y, s, w)))
@@ -149,8 +150,9 @@ def score_table(cfg: dict, stage: str) -> None:
             f"## h = {h} ngày: {first[0]} origin, {first[1]} ứng viên, {first[2]} dương "
             f"(tỉ lệ nền {vn(first[3])})",
             "",
-            "| Phương pháp | AP | Δ so với nền (KTC 95%) | AUC | P@5 | Brier skill |",
-            "|---|---|---|---|---|---|",
+            "| Phương pháp | AP | Δ so với nền (KTC 95%) | AP sau hiệu chuẩn | AUC | P@5 "
+            "| Brier skill |",
+            "|---|---|---|---|---|---|---|",
         ]
         lines += ["| " + " | ".join(r) + " |" for _, r, _ in sorted(rows, key=lambda r: -r[0])]
         if h == f["main"]:
@@ -186,14 +188,14 @@ def mde_table(cfg: dict) -> None:
         "# S5 — Mức chênh AP nhỏ nhất phát hiện được (MDE)",
         "",
         "Rút khối tuần từ dự đoán ngoài mẫu trên train tới đủ số origin của test, cấy cải thiện "
-        "vào nhãn dương; lực là tỉ lệ KTC 95% nằm hẳn trên 0. Nhiễu giữa hai mô hình lấy từ "
-        "logistic TX so với T. Test dày bài hơn train nên đây là ước lượng.",
+        "vào nhãn dương; lực là tỉ lệ KTC 95% nằm hẳn trên 0. Hai mô hình là logistic T và TX "
+        "thật, đã dời cho AP bằng nhau. Test dày bài hơn train nên đây là ước lượng.",
         "",
         "| h | Khối | Chênh AP khi không có hiệu ứng: tỉ lệ báo nhầm | MDE (lực 80%) |",
         "|---|---|---|---|",
     ]
     with ProcessPoolExecutor(4) as pool:
-        lines += pool.map(mde_row, [cfg] * 4, [28, 28, 14, 7], [4, 8, 4, 4])
+        lines += pool.map(mde_row, [cfg] * 5, [28, 28, 28, 14, 7], [4, 2, 8, 4, 4])
     write(cfg, "s5_mde", lines)
 
 
@@ -207,8 +209,7 @@ def mde_row(cfg: dict, h: int, block: int) -> str:
     ]
     a, b = (np.log(x["s"].to_numpy() / (1 - x["s"].to_numpy())) for x in pick)
     y, w = pick[0]["y"].to_numpy().astype(int), pick[0]["T"].to_numpy()
-    got = score.mde(
-        y, a, (b - a).std() / 2**0.5, w, TEST_ORIGINS[h], block,
+    got = score.mde(y, a, b, w, TEST_ORIGINS[h], block,
         [0, 0.1, 0.2, 0.3, 0.45], sims=150, boots=200, seed=cfg["seed"],
     )  # fmt: skip
     gain, power = [g[1] for g in got], [g[2] for g in got]

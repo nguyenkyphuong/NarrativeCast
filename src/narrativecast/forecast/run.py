@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -97,30 +98,47 @@ def plain(cfg: dict, stage: str) -> None:
     save(cfg, stage, "plain", parts)
 
 
+def nested(tried: list[pl.DataFrame], h: int) -> pl.DataFrame:
+    """Tại mỗi T dùng cấu hình có AP cao nhất trên dự đoán ngoài mẫu đã chín trước T."""
+    out, whole = [], [d.sort("T", "narrative") for d in tried]
+    for T in sorted(whole[0]["T"].unique()):
+        past = [d.filter(pl.col("T") + h * DAY <= T) for d in whole]
+        best = 0
+        if past[0]["y"].sum() >= 5:
+            best = int(np.argmax([ap(d["y"].to_numpy(), d["s"].to_numpy()) for d in past]))
+        out.append(whole[best].filter(pl.col("T") == T))
+    return pl.concat(out)
+
+
+def one_learner(cfg: dict, stage: str, h: int, tier: str, name: str, fixed) -> tuple:
+    f, d = cfg["forecast"], table(cfg, stage, h)
+    grid, cols = f["grid"][name] if stage == "train" else [fixed], features.TIERS[tier]
+    tried = [forward(d, h, f["warm"], learner(name, g, cols, cfg["seed"])) for g in grid]
+    aps = [ap(x["y"].to_numpy(), x["s"].to_numpy()) for x in tried]
+    chosen = {"setting": grid[int(np.argmax(aps))], "ap": [round(a, 4) for a in aps]}
+    got = nested(tried, h) if stage == "train" else tried[0]
+    return f"{name}/{tier}/{h}", chosen, tagged(got, f"{name} {tier}", h)
+
+
 def learn(cfg: dict, stage: str) -> None:
-    """Trên train: thử lưới, chọn theo AP cuốn chiếu. Trên val: dùng lại lựa chọn, không thử."""
-    f, parts, path = cfg["forecast"], [], Path(CHOICE)
+    """Train: chọn cấu hình lồng bên trong. Val: một cấu hình duy nhất, chọn trên cả train."""
+    path = Path(CHOICE)
     choice = {} if stage == "train" else json.loads(path.read_text())
-    for h in f["horizons"]:
-        d = table(cfg, stage, h)
-        start = sorted(d["T"].unique())[f["score_from"]]
-        for tier, cols in features.TIERS.items():
-            for name in models.LEARNERS:
-                key, best = f"{name}/{tier}/{h}", None
-                grid = f["grid"][name] if stage == "train" else [choice[key]["setting"]]
-                tried = []
-                for setting in grid:
-                    got = forward(d, h, f["warm"], learner(name, setting, cols, cfg["seed"]))
-                    seen = got.filter(pl.col("T") >= start)
-                    tried.append(ap(seen["y"].to_numpy(), seen["s"].to_numpy()))
-                    if best is None or tried[-1] > best[0]:
-                        best = (tried[-1], setting, got)
-                if stage == "train":
-                    choice[key] = {"setting": best[1], "ap": [round(a, 4) for a in tried]}
-                parts.append(tagged(best[2], f"{name} {tier}", h))
+    todo = [
+        (h, t, n) for h in cfg["forecast"]["horizons"] for t in features.TIERS
+        for n in models.LEARNERS
+    ]  # fmt: skip
+    fixed = [choice.get(f"{n}/{t}/{h}", {}).get("setting") for h, t, n in todo]
+    with ProcessPoolExecutor(5) as pool:
+        got = list(
+            pool.map(
+                one_learner, [cfg] * len(todo), [stage] * len(todo),
+                *zip(*todo, strict=True), fixed,
+            )
+        )  # fmt: skip
     if stage == "train":
-        path.write_text(json.dumps(choice, indent=1) + "\n")
-    save(cfg, stage, "learn", parts)
+        path.write_text(json.dumps({k: c for k, c, _ in got}, indent=1) + "\n")
+    save(cfg, stage, "learn", [g for _, _, g in got])
 
 
 def tabpfn(cfg: dict, stage: str) -> None:

@@ -20,6 +20,7 @@ from narrativecast.narratives.registry import Registry
 from narrativecast.narratives.space import DAY
 
 AHEAD = 28
+CONTROL = 100  # cặp train đã có điểm khóa, chấm lại để đo độ lệch giữa hai máy
 
 
 def folder(cfg: dict) -> Path:
@@ -62,6 +63,8 @@ def todo(cfg: dict, role: str) -> None:
             if need:
                 wanted.setdefault(post, set()).add(reg.claims[i])
     rows = [(p, sorted(c)[k : k + ASK]) for p, c in wanted.items() for k in range(0, len(c), ASK)]
+    if role == "second":
+        rows += control(cfg, reg)
     text = texts(cfg, {p for p, _ in rows}, end)
     pl.DataFrame(
         {
@@ -73,6 +76,35 @@ def todo(cfg: dict, role: str) -> None:
         }
     ).write_parquet(folder(cfg) / f"todo_{role}.parquet")
     print("cặp cần chấm:", sum(len(c) for _, c in rows))
+
+
+def control(cfg: dict, reg: Registry) -> list[tuple[int, list[str]]]:
+    """Cặp đã có điểm 32B khóa ở S4, rải đều theo thời gian, chỉ lấy trong train."""
+    found = {}
+    for T in [t for t in reg.snapshots if t < cfg["data"]["dev_end_epoch"]][::4]:
+        batch = reg.feed.window(T - 28 * DAY, T)
+        near = reg.snapshots[T].nearest(batch.z, 1)[:, 0]
+        for post, i in zip(batch.id.tolist(), near.tolist(), strict=True):
+            if i >= 0 and pair_key(reg.claims[i], post) in reg.second:
+                found[post] = [reg.claims[i]]
+    rows = sorted(found.items())
+    return rows[:: max(1, len(rows) // CONTROL)][:CONTROL]
+
+
+def compare(cfg: dict, role: str, fresh: pl.DataFrame) -> None:
+    """So điểm mới với điểm khóa trên các cặp đối chứng."""
+    import numpy as np
+
+    from narrativecast.narratives.build import odds_of
+
+    old = odds_of(cfg, role)
+    both = [(old[p], o) for p, o in fresh.iter_rows() if p in old]
+    if both:
+        a, b = np.array(both).T
+        print(
+            f"đối chứng {role}: {len(a)} cặp, tương quan {np.corrcoef(a, b)[0, 1]:.4f}, "
+            f"lệch tuyệt đối TB {np.abs(a - b).mean():.3f}, lớn nhất {np.abs(a - b).max():.2f}"
+        )
 
 
 def add(cfg: dict, role: str, result: str) -> None:
@@ -89,7 +121,9 @@ def add(cfg: dict, role: str, result: str) -> None:
     ]
     d = pl.DataFrame(rows, schema=["pair", "yes", "no"], orient="row")
     value = np.log(np.maximum(d["yes"], 1e-12)) - np.log(np.maximum(d["no"], 1e-12))
-    d.select("pair", odds=pl.Series(value)).write_parquet(folder(cfg) / f"scores_{role}.parquet")
+    fresh = d.select("pair", odds=pl.Series(value))
+    compare(cfg, role, fresh)
+    fresh.write_parquet(folder(cfg) / f"scores_{role}.parquet")
     print("đã thêm", len(d), role)
 
 

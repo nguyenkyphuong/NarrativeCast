@@ -113,7 +113,7 @@ def label(v: View, h: int, rule: dict, future: np.ndarray | None = None, back: i
     tail = betabinom.sf(F - 1, ahead, seen + 0.5, crowd - seen + 0.5)
     return out | {
         "strict": y & (F >= rule["strict"] * share * ahead),
-        "burst": c & (F >= 2) & (tail <= rule["burst"]),
+        "burst": c & (tail <= rule["burst"]),
         "climbed": y & (ahead_of(A) >= rule["top"]),
         "winners": int(prominent(F, S, rule["top"], rule["floors"][h]).sum()),
     }

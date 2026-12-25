@@ -17,21 +17,24 @@ f, limit = cfg["forecast"], limit_of(cfg, "train")
 views, H = labels.Views(*load(cfg, "train")), (3, 7, 14, 21, 28)
 rule = f | {"floors": {3: [3, 2], 7: [4, 3], 14: [5, 3], 21: [5, 3], 28: [5, 3]}}
 times = [T for T in views.times if T + max(H) * DAY <= limit]
-rng, SPLITS = np.random.default_rng(cfg["seed"]), 40
+SPLITS = 40
+# Mỗi thread thuộc cùng một nửa ở mọi origin và mọi h, để các h so được với nhau.
+ROOTS = np.unique(np.concatenate([d["root"].to_numpy() for d in views.panel.values()]))
+SIDE = np.random.default_rng(cfg["seed"]).integers(0, 2, (SPLITS, len(ROOTS)))
 
 
 def halves(v: labels.View, k: np.ndarray) -> np.ndarray:
     """(lần chia, 2): tổng tích và tổng bình phương độ lệch thị phần của hai nửa thread."""
-    _, pick = np.unique(np.stack([v.author, v.root, k]), axis=1, return_index=True)
+    _, pick = np.unique(np.stack([v.author, v.root, k, v.t >= v.T]), axis=1, return_index=True)
     k, late = k[pick], (v.t >= v.T)[pick]
-    _, root = np.unique(v.root[pick], return_inverse=True)
+    at = np.searchsorted(ROOTS, v.root[pick])
     old = np.r_[(v.T - v.born) >= 28 * DAY, False]  # ô cuối: bài chưa khớp
     size, out = len(v.ids) + 1, []
     k = np.where(k < 0, size - 1, k)
     total = np.bincount(k, minlength=size)
     keep = old & (total >= 5)
-    for _ in range(SPLITS):
-        side = rng.integers(0, 2, root.max() + 1)[root]
+    for split in range(SPLITS):
+        side = SIDE[split][at]
         d = []
         for s in (0, 1):
             m = side == s
@@ -80,7 +83,10 @@ for h in H:
         )
         cells.append(f"{got[:, 0].sum() / got[:, 1].sum():.3f} ({lo:.3f} đến {hi:.3f})")
     busy = np.array(busy)
-    rho, p = spearmanr(busy[:, 0], busy[:, 1])
+    rho = spearmanr(busy[:, 0], busy[:, 1]).statistic
+    ends = score.interval(
+        lambda i, b=busy: spearmanr(b[i, 0], b[i, 1]).statistic, np.arange(len(busy)), 4, 1000, 0
+    )
     out = []
     # Cùng tuần chấm cho mọi h, đủ xa để h = 28 cũng có nhãn chín.
     for T in times[f["score_from"] :]:
@@ -99,7 +105,7 @@ for h in H:
     c = f"{score.ap(y, s) - score.ap(y, m):.3f} ({lo:.3f} đến {hi:.3f})"
     print(
         f"| {h} | {int(busy[:, 0].sum())} | {350 // h} | {cells[0]} | {cells[1]} "
-        f"| {rho:.2f} (p = {p:.3f}) | {y.mean():.3f} / {score.ap(y, m):.3f} / "
+        f"| {rho:.2f} ({ends[0]:.2f} đến {ends[1]:.2f}) | {y.mean():.3f} / {score.ap(y, m):.3f} / "
         f"{score.ap(y, s):.3f} | {c} |"
     )
 

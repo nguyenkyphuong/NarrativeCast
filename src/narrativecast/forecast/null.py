@@ -14,12 +14,20 @@ def segments(v: View) -> tuple[np.ndarray, np.ndarray]:
     return seg, np.bincount(seg)
 
 
+def upto(size: np.ndarray, need: int) -> np.ndarray:
+    """Lấy lần lượt tới khi đủ `need` bài; đơn vị ở ranh giới được lấy nếu quá nửa còn trong mức.
+
+    Nhờ vậy lượng bài không lệch có hệ thống về phía nào.
+    """
+    return np.cumsum(size) - size / 2 < need
+
+
 def permuted(v: View, h: int, rule: dict, rng: np.random.Generator) -> dict:
     """Xáo thời điểm của cả thread, chạy lại khâu chọn ứng viên."""
     seg, size = segments(v)
     order = rng.permutation(len(size))
     late = np.empty(len(size), dtype=bool)
-    late[order] = np.cumsum(size[order]) <= (v.t >= v.T).sum()
+    late[order] = upto(size[order], int((v.t >= v.T).sum()))
     return label(v, h, rule, future=late[seg])
 
 
@@ -29,7 +37,7 @@ def forward(v: View, h: int, rule: dict, rng: np.random.Generator) -> dict:
     seg, size = segments(old)
     need = int((v.t >= v.T).sum())
     pick = rng.integers(0, len(size), 4 * len(size) + 10)
-    pick = pick[: np.searchsorted(np.cumsum(size[pick]), need) + 1]
+    pick = pick[upto(size[pick], need)]
     order = np.argsort(seg, kind="stable")
     start = np.r_[0, np.cumsum(size)]
     rows = [order[start[s] : start[s + 1]] for s in pick]

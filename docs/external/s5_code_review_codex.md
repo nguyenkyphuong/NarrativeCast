@@ -1,0 +1,13 @@
+1. **Cao — Phép chia đôi thread có thiên lệch.** [s5_horizon.py:25–32](scripts/s5_horizon.py#L25) khử trùng `(tác giả, thread, narrative)` trước khi tách quá khứ và tương lai. Nếu cùng bộ ba xuất hiện hai phía T, lần sau bị mất. Ngưỡng `total ≥ 5` còn dùng cả tương lai, nên mỗi horizon đo trên tập narrative khác nhau. Sửa bằng cách khử trùng riêng từng cửa sổ, cố định tập narrative từ quá khứ và dùng cùng phép chia thread cho mọi horizon.
+
+2. **Cao — A và độ bất định của B sai cách diễn giải.** [s5_horizon.py:40–41,83](scripts/s5_horizon.py#L40) tính tích phần dư không định tâm chia cho trung bình hai tổng bình phương. Hai nửa có độ lệch tỉ lệ hoàn hảo vẫn có thể cho A thấp nếu biên độ khác nhau. Dùng tương quan thị phần như §10. Với B, thay p-value Spearman giả định các tuần độc lập bằng kiểm định theo khối vì cửa sổ chồng nhau.
+
+3. **Cao — Chọn siêu tham số nhìn trước trên train.** [run.py:113–120](src/narrativecast/forecast/run.py#L113) dùng AP toàn kỳ chọn cấu hình rồi giữ cả dự đoán đầu kỳ của cấu hình thắng. Nhãn cuối kỳ vì thế ảnh hưởng AP train, điểm dùng hiệu chuẩn hồi cứu và đầu vào MDE. Chọn cấu hình bằng vòng cuốn chiếu bên trong, chỉ dùng nhãn đã chín, hoặc khóa cấu hình trước kỳ chấm. Phát hiện này không hàm ý rò nhãn validation.
+
+4. **Cao — Hai null sai lượng bài.** [null.py:12–32](src/narrativecast/forecast/null.py#L12) tách thread vắt qua T. Null A bỏ thread vượt ngân sách, thậm chí tạo tương lai rỗng. Null B giữ cả thread vượt ngân sách, kể cả khi cần 0 bài. Điều này đổi xác suất vượt sàn. Hoán vị theo root nguyên vẹn, lấy mẫu có ràng buộc lượng bài và xử lý riêng ngân sách 0.
+
+5. **Vừa — MDE mất phụ thuộc giữa các tuần.** [score.py:90–98](src/narrativecast/forecast/score.py#L90) thêm nhiễu độc lập từng hàng. Nếu hai mô hình bất đồng kéo dài nhiều tuần, MDE có thể quá thấp. Rút theo khối cả cặp điểm T/TX, định tâm chênh lệch dưới null rồi cấy hiệu ứng. [report.py:196](src/narrativecast/forecast/report.py#L196) cũng thiếu độ nhạy khối 2 tuần theo §8.
+
+6. **Vừa — AP gộp so baseline khác thang giữa các tuần.** [report.py:134–145](src/narrativecast/forecast/report.py#L134) chỉ dùng xác suất hiệu chuẩn cho Brier. Hai mô hình xếp hạng giống nhau từng tuần vẫn có thể khác AP do thang điểm thay đổi. Báo thêm AP gộp trên xác suất hiệu chuẩn cuốn chiếu.
+
+7. **Thấp — Nhãn burst thêm sàn ngoài §2.** [labels.py:116](src/narrativecast/forecast/labels.py#L116) loại ca có một tác giả dù xác suất đuôi ≤ 0,05. Bỏ điều kiện `F >= 2` và thêm test cho trường hợp này.
