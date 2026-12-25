@@ -1,5 +1,7 @@
 # 09 — Mô hình đoán hướng: lên, giữ, xuống (S6b)
 
+> **Bản nháp gợi ý của session trước, không ràng buộc.** Session 6b tự thiết kế: được đổi nhãn, đối thủ, mô hình, thước đo hoặc viết lại từ đầu, miễn là chốt tiêu chuẩn và commit trước khi chạy.
+
 Viết 25/12/2026, **trước khi khớp mô hình nào**; mới chỉ xem tỉ lệ lớp trên train. Không dùng dữ liệu 2026. Không dùng đặc trưng ngữ nghĩa ở bước dự báo.
 
 ## 1. Bài toán

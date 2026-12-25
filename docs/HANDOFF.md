@@ -9,7 +9,10 @@
 - S6b — Cải thiện dự báo, đã dừng, **không tìm mô hình mới nữa**. H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
 
 ## Giai đoạn tiếp theo
-- **S7 — Phân tích và chốt kết quả. VIỆC ĐẦU TIÊN: soát kỹ phần S6 đã làm lấn theo `docs/s7_review_checklist.md`**, bằng người soát context sạch. Chưa soát xong thì chưa tick, chưa dùng số nào.
+- **S6b — Xây mô hình dự báo hướng thảo luận, phần quan trọng nhất** (`docs/PLAN.md`). Chưa khớp mô hình nào. Tự nghiên cứu và thiết kế; `docs/09_direction_model.md` cùng phản biện Gemini ở `docs/external/` chỉ là gợi ý.
+- Mốc phải vượt: thử nghiệm D1 đúng hướng 0,64–0,67, luôn đoán giảm 0,60–0,64 (h = 28). Coi chừng: hồi quy về trung bình tự tạo ra khả năng đoán hướng; nhãn hai lớp ở narrative nhỏ chủ yếu là nhiễu.
+- Dùng lại: `features.at`, `intensity.everyone`, `labels.Views`, `score.interval`; λ̂ của C336 ở `data/interim/s6b/intensity_val.parquet` (train, validation; thiếu 8 origin đầu); `hard_long` ở `sem_test.parquet`, phải lọc T trước 01/01/2026.
+- Sau đó mới tới S7, bắt đầu bằng `docs/s7_review_checklist.md`: soát phần S6 đã làm lấn, chưa soát thì chưa dùng số nào.
 - Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
 - Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
 
@@ -51,7 +54,7 @@
 - S9 phải đọc bản gốc các bài ở `06_design.md` §10. Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
 
 ## Đang chờ từ công cụ ngoài
-- Codex chấm 150 cặp còn lại của `audit_match` (hạn mức mở lại 20:37 ngày 25/12); sau đó `scripts/s7_audit.py report`.
+- Codex chấm 150 cặp còn lại (từ 20:37 ngày 25/12). Nếu `cat data/interim/s4/audit_match/codex_batch_*.csv | wc -l` chưa đủ 450: xóa tệp `codex_batch` **rỗng**, chạy `./scripts/s4_label.sh codex data/interim/s4/audit_match docs/04_codebook_match.md SOD 3`, rồi `scripts/s7_audit.py report`.
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau

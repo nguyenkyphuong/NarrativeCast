@@ -64,16 +64,24 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Tính lại MDE cho cặp của H1 trên train; khóa tầng S bằng commit có tag **trước** khi mở test.
 - [x] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
 - [x] Chấm lại H1 bằng nhãn từ bộ gán độc lập: cũng không đạt (`reports/tables/s6_second.md`).
-- [ ] Chấm nốt 150 cặp kiểm bộ gán (chờ Codex), kết luận theo tiêu chuẩn ở `docs/s6b_log.md`.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
-## S6b — Cải thiện dự báo, kiểm lại ngữ nghĩa · **Opus** ✅ (dừng 25/12/2026: không có cải thiện lặp lại ổn định, `docs/08_direction.md` §7)
+## S6b — Xây mô hình dự báo hướng thảo luận · **Opus** (session mới, **phần quan trọng nhất của đồ án**)
+Mục tiêu: tại thời điểm T, hệ thống nói được mỗi ý kiến trong chủ đề sẽ **lên, giữ hay xuống** trong 7, 14, 28 ngày, kèm xác suất đáng tin. Session này tự nghiên cứu, tự thiết kế và xây trọn vẹn. `docs/09_direction_model.md` và phản biện `docs/external/s6b_direction_design_agy.md` chỉ là gợi ý.
+- [ ] Đo chỗ còn cải thiện được và đối thủ mạnh nhất trước khi chọn mô hình.
+- [ ] Chốt định nghĩa, đối thủ, mô hình, thước đo, tiêu chuẩn đạt; cho một mô hình khác họ phản biện; commit **trước khi chạy**.
+- [ ] Xây mô hình: mã sạch, test chống rò rỉ, chạy lại bằng một lệnh.
+- [ ] Chọn trên train, xác nhận trên validation. Báo riêng những lần hệ thống nói "chắc" thì đúng bao nhiêu.
+- [ ] Đầu ra dùng được cho demo: bảng dự báo theo T, narrative, h, xác suất.
+- [ ] Chấm nốt 150 cặp kiểm bộ gán (lệnh ở HANDOFF), kết luận theo tiêu chuẩn ở `docs/s6b_log.md`.
+- Giới hạn: ngữ nghĩa không phải câu hỏi của session này, H1, H6, H7, H8 đã đóng; không mở dữ liệu 2026 khi chưa khóa mô hình; không làm việc của S7, S8.
+- **Done khi**: có mô hình dự báo chạy được, trả lời thật "tốt tới đâu, tin được khi nào" so với đối thủ mạnh nhất, `leakage-auditor` sạch, pytest xanh.
 
 ## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
 S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
 - [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
 - [ ] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
-- [ ] **Đo hệ thống đoán hướng** (việc giá trị nhất của S7): xác suất lên, giữ, xuống cho 7, 14, 28 ngày; so với "luôn đoán giảm" và về trung bình; khi hệ thống nói "chắc" thì đúng bao nhiêu. Tiêu chuẩn ghi trước, làm trên train và validation. Mốc hiện tại: đúng hướng 0,64–0,67 so với 0,60–0,64 (h = 28).
+- [ ] Phân tích mô hình đoán hướng của S6b: khi nào tin được, sai ở đâu.
 - [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
 - [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.

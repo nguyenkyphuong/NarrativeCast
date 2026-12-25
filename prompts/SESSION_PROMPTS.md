@@ -38,3 +38,6 @@ Thêm vào mẫu chung: `Viết docs/report_facts.md trước (mọi con số + 
 
 ## S10 — Kiểm toán cuối
 Thêm vào mẫu chung: `Clone sạch ra thư mục tạm, chạy lại toàn bộ. Dùng leakage-auditor, /code-review và nhờ Codex review chéo. Tick docs/GRADING_CHECKLIST.md.`
+
+## S6b — Xây mô hình dự báo hướng (Opus)
+Đọc CLAUDE.md, docs/HANDOFF.md và mục S6b trong docs/PLAN.md. Làm session 6b: tự nghiên cứu, thiết kế và xây hẳn hoi mô hình dự báo hướng thảo luận (mỗi ý kiến sẽ lên, giữ hay xuống trong 7, 14, 28 ngày, kèm xác suất). Chỉ làm S6b, không lấn sang S7. Xong thì chạy /handoff.
