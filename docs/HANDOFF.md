@@ -37,7 +37,7 @@
 8. Kế thừa S4: chỉ 8–9% bài được gán; ARI hai seed 0,80 chỉ tính trên phần cả hai cùng gán; độ đúng validation 0,80, sát ngưỡng; vài narrative quá chung hoặc gần nghĩa.
 
 ## Việc dở dang / lỗi đã biết
-- **Chờ người chấm** (tự nguyện): `data/interim/s4/cham_tay.html`, 100 mục, đã có hướng dẫn và bản dịch tiếng Việt. Nhận `cham_tay.csv` thì tính κ người–AI. Người dùng chấm trên bản dịch máy, phải khai.
+- **Người đã chấm 100 mục** (`reports/tables/s4_human.md`): bài khớp đúng mệnh đề 0,94 (KTC 0,89–1,00), qua ngưỡng 0,80. Trùng với đa số mô hình 0,93 nhưng κ chỉ 0,33 vì gần hết là nhãn S; hai bên chỉ cùng chỉ ra 2 mục sai. Phải khai: một người chấm, là tác giả đồ án, trên bản dịch máy. Phiếu gốc: `data/interim/s4/accept2_match/human.csv`.
 - Chưa làm: độ nhạy W = 56; đổi embedding cho kho (MiniLM); bản ablation khâu theo dõi (S7).
 - MDE đo cặp TX–T; S6 tính lại cho cặp của H1. Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người.
 - `leakage-auditor` soát trước khi khóa: không rò rỉ tương lai; 2 lỗi nặng, 4 lỗi vừa đã sửa. Soát lại lần hai: không còn lỗi nghiêm trọng, các điểm nhỏ đã sửa.
