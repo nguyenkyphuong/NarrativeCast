@@ -2,11 +2,13 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Giai đoạn vừa xong
-- S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt.** Test đã mở, đúng một lần. Thiết kế và kết quả: `docs/06_design.md` (§7–13 là bản cuối; §2, §3, §5 có phần đã bị thay).
+- S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt**, nhãn thứ hai cũng không. Thiết kế: `docs/06_design.md` (§7–13 là bản cuối).
+- S6b — Cải thiện dự báo, đã dừng, **không tìm mô hình mới nữa**. H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
 
 ## Giai đoạn tiếp theo
-- **S7 theo `docs/08_direction.md` §7** (đọc trước tiên). S6b đã dừng: H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62); H6 chỉ thấy với bộ gán chính, nhãn thứ hai không xác nhận; H7 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/07_ladder.md`. **Không tìm mô hình mới nữa.**
-- S7 — Ablation, phân tích lỗi, case study. Test đã lộ: mọi phân tích mới trên test là **thăm dò**, phải ghi như vậy; không chọn phương pháp theo test.
+- **S7 — Phân tích và chốt kết quả.** S6 đã lấn sang và để lại bản nháp (danh sách ở `docs/PLAN.md`): soát lại, sửa, rồi tick. Đọc `docs/07_analysis.md` và `docs/07_disclosure.md` trước.
+- Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
+- Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
 
 ## Kết quả test (47 origin, 2.017 ứng viên, 75 dương ở h = 28, nền 0,037)
 | AP | Mức 28 ngày | Quay về TB | Logistic T | T+X | T+X+S | TabPFN T |
@@ -31,11 +33,11 @@
 - Không commit, mất thì phải thuê GPU lại: `data/interim/s4/{claims,scores}*.parquet`, `data/interim/s5/scores_*.parquet`, `data/interim/s6/`. Nên chép ra ổ ngoài.
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
-1. **Luận điểm của tên đề tài không được ủng hộ.** Đừng giấu. Câu chuyện của báo cáo: đánh giá khóa trước, đối thủ mạnh, kết quả âm có KTC hẹp, và đối chứng cho thấy vì sao dễ tưởng nhầm là thắng. S7 nên giải thích vì sao: khoảng 160 nhãn dương; δ hầu như không đổi thứ hạng; lịch sử đếm dài cho lợi ích cùng cỡ.
+1. **Ngữ nghĩa không giúp dự báo ổn định** (H8: train +6,6%, validation +0,9%, test −0,3%, nhãn thứ hai +3,3%). Đừng giấu. Câu chuyện của báo cáo: đánh giá khóa trước, đối thủ mạnh, kết quả âm có KTC hẹp, và đối chứng cho thấy vì sao dễ tưởng nhầm là thắng. S7 nên giải thích vì sao: khoảng 160 nhãn dương; δ hầu như không đổi thứ hạng; lịch sử đếm dài cho lợi ích cùng cỡ.
 2. **Ngữ nghĩa vẫn nằm ở khâu phát hiện narrative** (S4), chỉ là không giúp thêm ở khâu dự báo. S7 cần ablation khâu theo dõi để nói rõ phần này.
 3. **35 bộ đã thử trên train, luật chọn chạy lại theo thời gian cho Δ âm** (−0,009 ở h = 28). Phải khai cả hai con số.
 4. **Đối chứng của H2, nhãn chặt và khối 2 tuần bị sót khỏi mã khóa**, tính bù sau khi mở test bằng `scripts/s6_after.py`. Các phép so đã khai trước, thời điểm tính thì sau (`06_design.md` §14 liệt kê mọi điểm phải khai).
-5. **Bộ gán thứ hai yếu**: MiniLM top-2 chứa đúng narrative ở 18% cặp mẫu, AUC phi-4 0,75. Quy tắc đọc đã chốt ở §12; không dùng nó để cứu H1.
+5. **Nhãn do máy tạo và bỏ sót nhiều**: số tạm (300/450 cặp) precision 0,75, độ phủ tương đối 0,49; bộ thứ hai 0,62 và 0,61. Hai bộ chỉ cùng narrative ở 51,5% bài cả hai gán.
 6. **Test mỏng**: khoảng 12 giai đoạn 28 ngày rời nhau, KTC có thể hẹp hơn thực tế.
 7. **Với nhãn chặt (tăng ≥1,5 lần), AP ở h = 28 chỉ 0,045** (nền 0,016, 33 nhãn dương): mô hình chủ yếu nhận ra narrative gần ngưỡng. S7 nên phân tích lỗi theo hướng này.
 8. Kế thừa S4–S5: chỉ 8–9% bài được gán; chưa đo phần bỏ sót; horizon chọn sau khi thấy số train; G4 bản đầu trượt.
