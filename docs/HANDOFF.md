@@ -2,16 +2,14 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Mục tiêu (người dùng nhắc lại 25/12/2026)
-**Một hệ thống dự đoán hướng thảo luận của một chủ đề**: ý kiến nào sẽ lên, xuống, giữ nguyên. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
+**Một hệ thống dự đoán hướng thảo luận của một chủ đề**. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
 
 ## Giai đoạn vừa xong
 - S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt**, nhãn thứ hai cũng không. Thiết kế: `docs/06_design.md` (§7–13 là bản cuối).
-- S6b — Cải thiện dự báo, đã dừng, **không tìm mô hình mới nữa**. H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
+- Các thử nghiệm sau S6, để biết đã làm gì: H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
 
 ## Giai đoạn tiếp theo
-- **S6b — Xây mô hình dự báo hướng thảo luận, phần quan trọng nhất** (`docs/PLAN.md`). Chưa khớp mô hình nào. Tự nghiên cứu và thiết kế; `docs/09_direction_model.md` cùng phản biện Gemini ở `docs/external/` chỉ là gợi ý.
-- Mốc phải vượt: thử nghiệm D1 đúng hướng 0,64–0,67, luôn đoán giảm 0,60–0,64 (h = 28). Coi chừng: hồi quy về trung bình tự tạo ra khả năng đoán hướng; nhãn hai lớp ở narrative nhỏ chủ yếu là nhiễu.
-- Dùng lại: `features.at`, `intensity.everyone`, `labels.Views`, `score.interval`; λ̂ của C336 ở `data/interim/s6b/intensity_val.parquet` (train, validation; thiếu 8 origin đầu); `hard_long` ở `sem_test.parquet`, phải lọc T trước 01/01/2026.
+- **S6b — Xây mô hình dự báo, phần quan trọng nhất của đồ án** (`docs/PLAN.md`). Chưa bắt đầu. Session đó tự quyết mọi thứ, theo mục tiêu ở trên và `CLAUDE.md`.
 - Sau đó mới tới S7, bắt đầu bằng `docs/s7_review_checklist.md`: soát phần S6 đã làm lấn, chưa soát thì chưa dùng số nào.
 - Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
 - Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
@@ -25,7 +23,6 @@
 
 - **H1**: ΔAP −0,002; KTC −0,015 đến 0,009 (khối 4), −0,011 đến 0,012 (khối 8). Không đạt.
 - **H2** (số tác giả tương lai, mọi narrative): độ lệch giảm 3,2% (khối 8: 1,3–5,0), đạt tiêu chí. **Không được nói là nhờ ngữ nghĩa**: chỉ thêm đếm cứng 336 ngày đã giảm 2,2%; V3 hơn đối chứng này 1,0% và KTC chứa 0, còn ở h = 14 và 7 thì kém hơn.
-- Phép so phụ duy nhất còn ý nghĩa sau Holm: T+X+S hơn "mức 28 ngày" 0,078 (p = 0,009).
 - Bảng: `reports/tables/s6_{trials,train,test,h2,sensitivity}.md`. Hình: `reports/figures/s6_{calibration,h1}.png`.
 
 ## Được nói gì
@@ -49,9 +46,7 @@
 8. Kế thừa S4–S5: chỉ 8–9% bài được gán; chưa đo phần bỏ sót; horizon chọn sau khi thấy số train; G4 bản đầu trượt.
 
 ## Việc dở dang
-- `leakage-auditor` soát lần cuối: tính lại độc lập ra cùng H1, H2; không lỗi nghiêm trọng; lỗi vừa đã sửa.
-- Commit và tag chưa có bản ở ngoài máy. Nếu người dùng đồng ý, đẩy lên một repo riêng tư để có mốc thời gian.
-- S9 phải đọc bản gốc các bài ở `06_design.md` §10. Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
+- Commit và tag chưa có bản ở ngoài máy (đẩy lên repo riêng tư nếu người dùng đồng ý). S9 phải đọc bản gốc các bài ở `06_design.md` §10. Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
 
 ## Đang chờ từ công cụ ngoài
 - Codex chấm 150 cặp còn lại (từ 20:37 ngày 25/12). Nếu `cat data/interim/s4/audit_match/codex_batch_*.csv | wc -l` chưa đủ 450: xóa tệp `codex_batch` **rỗng**, chạy `./scripts/s4_label.sh codex data/interim/s4/audit_match docs/04_codebook_match.md SOD 3`, rồi `scripts/s7_audit.py report`.

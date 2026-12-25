@@ -1,5 +1,7 @@
 # 08 — Bản đồ hướng thảo luận (khung mới của đồ án, 25/12/2026)
 
+> Nhật ký thử nghiệm của session trước. Các quyết định "dừng" ở đây không ràng buộc S6b mới (`docs/PLAN.md`).
+
 Người dùng xác nhận `DE_TAI.txt` chỉ là ý tưởng và giao quyền thiết kế. Đồ án xoay quanh một câu hỏi: **trong một chủ đề, máy đọc được mọi người đang bàn gì tới đâu, và đoán được thảo luận sẽ đi hướng nào tới đâu?**
 
 ## 1. Ba phần
