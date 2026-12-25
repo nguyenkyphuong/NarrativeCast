@@ -31,3 +31,10 @@ n, c là số tác giả (trong mẫu) khẳng định mệnh đề trong 28 ng�
 ## 6. Thay đổi và đính chính sau khi khóa
 1. **Đính chính lý do loại Gemini** (25/12/2026, trước khi có bảng validation hay test nào). Mục 2 ghi Gemini Neon chỉ giữ 2% cặp đúng; con số đó tính khi Gemini mới xong 1/12 lô. Đủ 12 lô: giữ 39% cặp đúng, F1 với Opus 0,57, với GPT 0,54, tức là đọc được. Vẫn không dùng vì sót nhiều hơn Opus (54%) và GPT (65%) và chậm hơn khoảng bốn lần. Luật ở mục 3–5 không đổi.
 2. **Đính chính mốc nhiễu ở mục 1**: κ 0,06 và tương quan 0,27 được đo trên mọi origin của tệp validation, tức gộp cả train. Chỉ validation: κ 0,05, Spearman 0,19 (`s7_noise.md`). Kết luận không đổi.
+
+## 7. Phân tích lỗi của hệ thống S6b (ghi trước khi chạy, 25/12/2026)
+Test, h = 28, α = 0,2, dự báo bản 2 đã lưu, nhãn bộ chính trừ khi ghi khác. Tổng test và nhóm V3 đã xem, nên chỉ mô tả.
+- **Ở đâu**: giảm RPS so với trộn và so với tỉ lệ nền theo tuổi narrative (dưới 28 ngày, 28–84, từ 84) và theo n (3–4, 5–9, 10–19, từ 20). KTC khối 8.
+- **Tin được khi nào**: hệ thống chỉ nói khi max(p tăng, p giảm) ≥ τ, τ = 0,3; 0,4; 0,5; 0,6. Báo số lần nói, tỉ lệ đúng rõ, tỉ lệ ngược hẳn, xác suất trung bình nó nêu; cạnh *trộn + đặc trưng*. Chấm cả bằng trọng tài trên các origin trọng tài có đọc.
+- **Bất ngờ**: số người thật ngoài khoảng 95% của chính phân phối dự báo (nhị thức âm, r đã lưu); phần của chúng trong tổng CRPS.
+- **Ba case, máy chọn**, chỉ trong 12 origin của trọng tài để có đủ ba phép đo, n ≥ 5: *đúng*: nhãn tăng, p tăng cao nhất; *báo động giả*: nhãn giảm, p tăng cao nhất; *bỏ sót*: nhãn tăng, p tăng thấp nhất. Trùng narrative thì lấy hàng kế.
