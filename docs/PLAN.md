@@ -50,7 +50,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 
 ## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus**
 - [ ] **Làm trước tiên:** chốt luật nổi bật và ứng viên từ `reports/tables/s4_candidates.md` (luật hiện nay gần như không có nhãn dương cho h = 3).
-- [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10 và W = 14/28/56.
+- [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10, sàn, W = 14/28.
 - [ ] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
 - [ ] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
 - [ ] Các baseline ở §7, kể cả quay về trung bình và BERTrend phỏng theo.
@@ -58,11 +58,17 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - **Done khi**: qua **G4**; bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
 
 ## S6 — Mô hình chính · **Opus**
-- [ ] Đặc trưng ngữ nghĩa tầng S, theo thứ tự ưu tiên: lan tỏa qua thread, đà láng giềng, độ mới, biến động lập trường, độ trôi/gắn kết.
-- [ ] Cùng bộ học và ngân sách tinh chỉnh cho T, T+X, T+X+S; hiệu chuẩn bằng dự đoán ngoài mẫu trong quá khứ.
+Đọc trước: `docs/05_design.md` §12–13 (giao thức khóa). Không đổi luật nhãn, horizon, G4 hay H1. Validation đã chấm một lần, không chọn gì theo nó.
+- [ ] Đặc trưng ngữ nghĩa tầng S, thử **chỉ trên train cuốn chiếu**, theo thứ tự ưu tiên:
+  1. **mức theo bài gần nghĩa** (cột `near` của panel, nhiều bài hơn khoảng 10 lần số bài đã xác nhận) và thị phần của nó: ước lượng cường độ nền đỡ nhiễu hơn;
+  2. co cường độ về láng giềng ngữ nghĩa (mượn thông tin giữa narrative gần nghĩa);
+  3. lan tỏa qua thread, độ mới so với kho cũ, biến động lập trường, độ trôi/gắn kết;
+  4. dấu hiệu cú sốc **đã** bắt đầu trước T: chủ đề tăng đột ngột, từ mới xuất hiện.
+- [ ] Đối thủ phải vượt: logistic T/T+X **và** "quay về trung bình". Cùng bộ học, cùng 4 cấu hình, cùng hiệu chuẩn cho T, T+X, T+X+S. Ghi lại số bộ đặc trưng đã thử.
+- [ ] Tính lại MDE cho cặp của H1 trên train; khóa tầng S bằng commit có tag **trước** khi mở test.
 - [ ] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
 - [ ] Chấm lại H1 bằng nhãn từ bộ gán độc lập.
-- **Done khi**: bảng kết quả h = 3/7/14 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
+- **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet
 - [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding; đổi K và W.
