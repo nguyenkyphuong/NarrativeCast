@@ -13,15 +13,17 @@ from pathlib import Path
 
 import polars as pl
 
-from narrativecast.config import load_config
+from narrativecast.config import ROOT, load_config
 from narrativecast.forecast.extra import AHEAD, registry
 from narrativecast.narratives.space import DAY, epoch
 
 
 def limit_of(cfg: dict, stage: str) -> int:
     limits = {"train": cfg["data"]["dev_end_epoch"], "val": epoch(cfg["forecast"]["val_end"])}
+    if stage == "test" and (ROOT / "configs/s6_lock.json").exists():
+        return cfg["data"]["end_epoch"]  # chỉ mở sau khi tầng S đã khóa (docs/06_design.md §9)
     if stage not in limits:
-        raise ValueError("test còn khóa: S5 chỉ có train và val")
+        raise ValueError("test còn khóa: chưa có configs/s6_lock.json")
     return limits[stage]
 
 

@@ -143,7 +143,8 @@ def test_block_draws_are_consecutive_weeks():
         assert len(rows) == 36 and all((np.diff(w[i : i + 4]) % 12 == 1).all() for i in (0, 4, 8))
 
 
-def test_test_period_is_refused(tmp_path):
+def test_test_period_is_refused(tmp_path, monkeypatch):
+    monkeypatch.setattr(panel, "ROOT", tmp_path)  # thư mục không có configs/s6_lock.json
     for stage in ("test", "all"):
         with pytest.raises(ValueError):
             panel.limit_of(CFG, stage)

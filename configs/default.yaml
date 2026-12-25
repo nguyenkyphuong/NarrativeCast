@@ -199,6 +199,7 @@ forecast:                     # S5: nhãn, ứng viên, đánh giá (docs/05_des
   burst: 0.05
   val_first: "2025-07-07"
   val_end: "2026-01-01"       # nhãn phải chín trước mốc này; mã từ chối đi xa hơn
+  test_first: "2026-01-05"    # origin test đầu tiên; chấm một lần (docs/06_design.md §9)
   warm: 26                    # số origin đầu chỉ để học
   score_from: 39              # chấm trên train từ origin này (đếm từ 0)
   block: 4                    # khối bootstrap, tính bằng tuần

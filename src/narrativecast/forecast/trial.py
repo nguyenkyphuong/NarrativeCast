@@ -11,9 +11,11 @@ from itertools import combinations
 
 import numpy as np
 import polars as pl
+import polars.selectors as cs
 
 from narrativecast.config import load_config
 from narrativecast.forecast import features, run, score
+from narrativecast.forecast.intensity import VARIANTS, increments
 from narrativecast.forecast.panel import file_of
 from narrativecast.forecast.report import calibrated, vn, write
 from narrativecast.forecast.semantic import CONTROLS, FAMILIES
@@ -21,10 +23,13 @@ from narrativecast.narratives.space import DAY
 
 STEP = 0.005  # mức tăng tối thiểu của tiêu chí để ghép thêm một họ
 HORIZONS = (28, 14)
+SECOND = {v: [f"delta_{v}"] for v in VARIANTS}  # lượt 2: một cột mỗi bộ
+CONTROL_SETS = [*((c,) for c in CONTROLS), ("log λ̂(T+X)",), *(("log λ̂(T+X)", v) for v in SECOND)]
+GROUPS = FAMILIES | CONTROLS | SECOND | {"log λ̂(T+X)": ["count_only"]}
 
 
 def columns(families: tuple[str, ...]) -> list[str]:
-    return features.TIERS["TX"] + [c for f in families for c in (FAMILIES | CONTROLS)[f]]
+    return features.TIERS["TX"] + [c for f in families for c in GROUPS[f]]
 
 
 @cache
@@ -34,6 +39,10 @@ def frame(h: int) -> pl.DataFrame:
     got = d.join(pl.read_parquet(file_of(cfg, "train", "sem")), on=["T", "narrative"], how="inner")
     if len(got) != len(d):
         raise ValueError("thiếu đặc trưng ngữ nghĩa cho một số ứng viên")
+    more = increments(pl.read_parquet(file_of(cfg, "train", "intensity")), h)
+    got = got.join(more, on=["T", "narrative"], how="left")
+    got = got.with_columns(cs.starts_with("delta_").fill_null(0.0))  # các origin trước FIRST
+    got = got.with_columns(pl.col("count_only").fill_null(pl.col("level")))
     return got.sort("T", "narrative")
 
 
@@ -112,11 +121,12 @@ def main() -> None:
     cfg = load_config()
     names = list(FAMILIES)
     sets = [c for n in range(1, len(names) + 1) for c in combinations(names, n)]
-    todo = [(s, h) for s in [(), *sets, *((c,) for c in CONTROLS)] for h in HORIZONS]
+    sets += [(v,) for v in SECOND]
+    todo = [(s, h) for s in [(), *sets, *CONTROL_SETS] for h in HORIZONS]
     with ProcessPoolExecutor(4) as pool:
         raw = dict(zip(todo, pool.map(scored, *zip(*todo, strict=True)), strict=True))
     done = {k: with_probability(g, k[1]) for k, g in raw.items()}
-    m = merits(done, [*sets, *((c,) for c in CONTROLS)])
+    m = merits(done, [*sets, *CONTROL_SETS])
     chosen = select({s: m[s] for s in sets})
     lines = [
         "# S6 — Thử đặc trưng ngữ nghĩa trên train",
@@ -141,7 +151,7 @@ def main() -> None:
     )
     for s in sorted(m, key=lambda s: -(m[s][0] + m[s][1])):
         a, b = done[s, 28], done[(), 28]
-        name = "+".join(s) if s in sets else f"*đối chứng: {s[0]}*"
+        name = "+".join(s) if s in sets else f"*đối chứng: {' + '.join(s)}*"
         lines.append(
             f"| {name} | {vn(measure(a)[0])} | {vn(m[s][0])} ({interval(a, b, 4)}) "
             f"| {vn(m[s][2], 4)} | {vn(measure(done[s, 14])[0])} | {vn(m[s][1])} "

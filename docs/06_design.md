@@ -80,3 +80,24 @@ L(x) = log(1 + x). π khớp lại ở từng T, chỉ trên bài trong [T−28,
 **Lượt 2: phần thêm ngữ nghĩa.** Nếu (b) đúng, tầng S là một cột duy nhất
 δ_i(T) = log λ̂(T+X+S) − log λ̂(T+X),
 với hai λ̂ là hai hồi quy Poisson cùng dữ liệu, cùng mức phạt, chỉ khác phần ngữ nghĩa. Vì trừ đi mô hình không có ngữ nghĩa, cột này không mang lợi ích của việc "học từ số đếm". Đối chứng phụ: thêm log λ̂(T+X) vào T+X.
+
+**Kết quả chẩn đoán** (train, cuốn chiếu, KTC khối 8 tuần): thêm S giảm độ lệch Poisson 6,0% (3,5–8,5) trên mọi narrative ở h = 28 và 3,8% (2,3–5,2) ở h = 14 khi mức phạt là 1,0; với mức phạt 0,1 là 4,4% (0,2–8,6). Trên riêng ứng viên thì chưa rõ (3,1%, KTC −1,1 đến 7,6; mức phạt 0,1: −1,6%). Phần thêm đến từ S3 và S5. Vậy ngữ nghĩa **có tin** về cường độ tương lai; điều chưa biết là tin đó có đổi được thứ hạng của ứng viên không. REST-TS ([2606.19413](https://arxiv.org/abs/2606.19413)) cũng khuyên cho nhánh văn bản học phần dư của mô hình số.
+
+**Các biến thể lượt 2, khai trước khi chạy** (mỗi hồi quy Poisson tự chọn mức phạt trong {0,03; 0,1; 0,3; 1} theo độ lệch đã chín, cùng ngân sách cho hai vế; boosting một cấu hình vì chậm):
+- V1: hồi quy Poisson, S = cả 5 họ. V2: V1 cộng 16 thành phần chính của tâm narrative (PCA học trên quý 1/2023). V3: boosting Poisson, S = cả 5 họ. V4: Poisson, chỉ S3 + S5 (chọn **sau** khi thấy chẩn đoán).
+- Tiêu chí và luật chọn như §7, gộp chung với 31 bộ của lượt 1. Không có lượt 3 cho H1: sau lượt này khóa.
+
+## 9. Kết quả lượt 2, giả thuyết phụ H2 và giao thức khóa (chốt trước khi mở test)
+
+**Lượt 2** (`reports/tables/s6_trials.md`, 35 bộ): luật chọn ra **V3** (δ từ boosting Poisson, một cột). Trên train ΔAP = +0,007 ở h = 28 (KTC −0,020 đến 0,040) và −0,010 ở h = 14; tiêu chí −0,002. Chạy lại cả luật chọn theo thời gian: −0,009 (h = 28) và −0,033 (h = 14). **Trên train không có bằng chứng H1 đúng.** MDE của đúng cặp này là khoảng 0,057 AP, nên một cải thiện nhỏ cũng khó thấy. V3 được chọn sau khi xem 35 bộ trên cùng 108 nhãn dương; dự báo của tôi là H1 **không đạt**. Theo §3 vẫn khóa và mở test, không thử lượt 3.
+
+**Đính chính §8.** Các số 4–6% ở phần chẩn đoán dùng một mức phạt cố định. Khi mỗi vế tự chọn mức phạt, hồi quy Poisson V1 chỉ giảm 1,8% ở h = 28 và KTC chứa 0. V3 giảm 4,1% (khối 4: 1,2–6,9; khối 8: 0,8–7,4), V2 giảm 6,2% (khối 8: 0,3–12,5) (`reports/tables/s6_train.md`).
+
+**H2 (phụ, đặt sau khi thấy train, trước khi mở test).** Ngữ nghĩa giúp dự báo **cường độ**: độ lệch Poisson của số tác giả trong [T, T+28), trên **mọi** narrative trong kho, giảm khi thêm S (V3 so với boosting Poisson T+X). Đạt khi KTC 95% của tỉ lệ giảm nằm trên 0 ở cả khối 4 và 8 tuần. H2 không thay H1: H1 trượt thì ghi H1 trượt. Dùng V3 vì là mô hình của H1, dù V2 giảm nhiều hơn trên train.
+
+**Thứ tự mở test**
+1. Khóa: `configs/s6_lock.json` băm mã, cấu hình, mức phạt; commit, gắn tag `s6-lock`. Mã từ chối giai đoạn `test` khi chưa có khóa.
+2. `final predict`, `final deep`: ghi phiếu không kèm nhãn; commit mã băm (`configs/s6_ticket.json`).
+3. `verdict`: chấm một lần; từ chối nếu mã hay phiếu lệch, hoặc đã có `s6_test.md`.
+4. Chấm lại H1 bằng bộ gán độc lập trên cùng phiếu.
+Phép so phụ được liệt kê cứng trong `verdict.OTHERS`, khối 8 tuần, hiệu chỉnh Holm.

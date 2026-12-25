@@ -127,3 +127,206 @@ def sample_scores(cfg: dict, name: str, kind: str, rows: pl.DataFrame, tag: str)
     odds = Nli(name)([premise(*text[p], kind) for p in rows["post_id"]], rows["claim"].to_list())
     pl.DataFrame({"pair": keys, "odds": odds}).write_parquet(path)
     return odds
+
+
+# ---------------------------------------------------------------- khâu 1: câu gần nhất theo MiniLM
+
+
+def top_rows(sim: np.ndarray, m: int, floor: float) -> np.ndarray:
+    """Vị trí `m` câu gần nhất của từng bài, −1 nếu dưới sàn."""
+    m = min(m, sim.shape[1])
+    order = np.argsort(-sim, axis=1, kind="stable")[:, :m]
+    return np.where(np.take_along_axis(sim, order, axis=1) >= floor, order, -1)
+
+
+class Finder:
+    """Câu ứng viên của từng bài trong kho đóng băng tại T, theo MiniLM."""
+
+    def __init__(self, cfg: dict, after_dev: bool = False, reg: Registry | None = None):
+        self.cfg, self.after_dev = cfg, after_dev
+        self.reg = reg or Registry(cfg, after_dev=after_dev)
+
+    @cached_property
+    def claims(self) -> dict[int, np.ndarray]:
+        text = self.reg.claims
+        stamp = hashlib.sha256("\x1f".join(f"{i}:{c}" for i, c in text.items()).encode())
+        path = work(self.cfg) / f"claims_minilm_{stamp.hexdigest()[:12]}.npy"
+        if not path.exists():
+            e = self.cfg["embedding"]
+            name = e["chosen"]["leak_check"].split("/")[0]
+            enc = Encoder(e["models"][name], e["max_length"], e["batch_tokens"])
+            np.save(path, enc.encode(list(text.values())))
+        return dict(zip(text, np.load(path).astype(np.float32), strict=True))
+
+    def posts(self, ids: np.ndarray, start: int, end: int) -> np.ndarray:
+        """Vector MiniLM đã cache của các bài đăng trong [start, end), theo thứ tự `ids`."""
+        units, z = corpus_window(self.cfg, start, end, "leak_check", self.after_dev)
+        have = units["post_id"].to_numpy()
+        order = np.argsort(have)
+        at = order[np.searchsorted(have, ids, sorter=order).clip(0, len(have) - 1)]
+        if not np.array_equal(have[at], ids):
+            raise ValueError("có bài không có vector MiniLM trong khoảng này")
+        return z[at]
+
+    def pick(self, T: int, z: np.ndarray) -> np.ndarray:
+        """Mã narrative của các câu được hỏi, −1 nếu không có; cột xếp theo cosine giảm."""
+        ids = self.reg.snapshots[T].ids
+        centers = np.stack([self.claims[int(i)] for i in ids])
+        at = top_rows(z @ centers.T, CHOICE["m"], CHOICE["floor"])
+        return np.where(at >= 0, ids[at], -1)
+
+
+def claim_posts(cfg: dict, reg: Registry, start: int, end: int) -> pl.DataFrame:
+    """Đúng tập bài của `reg.feed.window`, đọc từng tháng để không giữ mọi vector Qwen."""
+    parts = []
+    for a in range(start, end, 28 * DAY):
+        batch = reg.feed.window(a, min(a + 28 * DAY, end))
+        parts.append(pl.DataFrame({"post_id": batch.id, "t": batch.t}))
+    return pl.concat(parts)
+
+
+# ---------------------------------------------------------------- khâu 2: chấm và cache
+
+
+def score_dir(cfg: dict) -> Path:
+    spec = [*MODELS[CHOICE["model"]], CHOICE["premise"], MAX_TOKENS]
+    out = work(cfg) / f"nli_{hashlib.sha256(json.dumps(spec).encode()).hexdigest()[:12]}"
+    out.mkdir(exist_ok=True)
+    return out
+
+
+def scores(cfg: dict) -> dict[str, float]:
+    files = sorted(score_dir(cfg).glob("part_*.parquet"))
+    if not files:
+        return {}
+    d = pl.concat([pl.read_parquet(f) for f in files])
+    return dict(zip(d["pair"], d["odds"], strict=True))
+
+
+def wanted(cfg: dict, phase: str) -> tuple[Registry, pl.DataFrame]:
+    """Mọi cặp cần hỏi, mỗi cặp một lần dù nhiều origin cùng hỏi, xếp theo thời gian bài.
+
+    `train`: origin và bài trước 07/2025, cả 28 ngày trước T (để so hai bộ gán) lẫn sau T.
+    `later`: phần còn lại tới hết dữ liệu; chỉ cần bài sau T vì chỉ nhãn tương lai được thay.
+    """
+    late = phase == "later"
+    reg, dev = Registry(cfg, after_dev=late), cfg["data"]["dev_end_epoch"]
+    end = cfg["data"]["end_epoch"] if late else dev
+    times = [T for T in sorted(reg.snapshots) if (dev - AHEAD * DAY if late else 0) <= T < end]
+    first = times[0] - (0 if late else AHEAD * DAY)
+    posts, find = claim_posts(cfg, reg, first, end), Finder(cfg, late, reg)
+    t, ids, z = posts["t"].to_numpy(), posts["post_id"].to_numpy(), None
+    z, need = find.posts(ids, first, end), {}
+    for T in times:
+        lo = T if late else T - AHEAD * DAY
+        a, b = np.searchsorted(t, [lo, min(T + AHEAD * DAY, end)])
+        for k, row in zip(range(a, b), find.pick(T, z[a:b]).tolist(), strict=True):
+            for i in row:
+                if i >= 0:
+                    need.setdefault((k, reg.claims[i]), None)
+    rows = sorted(need)
+    table = pl.DataFrame(
+        {
+            "pair": [pair_key(c, int(ids[k])) for k, c in rows],
+            "post_id": [int(ids[k]) for k, _ in rows],
+            "claim": [c for _, c in rows],
+        }
+    )
+    return reg, table
+
+
+def run_scores(cfg: dict, phase: str, most: int = 0) -> None:
+    """Chấm các cặp chưa có, ghi từng tệp `SHARD` cặp; ngắt lúc nào cũng chạy tiếp được."""
+    out = score_dir(cfg)
+    with (out / "lock").open("w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        table = wanted(cfg, phase)[1]
+        todo = table.filter(~pl.col("pair").is_in(list(scores(cfg))))
+        print(f"{phase}: {len(table)} cặp, còn {len(todo)}", flush=True)
+        todo = todo[:most] if most else todo
+        if not len(todo):
+            return
+        nli, start = Nli(CHOICE["model"]), time.time()
+        limit = cfg["data"]["end_epoch" if phase == "later" else "dev_end_epoch"]
+        for a in range(0, len(todo), SHARD):
+            part = todo[a : a + SHARD]
+            text = texts(cfg, set(part["post_id"]), limit)
+            given = [premise(*text[p], CHOICE["premise"]) for p in part["post_id"]]
+            got = part.select("pair", odds=pl.Series(nli(given, part["claim"].to_list())))
+            draft = out / "draft.parquet"
+            got.write_parquet(draft)
+            draft.replace(out / f"part_{part['pair'][0]}.parquet")
+            done, spent = a + len(part), time.time() - start
+            print(f"{done}/{len(todo)} cặp, {done / spent:.1f} cặp/giây", flush=True)
+
+
+# ---------------------------------------------------------------- gán và nhãn
+
+
+def decide(picks: np.ndarray, odds: np.ndarray, limit: float) -> np.ndarray:
+    """Câu có điểm cao nhất nếu đạt ngưỡng (hòa: câu gần hơn theo MiniLM), không thì −1."""
+    if not picks.shape[1]:
+        return np.full(len(picks), -1)
+    value = np.where(picks >= 0, odds, -np.inf)
+    best = value.argmax(axis=1)
+    rows = np.arange(len(picks))
+    return np.where(value[rows, best] >= limit, picks[rows, best], -1)
+
+
+def attach(cfg: dict, panel: pl.DataFrame, find: Finder | None = None) -> pl.DataFrame:
+    """Thêm cột `second`: narrative theo bộ gán độc lập, cùng kho đóng băng tại T của từng hàng."""
+    start, end = int(panel["t"].min()), int(panel["t"].max()) + 1
+    find = find or Finder(cfg, after_dev=end > cfg["data"]["dev_end_epoch"])
+    ids, known, out = np.unique(panel["post_id"].to_numpy()), scores(cfg), []
+    z = find.posts(ids, start, end)
+    for (T,), rows in panel.group_by("T", maintain_order=True):
+        post = rows["post_id"].to_numpy()
+        picks = find.pick(T, z[np.searchsorted(ids, post)])
+        odds = np.full(picks.shape, -np.inf)
+        for r, c in np.argwhere(picks >= 0):
+            key = pair_key(find.reg.claims[int(picks[r, c])], int(post[r]))
+            if key not in known:
+                raise KeyError(f"còn cặp chưa chấm: chạy lại bước score (origin {T})")
+            odds[r, c] = known[key]
+        out.append(rows.with_columns(second=pl.Series(decide(picks, odds, CHOICE["limit"]))))
+    return pl.concat(out)
+
+
+def relabel(panel: pl.DataFrame, alive: pl.DataFrame, h: int, limit: int, rule: dict):
+    """(T, narrative, y2): ứng viên theo bộ gán chính trước T, nổi bật theo cột `second` từ T.
+
+    Thay cột `narrative` của riêng các hàng t ≥ T rồi gọi đúng `labels.label`, nên luật nổi bật,
+    cách đếm và luật chọn ứng viên là một với nhãn chính.
+    """
+    if panel["t"].max() >= limit:
+        raise ValueError("panel chứa bài sau mốc của giai đoạn")
+    ahead = pl.col("t") >= pl.col("T")
+    mixed = panel.with_columns(narrative=pl.when(ahead).then("second").otherwise("narrative"))
+    views, out = labels.Views(mixed, alive), []
+    for T in labels.origins_with_labels(views.times, h, limit):
+        v = views.full(T, h)
+        got = labels.label(v, h, rule)
+        c = got["candidate"]
+        out.append(
+            pl.DataFrame({"narrative": v.ids[c], "y2": got["y"][c]}).select(
+                pl.lit(T, pl.Int64).alias("T"), "narrative", "y2"
+            )
+        )
+    return pl.concat(out)
+
+
+def labels_from(cfg: dict, stage: str, h: int, data=None, limit: int | None = None):
+    """Nhãn chấm lại của một giai đoạn, cùng hàng (T, narrative) với nhãn chính.
+
+    `train`, `val`: đọc panel có sẵn. Giai đoạn khác phải tự đưa `data = (panel, alive)` và `limit`
+    (mốc cuối, giây UTC); mã không tự mở tập test.
+    """
+    if limit is None:
+        limit = limit_of(cfg, stage)
+    panel, alive = data or load(cfg, stage)
+    # Chỉ bài trong [T, T+h) cần bộ gán thứ hai; phần trước T giữ nguyên bộ gán chính.
+    panel = panel.filter(pl.col("t") < pl.col("T") + h * DAY)
+    ahead = pl.col("t") >= pl.col("T")
+    past = panel.filter(~ahead).with_columns(second=pl.col("narrative"))
+    both = pl.concat([past, attach(cfg, panel.filter(ahead))]).sort("T", "t", "post_id")
+    return relabel(both, alive, h, limit, cfg["forecast"])
