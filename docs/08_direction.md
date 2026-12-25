@@ -118,3 +118,11 @@ Không thấy rò rỉ tương lai (cắt dữ liệu tại T rồi khớp lại
 3. "Lợi ích đến từ việc học trên mọi narrative" chưa được chứng minh: rút câu này.
 
 **Ablation lồng nhau (ghi trước khi chạy; chỉ train và validation)**: boosting như V3, đặc trưng TX + `hard_long` (C336) so với TX + `hard_long` + S1–S5 (C336+S), ba horizon, cùng mức phạt, seed cố định. Ngữ nghĩa "có thêm thông tin" ở h = 28 khi giảm dương ở cả hai giai đoạn và KTC khối 8 trên 0 ở train.
+
+**Kết quả train, validation** (`reports/tables/s7_nested.md`): h = 28: +6,6% (3,1 đến 10,5) và +0,9% (−0,5 đến 2,5). **Đạt tiêu chuẩn trên**; ở validation nhỏ và KTC chứa 0. h = 14: +4,0%, +0,9%; h = 7: +3,1%, +1,6%.
+
+### H8 (ghi trước khi chạy trên test, 25/12/2026)
+*Khi mô hình đã có đủ số đếm gần và dài hạn, thêm S1–S5 vẫn giảm sai số.* C336+S so với C336, h = 28, test 2026, cùng mã, không chỉnh gì. Test đã được xem nhiều lần cho giả thuyết khác, riêng cặp này chưa từng chấm.
+- **Đạt** khi, với nhãn chính, giảm dương và KTC khối 4 và 8 đều trên 0 (chia phần theo tổng thật), đồng thời dương với hệ số đã chín. **Được nhãn thứ hai ủng hộ** khi dấu dương và KTC khối 8 trên 0 với nhãn thứ hai.
+- Giả dược: S1–S5 xáo giữa các narrative trong cùng tuần; phải không giúp.
+- h = 14, 7 là phụ. Chạy một lần; đạt hay không đều báo, và không thử thêm biến thể.

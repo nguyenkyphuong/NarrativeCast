@@ -1,31 +1,41 @@
-"""Ablation lồng nhau: C336 cộng ngữ nghĩa (docs/08_direction.md §10; train, validation)."""
+"""Ablation lồng nhau: C336 cộng ngữ nghĩa (docs/08_direction.md §10).
+
+python scripts/s7_nested.py        train, validation → s7_nested.md
+python scripts/s7_nested.py test   H8 → s7_nested_test.md
+"""
 
 import os
+import sys
 
 os.environ.setdefault("OMP_NUM_THREADS", "2")
 
 from concurrent.futures import ProcessPoolExecutor
 
+import numpy as np
 import polars as pl
 from s7_level import matured
-from s7_main import K, cfg, epoch, intensity, scaled, score
+from s7_main import K, cfg, epoch, intensity, scaled, score, second_counts
 
 from narrativecast.forecast import features, labels, panel
 from narrativecast.narratives.space import DAY
 
+STAGE = "test" if sys.argv[1:] == ["test"] else "val"
 SETS = {"C336": ["hard_long"], "C336+S": ["hard_long", *intensity.ALL]}
 
 
 def run(job):
     h, name = job
-    end, views = panel.limit_of(cfg, "val"), labels.Views(*panel.load(cfg, "val"))
+    end, views = panel.limit_of(cfg, STAGE), labels.Views(*panel.load(cfg, STAGE))
     x = pl.concat([intensity.everyone(views, T, cfg["forecast"]) for T in views.times])
     sem = pl.read_parquet(panel.file_of(cfg, "test", "sem")).filter(pl.col("T") < end)
     x = x.join(sem, on=K).sort(K)
+    if name == "giả dược":
+        order = np.lexsort((np.random.default_rng(cfg["seed"]).random(len(x)), x["T"].to_numpy()))
+        x = x.with_columns(x.select(intensity.ALL)[order])
     y = pl.concat(
         [intensity.outcomes(views, T, h) for T in labels.origins_with_labels(views.times, h, end)]
     )
-    cols = features.TIERS["TX"] + SETS[name]
+    cols = features.TIERS["TX"] + SETS.get(name, SETS["C336+S"])
     m = intensity.rolling(x, y, h, cols, "boosting", intensity.PENALTY[-1], cfg["seed"])
     return h, name, m.join(y, on=K).sort(K)
 
@@ -55,5 +65,37 @@ def main():
     print("\n".join(lines[4:]))
 
 
+def test():
+    first, names = epoch(cfg["forecast"]["test_first"]), ["C336", "C336+S", "giả dược"]
+    with ProcessPoolExecutor(3) as pool:
+        got = {(h, n): d for h, n, d in pool.map(run, [(h, n) for h in (28, 14, 7) for n in names])}
+    lines = ["# S7 — H8: thêm ngữ nghĩa vào C336 trên test", "",
+             "Giảm độ lệch Poisson so với C336; KTC 95% khối 4 | 8. Tiêu chuẩn: `docs/08_direction.md`, H8.", "",
+             "| h | Nhãn | Thêm vào C336 | Tổng thật | Hệ số đã chín |", "|---|---|---|---|---|"]  # fmt: skip
+    for h in (28, 14, 7):
+        d = got[h, "C336"].join(second_counts(h), on=K, how="left").sort(K)
+        w = d["T"].to_numpy()
+        z = w >= first
+        for label, column in {"chính": "count", "thứ hai": "other"}.items():
+            c = d[column].fill_null(0).to_numpy().astype(float)
+            for name in names[1:]:
+                cells = []
+                for f in (lambda v, c=c: scaled(w, c, v), lambda v, c=c, h=h: matured(w, c, v, h)):
+                    a, b = (
+                        intensity.deviance(c, f(got[h, n]["m"].to_numpy()))[z]
+                        for n in (name, "C336")
+                    )
+                    r = lambda i, a=a, b=b: 1 - a[i].sum() / b[i].sum()  # noqa: E731
+                    span = [score.interval(r, w[z], k, 2000, 0) for k in (4, 8)]
+                    cells.append(
+                        f"{r(slice(None)):+.1%} ("
+                        + " \\| ".join(f"{lo:+.1%} đến {hi:+.1%}" for lo, hi in span)
+                        + ")"
+                    )
+                lines.append(f"| {h} | {label} | {name} | " + " | ".join(cells) + " |")
+    open("reports/tables/s7_nested_test.md", "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines[4:]))
+
+
 if __name__ == "__main__":
-    main()
+    test() if STAGE == "test" else main()
