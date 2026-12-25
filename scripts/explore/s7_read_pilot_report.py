@@ -4,7 +4,7 @@ import polars as pl, numpy as np
 sys.path.insert(0,"scripts")
 import s7_read_open as ro
 out=Path("data/interim/s7/pilot"); g=pl.read_parquet(out/"gold.parquet"); r=pl.read_parquet(out/"random.parquet")
-M=[m for m in ["claude-opus-5-6","claude-sonnet-5-6","claude-haiku-5-5","gpt-6.2-astra","gemini-4-neon-medium"] if list(out.glob(m.replace(".","-")+"__*"))]
+M=[m for m in ["claude-opus-5-6","claude-sonnet-5-6","claude-haiku-5-5","gpt-6.2-astra","gemini-4-neon-medium","claude-sonnet-5-5-low","claude-opus-5-5-low"] if list(out.glob(m.replace(".","-")+"__*"))]
 R={m:ro.reading(out,m) for m in M}; rnd=r["post_id"].to_list()
 S={m:set(d.iter_rows()) for m,(d,_) in R.items()}
 main=set(r.filter(pl.col("narrative")>=0).select("post_id","narrative").iter_rows())

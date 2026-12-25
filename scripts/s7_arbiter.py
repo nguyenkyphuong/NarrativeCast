@@ -1,7 +1,7 @@
 """Phân xử nhãn hướng (docs/07_arbiter.md).
 
 python scripts/s7_arbiter.py build val|test        # ghi các lô bài
-python scripts/s7_arbiter.py ask val|test gemini|opus|gpt [số luồng]   # chạy tiếp được
+python scripts/s7_arbiter.py ask val|test opus55|gemini|opus|gpt [số luồng]   # chạy tiếp được
 python scripts/s7_arbiter.py report val|test       # → reports/tables/s7_arbiter_<stage>.md
 """
 
@@ -19,11 +19,13 @@ from narrativecast.narratives.build import texts
 from narrativecast.narratives.space import DAY, epoch
 
 cfg, H, SHARE = load_config(), 28, 0.25
-READERS = {
+READERS = {  # người đọc chính đứng đầu (luật §6.4)
+    "opus55": ("agy", "claude-opus-5-5-low"),
     "gemini": ("agy", "gemini-4-neon-medium"),
     "opus": ("claude", "claude-opus-5-6"),
     "gpt": ("codex", "gpt-6.2-astra"),
-}  # người đọc chính đứng đầu (luật §6.3)
+}
+  # người đọc chính đứng đầu (luật §6.3)
 FIRST, COUNT = {"test": "2026-01-05", "val": "2025-07-21"}, {"test": 12, "val": 5}
 
 
