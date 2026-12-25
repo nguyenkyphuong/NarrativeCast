@@ -65,6 +65,36 @@ tăng/giảm thật của giai đoạn), chọn các ca nó tin nhất, để so
 | val | 7 | giảm | trộn + đặc trưng | 63 | 29% | 8% | 8% |  |
 | val | 7 | giảm | trộn | 63 | 22% | 6% | 8% | -6 điểm (-14 đến -1) |
 | val | 7 | giảm | giữ nguyên | 63 | 16% | 13% | 8% | -13 điểm (-23 đến -3) |
+| test | 28 | tăng | đủ | 245 | 32% | 3% | 13% | +4 điểm (-1 đến +9) |
+| test | 28 | tăng | không ngữ nghĩa | 245 | 29% | 4% | 13% | +1 điểm (-2 đến +3) |
+| test | 28 | tăng | trộn + đặc trưng | 245 | 28% | 4% | 13% |  |
+| test | 28 | tăng | trộn | 245 | 26% | 7% | 13% | -2 điểm (-6 đến +2) |
+| test | 28 | tăng | giữ nguyên | 245 | 14% | 25% | 13% | -14 điểm (-19 đến -7) |
+| test | 28 | giảm | đủ | 403 | 49% | 1% | 21% | +3 điểm (-1 đến +7) |
+| test | 28 | giảm | không ngữ nghĩa | 403 | 49% | 2% | 21% | +3 điểm (+1 đến +5) |
+| test | 28 | giảm | trộn + đặc trưng | 403 | 46% | 3% | 21% |  |
+| test | 28 | giảm | trộn | 403 | 35% | 5% | 21% | -11 điểm (-15 đến -7) |
+| test | 28 | giảm | giữ nguyên | 403 | 25% | 13% | 21% | -21 điểm (-32 đến -13) |
+| test | 14 | tăng | đủ | 268 | 28% | 6% | 13% | +3 điểm (+0 đến +7) |
+| test | 14 | tăng | không ngữ nghĩa | 268 | 27% | 3% | 13% | +2 điểm (-1 đến +6) |
+| test | 14 | tăng | trộn + đặc trưng | 268 | 25% | 6% | 13% |  |
+| test | 14 | tăng | trộn | 268 | 25% | 7% | 13% | -1 điểm (-4 đến +3) |
+| test | 14 | tăng | giữ nguyên | 268 | 17% | 22% | 13% | -9 điểm (-14 đến -4) |
+| test | 14 | giảm | đủ | 332 | 42% | 3% | 17% | +2 điểm (-1 đến +5) |
+| test | 14 | giảm | không ngữ nghĩa | 332 | 40% | 5% | 17% | +0 điểm (-2 đến +2) |
+| test | 14 | giảm | trộn + đặc trưng | 332 | 40% | 6% | 17% |  |
+| test | 14 | giảm | trộn | 332 | 31% | 8% | 17% | -9 điểm (-12 đến -6) |
+| test | 14 | giảm | giữ nguyên | 332 | 25% | 16% | 17% | -15 điểm (-20 đến -10) |
+| test | 7 | tăng | đủ | 238 | 25% | 8% | 12% | +0 điểm (-2 đến +3) |
+| test | 7 | tăng | không ngữ nghĩa | 238 | 26% | 7% | 12% | +2 điểm (-1 đến +4) |
+| test | 7 | tăng | trộn + đặc trưng | 238 | 24% | 8% | 12% |  |
+| test | 7 | tăng | trộn | 238 | 25% | 8% | 12% | +1 điểm (-1 đến +3) |
+| test | 7 | tăng | giữ nguyên | 238 | 16% | 21% | 12% | -8 điểm (-12 đến -5) |
+| test | 7 | giảm | đủ | 223 | 33% | 5% | 11% | +5 điểm (+4 đến +8) |
+| test | 7 | giảm | không ngữ nghĩa | 223 | 35% | 6% | 11% | +7 điểm (+4 đến +11) |
+| test | 7 | giảm | trộn + đặc trưng | 223 | 27% | 6% | 11% |  |
+| test | 7 | giảm | trộn | 223 | 28% | 6% | 11% | +0 điểm (-1 đến +3) |
+| test | 7 | giảm | giữ nguyên | 223 | 21% | 17% | 11% | -6 điểm (-10 đến -2) |
 
 Chỉ nói khi lớp đó có xác suất cao nhất:
 
@@ -100,3 +130,18 @@ Chỉ nói khi lớp đó có xác suất cao nhất:
 | val | 7 | trộn + đặc trưng | 0/0 | 0/0 |
 | val | 7 | trộn | 0/0 | 0/0 |
 | val | 7 | giữ nguyên | 0/0 | 2/9 |
+| test | 28 | đủ | 35/70 | 105/140 |
+| test | 28 | không ngữ nghĩa | 26/53 | 89/139 |
+| test | 28 | trộn + đặc trưng | 20/41 | 67/98 |
+| test | 28 | trộn | 8/11 | 28/54 |
+| test | 28 | giữ nguyên | 0/0 | 38/148 |
+| test | 14 | đủ | 5/9 | 40/52 |
+| test | 14 | không ngữ nghĩa | 5/5 | 27/35 |
+| test | 14 | trộn + đặc trưng | 8/10 | 18/25 |
+| test | 14 | trộn | 2/2 | 8/10 |
+| test | 14 | giữ nguyên | 0/0 | 28/134 |
+| test | 7 | đủ | 0/0 | 12/18 |
+| test | 7 | không ngữ nghĩa | 0/0 | 11/13 |
+| test | 7 | trộn + đặc trưng | 0/0 | 7/9 |
+| test | 7 | trộn | 0/0 | 1/2 |
+| test | 7 | giữ nguyên | 0/0 | 3/5 |
