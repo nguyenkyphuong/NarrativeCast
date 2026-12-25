@@ -22,3 +22,21 @@
 S6 không phân biệt được hai cách này. Phép thử: nâng dần năng lực hiểu ở **khâu dự báo** (khớp từ → embedding → LLM đọc trực tiếp bằng chứng), giữ nguyên phần số đếm. Nếu bậc hiểu tốt hơn dự báo tốt hơn thì nghiêng về (b); nếu mọi bậc đều không hơn số đếm thì nghiêng về (a). Không đo con người, nên không kết luận gì về khả năng dự đoán của con người.
 
 LLM phải có mốc kiến thức **trước** giai đoạn được dự báo, nếu không nó có thể nhớ kết cục. Thiết kế chi tiết và tiêu chuẩn sẽ ghi trước khi chạy.
+
+## 3. Kết quả (25/12/2026; `reports/tables/s7_ladder.md`, nhãn ở `configs/ladder_labels.csv`)
+
+| Bậc | S@1 | KTC 95% |
+|---|---|---|
+| Ngẫu nhiên | 0,010 | 0,000 đến 0,023 |
+| TF-IDF | 0,130 | 0,093 đến 0,170 |
+| BM25 | 0,203 | 0,160 đến 0,250 |
+| MiniLM | 0,223 | 0,177 đến 0,273 |
+| Qwen3 0.6B | 0,307 | 0,253 đến 0,360 |
+| Qwen3 4B | 0,373 | 0,317 đến 0,430 |
+| LLM đọc 10 bài của 4B rồi chọn | 0,623 | 0,570 đến 0,680 |
+
+- **H5 đạt**: 4B hơn BM25 (bậc khớp từ tốt hơn) 0,170 (0,103 đến 0,237).
+- Phụ: LLM hơn 4B 0,250 (0,197 đến 0,307), vẫn có ý nghĩa sau Holm. MiniLM **không** hơn BM25 một cách rõ ràng (0,020; −0,037 đến 0,077): embedding nhỏ chưa đủ để thắng khớp từ.
+- 4B chọn đúng một bài cùng mệnh đề ở 37% số lần, trong khi LLM tìm được bài như vậy ngay trong 10 bài đầu của chính 4B ở 62%. Vậy vector đưa đúng bài vào danh sách nhưng hay xếp sai thứ tự.
+
+**Giới hạn.** Người chấm là hai LLM (Claude, Codex), khớp nhau 74,6% trên 661 cặp Claude không cho là D; độ khớp của nhãn AI với người ở S3 là κ 0,70–0,75. LLM chấm có thể thiên về lựa chọn của một LLM khác, dù khác họ. Bài neo thuộc 04/2023–06/2025, tức nằm trong tầm kiến thức của các mô hình.
