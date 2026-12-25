@@ -21,6 +21,7 @@
 | AP train (75 origin, 108 dương) | 0,085 | 0,142 | 0,202 | 0,225 | 0,226 | 0,216 |
 | AP validation (22 origin, 45 dương) | 0,059 | 0,246 | 0,230 | 0,276 | 0,280 | 0,293 |
 
+- **Người chấm 100 mục: xong, đạt** (`reports/tables/s4_human.md`): bài khớp đúng mệnh đề 0,94 (KTC 0,89–1,00), qua ngưỡng 0,80. Trùng với đa số mô hình 0,93 nhưng κ chỉ 0,33 vì gần hết là nhãn S; hai bên chỉ cùng chỉ ra 2 mục sai. Phải khai: một người chấm, là tác giả đồ án, trên bản dịch máy. Phiếu gốc: `data/interim/s4/accept2_match/human.csv`.
 - MDE ở h = 28 khoảng 0,06 AP (`s5_mde.md`). Bảng khác: `reports/tables/s5_{horizon,labels,baselines_train,baselines_val}.md`.
 - Mã: `src/narrativecast/forecast/` — `panel` (bài trong [T−28, T+28) theo kho T; cột `narrative` là đã xác nhận, `near` là gần nghĩa), `features` (`TIERS`, thêm tầng S ở đây), `models`, `run` (cuốn chiếu, chọn lồng), `score`, `report`, `extra` (điểm bù).
 - Lệnh: `./scripts/s5_forecast.sh train|val`; `make forecast` (cả S5; phần val chỉ để dựng lại); `make test`. Trung gian: `data/processed/forecast/`.
@@ -38,7 +39,6 @@
 9. **Mới đo độ đúng của bài đã gán, chưa đo phần bỏ sót.** Người chấm 0,94 chỉ nói bài được gán thì đa số gán đúng; người và mô hình chỉ cùng chỉ ra 2 mục sai. Gợi ý: chấm một mẫu nhỏ bài gần nghĩa nhưng không được gán (chỉ train), nhất là khi S6 dùng cột `near`.
 
 ## Việc dở dang / lỗi đã biết
-- **Người đã chấm 100 mục** (`reports/tables/s4_human.md`): bài khớp đúng mệnh đề 0,94 (KTC 0,89–1,00), qua ngưỡng 0,80. Trùng với đa số mô hình 0,93 nhưng κ chỉ 0,33 vì gần hết là nhãn S; hai bên chỉ cùng chỉ ra 2 mục sai. Phải khai: một người chấm, là tác giả đồ án, trên bản dịch máy. Phiếu gốc: `data/interim/s4/accept2_match/human.csv`.
 - Chưa làm: độ nhạy W = 56; đổi embedding cho kho (MiniLM); bản ablation khâu theo dõi (S7).
 - MDE đo cặp TX–T; S6 tính lại cho cặp của H1. Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người.
 - `leakage-auditor` soát trước khi khóa: không rò rỉ tương lai; 2 lỗi nặng, 4 lỗi vừa đã sửa. Soát lại lần hai: không còn lỗi nghiêm trọng, các điểm nhỏ đã sửa.
