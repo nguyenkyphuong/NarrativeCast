@@ -90,16 +90,19 @@ def parse(text: str, posts: int, claims: int) -> dict[int, list[int]] | None:
     return got if ok and all(0 <= x < claims for v in got.values() for x in v) else None
 
 
-def ask(out: Path, who: str, model: str, jobs: int, limit: int | None = None) -> None:
-    name = re.sub(r"[^a-z0-9]+", "-", model.lower())
-    todo = [b for b in sorted(out.glob("batch_*.json"))[:limit]
-            if not (out / f"{name}__{b.name}").exists()]  # fmt: skip
+def ask(out: Path, who: str, model: str, jobs: int, back: bool = False) -> None:
+    """Đọc các lô chưa ai đọc (luật §6.8); `back`: đi từ lô cuối, để hai người đọc khỏi trùng lô."""
+    name = slug(model)
+    todo = [b for b in sorted(out.glob("batch_*.json"), reverse=back)
+            if not list(out.glob(f"*__{b.name}"))]  # fmt: skip
     start, fails, good = time.time(), [], [0]
 
     def one(b: Path):
         body = json.loads(b.read_text())
         for _ in range(3):
             if len(fails) - good[0] > 40:  # kênh đã hết hạn mức: dừng, chạy lại sau
+                return
+            if list(out.glob(f"*__{b.name}")):
                 return
             try:
                 text, info = call(who, model, body["prompt"])
@@ -127,14 +130,26 @@ def ask(out: Path, who: str, model: str, jobs: int, limit: int | None = None) ->
     print(f"{model}: có {done} lô, {time.time() - start:.0f}s, lỗi {len(fails)}", fails[-3:])
 
 
-def reading(out: Path, model: str) -> tuple[pl.DataFrame, set[int]]:
-    """(bảng post_id–narrative được khẳng định, tập bài đã đọc)."""
-    name = re.sub(r"[^a-z0-9]+", "-", model.lower())
-    rows, seen, frozen = [], set(), out.parent / f"frozen_{out.name.split('_')[-1]}.json"
-    lots = set(json.loads(frozen.read_text())) if frozen.exists() else None  # luật §6.7
-    for f in sorted(out.glob(f"{name}__batch_*.json")):
-        if lots is not None and f.name.split("__")[1] not in lots:
-            continue
+def slug(model: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", model.lower())
+
+
+def files(out: Path, models: list[str]) -> list[Path]:
+    """Mỗi lô một tệp kết quả, lấy người đọc đứng trước trong `models`; chỉ lô đã khóa nếu có khóa."""
+    lock = out.parent / f"frozen_{out.name.split('_')[-1]}.json"
+    ok = set(json.loads(lock.read_text())) if lock.exists() else None  # luật §6.7
+    got = {}
+    for m in models:
+        for f in sorted(out.glob(f"{slug(m)}__batch_*.json")):
+            if ok is None or f.name in ok:
+                got.setdefault(f.name.split("__")[1], f)
+    return [got[k] for k in sorted(got)]
+
+
+def reading(out: Path, *models: str) -> tuple[pl.DataFrame, set[int]]:
+    """(bảng post_id–narrative được khẳng định, tập bài đã đọc); nhiều model thì gộp theo lô."""
+    rows, seen = [], set()
+    for f in files(out, list(models)):
         for p, ids in json.loads(f.read_text())["rows"]:
             seen.add(p)
             rows += [(p, i) for i in ids]

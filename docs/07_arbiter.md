@@ -40,6 +40,11 @@ n, c là số tác giả (trong mẫu) khẳng định mệnh đề trong 28 ng�
    - Q1–Q3, cách tính và điều kiện "Đạt" **không đổi**. Cách đọc khi Q2 trượt, theo n trung vị của trọng tài trên các hàng hệ thống nói: **từ 4 trở lên**, giữ nguyên câu ở mục 5; **dưới 4**, viết "phép chấm không đủ sức, chưa phân định". Thay đổi này nới cho hệ thống và được ghi sau khi đã thấy validation âm (mục 5), nên phải khai.
    - Mức n này chỉ đúng nếu nhãn trọng tài nhiễu như nhãn bộ chính cùng cỡ; nhiễu hơn thì sức thấp hơn. Vì vậy báo kèm mức giảm quan sát được bên cạnh mức kỳ vọng ở cùng n.
    - Lô được chấm: mọi lô Gemini có lúc dừng; ghi danh sách vào `data/interim/s7/frozen_test.json`, hai báo cáo dùng chung danh sách này. Báo thêm: tỉ lệ bài đã đọc theo từng cửa sổ; Q1 chỉ trên narrative đã sống ở T−28 ngày; bootstrap khối hai origin kề nhau.
+8. **Trọng tài gộp nhiều người đọc, chia theo lô** (26/12/2026 02:15, trước khi chấm test). AI Studio hết lượt Neon trong ngày sau 25 lô (cùng mức nêu với đường Antigravity: 0,61 và 0,62 cặp mỗi bài). Gemini web không dùng: lô đọc thử chỉ khớp 0,34 với chính Gemini qua Antigravity. Riêng Gemini tới giờ dừng chỉ có khoảng 180 lô, phép chấm gần như mù (mục 7).
+   - *Lý do được gộp*: bài đã xáo ngẫu nhiên trước khi chia lô, nên người đọc nào đọc lô nào không liên quan tới thời gian hay narrative. Khác nhau về độ kỹ giữa người đọc thêm nhiễu vào n và c như nhau, không tạo hướng tăng hay giảm.
+   - *Người đọc được nhận*: chỉ người đã qua mẫu thử train. Độ đúng (trọng số theo tầng) và phần cặp đúng giữ được: GPT-6.2 0,82 và 0,65; Opus 5.6 0,90 và 0,54; Opus 5.5 0,95 và 0,43; Gemini Neon 0,95 và 0,39.
+   - *Mỗi lô dùng đúng một người đọc*; lô có nhiều người đọc thì lấy theo F1 trên train: GPT-6.2, Opus 5.6, Opus 5.5, Gemini Neon. Lô mới chỉ giao khi chưa ai đọc.
+   - **Trọng tài chính = bản gộp này.** Độ nhạy: Gemini một mình; Gemini và Opus 5.6 cùng nêu trên bài chung. Q1–Q3, điều kiện "Đạt", giờ dừng 09:00 và cách đọc theo n trung vị ở mục 7 giữ nguyên. Đây là lần đổi người đọc thứ tư, vẫn do hạn mức, và là lần thứ hai sau khi thấy validation âm.
 
 ## 7. Phân tích lỗi của hệ thống S6b (ghi trước khi chạy, 25/12/2026)
 Test, h = 28, α = 0,2, dự báo bản 2 đã lưu, nhãn bộ chính trừ khi ghi khác. Tổng test và nhóm V3 đã xem, nên chỉ mô tả.

@@ -21,13 +21,16 @@ from narrativecast.narratives.build import texts
 from narrativecast.narratives.space import DAY, epoch
 
 cfg, H, SHARE = load_config(), 28, 0.25
-READERS = {  # người đọc chính đứng đầu (luật §6.5)
+READERS = {  # người đã qua mẫu thử train
     "gemini": ("agy", "gemini-4-neon-medium"),
     "opus": ("claude", "claude-opus-5-6"),
     "opus55": ("agy", "claude-opus-5-5-low"),
     "gpt": ("codex", "gpt-6.2-astra"),
 }
 FIRST, COUNT = {"test": "2026-01-05", "val": "2025-07-21"}, {"test": 12, "val": 5}
+
+
+POOL = [READERS[k][1] for k in ("gpt", "opus", "opus55", "gemini")]  # thứ tự ưu tiên, luật §6.8
 
 
 def origins(stage):
@@ -76,13 +79,12 @@ if __name__ == "__main__":
         build(stage)
     elif step == "ask":
         who, model = READERS[rest[0]]
-        ro.ask(folder(stage), who, model, int(rest[1]) if len(rest) > 1 else 6)
+        ro.ask(folder(stage), who, model, int(rest[1]) if len(rest) > 1 else 6, rest[0] == "gpt")
     elif step == "freeze":  # khóa danh sách lô đem chấm (luật §6.7), chỉ một lần
-        name = READERS["gemini"][1]
-        lots = sorted(f.name.split("__")[1] for f in folder(stage).glob(f"{name}__batch_*.json"))
+        lots = sorted(f.name for f in folder(stage).glob("*__batch_*.json"))
         with open(f"data/interim/s7/frozen_{stage}.json", "x") as f:
             json.dump(lots, f)
-        print(stage, "khóa", len(lots), "lô")
+        print(stage, "khóa", len(lots), "tệp,", len(ro.files(folder(stage), POOL)), "lô")
     elif step == "report":
         if stage == "test" and not Path("data/interim/s7/frozen_test.json").exists():
             raise SystemExit("chưa khóa danh sách lô: chạy freeze test trước")

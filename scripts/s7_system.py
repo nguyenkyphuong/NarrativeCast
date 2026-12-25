@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 from s6b_after import KEY, run, saved, scope
-from s7_arbiter import READERS, folder, origins, tables
+from s7_arbiter import POOL, folder, origins, tables
 from s7_arbiter_report import counts, measure
 from s7_read_open import reading
 from scipy.stats import nbinom
@@ -23,7 +23,7 @@ cfg, H = load_config(), 28
 def judged() -> pl.DataFrame:
     """Hướng theo trọng tài ở các origin đã đọc."""
     rows, alive = tables("test")
-    said, _ = reading(folder("test"), READERS["gemini"][1])
+    said, _ = reading(folder("test"), *POOL)
     pairs = rows.select("T", "post_id", "t", "author").join(said, on="post_id")
     d = counts(pairs.join(alive.select(KEY), on=KEY), alive)
     n, _, y = measure(d)

@@ -1,5 +1,6 @@
 """Bảng phân xử nhãn hướng theo luật docs/07_arbiter.md §3–4; gọi qua s7_arbiter.py report."""
 
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -106,15 +107,18 @@ def judge(job):
 
 
 def report(stage):
-    from s7_arbiter import READERS, folder, tables
+    from s7_arbiter import POOL, READERS, folder, tables
 
     rows, alive = tables(stage)
     read = {k: ro.reading(folder(stage), READERS[k][1]) for k in ("gemini", "opus")}
-    seen = read["gemini"][1]
-    common = seen & read["opus"][1]
+    pool = ro.reading(folder(stage), *POOL)
+    seen = pool[1]
+    lots = Counter(f.name.split("__")[0] for f in ro.files(folder(stage), POOL))
+    common = read["gemini"][1] & read["opus"][1]
     both = read["opus"][0].join(read["gemini"][0], on=["post_id", "narrative"])
     whose = {  # (cặp được nêu, tập bài đã đọc)
-        "trọng tài": (read["gemini"][0], seen),
+        "trọng tài": pool,
+        "Gemini một mình": read["gemini"],
         "Hai người đọc cùng nêu": (both, common),
         "Gemini, bài chung": (read["gemini"][0], common),
         "Opus 5.6, bài chung": (read["opus"][0], common),
@@ -145,7 +149,7 @@ def report(stage):
 
     out = [f"# S7 — Phân xử nhãn hướng bằng trọng tài đọc mở, {stage}, h = 28", "",
            "Luật: `docs/07_arbiter.md`. Sinh bởi `scripts/s7_arbiter.py report`.", "",
-           f"Bài trọng tài đã đọc: {len(seen)}; Opus 5.6 cũng đọc {len(common)}; {len(set(week))} origin.", "",
+           f"Bài trọng tài đã đọc: {len(seen)} ({', '.join(f'{k} {v} lô' for k, v in lots.items())}); Gemini và Opus 5.6 cùng đọc {len(common)}; {len(set(week))} origin.", "",
            "| Phép đo | Cặp bài–narrative | n trung vị (hàng hệ thống nói) | Giảm / chưa rõ / tăng |", "|---|---|---|---|"]  # fmt: skip  # noqa: E501
     for k, (n, _, y) in {"bộ chính": main, **got}.items():
         z = whole & (n >= model.ACTIVE)
@@ -209,6 +213,11 @@ def report(stage):
         job("Q2, Q3: chấm bằng trọng tài", got["trọng tài"], z),
         job("Đối chiếu: cùng hàng, nhãn bộ chính", main, z),
         job("Độ nhạy: n trọng tài ≥ 10", got["trọng tài"], z & (n >= 10)),
+        job(
+            "Độ nhạy: Gemini một mình",
+            got["Gemini một mình"],
+            whole & (got["Gemini một mình"][0] >= model.ACTIVE),
+        ),
         job(
             "Độ nhạy: Gemini và Opus 5.6 cùng nêu",
             got["Hai người đọc cùng nêu"],

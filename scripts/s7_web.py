@@ -16,7 +16,7 @@ step, stage, arg = sys.argv[1:]
 out, name = folder(stage), READERS["gemini"][1]
 if step == "pack":
     left = [b for b in sorted(out.glob("batch_*.json"), reverse=True)
-            if not (out / f"{name}__{b.name}").exists()][: int(arg)]  # fmt: skip
+            if not list(out.glob(f"*__{b.name}"))][: int(arg)]  # fmt: skip
     lots = [json.loads(b.read_text()) for b in left]
     pack = [{"name": b.stem, "n": len(d["posts"]), "m": len(d["claims"]), "prompt": d["prompt"]}
             for b, d in zip(left, lots, strict=True)]  # fmt: skip
