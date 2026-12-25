@@ -57,13 +57,13 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Bootstrap theo khối tuần; tính MDE; rồi **khóa** định nghĩa và giả thuyết bằng một commit có tag.
 - [x] **Done khi**: qua **G4** (bản sửa; bản đầu trượt); bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
 
-## S6 — Mô hình chính · **Opus**
+## S6 — Mô hình chính · **Opus** ✅ (H1 không đạt)
 Đọc trước: `docs/05_design.md` §12–13 (giao thức khóa). Không đổi luật nhãn, horizon, G4 hay H1. Validation đã chấm một lần, không chọn gì theo nó.
-- [ ] Tầng ngữ nghĩa S: **tự do chọn phương pháp** (đặc trưng, cách biểu diễn, cách đưa vào mô hình), dựa trên tài liệu gần đây và số liệu train. Không có hướng nào được áp sẵn; danh sách ở `01_problem.md` §7 chỉ là ý ban đầu. Mọi thử nghiệm chỉ trên train cuốn chiếu.
-- [ ] Đối thủ phải vượt: logistic T/T+X **và** "quay về trung bình". Cùng bộ học, cùng 4 cấu hình, cùng hiệu chuẩn cho T, T+X, T+X+S. Ghi lại số bộ đặc trưng đã thử.
-- [ ] Tính lại MDE cho cặp của H1 trên train; khóa tầng S bằng commit có tag **trước** khi mở test.
-- [ ] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
-- [ ] Chấm lại H1 bằng nhãn từ bộ gán độc lập.
+- [x] Tầng ngữ nghĩa S: **tự do chọn phương pháp** (đặc trưng, cách biểu diễn, cách đưa vào mô hình), dựa trên tài liệu gần đây và số liệu train. Không có hướng nào được áp sẵn; danh sách ở `01_problem.md` §7 chỉ là ý ban đầu. Mọi thử nghiệm chỉ trên train cuốn chiếu.
+- [x] Đối thủ phải vượt: logistic T/T+X **và** "quay về trung bình". Cùng bộ học, cùng 4 cấu hình, cùng hiệu chuẩn cho T, T+X, T+X+S. Ghi lại số bộ đặc trưng đã thử.
+- [x] Tính lại MDE cho cặp của H1 trên train; khóa tầng S bằng commit có tag **trước** khi mở test.
+- [x] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
+- [ ] (đang chờ Kaggle, `scripts/s6_second.sh`) Chấm lại H1 bằng nhãn từ bộ gán độc lập.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet
