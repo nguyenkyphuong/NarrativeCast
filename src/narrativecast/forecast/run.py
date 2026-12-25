@@ -182,5 +182,7 @@ def chronos(cfg: dict, stage: str) -> None:
 
 if __name__ == "__main__":
     step, stage = sys.argv[1:3]
+    if stage == "test":
+        raise SystemExit("test chỉ được mở qua forecast.final và forecast.verdict")
     todo = {"data": make, "plain": plain, "learn": learn, "tabpfn": tabpfn, "chronos": chronos}
     todo[step](load_config(), stage)

@@ -73,7 +73,7 @@ L(x) = log(1 + x). π khớp lại ở từng T, chỉ trên bài trong [T−28,
 
 ## 8. Kết quả lượt 1 và hướng lượt 2 (ghi trước khi chạy lượt 2)
 
-**Lượt 1 thất bại** (`reports/tables/s6_trials.md`): 31 tổ hợp, không bộ nào có tiêu chí dương; chạy lại luật chọn theo thời gian cho ΔAP = −0,025 ở h = 28. Đếm cứng 336 ngày cũng không giúp.
+**Lượt 1 thất bại** (`reports/tables/s6_trials.md`): 31 tổ hợp, không bộ nào có tiêu chí dương; chạy lại luật chọn theo thời gian cho ΔAP = −0,025 ở h = 28 (bảng lượt 1 ở commit `53833f6`; bản hiện tại gộp cả lượt 2). Đếm cứng 336 ngày cũng không giúp.
 
 **Chẩn đoán cần làm.** Hai cách giải thích khác nhau: (a) ngữ nghĩa không có tin; (b) có tin nhưng khoảng 160 nhãn dương không đủ để học thêm 2–12 hệ số. Tách bằng một bài toán phụ nhiều dữ liệu hơn: hồi quy Poisson số tác giả đã xác nhận trong [T, T+h) của **mọi** narrative trong kho (khoảng 9.000 hàng), so độ lệch (deviance) ngoài mẫu của TX với TX+S.
 
@@ -115,3 +115,13 @@ Danh sách 20 công trình do Antigravity tìm: `docs/external/s6_literature_agy
 | Kim và cs. 2024, [2411.06735](https://arxiv.org/abs/2411.06735) | Kết quả âm tương tự: mô hình đa phương thức không hơn chuỗi số |
 | Bai và Chu 2025, [2511.12749](https://arxiv.org/abs/2511.12749) | Mượn thông tin có ích nhất khi lịch sử ngắn: cơ sở của S3, S4 |
 | Egami và cs. 2023, [2306.04746](https://arxiv.org/abs/2306.04746); Linder và cs. 2026, [2604.21549](https://arxiv.org/abs/2604.21549) | Không cộng thô nhãn máy; phải hiệu chỉnh trước khi đếm mềm (S1) |
+
+## 11. Sửa sau `leakage-auditor` (trước khi khóa)
+
+Không thấy rò rỉ tương lai: cắt dữ liệu tại 5 origin rồi dựng lại, đặc trưng và λ̂ trùng bản đầy đủ. Các lỗi đã sửa:
+
+1. **Nghiêm trọng**: mã chấm nằm ngoài bản khóa. Nay khóa băm toàn bộ `forecast/`, `narratives/`, `config.py`, `embed/encode.py` (trừ hai tệp chỉ vẽ hình và in bảng train).
+2. Khóa được so với đúng nội dung dưới tag; phiếu không ghi đè được; nhãn test được băm cùng phiếu; `verdict` từ chối nếu bảng kết quả từng được commit; các lệnh S5 từ chối giai đoạn `test`.
+3. Thêm test cắt dữ liệu rồi dựng lại cho cả chuỗi tầng S.
+4. Thêm đối chứng C336 cho H2: T+X cộng đếm cứng 336 ngày. Nếu V3 không hơn C336 thì lợi ích là của lịch sử dài. Đây là phép so phụ, không đổi luật của H2.
+5. Thêm phép so T+X+S với TabPFN (đã khai ở §4 nhưng thiếu trong mã).

@@ -119,6 +119,8 @@ def calibrated(d: pl.DataFrame, h: int, start: int) -> pl.DataFrame:
 
 
 def score_table(cfg: dict, stage: str) -> None:
+    if stage not in ("train", "val"):
+        raise ValueError("test chỉ được chấm bằng forecast.verdict")
     f, all_ = cfg["forecast"], scores(cfg, stage)
     where = "validation (07–12/2025)" if stage == "val" else "train, cuốn chiếu"
     lines = [

@@ -31,17 +31,8 @@ TICKET = ROOT / "configs/s6_ticket.json"  # mã băm phiếu dự đoán, commit
 TAG = "s6-lock"
 CHOSEN = "V3"  # luật chọn của §7 trên 35 bộ (reports/tables/s6_trials.md); H2 dùng cùng mô hình
 TIERS = features.TIERS | {"TXS": features.TIERS["TX"] + [f"delta_{CHOSEN}"]}
-SOURCES = [
-    "features",
-    "final",
-    "intensity",
-    "labels",
-    "models",
-    "panel",
-    "run",
-    "score",
-    "semantic",
-]
+PACKAGE = Path(__file__).parents[1]
+DRAWING = {"figures.py", "trial.py"}  # vẽ hình và bảng thử trên train, không ảnh hưởng tới test
 
 
 def ticket_file(cfg: dict, name: str) -> Path:
@@ -57,7 +48,11 @@ def frame(cfg: dict, stage: str, h: int) -> pl.DataFrame:
     d = run.table(cfg, stage, h)
     more = intensity.increments(pl.read_parquet(file_of(cfg, stage, "intensity")), h)
     got = d.join(more, on=["T", "narrative"], how="left").sort("T", "narrative")
-    return got.with_columns(pl.col(f"delta_{CHOSEN}").fill_null(0.0))
+    column = f"delta_{CHOSEN}"
+    late = pl.col("T") >= sorted(d["T"].unique())[intensity.FIRST]
+    if got.filter(late)[column].null_count():
+        raise ValueError("thiếu δ ở một số ứng viên")
+    return got.with_columns(pl.col(column).fill_null(0.0))  # chỉ các origin trước FIRST
 
 
 def tried(cfg: dict, stage: str, h: int, tier: str, name: str, grid: list) -> list[pl.DataFrame]:
@@ -91,7 +86,9 @@ def power(cfg: dict, a: pl.DataFrame, b: pl.DataFrame, h: int, block: int) -> st
     return f"| {h} | {block} | {vn(hit[0])} | {vn(reach)} |"
 
 
-def excess(cfg: dict, stage: str, h: int, variant: str, first: int) -> pl.DataFrame:
+def excess(
+    cfg: dict, stage: str, h: int, variant: str, first: int, against: str = ""
+) -> pl.DataFrame:
     """Độ lệch Poisson của λ̂(T+X) và λ̂(T+X+S) trên mọi narrative, từ origin `first`."""
     from narrativecast.forecast import labels
 
@@ -101,7 +98,7 @@ def excess(cfg: dict, stage: str, h: int, variant: str, first: int) -> pl.DataFr
     got = pl.read_parquet(file_of(cfg, stage, "intensity")).filter(pl.col("h") == h)
     got = got.pivot("model", index=["T", "narrative"], values="m")
     d = y.join(got, on=["T", "narrative"], how="inner").sort("T", "narrative")
-    count, base = d["count"].to_numpy(), f"TX {intensity.VARIANTS[variant][0]}"
+    count, base = d["count"].to_numpy(), against or f"TX {intensity.MODELS[variant][0]}"
     return d.select("T", "narrative", "count").with_columns(
         a=pl.Series(intensity.deviance(count, d[base].to_numpy())),
         b=pl.Series(intensity.deviance(count, d[variant].to_numpy())),
@@ -152,19 +149,28 @@ def train(cfg: dict) -> None:
         "|---|---|---|---|---|",
     ]
     origins = sorted(pl.read_parquet(file_of(cfg, "train", "alive"))["T"].unique())
-    for v in intensity.VARIANTS:
+    pairs = [(v, "") for v in intensity.MODELS] + [(CHOSEN, intensity.CONTROL)]
+    for v, against in pairs:
         for h in order:
-            d = excess(cfg, "train", h, v, origins[f["score_from"]])
+            d = excess(cfg, "train", h, v, origins[f["score_from"]], against)
             at, *four = reduction(cfg, d, 4)
             eight = reduction(cfg, d, 8)[1:]
             cells = [f"{vn(lo)} đến {vn(hi)}" for lo, hi in (four, eight)]
-            lines.append(f"| {v} | {h} | {vn(at)} | {cells[0]} | {cells[1]} |")
+            name = f"{v} so với {against}" if against else v
+            lines.append(f"| {name} | {h} | {vn(at)} | {cells[0]} | {cells[1]} |")
+    lines += [
+        "",
+        "Mỗi dòng so với mô hình T+X cùng loại, trừ khi ghi khác. C336: T+X cộng số đếm cứng 336 "
+        "ngày, không có ngữ nghĩa. MDE ở dòng có tỉ lệ báo nhầm xa 0,05 thì không tin được.",
+    ]
     write(cfg, "s6_train", lines)
 
 
 def fingerprint() -> dict[str, str]:
     """Mọi thứ quyết định dự đoán và cách chấm."""
-    out = {f"{n}.py": digest(Path(__file__).parent / f"{n}.py") for n in SOURCES}
+    files = [*PACKAGE.glob("forecast/*.py"), *PACKAGE.glob("narratives/*.py")]
+    files += [PACKAGE / "config.py", PACKAGE / "embed/encode.py"]
+    out = {str(f.relative_to(PACKAGE)): digest(f) for f in sorted(files) if f.name not in DRAWING}
     names = ["s4_lock.json", "s5_lock.json", "s5_choice.json", "s6_choice.json", "default.yaml"]
     return out | {n: digest(ROOT / "configs" / n) for n in names}
 
@@ -179,8 +185,10 @@ def lock() -> None:
 def check_lock() -> None:
     if not LOCK.exists() or json.loads(LOCK.read_text()) != fingerprint():
         raise ValueError("mã hoặc cấu hình khác bản khóa ở configs/s6_lock.json")
-    changed = subprocess.run(["git", "diff", "--quiet", TAG, "--", str(LOCK)], cwd=ROOT)
-    if changed.returncode:
+    kept = subprocess.run(
+        ["git", "show", f"{TAG}:{LOCK.relative_to(ROOT)}"], cwd=ROOT, capture_output=True, text=True
+    )
+    if kept.returncode or kept.stdout != LOCK.read_text():
         raise ValueError(f"khóa chưa được commit dưới tag {TAG}")
 
 
@@ -202,7 +210,7 @@ def predict(cfg: dict) -> None:
     quiet(panel.build, cfg, "test")
     quiet(run.make, cfg, "test")
     quiet(semantic.build, cfg, "test")
-    quiet(intensity.build, cfg, "test", (CHOSEN,))
+    quiet(intensity.build, cfg, "test", (CHOSEN, intensity.CONTROL))
     quiet(run.plain, cfg, "test")
     s5, s6 = (json.loads((ROOT / f"configs/s{k}_choice.json").read_text()) for k in (5, 6))
     choice, hs = s5 | s6, cfg["forecast"]["horizons"]
@@ -210,29 +218,27 @@ def predict(cfg: dict) -> None:
     fixed = [choice[f"{n}/{t}/{h}"]["setting"] for h, t, n in todo]
     with ProcessPoolExecutor(4) as pool:
         parts = list(pool.map(one_ticket, [cfg] * len(todo), *zip(*todo, strict=True), fixed))
-    seal(cfg, "main", [pl.read_parquet(file_of(cfg, "test", "s_plain")), *parts])
-    path = file_of(cfg, "test", "intensity")
-    record({"intensity": digest(path)})
+    others = {n: file_of(cfg, "test", n) for n in ("intensity", "y")}
+    seal(cfg, "main", [pl.read_parquet(file_of(cfg, "test", "s_plain")), *parts], others)
 
 
-def seal(cfg: dict, name: str, parts: list[pl.DataFrame]) -> None:
-    """Phiếu chỉ có (T, narrative, h, phương pháp, điểm); nhãn nằm ở tệp khác."""
+def seal(cfg: dict, name: str, parts: list[pl.DataFrame], others: dict | None = None) -> None:
+    """Phiếu chỉ có (T, narrative, h, phương pháp, điểm); nhãn nằm ở tệp khác, chỉ được băm."""
+    old = json.loads(TICKET.read_text()) if TICKET.exists() else {}
+    if name in old:
+        raise ValueError(f"phiếu {name} đã ghi")
     got = pl.concat([p.select("T", "narrative", "h", "method", "s") for p in parts])
     got.sort("h", "method", "T", "narrative").write_parquet(ticket_file(cfg, name))
-    record({name: digest(ticket_file(cfg, name))})
+    fresh = {name: ticket_file(cfg, name)} | (others or {})
+    TICKET.write_text(json.dumps(old | {n: digest(f) for n, f in fresh.items()}, indent=1) + "\n")
     print("đã ghi phiếu", name)
-
-
-def record(fresh: dict) -> None:
-    old = json.loads(TICKET.read_text()) if TICKET.exists() else {}
-    if set(old) & set(fresh):
-        raise ValueError("phiếu này đã ghi")
-    TICKET.write_text(json.dumps(old | fresh, indent=1) + "\n")
 
 
 def deep(cfg: dict) -> None:
     """Điểm của hai mô hình nền; dự đoán validation cũ được tính lại y hệt nên không dùng lại."""
     check_lock()
+    if "deep" in json.loads(TICKET.read_text()):
+        raise ValueError("phiếu deep đã ghi")
     os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
     for step in (run.chronos, run.tabpfn):
         quiet(step, cfg, "test")

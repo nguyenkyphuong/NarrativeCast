@@ -30,6 +30,7 @@ OTHERS = [  # (h, phương pháp, đối thủ): so phụ, hiệu chỉnh Holm
     (28, "logistic TXS", "logistic T"),
     (28, "logistic TX", "logistic T"),
     (28, "boosting TXS", "boosting TX"),
+    (28, "logistic TXS", "TabPFN T"),
     (28, "TabPFN T", "logistic T"),
     (14, *H1),
     (7, *H1),
@@ -40,7 +41,7 @@ def check(cfg: dict, name: str) -> None:
     final.check_lock()
     sealed = json.loads(final.TICKET.read_text())
     paths = {n: final.ticket_file(cfg, n) for n in ("main", "deep")}
-    paths["intensity"] = file_of(cfg, "test", "intensity")
+    paths |= {n: file_of(cfg, "test", n) for n in ("intensity", "y")}
     if sealed != {n: final.digest(p) for n, p in paths.items()}:
         raise ValueError("phiếu dự đoán khác bản đã niêm phong")
     tracked = subprocess.run(
@@ -51,6 +52,12 @@ def check(cfg: dict, name: str) -> None:
     ).returncode
     if tracked or known:
         raise ValueError("phải commit mã băm của phiếu trước khi chấm")
+    table = f"reports/tables/{name}.md"
+    past = subprocess.run(
+        ["git", "log", "--all", "--oneline", "--", table], cwd=ROOT, capture_output=True, text=True
+    )
+    if past.stdout.strip():
+        raise ValueError(f"{name}.md từng được commit; không chấm lại")
     if (Path(cfg["paths"]["tables"]) / f"{name}.md").exists():
         raise ValueError(f"đã có {name}.md; không chấm lại")
 

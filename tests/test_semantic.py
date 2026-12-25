@@ -3,8 +3,11 @@
 import numpy as np
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
-from narrativecast.forecast import intensity, semantic
+from narrativecast.config import load_config
+from narrativecast.forecast import features, intensity, labels, semantic
+from narrativecast.forecast.panel import file_of, load
 from narrativecast.narratives.space import DAY, unit_rows
 from narrativecast.narratives.store import Batch, Snapshot
 
@@ -77,3 +80,42 @@ def test_intensity_ignores_outcomes_that_have_not_matured(h):
     assert run(y).equals(run(changed))
     late = intensity.rolling(x, changed, h, ["a"], "poisson", 0.1, 0)
     assert not late.equals(intensity.rolling(x, y, h, ["a"], "poisson", 0.1, 0))
+
+
+REAL = file_of(load_config(), "train", "sem")
+
+
+@pytest.mark.skipif(not REAL.exists(), reason="cần dữ liệu đã dựng")
+def test_cutting_the_corpus_at_U_reproduces_every_earlier_row(tmp_path, monkeypatch):
+    """Bỏ mọi snapshot sau U và mọi bài từ U: đặc trưng và λ̂ tới U phải y hệt bản đầy đủ."""
+    cfg, full = load_config(), pl.read_parquet(REAL).sort("T", "narrative")
+    U = sorted(full["T"].unique())[20]
+    whole = semantic.registry
+
+    def cut(c, after):
+        reg = whole(c, after)
+        reg.snapshots = {T: s for T, s in reg.snapshots.items() if T <= U}
+        return reg
+
+    panel, alive = load(cfg, "train")
+    short = panel.filter(pl.col("T") <= U, pl.col("t") < U), alive.filter(pl.col("T") <= U)
+    for m in (semantic, intensity):
+        monkeypatch.setattr(m, "file_of", lambda c, s, n: tmp_path / f"{n}.parquet")
+        monkeypatch.setattr(m, "limit_of", lambda c, s, m=m: U + (m is semantic))
+    monkeypatch.setattr(semantic, "registry", cut)
+    semantic.build(cfg, "train")
+    got = pl.read_parquet(tmp_path / "sem.parquet").sort("T", "narrative")
+    want = full.filter(pl.col("T") <= U).select(got.columns)
+    assert_frame_equal(got, want, abs_tol=1e-6)
+
+    views, rule = labels.Views(*short), cfg["forecast"]
+    x = pl.concat([intensity.everyone(views, T, rule) for T in views.times])
+    x = x.join(got, on=["T", "narrative"]).sort("T", "narrative")
+    times = labels.origins_with_labels(views.times, 28, U)
+    y = pl.concat([intensity.outcomes(views, T, 28) for T in times])
+    cols = features.TIERS["TX"] + intensity.ALL
+    a = intensity.one((x, y, 28, cols, "boosting", "V3", cfg["seed"])).sort("T", "narrative")
+    b = pl.read_parquet(file_of(cfg, "train", "intensity")).filter(
+        pl.col("model") == "V3", pl.col("h") == 28, pl.col("T") <= U
+    )
+    assert_frame_equal(a, b.sort("T", "narrative").select(a.columns), abs_tol=1e-9)

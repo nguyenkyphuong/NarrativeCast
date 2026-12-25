@@ -68,4 +68,6 @@ def load(cfg: dict, stage: str) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "test":
+        raise SystemExit("test chỉ được mở qua forecast.final")
     build(load_config(), sys.argv[1])

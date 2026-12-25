@@ -35,6 +35,9 @@ VARIANTS = {
     "V4": ("poisson", FAMILIES["S3"] + FAMILIES["S5"]),
 }
 
+CONTROL = "C336"  # đối chứng: T+X cộng số đếm cứng 336 ngày, không có ngữ nghĩa
+MODELS = VARIANTS | {CONTROL: ("boosting", ["hard_long"])}
+
 
 def everyone(views: labels.Views, T: int, rule: dict) -> pl.DataFrame:
     """Đặc trưng T+X cho mọi narrative trong kho, không chỉ ứng viên."""
@@ -126,20 +129,20 @@ def one(job: tuple) -> pl.DataFrame:
     return tuned(tried, y, h).with_columns(model=pl.lit(name), h=pl.lit(h))
 
 
-def build(cfg: dict, stage: str, variants: tuple[str, ...] = tuple(VARIANTS)) -> None:
+def build(cfg: dict, stage: str, variants: tuple[str, ...] = tuple(MODELS)) -> None:
     views, limit, rule = labels.Views(*load(cfg, stage)), limit_of(cfg, stage), cfg["forecast"]
     x = pl.concat([everyone(views, T, rule) for T in views.times])
     x = x.join(pl.read_parquet(file_of(cfg, stage, "sem")), on=["T", "narrative"], how="inner")
-    if any(set(VARIANTS[v][1]) & set(CONTENT) for v in variants):
+    if any(set(MODELS[v][1]) & set(CONTENT) for v in variants):
         x = x.join(contents(cfg, stage), on=["T", "narrative"], how="inner")
     x, jobs = x.sort("T", "narrative"), []
-    kinds = {VARIANTS[v][0] for v in variants}
+    kinds = {MODELS[v][0] for v in variants}
     for h in rule["horizons"]:
         times = labels.origins_with_labels(views.times, h, limit)
         y = pl.concat([outcomes(views, T, h) for T in times])
         tx = features.TIERS["TX"]
         jobs += [(x, y, h, tx, k, f"TX {k}", cfg["seed"]) for k in sorted(kinds)]
-        jobs += [(x, y, h, tx + VARIANTS[v][1], VARIANTS[v][0], v, cfg["seed"]) for v in variants]
+        jobs += [(x, y, h, tx + MODELS[v][1], MODELS[v][0], v, cfg["seed"]) for v in variants]
     with ProcessPoolExecutor(4) as pool:
         got = pl.concat(pool.map(one, jobs))
     got.write_parquet(file_of(cfg, stage, "intensity"))
