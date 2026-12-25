@@ -130,8 +130,11 @@ def ask(out: Path, who: str, model: str, jobs: int, limit: int | None = None) ->
 def reading(out: Path, model: str) -> tuple[pl.DataFrame, set[int]]:
     """(bảng post_id–narrative được khẳng định, tập bài đã đọc)."""
     name = re.sub(r"[^a-z0-9]+", "-", model.lower())
-    rows, seen = [], set()
+    rows, seen, frozen = [], set(), out.parent / f"frozen_{out.name.split('_')[-1]}.json"
+    lots = set(json.loads(frozen.read_text())) if frozen.exists() else None  # luật §6.7
     for f in sorted(out.glob(f"{name}__batch_*.json")):
+        if lots is not None and f.name.split("__")[1] not in lots:
+            continue
         for p, ids in json.loads(f.read_text())["rows"]:
             seen.add(p)
             rows += [(p, i) for i in ids]

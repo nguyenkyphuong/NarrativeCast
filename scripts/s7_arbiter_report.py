@@ -156,7 +156,12 @@ def report(stage):
     # Mốc nhiễu
     n = got["trọng tài"][0]
     z = whole & (n >= model.ACTIVE)
+    mine = rows.select("post_id", "t").unique("post_id").with_columns(
+        w=(pl.col("t") - week.min()) // (H * DAY), read=pl.col("post_id").is_in(list(seen)))  # fmt: skip
+    part = mine.group_by("w").agg(pl.col("read").mean()).sort("w")["read"].to_list()
     out += ["", f"Hàng chấm: {z.sum()} trên {whole.sum()} hàng hệ thống nói.", "",
+            "Phần bài đã đọc theo từng cửa sổ 28 ngày (của mọi bài, mẫu là 25% tác giả): "
+            + ", ".join(f"{x:.0%}" for x in part) + ".", "",
             "| Đồng ý về hướng | Spearman Δ | κ nhãn |", "|---|---|---|"]  # fmt: skip
     rng, mine = np.random.default_rng(0), pairs["trọng tài"]
     people, code = np.unique(mine["author"].to_numpy(), return_inverse=True)
@@ -183,6 +188,8 @@ def report(stage):
         early = raw.with_columns(pl.col("T") + H * DAY).join(alive.select(KEY), on=KEY)
         second = measure(counts(pl.concat([early, late]).select(*KEY, "author", "t"), alive))
         q = z & (week > epoch(cfg["forecast"]["test_first"])) & (second[0] >= model.ACTIVE)
+        old = set(zip(week + H * DAY, who, strict=True))
+        lived = np.array([(T, k) in old for T, k in zip(week, who, strict=True)])
         pair("Trọng tài và bộ hai", got["trọng tài"], second, q)
         pair("Bộ chính và bộ hai", main, second, q)
         a, b, c = (x[1][q] for x in (got["trọng tài"], main, second))
@@ -190,6 +197,9 @@ def report(stage):
                 line("Spearman với bộ chính", lambda i: rho(a[i], b[i]), week[q], who[q], "{:.2f}"),
                 line("Spearman với bộ hai", lambda i: rho(a[i], c[i]), week[q], who[q], "{:.2f}"),
                 line("Chênh (chính trừ hai)", lambda i: rho(a[i], b[i]) - rho(a[i], c[i]), week[q], who[q], "{:+.2f}")]  # fmt: skip  # noqa: E501
+        k = q & lived
+        out.append(f"\nChỉ narrative đã sống ở T−28 ngày ({k.sum()} hàng): bộ chính "
+                   f"{rho(got['trọng tài'][1][k], main[1][k]):.2f}, bộ hai {rho(got['trọng tài'][1][k], second[1][k]):.2f}.")
 
     def job(title, truth, keep):
         raw = {k: v[keep] for k, v in P.items()}
@@ -209,6 +219,18 @@ def report(stage):
     with ProcessPoolExecutor(4) as pool:
         for lines in pool.map(judge, jobs):
             out += lines
+    y, w = got["trọng tài"][2][z], week[z]
+    e = {k: run.rps(shift(P[k][z], y, main[2][z], w), y) for k in ("đủ", "trộn")}
+    e["hằng số"] = run.rps(np.tile(np.bincount(y, minlength=3) / len(y), (len(y), 1)), y)
+    code = np.unique(w, return_inverse=True)[1]
+    size, rng = code.max() + 1, np.random.default_rng(0)
+    first = rng.integers(size, size=(DRAWS, (size + 1) // 2))
+    pick = np.stack([first, (first + 1) % size], 2).reshape(DRAWS, -1)[:, :size]
+    out += ["", "Bootstrap khối hai origin kề nhau (sửa tần suất, chấm bằng trọng tài):", ""]
+    for b in ("hằng số", "trộn"):
+        A, B = np.bincount(code, e["đủ"]), np.bincount(code, e[b])
+        lo, hi = np.quantile(1 - A[pick].sum(1) / B[pick].sum(1), [0.025, 0.975])
+        out.append(f"- đủ so với {b}: {1 - A.sum() / B.sum():+.1%} ({lo:+.1%} đến {hi:+.1%})")
     text = "\n".join(out) + "\n"
     open(f"reports/tables/s7_arbiter_{stage}.md", "w").write(text)
     print(text)

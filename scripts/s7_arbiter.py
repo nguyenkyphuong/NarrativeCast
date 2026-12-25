@@ -2,10 +2,12 @@
 
 python scripts/s7_arbiter.py build val|test        # ghi các lô bài
 python scripts/s7_arbiter.py ask val|test gemini|opus|opus55|gpt [số luồng]   # chạy tiếp được
+python scripts/s7_arbiter.py freeze val|test       # khóa danh sách lô đem chấm
 python scripts/s7_arbiter.py report val|test       # → reports/tables/s7_arbiter_<stage>.md
 """
 
 import hashlib
+import json
 import sys
 from pathlib import Path
 
@@ -75,7 +77,17 @@ if __name__ == "__main__":
     elif step == "ask":
         who, model = READERS[rest[0]]
         ro.ask(folder(stage), who, model, int(rest[1]) if len(rest) > 1 else 6)
-    else:
+    elif step == "freeze":  # khóa danh sách lô đem chấm (luật §6.7), chỉ một lần
+        name = READERS["gemini"][1]
+        lots = sorted(f.name.split("__")[1] for f in folder(stage).glob(f"{name}__batch_*.json"))
+        with open(f"data/interim/s7/frozen_{stage}.json", "x") as f:
+            json.dump(lots, f)
+        print(stage, "khóa", len(lots), "lô")
+    elif step == "report":
+        if stage == "test" and not Path("data/interim/s7/frozen_test.json").exists():
+            raise SystemExit("chưa khóa danh sách lô: chạy freeze test trước")
         from s7_arbiter_report import report
 
         report(stage)
+    else:
+        raise SystemExit(f"lệnh lạ: {step}")
