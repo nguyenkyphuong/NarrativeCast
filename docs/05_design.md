@@ -195,3 +195,15 @@ Phải khai:
 - Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người; đó là một baseline gần đúng. Ở h = 28, "Mức h ngày gần nhất" trùng "Mức 28 ngày".
 - Điểm bù có mã băm ở `configs/s5_lock.json`; mã từ chối tệp khác bản khóa.
 - Sàn khác không đổi bức tranh ở h = 28: sàn 4/2 cho 176 nhãn dương, 6/4 cho 147, luật chính 159.
+
+## 14. Kết quả validation (chấm một lần sau tag `s5-lock`, 25/12/2026)
+
+Bảng: `reports/tables/s5_baselines_val.md`. Mã trong `src/` và cấu hình không đổi từ lúc khóa.
+
+- **G4 sửa: đạt.** (a) 71 / 107 / 159 nhãn dương train. (b) h = 28: logistic T có AP 0,276, nền 0,059; chênh 0,217, KTC 0,132–0,333 (khối 4) và 0,149–0,320 (khối 8). (c) p = 0,001.
+- **G4 bản đầu vẫn trượt** (thật/null khoảng 1, cần 3).
+- So với đối thủ thật ở h = 28: logistic T hơn "quay về trung bình" 0,046 (KTC 0,018–0,091); hơn "mức 28 ngày" 0,029 nhưng KTC **chứa 0** (−0,017 đến 0,072). Trên train thì ngược lại: hơn rõ mức 28 ngày, chưa rõ với quay về trung bình. Vậy **chưa công thức đơn giản nào bị vượt chắc chắn trên cả hai tập**; hai phép so này là phụ, chưa hiệu chỉnh đa so sánh.
+- Ở h = 14, công thức "quay về trung bình" (0,236) ngang logistic T (0,231).
+- Tầng X gần như không thêm gì (+0,004; KTC −0,020 đến 0,035).
+- TabPFN cao nhất (0,293) nhưng không khác logistic T (KTC −0,068 đến 0,110). H1 vẫn dùng logistic như đã khóa.
+- Chỉ 45 nhãn dương và khoảng 5–6 giai đoạn rời nhau, nên KTC có thể hẹp hơn thực tế.

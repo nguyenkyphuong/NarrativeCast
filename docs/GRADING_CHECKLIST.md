@@ -12,8 +12,8 @@ Claude có thể bổ sung tiêu chí sau S1 cho phù hợp với phương pháp
 
 ## Phương pháp & thí nghiệm
 - [ ] Pipeline đủ các bước như đề, có sơ đồ
-- [ ] Có test tự động chứng minh không rò rỉ tương lai
-- [ ] Nhiều baseline từ đơn giản tới mạnh, so sánh công bằng
+- [x] Có test tự động chứng minh không rò rỉ tương lai
+- [x] Nhiều baseline từ đơn giản tới mạnh, so sánh công bằng
 - [ ] Nhiều horizon, có độ bất định / kiểm định thống kê
 - [ ] Ablation ngữ nghĩa so với chỉ thời gian
 - [ ] Chất lượng và độ ổn định narrative, phân tích lỗi, case study thật

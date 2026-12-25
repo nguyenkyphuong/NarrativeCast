@@ -48,14 +48,14 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Test xóa/xáo trộn dữ liệu từ T trở đi.
 - **Done khi**: qua **G2, G3, G5**; có hình dòng thời gian narrative; `leakage-auditor` không còn lỗi nghiêm trọng.
 
-## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus**
-- [ ] **Làm trước tiên:** chốt luật nổi bật và ứng viên từ `reports/tables/s4_candidates.md` (luật hiện nay gần như không có nhãn dương cho h = 3).
-- [ ] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10, sàn, W = 14/28.
-- [ ] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
-- [ ] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
-- [ ] Các baseline ở §7, kể cả quay về trung bình và BERTrend phỏng theo.
-- [ ] Bootstrap theo khối tuần; tính MDE; rồi **khóa** định nghĩa và giả thuyết bằng một commit có tag.
-- **Done khi**: qua **G4**; bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
+## S5 — Nhãn, đặc trưng, baseline & khung đánh giá · **Opus** ✅
+- [x] **Làm trước tiên:** chốt luật nổi bật và ứng viên từ `reports/tables/s4_candidates.md` (luật hiện nay gần như không có nhãn dương cho h = 3).
+- [x] Nhãn chính, nhãn chặt, burst; bảng chéo giữa chúng; độ nhạy K = 5/10, sàn, W = 14/28.
+- [x] Mô phỏng null: thị phần không đổi, có phụ thuộc theo thread, chạy lại cả khâu chọn ứng viên.
+- [x] Khung cuốn chiếu với luật nhãn chín T + h ≤ T'; đặc trưng tầng T và T+X.
+- [x] Các baseline ở §7, kể cả quay về trung bình và BERTrend phỏng theo.
+- [x] Bootstrap theo khối tuần; tính MDE; rồi **khóa** định nghĩa và giả thuyết bằng một commit có tag.
+- [x] **Done khi**: qua **G4** (bản sửa; bản đầu trượt); bảng baseline trên validation trong `reports/tables/`; test vẫn chưa mở.
 
 ## S6 — Mô hình chính · **Opus**
 Đọc trước: `docs/05_design.md` §12–13 (giao thức khóa). Không đổi luật nhãn, horizon, G4 hay H1. Validation đã chấm một lần, không chọn gì theo nó.
