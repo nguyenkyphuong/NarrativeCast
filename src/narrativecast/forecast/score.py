@@ -69,12 +69,19 @@ def interval(stat, week, block: int, times: int, seed: int) -> tuple[float, floa
     return tuple(np.nanquantile(got, [0.025, 0.975]))
 
 
-def within_week_p(y, s, week, times: int, seed: int) -> tuple[float, float]:
-    """(p, AP trung bình khi xáo nhãn trong từng tuần)."""
+def within_week_p(y, s, week, who, times: int, seed: int) -> tuple[float, float]:
+    """(p, AP trung bình khi xáo nhãn giữa các ứng viên trong từng tuần).
+
+    Nhãn h = 28 của hai tuần kề nhau chồng 3/4 nên xáo độc lập từng tuần cho p quá nhỏ. Ở đây mỗi
+    narrative nhận hai khóa ngẫu nhiên cố định cho mọi tuần; trong tuần, nhãn xếp theo khóa thứ
+    nhất được ghép vào điểm xếp theo khóa thứ hai, nên cả nhãn lẫn điểm vẫn kéo dài qua các tuần.
+    """
     rng, seen = np.random.default_rng(seed), ap(y, s)
-    order = np.argsort(week, kind="stable")
-    y, s, week = y[order], s[order], week[order]
-    got = [ap(y[np.lexsort((rng.random(len(y)), week))], s) for _ in range(times)]
+    _, code = np.unique(who, return_inverse=True)
+    n, got = code.max() + 1, []
+    for _ in range(times):
+        a, b = (np.lexsort((rng.random(n)[code], week)) for _ in range(2))
+        got.append(ap(y[a], s[b]))
     return (1 + sum(g >= seen for g in got)) / (times + 1), float(np.mean(got))
 
 

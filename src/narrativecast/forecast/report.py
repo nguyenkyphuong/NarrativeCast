@@ -33,11 +33,13 @@ def vn(x: float, n: int = 3) -> str:
     return "–" if x is None or np.isnan(x) else f"{x:.{n}f}".replace(".", ",")
 
 
-LOW = {7: [3, 2], 14: [4, 2], 28: [5, 3]}
+LOW = {7: [3, 2], 14: [4, 2], 28: [4, 2]}
+HIGH = {7: [5, 3], 14: [6, 4], 28: [6, 4]}
 RULES = {
     "**chính**": ({}, 28),
     "K = 10": ({"top": 10}, 28),
     "sàn thấp": ({"floors": LOW}, 28),
+    "sàn cao": ({"floors": HIGH}, 28),
     "ứng viên ≥5 tác giả": ({"candidate_authors": 5}, 28),
     "W = 14 ngày": ({}, 14),
 }
@@ -93,8 +95,16 @@ def label_tables(cfg: dict) -> None:
 
 
 def scores(cfg: dict, stage: str) -> pl.DataFrame:
+    """Điểm của mọi phương pháp; từ chối điểm cũ không khớp bảng nhãn hiện tại."""
     got = pl.concat([pl.read_parquet(file_of(cfg, stage, f"s_{s}")) for s in STEPS])
-    return got.sort("h", "method", "T", "narrative")
+    got = got.sort("h", "method", "T", "narrative")
+    key = ["T", "narrative", "y"]
+    truth = pl.read_parquet(file_of(cfg, stage, "y")).sort("T", "narrative")
+    for (h, name), d in got.group_by("h", "method"):
+        want = truth.filter(pl.col("h") == h, pl.col("T") >= d["T"].min()).select(key)
+        if not d.select(key).equals(want):
+            raise ValueError(f"điểm của {name}, h = {h} không khớp nhãn: chạy lại bước đó")
+    return got
 
 
 def calibrated(d: pl.DataFrame, h: int, start: int) -> pl.DataFrame:
@@ -144,7 +154,7 @@ def score_table(cfg: dict, stage: str) -> None:
             row.append(vn(score.ap(y, g["p"].to_numpy())))
             row += [vn(score.auc(y, s), 2), vn(score.precision_at(y, s, w), 2)]
             row.append(vn(score.brier_skill(y, g["p"].to_numpy(), g["base"].to_numpy())))
-            rows.append((a, row, (y, s, w)))
+            rows.append((a, row, (y, s, w, g["narrative"].to_numpy())))
         lines += [
             "",
             f"## h = {h} ngày: {first[0]} origin, {first[1]} ứng viên, {first[2]} dương "
@@ -163,16 +173,23 @@ def score_table(cfg: dict, stage: str) -> None:
 
 def gate(cfg: dict, data: dict) -> list[str]:
     """G4 (b), (c) cho mô hình đã khóa: logistic tầng T; kèm so ghép cặp với mức hiện tại."""
-    f, (y, s, w) = cfg["forecast"], data["logistic T"]
+    f, (y, s, w, who) = cfg["forecast"], data["logistic T"]
     lines = ["", "### Cổng G4 ở horizon chính (logistic T)", ""]
-    for block in (4, 2, 8):
+    passed = []
+    for block in (4, 8, 2):
         lo, hi = score.interval(
             lambda i: score.ap(y[i], s[i]) - y[i].mean(), w, block, f["boot"], cfg["seed"]
         )
+        passed += [lo > 0] if block != 2 else []
         lines.append(f"- Δ so với nền, khối {block} tuần: {vn(lo)} đến {vn(hi)}")
-    p, mean = score.within_week_p(y, s, w, 200, cfg["seed"])
-    lines.append(f"- Xáo nhãn trong từng origin: AP trung bình {vn(mean)}, p = {vn(p)}")
-    for other in ("Mức 28 ngày", "logistic TX", "TabPFN T"):
+    p, mean = score.within_week_p(y, s, w, who, 1000, cfg["seed"])
+    lines.append(
+        "- Xáo nhãn trong từng origin, giữ chuỗi của mỗi narrative: AP trung bình "
+        f"{vn(mean)}, p = {vn(p)}"
+    )
+    for name, ok in (("(b), cả khối 4 và 8", all(passed)), ("(c)", p < 0.05)):
+        lines.append(f"- **G4{name}: {'đạt' if ok else 'TRƯỢT'}**")
+    for other in ("Mức 28 ngày", "Quay về trung bình", "logistic TX", "TabPFN T"):
         z = data[other][1]
         lo, hi = score.interval(
             lambda i, z=z: score.ap(y[i], z[i]) - score.ap(y[i], s[i]),

@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -47,6 +47,13 @@ narratives-report: ## Dựng lại bảng và hình S4 từ kho đã chấm (ch�
 	$(PY) narrativecast.narratives.compare coverage --origins $(sort $(TUNE) $(HOLD))
 	uv run --locked python scripts/s4_candidates.py > reports/tables/s4_candidates.md
 	$(PY) narrativecast.narratives.timeline
+
+forecast: ## Nhãn, baseline và bảng S5 trên train rồi validation (~10 phút mỗi phần trên máy M4)
+	./scripts/s5_forecast.sh train
+	uv run --locked python scripts/s5_horizon.py > reports/tables/s5_horizon.md
+	$(PY) narrativecast.forecast.report labels
+	$(PY) narrativecast.forecast.report mde
+	./scripts/s5_forecast.sh val
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

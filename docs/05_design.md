@@ -165,3 +165,33 @@ Phải khai:
 2. Luật §10 không nói rõ dùng cột A nào khi hai cột bất đồng. Ở đây hai cột cho cùng kết quả (28 cao nhất, KTC chồng nhau).
 3. C ủng hộ lựa chọn này: logistic hơn mức hiện tại 0,098 AP (KTC 0,041–0,154), lớn nhất trong các h. C không nằm trong luật chọn.
 4. Test ở h = 28 chỉ có khoảng 12 giai đoạn không chồng nhau.
+
+## 13. Sửa sau `leakage-auditor` và giao thức khóa (25/12/2026, trước khi tính nhãn validation)
+
+**Đính chính §10 và §12: chọn h = 28 không phải đăng ký trước.** Khi viết luật §10, số nhãn dương và cột B của h = 7, 14, 28 đã được thấy (§8, §9). Vì vậy ngưỡng "≥100 nhãn dương" và luật phá hòa theo |B| đặt ra khi đã đoán được h nào có lợi; git cũng không tách được thứ tự vì cả hai nằm chung một commit. §12 chỉ là **kiểm tra lại bằng thước đo đã sửa**, trên train. Điều còn đúng: h được chốt trước khi tính nhãn validation và trước mọi đặc trưng ngữ nghĩa. h = 7 và 14 luôn được báo cạnh h = 28.
+
+**Giao thức khóa** (tag `s5-lock`; không đổi theo validation hay test):
+
+| Mục | Giá trị |
+|---|---|
+| Horizon | 28 chính; 14 và 7 phụ |
+| Nổi bật | dưới 5 narrative có nhiều tác giả hơn hẳn; sàn 4/3, 5/3, 5/3 (tác giả/thread) ở 7, 14, 28 ngày |
+| Ứng viên | ≥2 tác giả trong 28 ngày, chưa nổi bật trong 28 ngày đó |
+| Mô hình xét G4 | logistic tầng T, C = 1,0 (chọn trên train) |
+| **H1** | AP(T+X+S) > AP(T+X) ở h = 28, trên test, **bộ học logistic**; lưới 4 mức phạt, chọn trên train. Boosting là kết quả phụ |
+| Vì sao logistic | AP cuốn chiếu trên train ở h = 28: 0,229 so với 0,223 (TX), 0,241 so với 0,211 (T) |
+| So sánh phải báo kèm | với "quay về trung bình" và "mức 28 ngày" |
+
+**G4 trên validation** (22 origin ở h = 28, chỉ khoảng 5–6 giai đoạn rời nhau):
+- (a) ≥50 nhãn dương train ở mỗi h.
+- (b) logistic T hơn tỉ lệ nền, KTC 95% nằm hẳn trên 0 ở **cả khối 4 và khối 8 tuần**. Với ít khối như vậy, KTC bootstrap thường hẹp hơn thực tế; phải ghi kèm. Hơn tỉ lệ nền là mức tối thiểu, nên kết quả chính cần đọc là chênh so với "mức 28 ngày" và "quay về trung bình".
+- (c) xáo nhãn trong từng origin, p < 0,05. Phép xáo nay **giữ chuỗi nhiều tuần của mỗi narrative**, vì xáo độc lập từng tuần cho p quá nhỏ khi nhãn chồng 3/4 (test `test_shuffle_p_is_calibrated...`).
+- Trượt thì ghi trượt, không sửa luật.
+
+**Khai thêm**
+- Khi chấm validation, origin train có nhãn vắt qua 01/07/2025 (4 origin ở h = 28) vẫn được học **sau khi nhãn chín** (T + h ≤ T'). Chúng chỉ bị loại khi chọn thiết kế và siêu tham số trên train.
+- Độ nhạy khối là 2 và 8 (thay "2 và 6" ở §4).
+- MDE hiện đo TX so với T, vì tầng S chưa có. S6 tính lại cho cặp của H1 trên train trước khi mở test.
+- Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người; đó là một baseline gần đúng. Ở h = 28, "Mức h ngày gần nhất" trùng "Mức 28 ngày".
+- Điểm bù có mã băm ở `configs/s5_lock.json`; mã từ chối tệp khác bản khóa.
+- Sàn khác không đổi bức tranh ở h = 28: sàn 4/2 cho 176 nhãn dương, 6/4 cho 147, luật chính 159.

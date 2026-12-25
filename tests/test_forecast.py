@@ -5,7 +5,7 @@ import polars as pl
 import pytest
 
 from narrativecast.config import load_config
-from narrativecast.forecast import features, labels, models, null, panel, run, score
+from narrativecast.forecast import features, labels, models, null, panel, report, run, score
 from narrativecast.narratives.space import DAY, epoch
 
 CFG = load_config()
@@ -200,3 +200,59 @@ def test_panel_without_full_horizon_is_refused(tmp_path):
     short.write_parquet(panel.file_of(cfg, "train", "panel"))
     with pytest.raises(ValueError, match="panel cũ"):
         panel.load(cfg, "train")
+
+
+@pytest.mark.parametrize("h", [7, 28])
+def test_predictions_ignore_everything_from_origin_on(h):
+    """G5 tới tận dự đoán: dựng lại nhãn, đặc trưng và bộ học khi tương lai của T bị phá."""
+    rows, alive = world(weeks=16)
+    T = T0 + 14 * 7 * DAY
+    broken = rows.filter(pl.col("T") <= T).with_columns(
+        narrative=pl.when(pl.col("t") >= T).then(3).otherwise("narrative"),
+        author=pl.when(pl.col("t") >= T).then(pl.col("author") + 10_000).otherwise("author"),
+    )
+
+    def predict(rows):
+        views, parts = labels.Views(rows, alive.filter(pl.col("T") <= T)), []
+        for t in (u for u in views.times if u + h * DAY <= T or u == T):
+            v = views.full(t, h)
+            got = labels.label(v, h, RULE)
+            y = pl.DataFrame(
+                {"narrative": v.ids[got["candidate"]], "y": got["y"][got["candidate"]]}
+            )
+            parts.append(features.at(views, t, RULE).join(y, on="narrative").sort("narrative"))
+        d = pl.concat(parts)
+        now, past = d.filter(pl.col("T") == T), d.filter(pl.col("T") < T)
+        out = [fn(now, h, CFG) for fn in models.PLAIN.values()]
+        assert past["y"].sum() >= 5
+        for name, setting in (("logistic", 0.1), ("boosting", [2, 50])):
+            out.append(run.learner(name, setting, features.TIERS["TX"], 0)(past, now))
+        return out
+
+    for a, b in zip(predict(rows), predict(broken), strict=True):
+        assert np.array_equal(a, b)
+
+
+def test_shuffle_p_is_calibrated_when_labels_and_scores_persist():
+    """Nhãn và điểm độc lập nhưng cùng kéo dài nhiều tuần: p < 0,05 chỉ khoảng 5% số lần."""
+    rng, weeks, n, hits = np.random.default_rng(0), 24, 15, 0
+    week, who = np.repeat(np.arange(weeks), n), np.tile(np.arange(n), weeks)
+    for k in range(120):
+        y = np.tile(rng.permutation(n) < 2, weeks)
+        s = np.tile(rng.normal(size=n), weeks) + rng.normal(size=weeks * n) * 0.3
+        hits += score.within_week_p(y, s, week, who, 99, k)[0] < 0.05
+    assert hits / 120 < 0.11
+
+
+def test_stale_scores_are_refused(tmp_path):
+    cfg = CFG | {"paths": CFG["paths"] | {"processed": str(tmp_path)}}
+    (tmp_path / "forecast").mkdir()
+    y = pl.DataFrame({"T": [1, 1, 2], "narrative": [1, 2, 1], "y": [True, False, False]})
+    y.with_columns(h=pl.lit(28)).write_parquet(panel.file_of(cfg, "train", "y"))
+    for step in report.STEPS:
+        d = y.with_columns(s=pl.lit(0.5), method=pl.lit(step), h=pl.lit(28))
+        d.write_parquet(panel.file_of(cfg, "train", f"s_{step}"))
+    assert len(report.scores(cfg, "train")) == 12
+    d.with_columns(y=~pl.col("y")).write_parquet(panel.file_of(cfg, "train", "s_chronos"))
+    with pytest.raises(ValueError):
+        report.scores(cfg, "train")
