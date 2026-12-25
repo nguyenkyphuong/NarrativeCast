@@ -70,7 +70,8 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 ## S6b — Cải thiện dự báo, kiểm lại ngữ nghĩa · **Opus** ✅ (dừng 25/12/2026: không có cải thiện lặp lại ổn định, `docs/08_direction.md` §7)
 
 ## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
-S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. S7 soát lại rồi mới tick, không cần chạy lại từ đầu.
+S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
+- [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
 - [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
 - [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.

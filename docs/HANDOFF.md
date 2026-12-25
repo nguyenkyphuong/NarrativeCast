@@ -6,7 +6,7 @@
 - S6b — Cải thiện dự báo, đã dừng, **không tìm mô hình mới nữa**. H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
 
 ## Giai đoạn tiếp theo
-- **S7 — Phân tích và chốt kết quả.** S6 đã lấn sang và để lại bản nháp (danh sách ở `docs/PLAN.md`): soát lại, sửa, rồi tick. Đọc `docs/07_analysis.md` và `docs/07_disclosure.md` trước.
+- **S7 — Phân tích và chốt kết quả. VIỆC ĐẦU TIÊN: soát kỹ phần S6 đã làm lấn theo `docs/s7_review_checklist.md`**, bằng người soát context sạch. Chưa soát xong thì chưa tick, chưa dùng số nào.
 - Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
 - Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
 
