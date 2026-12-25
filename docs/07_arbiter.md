@@ -51,6 +51,7 @@ n, c là số tác giả (trong mẫu) khẳng định mệnh đề trong 28 ng�
 10. **Đính chính về Gemini web, và điều kiện để dùng lại** (26/12/2026 02:32, trước khi chấm test). Mục 8 loại Gemini web vì chỉ khớp 0,34. Nguyên nhân là trang chạy chế độ "Tự động": ở trò chuyện tạm thời, trang tự bỏ lựa chọn Neon ngay khi gửi. Ở trò chuyện thường, chế độ "Neon, Trung bình" (cùng mức `medium` của Antigravity) được giữ.
    - *Cách đọc*: cùng prompt, cùng danh sách mệnh đề, mỗi lô 40 bài chia bốn phần 10 bài; kiểm chế độ trước và sau mỗi lượt, sai thì bỏ lượt.
    - *Điều kiện nhận*, ghi khi mới thấy 1 trong 12 phần (khớp 10/10 bài): trên 3 lô test Antigravity đã đọc (0052–0054, chỉ so cặp bài–mệnh đề, không xem hướng), F1 ≥ 0,60 và số cặp mỗi bài lệch không quá 25%. Đạt thì lô mới tính là của người đọc Gemini Neon trong bản gộp ở mục 8; trượt thì không dùng.
+   - *Kết quả* (02:43): 120 bài, web nêu 89 cặp, Antigravity 75, chung 70; F1 0,85, số cặp lệch +19%. **Đạt**, được dùng.
 
 ## 7. Phân tích lỗi của hệ thống S6b (ghi trước khi chạy, 25/12/2026)
 Test, h = 28, α = 0,2, dự báo bản 2 đã lưu, nhãn bộ chính trừ khi ghi khác. Tổng test và nhóm V3 đã xem, nên chỉ mô tả.
