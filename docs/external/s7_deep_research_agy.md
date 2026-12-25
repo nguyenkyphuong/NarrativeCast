@@ -89,4 +89,186 @@ Recent 2024–2026 studies established that **naive backtesting of LLMs is metho
    - Evaluate strictly on events occurring **after** the model's verified training cutoff ([Halawi et al., 2024, arXiv:2402.18563](https://arxiv.org/abs/2402.18563)), or better yet on **unresolved live future weeks** where answers do not exist yet ([ForecastBench, Karger et al., 2024/ICLR 2025, arXiv:2409.19839](https://arxiv.org/abs/2409.19839)).
    - *Practical HN trick:* If your test window is e.g. 2024–2025, use a **frozen open-weights model whose pretraining cutoff strictly precedes the first test origin** (e.g., a 2023-cutoff open model for 2024–2025 origins), OR collect **prospective late-2026/2027 HN weeks** after your model's release date.
 4. **Chronologically Consistent Pretrained Vintages:** Use models explicitly pretrained on point-in-time corpora capped at annual boundaries—e.g., **ChronoBERT / ChronoGPT** ([arXiv:2502.21206](https://arxiv.org/abs/2502.21206))—so every weekly origin $T$ uses a vintage strictly prior to year$(T)$.
-5. **Claim-level contamination auditing & tim
+5. **Claim-level contamination auditing & time-filtered retrieval:** When LLMs generate rationales or use retrieval, enforce a local document index strictly filtered to $\text{timestamp} \le T$, and audit rationales using atomic-claim verification such as **Shapley-DCLR** and **TimeSPEC** ([Zhang & Stadie, EMNLP 2026, arXiv:2602.17234](https://arxiv.org/abs/2602.17234)).
+6. **Entity/date blinding ablation (sanity check, not a full cure):** Mask proper nouns/versions/dates when extracting structural text properties (e.g., controversy, actionability) so the LLM judges *linguistic/structural discourse properties* from the provided $\le T$ posts rather than recalling real-world entity fame.
+
+---
+
+## Q5. Formulations With More Statistical Power Than a Rare Binary Label
+
+Dichotomizing a continuous count variable discards ~36% of Fisher information even at a 50/50 split and **far more at a 4% or 1.6% tail threshold** (foundational: [Altman & Royston, 2006, BMJ](https://doi.org/10.1136/bmj.332.7549.1080); [Fedorov et al., 2009](https://doi.org/10.1002/pst.331)). With ~160 train positives and ~75 test positives across 47 origins, binary cross-entropy leaves the model starving for gradient signal and yields wide AP confidence intervals.
+
+| Formulation | Why It Increases Statistical Power | Key Evidence / References | Practical Caveats for HN |
+|---|---|---|---|
+| **1. Full-pool Count / Growth Forecasting + Analytical Tail Probability** *(Top recommendation)* | Uses **100% of candidate-weeks** (not just 4% positives) to estimate the conditional distribution $P(Y_{i,T+h} \mid x_{i,T})$ under Negative Binomial or Tweedie likelihood, then computes prominence probability analytically as $P(Y_{i,T+h} > \tau_{T+h} \mid x_{i,T})$ (or Monte Carlo rank probability across the weekly pool). | [Damato et al. (2025, arXiv:2502.19086)](https://arxiv.org/abs/2502.19086); [He & Huang (2024, arXiv:2402.04345)](https://arxiv.org/abs/2402.04345); [Makridakis et al. (M5, 2022)](https://doi.org/10.1016/j.ijforecast.2021.11.013). | Must model **overdispersion** ($\alpha$) explicitly—Poisson underestimates tail probability $P(Y > \tau)$ for bursty narratives. Report both count deviance/CRPS *and* derived binary AP/Top-K so comparability is preserved. |
+| **2. Within-Origin Continuous Ranking Loss** | Directly mirrors relative-to-pool prominence at each weekly origin $T$, cancelling macro HN traffic drift. Using continuous targets (future distinct authors or log-growth) with LambdaRank/ListNet gives dense pairwise gradients per week, whereas binary-label AUPRC optimization ([Qi et al., NeurIPS 2021, arXiv:2104.08736](https://arxiv.org/abs/2104.08736)) still only has ~1–3 positives per week. | [Qi et al. (2021, arXiv:2104.08736)](https://arxiv.org/abs/2104.08736) for AUPRC optimization; [BuzzProphet (arXiv:2510.08481)](https://arxiv.org/abs/2510.08481) shows ranking correlation gains (+30% SRC) even when RMSE gains are small (2.8%). | Ranking scores are uncalibrated; need post-hoc Platt/isotonic calibration (fit strictly on rolling train folds) to emit probabilities. |
+| **3. Discrete-Time Hazard / Survival Analysis** | Pools the **7-, 14-, and 28-day** horizons into a single discrete-time hazard $h(k \mid x_{i,T})$ ($k \in \{1,2,3,4\}$ weeks) with right-censoring, sharing parameters across horizons and distinguishing *fast breakouts* (week 1) from *slow builds* (weeks 3–4). | [Ramezani et al. (2024, arXiv:2410.01320)](https://arxiv.org/abs/2410.01320) (deep survival for social event popularity under limited observation); [Lee et al. (2025, arXiv:2510.26014)](https://arxiv.org/abs/2510.26014). | Still relies on binary event indicators per week, so best paired with count features rather than replacing full-count modeling. |
+| **4. Hierarchical / Global Pooled Models** | Borrows statistical strength across all narratives and semantic topic clusters via partial pooling (global model + cluster-level random effects / statistical anchors), lowering parameter variance dramatically on rare/sparse series. | [Montero-Manso & Hyndman (2021)](https://doi.org/10.1016/j.ijforecast.2021.03.004); [Anchoring Trends (arXiv:2507.19863)](https://arxiv.org/abs/2507.19863). | Cluster assignments and statistical anchors must be updated **strictly causally $\le T$** to avoid temporal leakage ([Albelali & Ahmed, 2025, arXiv:2512.06932](https://arxiv.org/abs/2512.06932)). |
+| **5. Auxiliary Pretraining on Dense Post/Community Counts** | HN has orders of magnitude more individual posts (100k+) and external community topics than weekly narrative positives (160). Pretraining text encoders to predict post-level distinct commenters or cross-community topic growth gives 100×–1000× more training labels before linear-probing on narratives. | General transfer / rare-event survey ([Shyalika et al., 2023/ACM CSUR, arXiv:2309.11356](https://arxiv.org/abs/2309.11356)); global cross-learning ([Montero-Manso & Hyndman, 2021](https://doi.org/10.1016/j.ijforecast.2021.03.004)). | Domain mismatch: single-post virality (headline clickiness) differs from multi-week sustained narrative prominence; must evaluate transfer rigorously. |
+
+---
+
+## Q6. Improving Prediction Itself With Few Positives (~160 Train Positives)
+
+1. **Zero-Inflated / Negative Binomial / Tweedie Count Models (Highest immediate value):**
+   - Social narrative author counts are discrete, zero-inflated, and heavily overdispersed. Fitting a **Negative Binomial (NB)** or **Tweedie** GLM/GBDT (or zero-inflated NB, [He & Huang, 2024, arXiv:2402.04345](https://arxiv.org/abs/2402.04345); [Damato et al., 2025, arXiv:2502.19086](https://arxiv.org/abs/2502.19086)) models both mean $\mu_{i,T+h}$ and dispersion $\alpha_{i,T+h}$. Critically, two narratives with the same expected count $\mu$ can have very different breakout probabilities $P(Y > \tau)$ if one has higher dispersion (e.g., controversial or event-linked)!
+2. **Simple Forecast Combination / Shrinkage Ensembling (Most reliable variance reducer):**
+   - Across M4 ([Makridakis et al., 2020](https://doi.org/10.1016/j.ijforecast.2019.04.014)), M5 ([Makridakis et al., 2022](https://doi.org/10.1016/j.ijforecast.2021.11.013)), the IJF forecasting review ([Petropoulos et al., 2022](https://doi.org/10.1016/j.ijforecast.2021.11.001)), and LLM crowd forecasting ([Schoenegger et al., 2024](https://doi.org/10.1126/sciadv.adp1528)), combining diverse, well-regularized models beats individual models almost universally.
+   - With only 160 positives, **avoid complex learned meta-learners/stackers**; use fixed or heavily regularized convex blends (e.g., 70–85% temporal NB model + 15–30% orthogonal residual-semantic or cross-platform model, or mean reciprocal rank / rank-average).
+3. **Transfer From Other Communities / Auxiliary Tasks (High potential if upstream):**
+   - Transferring temporal+semantic parameters pretrained on Lobsters / Reddit tech subreddits or HN post-level counts shrinks variance on small narrative counts ([Montero-Manso & Hyndman, 2021](https://doi.org/10.1016/j.ijforecast.2021.03.004); [Gerard et al., 2025, arXiv:2510.09464](https://arxiv.org/abs/2510.09464)).
+4. **Marked / Multivariate Hawkes Processes (Selective value):**
+   - Strong for short horizons (3–7 days) and **cross-platform / cross-narrative excitation** ([Zannettou et al., 2017](https://doi.org/10.1145/3131365.3131390); [Gerard et al., 2025, arXiv:2510.09464](https://arxiv.org/abs/2510.09464)). However, univariate Hawkes processes decay monotonically after a burst and cannot anticipate exogenous 14–28 day spikes unless augmented with external/mark-driven baseline intensity $\mu(t, \text{text})$.
+5. **Tabular Foundation Models — TabPFN v2 / TabPFN-TS (Use cautiously, not as a drop-in fix):**
+   - TabPFN v2 ([Hollmann et al., Nature 2025](https://doi.org/10.1038/s41586-024-08328-6)) and TabPFN-TS ([Hoo et al., 2025, arXiv:2501.02945](https://arxiv.org/abs/2501.02945)) excel on small-sample tabular regression/classification, **but** your own result (TabPFN AP 0.227 < Logistic 0.245) matches documented limitations: TabPFN's synthetic prior targets continuous/balanced tabular structures rather than sparse, heavy-tailed rare-event counts with many noisy features. If revisited, restrict TabPFN to **≤15 clean features predicting continuous $\log(1 + Y_{i,T+h})$** inside an ensemble rather than raw binary classification over 35+ noisy features.
+
+---
+
+## Q7. Confirming a New Method After Opening the Test Set Once
+
+Once a test set has been evaluated—especially alongside 35 training feature sets—any further iteration guided by test feedback creates **adaptive overfitting / selection bias** (foundational: [Dwork et al., Science 2015](https://doi.org/10.1126/science.aaa9375); [Bailey & López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)). While [Roelofs et al. (NeurIPS 2019)](https://proceedings.neurips.cc/paper/2019/hash/98576c021d3f9b2d8fcf5d50daef4657-Abstract.html) found that modest test reuse in large Kaggle datasets causes milder overfitting than worst-case theory, your test set has only **~75 positives across 47 weekly origins**, where winner's-curse inflation is acute.
+
+**Accepted confirmation hierarchy (most to least rigorous):**
+
+1. **Fresh Prospective (Out-of-Time Future) Data — *Gold Standard***
+   - Demote the opened 47-week test set to a **frozen development/validation-2 set**.
+   - **Pre-register** the exact shortlist (≤6 experiments), feature pipelines, hyperparameters, primary metrics (both continuous NB deviance/CRPS and 7/14/28d AP), and paired block-bootstrap / Diebold–Mariano significance test across weekly origins in a git-committed protocol *before* evaluating on **fresh future HN weeks** (e.g., 26–52 new weeks strictly after the opened test window, or live weekly forward-only predictions à la [ForecastBench, arXiv:2409.19839](https://arxiv.org/abs/2409.19839) and foundational [Tashman, 2000](https://doi.org/10.1016/S0169-2070(00)00065-0)).
+   - *Bonus:* If using live or post-cutoff weeks, this simultaneously eliminates LLM pretraining contamination (Q4).
+2. **External Replication on a Second Platform — *Strong Complementary Confirmation***
+   - Freeze the entire pipeline design (feature recipes, model family, loss, tuning procedure—not HN-fitted weights) and run rolling-origin evaluation on an untouched tech community such as **Lobsters** or **Reddit** (`r/programming`, `r/MachineLearning`, `r/technology`). Confirms methodological generality rather than HN-period luck.
+3. **Earlier Untouched Historical Period (Pre-Train Backward Holdout) — *Secondary Sanity Check Only, Not Primary Confirmation***
+   - Has three serious pitfalls: (a) **forward taxonomy leakage** if narrative clusters/verifiers were defined using later years; (b) **non-stationarity / reverse regime shift** (older HN had different volume/topic structure); (c) **worse LLM pretraining contamination** (older years are guaranteed to be in pretraining corpora). Only valid if narrative discovery and all scalers are re-fit strictly inside the earlier era without future labels.
+4. **Statistical & Reporting Discipline Across All Confirmations:**
+   - Report **all** tested variants (not just winners), adjust p-values / confidence intervals for multiple comparisons across the shortlist (cf. [Bailey & López de Prado, 2014](https://doi.org/10.3905/jpm.2014.40.5.094)), and use **origin-level block bootstrap** (resampling weeks, not narrative-weeks) to respect cross-sectional correlation within each week.
+
+---
+
+## Ranked Shortlist of ≤ 6 Experiments
+
+All experiments below should be developed using rolling-origin CV on training (+ optionally checked once against the demoted 47-week validation-2 set), then **confirmed once on fresh prospective post-test HN weeks** (and/or a second platform) under pre-registered criteria.
+
+### Experiment 1 (Rank 1): Negative Binomial / Tweedie Full-Count Model + Residual-Exclusive Semantic Head (`REST-TS`)
+- **Hypothesis:** Replacing binary logistic regression with a full-pool Negative Binomial (or Tweedie) count model predicting future distinct authors $Y_{i,T+h}$ (deriving prominence probability $P(Y_{i,T+h} > \tau_{T+h})$ analytically) will increase statistical power and AP; training a compact semantic branch **exclusively on the temporal model's log-count/deviance residual** will prevent text collapse and recover genuine semantic lift.
+- **Why it could work given our negative result:** Directly fixes both diagnosed failure modes: (1) our 4% binary target threw away 96% of count information ([Altman & Royston, 2006](https://doi.org/10.1136/bmj.332.7549.1080)); (2) joint fitting starved text features via gradient dominance / text collapse ([Nguyen et al., 2026, arXiv:2606.19413](https://arxiv.org/abs/2606.19413)). Our own Poisson deviance already hinted at a +3.2% semantic gain over baseline when moving off the binary label.
+- **Data & compute needed:** Existing HN dataset only; zero new data collection. CPU/Apple Silicon (`mps`), <30 min for regularized NB/Tweedie GLM + LightGBM-Tweedie + residual ridge/MLP head across rolling origins.
+- **Expected effect size (with source):**
+  - *Source evidence:* `REST-TS` resolves text collapse and beats unimodal & naive multimodal baselines on Time-MMD ([arXiv:2606.19413](https://arxiv.org/abs/2606.19413)); NegBin/Tweedie likelihoods consistently beat Gaussian/Poisson on intermittent counts ([Damato et al., 2025, arXiv:2502.19086](https://arxiv.org/abs/2502.19086)).
+  - *Expected in our HN setting:* **+0.015 to +0.035 AP** at 28d from NB tail-probability modeling + **3–6% reduction in NB deviance** over temporal-only (modest, realistic given warm-start ceiling).
+- **Main leakage risk:** Computing residual targets using an in-sample temporal fit (instead of strictly out-of-fold rolling-origin temporal predictions $\hat{\mu}^{\text{oof}}_{i,T+h}$), or using future threshold $\tau_{T+h}$ directly instead of predicted/causal $\hat{\tau}_{T+h}$.
+- **Falsification criterion:** On prospective confirmation weeks, (a) NB analytical exceedance probability fails to beat logistic temporal baseline AP (0.245 reference) by >0 with 95% origin-block bootstrap CI, **and** (b) adding the residual-supervised semantic head fails to beat a text-shuffled permutation control (zero effective divergence $\delta$, per [arXiv:2606.19413](https://arxiv.org/abs/2606.19413)) on NB deviance or AP.
+
+---
+
+### Experiment 2 (Rank 2): Upstream Cross-Platform & External Leading Signals (GitHub / arXiv / Niche-Reddit / Tech RSS → HN)
+- **Hypothesis:** Matching candidate narratives at origin $T$ to timestamped activity strictly $\le T$ on upstream technical and news ecosystems (arXiv preprints, GitHub repos/stars, Lobsters, niche subreddits like `r/LocalLLaMA`/`r/MachineLearning`, tech/policy RSS) provides exogenous lead-lag signal absent from HN history and beats the HN temporal baseline on both 7d and 28d emergence.
+- **Why it could work given our negative result:** All 35 previously tried semantic sets used *internal* HN text only. On HN, sudden breakouts of dormant narratives are overwhelmingly triggered by external events (a new paper, repo release, outage, lawsuit, or viral subreddit thread). Cross-platform signals are the single strongest empirically validated predictor of narrative emergence in recent literature.
+- **Data & compute needed:** Free public APIs/archives (arXiv bulk metadata, GitHub Archive/GHArchive on BigQuery, Lobsters/RSS, Pushshift/Arctic Shift Reddit archives) strictly filtered by UTC timestamp $\le T$; embed external titles/abstracts using the same frozen encoder on `mps` (~2–4 hours one-time embedding + nearest-neighbor matching).
+- **Expected effect size (with source):**
+  - *Source evidence:* Cross-platform discourse proximity yields >0.94 AUC for cross-platform narrative jumps ([Gerard et al., 2025, arXiv:2510.09464](https://arxiv.org/abs/2510.09464)); news-event integration improves TS MAE ([Wang et al., 2024, arXiv:2409.17515](https://arxiv.org/abs/2409.17515)); cross-platform Hawkes excitation verified in [Zannettou et al. (2017)](https://doi.org/10.1145/3131365.3131390).
+  - *Expected in our HN setting:* **+0.03 to +0.07 AP** at 7–14d (strongest on short horizons where lead-lag is tightest; smaller +0.01–0.03 at 28d).
+- **Main leakage risk:** Timestamp misalignment (using arXiv announcement date vs. revision date, or GitHub cumulative star counts scraped *today* instead of point-in-time historical star events $\le T$ from GHArchive), or matching external posts using narrative definitions created after $T$.
+- **Falsification criterion:** External lead-lag features add $\le 0.005$ AP (or 95% block-bootstrap CI includes 0) at both 7d and 14d over the HN-only temporal+social NB baseline, and Granger/Hawkes cross-platform excitation shows no significant lead into HN.
+
+---
+
+### Experiment 3 (Rank 3): Cutoff-Controlled LLM Extraction of Scheduled Catalysts & Comment Controversy/Stance
+- **Hypothesis:** Extracting a parsimonious set (≤5 features) of *asymmetric, forward-looking* semantic attributes from HN posts/comments strictly $\le T$—(1) explicit mention of an upcoming **scheduled event/catalyst** within $[T, T+28]$, (2) **comment stance polarization/controversy**, (3) **practitioner actionability**, and (4) structured topical-virality score—using a **strictly pre-test-cutoff open-weights LLM** (or ChronoGPT vintage) beats temporal baselines on residual growth and AP.
+- **Why it could work given our negative result:** Dense embeddings average out rare, high-leverage sentences like *"RFC vote is next Tuesday"* or *"deprecation takes effect March 1"* and confuse heated ideological/technical disagreement with unfocused embedding dispersion.
+- **Data & compute needed:** Existing HN posts & top comments $\le T$ per active candidate narrative. Run a local/Colab open-weights model whose pretraining cutoff strictly precedes the evaluation window (e.g., an older frozen model or ChronoGPT vintage, [arXiv:2502.21206](https://arxiv.org/abs/2502.21206)), plus entity-blinded ablation. Moderate compute (~1–3 hours GPU/Colab Pro if running 7B–14B batched inference over candidate-weeks).
+- **Expected effect size (with source):**
+  - *Source evidence:* Structured LLM reasoning rationales raised hashtag rank correlation up to 30% and cut RMSE up to 2.8% ([BuzzProphet, arXiv:2510.08481](https://arxiv.org/abs/2510.08481)); essential event/constraint text cut RCRPS by 67.1% ([CiK, arXiv:2410.18959](https://arxiv.org/abs/2410.18959)); stance-aware models improve cascade prediction ([arXiv:2310.02568](https://arxiv.org/abs/2310.02568)).
+  - *Expected in our HN setting:* **+0.015 to +0.04 AP** concentrated on the subset of narratives with active recent comments or dated upcoming catalysts (smaller overall if catalysts are sparse).
+- **Main leakage risk:** **LLM pretraining contamination**—using any LLM trained past origin $T$ will silently leak future fame even if prompted to ignore the future ([Li et al., 2026, arXiv:2601.13717](https://arxiv.org/abs/2601.13717); [Zhang & Stadie, 2026, arXiv:2608.02985](https://arxiv.org/abs/2608.02985)). Must use a strictly pre-cutoff model or live prospective weeks, and run an entity-masked control.
+- **Falsification criterion:** (a) On strictly post-cutoff/prospective weeks, the ≤5 LLM features fail to improve NB deviance or 28d AP over the temporal baseline (95% CI spans 0), **or** (b) gains vanish completely once entity names are masked and no scheduled-catalyst subset shows elevated precision.
+
+---
+
+### Experiment 4 (Rank 4): Cold-Start / Short-History Regime Stratification + Auxiliary Post-Level Engagement Pretraining
+- **Hypothesis:** Text representations provide a statistically significant lift on **cold-start / young narratives** (history $\le 4$ weeks or cumulative authors below median) even when they add zero lift on mature warm-start narratives; pretraining a text encoder with a Poisson/NB objective on 100k+ individual HN submissions ($\le T$) transfers a denoised "HN resonance" prior to young narratives.
+- **Why it could work given our negative result:** Evaluating all candidates pooled together hides a **heterogeneous treatment effect**—mature narratives (where 336-day history dominates) drown out newly spawned narratives where history is sparse and text is the only reliable signal ([SMTPD, arXiv:2503.04446](https://arxiv.org/abs/2503.04446); [Shulman et al., 2016](https://doi.org/10.1609/icwsm.v10i1.14748)). Pretraining on 100k+ posts solves the 160-positive sample-size bottleneck.
+- **Data & compute needed:** Existing HN post archive strictly $\le T$ (100k+ submissions with distinct-commenter counts). Fine-tune a compact encoder (e.g., DeBERTa-v3-small / ModernBERT) with Poisson/NB loss on `mps` or a single short Colab T4/L4 session (~1–2 hours), strictly rolled forward by year/block so weights at $T$ never see posts $>T$.
+- **Expected effect size (with source):**
+  - *Source evidence:* Cold-start content features dominate at day 0 before decaying relative to early momentum ([SMTPD, arXiv:2503.04446](https://arxiv.org/abs/2503.04446); [Shulman et al., 2016](https://doi.org/10.1609/icwsm.v10i1.14748)).
+  - *Expected in our HN setting:* **+0.04 to +0.08 AP** specifically in the **short-history / cold-start stratum** (age $\le 4$ weeks or low prior count), with ~0 gain in the long-history stratum. (Also yields a valuable scientific finding for your report: *when* semantics matter!)
+- **Main leakage risk:** Pretraining the encoder on all HN posts globally (across train + test years) instead of strictly $\le T$, which leaks future topic popularity and vocabulary into embeddings.
+- **Falsification criterion:** In the pre-specified cold-start / short-history stratum on prospective weeks, the auxiliary-pretrained text score fails to beat the temporal-only baseline (or age-matched base rate) on AP and NB deviance (95% block-bootstrap CI includes 0).
+
+---
+
+### Experiment 5 (Rank 5): Directed Author-Bridge & Narrative Co-Adoption Graph (Hawkes / Discourse Proximity)
+- **Hypothesis:** Replacing symmetric embedding-neighbor activity with a **directed** author-migration and co-adoption graph (tracking when prolific/early-adopter HN authors from currently prominent narratives start posting in a non-prominent narrative, plus Hawkes temporal excitation) improves emergence forecasting over temporal + aggregate social features.
+- **Why it could work given our negative result:** Symmetric embedding neighbors measure static topical similarity (which barely changes week-to-week), and aggregate social features (total karma/comments) miss *who* is crossing narrative boundaries. Platform-invariant discourse/co-adoption proximity proved far stronger than content similarity alone ([Gerard et al., 2025, arXiv:2510.09464](https://arxiv.org/abs/2510.09464)).
+- **Data & compute needed:** Existing HN post/comment author IDs (anonymized) and timestamps $\le T$. Pure CPU graph construction & sparse matrix / Hawkes intensity updates per weekly origin (~20–40 min).
+- **Expected effect size (with source):**
+  - *Source evidence:* Co-adoption discourse networks outperform isolated diffusion baselines using <3% active users ([arXiv:2510.09464](https://arxiv.org/abs/2510.09464)); multivariate Hawkes captures cross-community excitation ([Zannettou et al., 2017](https://doi.org/10.1145/3131365.3131390)).
+  - *Expected in our HN setting:* **+0.01 to +0.03 AP** at 7–14d (primarily when emerging narratives are seeded by well-connected HN regulars).
+- **Main leakage risk:** Computing author centrality/early-adopter scores or graph embeddings over the full multi-year graph rather than strictly on edges $\le T$.
+- **Falsification criterion:** Adding causal author-bridge / Hawkes excitation features fails to improve 7d or 14d AP over the temporal+social NB baseline (95% block-bootstrap CI spans 0).
+
+---
+
+### Experiment 6 (Rank 6): Multi-Horizon Discrete-Time Hazard + Within-Origin Continuous Ranking Ensemble
+- **Hypothesis:** Pooling the 7-, 14-, and 28-day targets into a single discrete-time survival/hazard model and ensembling it (via simple rank/probability shrinkage) with a within-week continuous-count ranker (LambdaRank on future distinct authors) and the NB count model reduces variance across all three horizons and stabilizes performance on the stricter 1.5× growth label.
+- **Why it could work given our negative result:** Directly addresses the ~160-positive variance ceiling and the collapse on the stricter 1.5× label (AP = 0.045) via multi-horizon parameter sharing ([Ramezani et al., 2024, arXiv:2410.01320](https://arxiv.org/abs/2410.01320)), cross-sectional relative-to-pool ranking, and forecast combination ([Makridakis et al., 2020](https://doi.org/10.1016/j.ijforecast.2019.04.014); [Petropoulos et al., 2022](https://doi.org/10.1016/j.ijforecast.2021.11.001)).
+- **Data & compute needed:** Existing HN features + best features from Exp 1–3; CPU only, <20 min.
+- **Expected effect size (with source):**
+  - *Source evidence:* Forecast combinations consistently beat best single models across M4/M5 ([DOI:10.1016/j.ijforecast.2019.04.014](https://doi.org/10.1016/j.ijforecast.2019.04.014); [DOI:10.1016/j.ijforecast.2021.11.013](https://doi.org/10.1016/j.ijforecast.2021.11.013)); deep survival improves early social event detection under limited observation ([arXiv:2410.01320](https://arxiv.org/abs/2410.01320)).
+  - *Expected in our HN setting:* **+0.01 to +0.025 AP** across 7/14/28d with tighter origin-to-origin variance and better calibration (Brier/ECE).
+- **Main leakage risk:** Tuning ensemble weights or post-hoc calibration on the test origins, or failing to enforce an embargo gap of $h$ days between the last training origin's label window $[T_{\text{train}}, T_{\text{train}}+h]$ and the first validation/test origin $T_{\text{eval}}$ (overlapping horizons!).
+- **Falsification criterion:** The multi-horizon hazard + ranking ensemble fails to beat the single best NB temporal model on mean AP across 7/14/28d or shows worse calibration (Brier score) on prospective confirmation weeks.
+
+---
+
+## Reference Table
+
+| # | Authors & Year | Title | Venue / Status | Type | Verified Link (DOI / arXiv / URL) |
+|---|---|---|---|---|---|
+| 1 | Nguyen et al. (2026) | *Does Text Actually Help? Uncovering and Resolving Text Collapse in Multimodal Time Series Forecasting* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2606.19413 |
+| 2 | Zhang & Stadie (2026) | *Temporal Leakage in LLM Backtesting: Measurement, Validation, and Adjusted Scores* | TMLR / arXiv | 2023–2026 | https://arxiv.org/abs/2608.02985 |
+| 3 | Zhang & Stadie (2026) | *All Leaks Count, Some Count More: Interpretable Temporal Contamination Detection and Mitigation in LLM Backtesting* (TimeSPEC / Shapley-DCLR) | EMNLP / arXiv | 2023–2026 | https://arxiv.org/abs/2602.17234 |
+| 4 | Li et al. (2026) | *Simulated Ignorance Fails: A Systematic Study of LLM Behaviors on Forecasting Problems Before Model Knowledge Cutoff* | IJCAI / arXiv | 2023–2026 | https://arxiv.org/abs/2601.13717 |
+| 5 | *CTRL* authors (2026) | *CTRL: Control-Based Time Series Forecasting with LLM-Guided Residual Learning* | Findings of ACL 2026 | 2023–2026 | https://arxiv.org/abs/2609.23257 |
+| 6 | *Moral Contagions* authors (2026) | *Motivation, Attention, and Visual Platform Design: How Moral Contagions Spread on TikTok and Instagram in the 2024 US Presidential Election* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2602.02479 |
+| 7 | Paleka et al. (2025/2026) | *Pitfalls in Evaluating Language Model Forecasters* | ICLR / arXiv | 2023–2026 | https://arxiv.org/abs/2506.00723 |
+| 8 | Albelali & Ahmed (2025) | *Hidden Leaks in Time Series Forecasting: How Data Leakage Affects LSTM Evaluation Across Configurations and Validation Strategies* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2512.06932 |
+| 9 | Lee et al. (2025) | *Dual Mixture-of-Experts Framework for Discrete-Time Survival Analysis* | NeurIPS Workshop / arXiv | 2023–2026 | https://arxiv.org/abs/2510.26014 |
+| 10 | Ansari et al. (2025) | *Chronos-2: From Univariate to Universal Forecasting* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2510.15821 |
+| 11 | Gerard, Luceri, Blas & Ferrara (2025) | *Cross-Platform Narrative Prediction: Leveraging Platform-Invariant Discourse Networks* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2510.09464 |
+| 12 | Xu, Wu, Wan, Li, Hou & Kan (2025) | *Forecasting the Buzz: Enriching Hashtag Popularity Prediction with LLM Reasoning* (BuzzProphet) | CIKM / arXiv | 2023–2026 | https://arxiv.org/abs/2510.08481 |
+| 13 | *SciTitle* authors (2025) | *Evaluating Embedding Models for Scientific Paper Titles: A Prelude to Temporal Topic Tracking* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2510.06244 |
+| 14 | *Anchoring Trends* authors (2025) | *Anchoring Trends: Mitigating Social Media Popularity Prediction Drift via Feature Clustering and Expansion* (AMCFG) | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2507.19863 |
+| 15 | *ChronoSteer* authors (2025) | *ChronoSteer: Bridging Large Language Model and Time Series Foundation Model via Synthetic Cross-Modal Alignment Dataset* | ACM TKDD / arXiv | 2023–2026 | https://arxiv.org/abs/2505.10083 |
+| 16 | Chen et al. (2025) | *MTBench: A Multimodal Time Series Benchmark for Temporal Reasoning and Question Answering* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2503.16858 |
+| 17 | *SMTPD* authors (2025) | *SMTPD: A New Benchmark for Temporal Prediction of Social Media Popularity* | CVPR / arXiv | 2023–2026 | https://arxiv.org/abs/2503.04446 |
+| 18 | *ChronoLLM* authors (2025) | *Chronologically Consistent Large Language Models* (ChronoBERT / ChronoGPT) | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2502.21206 |
+| 19 | Damato, Azzimonti & Corani (2025) | *Forecasting intermittent time series with Gaussian Processes and Tweedie likelihood* | *Int. J. Forecasting* | 2023–2026 | https://doi.org/10.1016/j.ijforecast.2025.10.001 / https://arxiv.org/abs/2502.19086 |
+| 20 | Hoo, Müller, Salinas & Hutter (2025) | *From Tables to Time: Extending TabPFN-v2 to Time Series Forecasting* (TabPFN-TS) | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2501.02945 |
+| 21 | Hollmann, Müller, Purucker et al. (2025) | *Accurate predictions on small data with a tabular foundation model* (TabPFN) | *Nature* 637, 319–326 | 2023–2026 | https://doi.org/10.1038/s41586-024-08328-6 |
+| 22 | Tang et al. (2024) | *Are Large Language Models Useful for Time Series Data Analysis?* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2412.12219 |
+| 23 | Schoenegger et al. (2024) | *Wisdom of the Silicon Crowd* | *Science Advances* 10(45) | 2023–2026 | https://doi.org/10.1126/sciadv.adp1528 / https://arxiv.org/abs/2402.19379 |
+| 24 | Williams et al. (2024/2025) | *Context is Key: A Benchmark for Forecasting with Essential Textual Information* (CiK) | ICML 2025 / arXiv | 2023–2026 | https://arxiv.org/abs/2410.18959 |
+| 25 | Ramezani, Goli et al. (2024) | *Detecting Popular Social Events through Limited Observation with Deep Survival Analysis* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2410.01320 |
+| 26 | Karger, Bastani, Halawi, Zhang, Tetlock et al. (2024/2025) | *ForecastBench: A Dynamic Benchmark of AI Forecasting Capabilities* | ICLR 2025 / arXiv | 2023–2026 | https://arxiv.org/abs/2409.19839 |
+| 27 | Wang et al. (2024) | *From News to Forecast: Integrating Event Analysis in LLM-Based Time Series Forecasting with Reflection* | NeurIPS 2024 / arXiv | 2023–2026 | https://arxiv.org/abs/2409.17515 |
+| 28 | Tan, Merrill, Gupta, Althoff & Hartvigsen (2024) | *Are Language Models Actually Useful for Time Series Forecasting?* | NeurIPS 2024 Spotlight | 2023–2026 | https://arxiv.org/abs/2406.16964 |
+| 29 | Liu et al. (2024) | *Time-MMD: Multi-Domain Multimodal Dataset for Time Series Analysis* | NeurIPS 2024 / arXiv | 2023–2026 | https://arxiv.org/abs/2406.08627 |
+| 30 | Xu et al. (2024) | *Beyond Trend and Periodicity: Guiding Time Series Forecasting with Textual Cues* (TGForecaster) | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2405.13522 |
+| 31 | Halawi, Zhang, Yueh-Han & Steinhardt (2024) | *Approaching Human-Level Forecasting with Language Models* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2402.18563 |
+| 32 | He & Huang (2024) | *A Framework of Zero-Inflated Bayesian Negative Binomial Regression Models For Spatiotemporal Data* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2402.04345 |
+| 33 | *Stance-GNN* authors (2023) | *Stand for Something or Fall for Everything: Predict Misinformation Spread with Stance-Aware Graph Neural Networks* | arXiv preprint | 2023–2026 | https://arxiv.org/abs/2310.02568 |
+| 34 | Shyalika et al. (2023) | *A Comprehensive Survey on Rare Event Prediction* | *ACM Computing Surveys* / arXiv | 2023–2026 | https://arxiv.org/abs/2309.11356 |
+| 35 | Makridakis, Spiliotis & Assimakopoulos (2022) | *M5 accuracy competition: Results, findings, and conclusions* | *Int. J. Forecasting* 38(4) | Foundational (global count / intermittent) | https://doi.org/10.1016/j.ijforecast.2021.11.013 |
+| 36 | Petropoulos et al. (2022) | *Forecasting: theory and practice* | *Int. J. Forecasting* 38(3) | Foundational (forecasting synthesis) | https://doi.org/10.1016/j.ijforecast.2021.11.001 |
+| 37 | Montero-Manso & Hyndman (2021) | *Principles and algorithms for forecasting groups of time series: Locality and globality* | *Int. J. Forecasting* 37(4) | Foundational (global cross-learning) | https://doi.org/10.1016/j.ijforecast.2021.03.004 |
+| 38 | Qi, Luo, Xu, Ji & Yang (2021) | *Stochastic Optimization of Areas Under Precision-Recall Curves* | NeurIPS 2021 | Foundational (AUPRC loss) | https://arxiv.org/abs/2104.08736 |
+| 39 | Makridakis, Spiliotis & Assimakopoulos (2020) | *The M4 Competition: 100,000 time series and 61 forecasting methods* | *Int. J. Forecasting* 36(1) | Foundational (forecast combination) | https://doi.org/10.1016/j.ijforecast.2019.04.014 |
+| 40 | Salganik et al. (2020) | *Measuring the predictability of life outcomes with a scientific mass collaboration* | *PNAS* 117(15) | Foundational (social predictability limits) | https://doi.org/10.1073/pnas.1915006117 |
+| 41 | Roelofs et al. (2019) | *A Meta-Analysis of Overfitting in Machine Learning* | NeurIPS 2019 | Foundational (holdout reuse) | https://proceedings.neurips.cc/paper/2019/hash/98576c021d3f9b2d8fcf5d50daef4657-Abstract.html |
+| 42 | Zannettou et al. (2017) | *The Web Centipede: Understanding How Web Communities Influence Each Other Through the Lens of Mainstream and Alternative News Sources* | ACM IMC 2017 | Foundational (cross-platform Hawkes) | https://doi.org/10.1145/3131365.3131390 |
+| 43 | Martin, Hofman, Sharma, Anderson & Watts (2016) | *Exploring Limits to Prediction in Complex Social Systems* | WWW 2016 | Foundational (cascade predictability ceiling) | https://doi.org/10.1145/2872427.2883001 |
+| 44 | Shulman, Sharma & Cosley (2016) | *Predictability of Popularity: Gaps between Prediction and Understanding* | AAAI ICWSM 2016 | Foundational (content vs. early history) | https://doi.org/10.1609/icwsm.v10i1.14748 |
+| 45 | Dwork, Feldman, Hardt, Pitassi, Reingold & Roth (2015) | *The reusable holdout: Preserving validity in adaptive data analysis* | *Science* 349(6248) | Foundational (adaptive overfitting) | https://doi.org/10.1126/science.aaa9375 |
+| 46 | Bailey & López de Prado (2014) | *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality* | *J. Portfolio Management* 40(5) | Foundational (multiple-testing backtest bias) | https://doi.org/10.3905/jpm.2014.40.5.094 |
+| 47 | Fedorov, Mannino & Zhang (2009) | *Consequences of dichotomization* | *Pharmaceutical Statistics* 8(1) | Foundational (power loss theory) | https://doi.org/10.1002/pst.331 |
+| 48 | Altman & Royston (2006) | *The cost of dichotomising continuous variables* | *BMJ* 332(7549) | Foundational (dichotomization critique) | https://doi.org/10.1136/bmj.332.7549.1080 |
+| 49 | Tashman (2000) | *Out-of-sample tests of forecasting accuracy: an analysis and review* | *Int. J. Forecasting* 16(4) | Foundational (rolling-origin evaluation) | https://doi.org/10.1016/S0169-2070(00)00065-0 |
