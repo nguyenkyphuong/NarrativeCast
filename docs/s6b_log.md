@@ -90,3 +90,15 @@ Mục đích: loại lối giải thích "lợi thế sân nhà" (nhãn và đ�
 - **Phép chính**: narrative dưới 28 ngày, h = 28, V3 so với C336. Phụ: M1 so với C336, M1 so với M2; h = 14, 7.
 - **Cách đọc**: giảm dương và KTC khối 4, 8 trên 0 → lợi ích không phải do sân nhà. Dương nhưng KTC chứa 0 → cùng chiều, chưa loại được. Không dương → phải ghi H6 chỉ đúng với nhãn đo bằng Qwen.
 - Bộ gán thứ hai yếu (chỉ trúng 18% ở khâu chọn câu) nên kéo hiệu ứng về 0; không đạt không tự nó chứng minh là sân nhà. Đây vẫn là dữ liệu test đã xem ở H6.
+
+**Kết quả** (`reports/tables/s7_h6_second.txt`): **H6 không được xác nhận bằng nhãn thứ hai.** Narrative dưới 28 ngày, giảm độ lệch (KTC khối 4):
+
+| | h = 28 | h = 14 | h = 7 |
+|---|---|---|---|
+| V3 so với C336 (chính) | +0,5% (−4,0 đến 5,1) | −4,3% (−10,5 đến 2,0) | −0,2% (−5,6 đến 5,2) |
+| M1 so với C336 | +2,0% (−3,2 đến 6,5) | −0,2% | +1,2% |
+| M1 so với M2 | +2,3% (−3,0 đến 6,7) | +0,3% | +0,7% |
+
+- Theo cách đọc ghi trước: h = 28 dương nhưng KTC chứa 0, nên **chưa loại được lợi thế sân nhà**; mức 0,5% thực tế là không thấy lợi ích, và h = 14, 7 không dương.
+- Hai bộ gán khác nhau nhiều: gán 4,7% và 7,1% số bài; khi cả hai cùng gán thì chỉ 51,5% cùng narrative. Vì vậy kết quả này không chứng minh H6 sai, nhưng cũng không còn cơ sở nói H6 đúng độc lập với cách đo.
+- Cách viết trong báo cáo: lợi ích ở narrative mới sinh **chỉ thấy khi nhãn đo bằng bộ gán chính (Qwen)**.

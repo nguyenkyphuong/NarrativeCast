@@ -1,0 +1,25 @@
+gán: chính 0.047, thứ hai 0.071; cùng narrative khi cả hai gán 0.515
+== h=28: 323 hàng, 88 narrative, TB 11.24 tác giả
+  V3 so với C336: +0.005  -0.040..+0.051  -0.043..+0.061
+  M1 so với C336: +0.020  -0.032..+0.065  -0.046..+0.073
+  M1 so với M2: +0.023  -0.030..+0.067  -0.044..+0.078
+  Spearman trong tuần C336: 0.662
+  Spearman trong tuần M2: 0.662
+  Spearman trong tuần M1: 0.690
+  Spearman trong tuần V3: 0.665
+== h=14: 329 hàng, 91 narrative, TB 5.81 tác giả
+  V3 so với C336: -0.043  -0.105..+0.020  -0.116..+0.040
+  M1 so với C336: -0.002  -0.045..+0.041  -0.050..+0.047
+  M1 so với M2: +0.003  -0.042..+0.047  -0.047..+0.053
+  Spearman trong tuần C336: 0.665
+  Spearman trong tuần M2: 0.656
+  Spearman trong tuần M1: 0.674
+  Spearman trong tuần V3: 0.668
+== h=7: 335 hàng, 93 narrative, TB 3.02 tác giả
+  V3 so với C336: -0.002  -0.056..+0.052  -0.056..+0.056
+  M1 so với C336: +0.012  -0.026..+0.044  -0.029..+0.047
+  M1 so với M2: +0.007  -0.033..+0.041  -0.035..+0.045
+  Spearman trong tuần C336: 0.594
+  Spearman trong tuần M2: 0.588
+  Spearman trong tuần M1: 0.578
+  Spearman trong tuần V3: 0.559
