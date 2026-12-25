@@ -81,3 +81,6 @@ Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có
 - Bản 2 = bản 1 cộng TabPFN v2 vào đầu học hướng của **mọi** mô hình, kể cả trộn, trộn + đặc trưng và bản không ngữ nghĩa. Phần số người không đổi.
 - Validation chấm lại là lần xem thứ hai, chỉ mô tả, không đổi gì sau đó.
 - **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần sau khi có `configs/s6b_lock.json`.
+- **Nhãn thứ hai trên test** (ghi trước): chỉ có số tác giả tương lai. Tổng của bộ thứ hai được quy về mức chung qua C, rồi cắt nhãn hướng như §1 với n của bộ chính. Hai cây thước khác nhau nên nhãn này nhiễu hơn; chỉ dùng cho phép ablation và để xem dấu của P1.
+- **Hiệu chỉnh**: xác suất nói ra so với tần suất thật, chia năm nhóm bằng nhau; độ phủ khoảng 80% của số người.
+- **Đăng ký trước**: dự báo của ba origin cuối (30/11, 07/12, 14/12/2026) có h = 28 chưa chín được ghi ra tệp kèm mã băm và commit. Phần ngày đã nằm trong dữ liệu (tới 20/12) không được gọi là "chưa ai thấy".
