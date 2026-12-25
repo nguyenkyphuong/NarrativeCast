@@ -2,7 +2,7 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Mục tiêu (người dùng nhắc lại 25/12/2026)
-**Một hệ thống dự đoán hướng thảo luận của một chủ đề**. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
+**ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. S6b là phần quyết định: làm hẳn hoi, không làm cho xong. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
 
 ## Giai đoạn vừa xong
 - S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt**, nhãn thứ hai cũng không. Thiết kế: `docs/06_design.md` (§7–13 là bản cuối).

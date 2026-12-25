@@ -67,6 +67,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S6b — Xây mô hình dự báo · **Opus** (session mới, **phần quan trọng nhất của đồ án**)
+**MỤC TIÊU LÀ ĐIỂM 10, hội đồng khó tính. Đây là phần quyết định.** Làm tới nơi tới chốn, không làm cho xong; "chạy được" chưa đủ. Điểm 10 đến từ mô hình tốt thật và bằng chứng đứng vững khi bị hỏi xoáy, không đến từ số được tô đẹp (`CLAUDE.md` §4–5).
 Mục tiêu: hệ thống dự đoán được thảo luận của mọi người trong một chủ đề sẽ đi về hướng nào. Session này tự nghiên cứu, tự định nghĩa, tự thiết kế và xây trọn vẹn; chỉ theo `CLAUDE.md`. Lỗi đã mắc trước đó: `docs/s6b_pitfalls.md`.
 - **Done khi**: có mô hình dự báo chạy được, biết rõ nó tốt tới đâu, `leakage-auditor` sạch, pytest xanh.
 
