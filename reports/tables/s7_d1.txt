@@ -1,0 +1,66 @@
+== h=28 train: 1405 hàng, 88 tuần, tăng 0.36
+  AUC reversion 0.668  2 số 0.629  T+dài 0.656  TX+dài 0.663  TX+dài+S 0.699  TX+dài boosting 0.663  TX+dài+S boosting 0.676
+  đúng hướng: luôn giảm 0.642  2 số 0.656  T+dài 0.644  TX+dài 0.655  TX+dài+S 0.665  TX+dài boosting 0.659  TX+dài+S boosting 0.666
+  TX+dài − reversion: -0.005  -0.033..+0.017  -0.037..+0.021
+  TX+dài+S − reversion: +0.031  +0.004..+0.054  +0.012..+0.052
+  TX+dài boosting − reversion: -0.005  -0.024..+0.015  -0.024..+0.016
+  TX+dài − 2 số: +0.034  +0.014..+0.051  +0.015..+0.052
+  T+dài − 2 số: +0.028  +0.008..+0.046  +0.007..+0.049
+  TX+dài boosting − 2 số: +0.034  +0.011..+0.060  +0.012..+0.064
+  TX+dài+S − TX+dài: +0.036  +0.012..+0.064  +0.009..+0.067
+  TX+dài+S boosting − TX+dài boosting: +0.013  -0.017..+0.041  -0.016..+0.039
+== h=28 val: 720 hàng, 22 tuần, tăng 0.40
+  AUC reversion 0.671  2 số 0.666  T+dài 0.691  TX+dài 0.696  TX+dài+S 0.708  TX+dài boosting 0.711  TX+dài+S boosting 0.702
+  đúng hướng: luôn giảm 0.600  2 số 0.636  T+dài 0.642  TX+dài 0.664  TX+dài+S 0.642  TX+dài boosting 0.660  TX+dài+S boosting 0.651
+  TX+dài − reversion: +0.025  +0.000..+0.052  +0.009..+0.041
+  TX+dài+S − reversion: +0.037  -0.008..+0.084  +0.001..+0.068
+  TX+dài boosting − reversion: +0.040  +0.016..+0.060  +0.022..+0.056
+  TX+dài − 2 số: +0.031  +0.010..+0.054  +0.015..+0.045
+  T+dài − 2 số: +0.026  +0.001..+0.049  +0.004..+0.045
+  TX+dài boosting − 2 số: +0.046  +0.019..+0.069  +0.021..+0.066
+  TX+dài+S − TX+dài: +0.012  -0.021..+0.043  -0.018..+0.037
+  TX+dài+S boosting − TX+dài boosting: -0.009  -0.042..+0.031  -0.039..+0.028
+== h=14 train: 1482 hàng, 90 tuần, tăng 0.36
+  AUC reversion 0.664  2 số 0.643  T+dài 0.657  TX+dài 0.660  TX+dài+S 0.673  TX+dài boosting 0.658  TX+dài+S boosting 0.666
+  đúng hướng: luôn giảm 0.644  2 số 0.667  T+dài 0.664  TX+dài 0.669  TX+dài+S 0.661  TX+dài boosting 0.673  TX+dài+S boosting 0.668
+  TX+dài − reversion: -0.004  -0.023..+0.012  -0.022..+0.012
+  TX+dài+S − reversion: +0.009  -0.014..+0.031  -0.011..+0.032
+  TX+dài boosting − reversion: -0.006  -0.022..+0.014  -0.022..+0.015
+  TX+dài − 2 số: +0.017  +0.000..+0.033  +0.002..+0.033
+  T+dài − 2 số: +0.015  +0.001..+0.030  +0.003..+0.031
+  TX+dài boosting − 2 số: +0.016  +0.001..+0.037  -0.001..+0.042
+  TX+dài+S − TX+dài: +0.013  -0.002..+0.030  -0.003..+0.029
+  TX+dài+S boosting − TX+dài boosting: +0.008  -0.012..+0.027  -0.015..+0.027
+== h=14 val: 783 hàng, 24 tuần, tăng 0.38
+  AUC reversion 0.649  2 số 0.644  T+dài 0.661  TX+dài 0.653  TX+dài+S 0.673  TX+dài boosting 0.661  TX+dài+S boosting 0.668
+  đúng hướng: luôn giảm 0.622  2 số 0.623  T+dài 0.622  TX+dài 0.627  TX+dài+S 0.631  TX+dài boosting 0.633  TX+dài+S boosting 0.633
+  TX+dài − reversion: +0.004  -0.025..+0.028  -0.016..+0.018
+  TX+dài+S − reversion: +0.024  -0.015..+0.058  +0.003..+0.048
+  TX+dài boosting − reversion: +0.013  -0.012..+0.038  -0.004..+0.031
+  TX+dài − 2 số: +0.009  -0.013..+0.028  -0.011..+0.020
+  T+dài − 2 số: +0.017  +0.004..+0.030  +0.008..+0.022
+  TX+dài boosting − 2 số: +0.017  +0.002..+0.036  +0.007..+0.029
+  TX+dài+S − TX+dài: +0.020  -0.009..+0.046  -0.001..+0.042
+  TX+dài+S boosting − TX+dài boosting: +0.007  -0.026..+0.039  -0.016..+0.031
+== h=7 train: 1519 hàng, 91 tuần, tăng 0.37
+  AUC reversion 0.638  2 số 0.630  T+dài 0.634  TX+dài 0.631  TX+dài+S 0.641  TX+dài boosting 0.634  TX+dài+S boosting 0.649
+  đúng hướng: luôn giảm 0.629  2 số 0.649  T+dài 0.648  TX+dài 0.646  TX+dài+S 0.630  TX+dài boosting 0.645  TX+dài+S boosting 0.635
+  TX+dài − reversion: -0.007  -0.027..+0.012  -0.023..+0.010
+  TX+dài+S − reversion: +0.003  -0.014..+0.021  -0.012..+0.022
+  TX+dài boosting − reversion: -0.004  -0.026..+0.017  -0.023..+0.017
+  TX+dài − 2 số: +0.001  -0.015..+0.016  -0.013..+0.015
+  T+dài − 2 số: +0.004  -0.010..+0.018  -0.008..+0.018
+  TX+dài boosting − 2 số: +0.004  -0.010..+0.018  -0.007..+0.017
+  TX+dài+S − TX+dài: +0.010  -0.005..+0.025  -0.002..+0.024
+  TX+dài+S boosting − TX+dài boosting: +0.015  -0.003..+0.033  -0.004..+0.032
+== h=7 val: 816 hàng, 25 tuần, tăng 0.38
+  AUC reversion 0.649  2 số 0.646  T+dài 0.660  TX+dài 0.664  TX+dài+S 0.678  TX+dài boosting 0.652  TX+dài+S boosting 0.658
+  đúng hướng: luôn giảm 0.615  2 số 0.631  T+dài 0.618  TX+dài 0.631  TX+dài+S 0.647  TX+dài boosting 0.618  TX+dài+S boosting 0.631
+  TX+dài − reversion: +0.015  -0.008..+0.035  -0.002..+0.030
+  TX+dài+S − reversion: +0.029  +0.005..+0.046  +0.011..+0.042
+  TX+dài boosting − reversion: +0.003  -0.010..+0.014  -0.009..+0.012
+  TX+dài − 2 số: +0.018  -0.006..+0.039  +0.001..+0.033
+  T+dài − 2 số: +0.014  -0.006..+0.031  +0.000..+0.025
+  TX+dài boosting − 2 số: +0.005  -0.009..+0.021  -0.007..+0.018
+  TX+dài+S − TX+dài: +0.014  -0.012..+0.036  -0.008..+0.033
+  TX+dài+S boosting − TX+dài boosting: +0.006  -0.017..+0.029  -0.015..+0.025

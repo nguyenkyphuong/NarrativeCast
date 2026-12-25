@@ -25,3 +25,16 @@ Demo là bản đồ: chọn ngày T → luồng ý kiến và độ lớn → m
 
 ## 5. D1, ghi trước khi chạy
 Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting với siêu tham số T đã chốt ở S5 (không dò thêm). So với "logistic 2 số" (log số tác giả hiện tại và đếm 336 ngày). **Đạt** khi AUC ở h = 28 cao hơn đối thủ này, KTC khối 4 trên 0 trên train và chênh dương trên validation. Ngữ nghĩa được tính là giúp khi T+X+dài hạn+S hơn T+X+dài hạn theo cùng luật.
+
+### Kết quả D1 (`reports/tables/s7_d1.txt`, nhãn bộ chính)
+
+| AUC hướng, h = 28 | Train (1.405) | Validation (720) |
+|---|---|---|
+| 2 số | 0,629 | 0,666 |
+| Về trung bình dài hạn | 0,668 | 0,671 |
+| T+X+dài hạn, logistic | 0,663 | 0,696 |
+| **T+X+dài hạn+S, logistic** | **0,699** | **0,708** |
+
+- **Đạt theo luật ghi trước**: T+X+dài hơn "2 số" 0,034 (0,014 đến 0,051) trên train, 0,031 trên validation. Ngữ nghĩa thêm 0,036 (0,012 đến 0,064) trên train và 0,012 trên validation (KTC −0,021 đến 0,043).
+- "2 số" yếu hơn công thức về trung bình trên train, nên thêm phép so này sau khi thấy số (phải khai): không có ngữ nghĩa thì mô hình **không** hơn công thức đó trên train (−0,005); có ngữ nghĩa thì hơn 0,031 (0,004 đến 0,054), validation 0,037 (−0,008 đến 0,084); chênh dương ở cả ba horizon và hai giai đoạn.
+- **Chưa được kết luận**: với boosting ngữ nghĩa không giúp rõ (+0,013 và −0,009); tỉ lệ đúng hướng chỉ 0,64–0,67 so với luôn đoán giảm 0,60–0,64; hai khái niệm này cùng đi qua embedding Qwen nên có thể lặp lại chuyện H6. Phải qua D3 trước khi mở test.

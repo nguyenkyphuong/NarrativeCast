@@ -74,6 +74,9 @@ def main():
                 + "  ".join(f"{n} {((v[n] > 0.5) == y[z]).mean():.3f}" for n in SETS)
             )
             for a, b in (
+                ("TX+dài", "reversion"),
+                ("TX+dài+S", "reversion"),
+                ("TX+dài boosting", "reversion"),
                 ("TX+dài", "2 số"),
                 ("T+dài", "2 số"),
                 ("TX+dài boosting", "2 số"),
