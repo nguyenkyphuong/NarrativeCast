@@ -51,3 +51,12 @@ LLM phải có mốc kiến thức **trước** giai đoạn được dự báo,
 - **Đối chứng**: (a) xáo năm điểm giữa các narrative trong cùng tuần; (b) thêm số bài đã cho đọc, vì độ dài phần đọc lộ ra số người.
 - **Trình tự**: xem train (07/2024–06/2025) và validation trước. Chỉ mở test nếu H7 dương ở cả hai; tiêu chuẩn trên test là KTC 95% trên 0 ở cả khối 4 và 8 tuần. Nếu mở thì đây là lần xem test thứ ba, phải khai.
 - **Cách đọc**: đạt → máy đọc trực tiếp khai thác được thông tin mà vector bỏ sót. Không đạt → với mô hình cỡ này, nội dung không thêm gì đo được; không suy ra cho mô hình lớn hơn hay cho con người.
+
+### Kết quả H7: không đạt, test không mở (25/12/2026; `reports/tables/s7_read.md`)
+
+6.614 narrative-tuần đủ điểm. Mã phân tích đã thử trước bằng điểm ngẫu nhiên: chênh quanh 0.
+
+- **h = 28, giảm độ lệch khi thêm năm điểm đọc**: train −1,8% (khối 4: −3,5 đến −0,1), validation −0,3% (−1,3 đến 0,9). Điều kiện ghi trước là dương ở cả hai, nên dừng, **không mở test**. h = 14 và 7 cũng quanh 0.
+- **Ứng viên, h = 28**: riêng câu "có tăng không" cho AP 0,062 (train, tỉ lệ nền 0,046) và 0,050 (validation, nền 0,059), tức gần như đoán bừa. Thêm vào logistic T: 0,180 → 0,176 và 0,255 → 0,236.
+- Câu "có tăng không" tương quan 0,50 với log số người: mô hình chủ yếu nói lại độ lớn hiện tại, thứ số đếm đã có.
+- **Phạm vi kết luận**: phi-4 nén 4-bit, hỏi thẳng, không huấn luyện, đọc tối đa 12 bài trích 350 ký tự, không biết ngày tháng. Không suy ra cho mô hình lớn hơn, mô hình được huấn luyện cho việc này, hay con người. Validation đã được dùng nhiều lần.
