@@ -109,3 +109,12 @@ Test, h = 28, dự báo V3 (niêm phong), chỉ mô tả.
 - **Lỗi nằm ở đâu**: chia tổng độ lệch theo tuổi narrative (dưới 28 ngày, 28–84, trên 84) và theo n28 (0, 1–4, 5–19, từ 20); kèm mức giảm so với trộn cuốn chiếu.
 - **Bất ngờ**: số thật nằm ngoài khoảng 95% Poisson quanh dự báo. Dự báo cho nhãn thứ hai là cùng dự báo đó, quy về tổng tuần của nhãn thứ hai. *Có dấu hiệu là sự kiện thật* nếu nhãn thứ hai cũng lệch cùng chiều (tỉ số thật/dự báo trên 1,25 hoặc dưới 0,8); *có dấu hiệu lỗi gán* nếu nhãn thứ hai không lệch hoặc lệch ngược. Đây là dấu hiệu, không phải chứng minh: hai bộ gán có thể cùng sai.
 - **Case được máy chọn, không chọn tay** (dự báo chưa quy tổng, m; số thật c; mỗi loại lấy hàng đứng đầu): *đúng*: c ≥ 8 và c ≥ 1,5·n28, giảm lỗi nhiều nhất so với trộn; *báo động giả*: m ≥ 8, m ≥ 1,2·n28, c ≤ n28, lỗi V3 lớn nhất; *bỏ sót*: c ≥ 8 và c ≥ 1,5·n28, lỗi V3 lớn nhất. Nếu trùng narrative thì lấy hàng kế tiếp.
+
+## 10. Sửa sau `leakage-auditor` (25/12/2026) — **thay cách đọc của §8**
+
+Không thấy rò rỉ tương lai (cắt dữ liệu tại T rồi khớp lại C336, V3: trùng bản niêm phong; xáo nhãn chưa chín: công thức trộn không đổi). Ba chỗ diễn giải sai:
+1. Bảng §8 quy mỗi tuần về **tổng thật của tương lai**, nên chỉ chấm việc *chia phần*, không phải dự báo số tác giả. Đặt mức bằng 8 origin gần nhất đã chín (`reports/tables/s7_level.md`; lần xem test thêm): V3 so với trộn ở h = 28 trên test còn **+7,0% (−0,7 đến 14,8), chưa chắc**; h = 14 là +5,1% (1,6 đến 8,8), h = 7 là +3,2% (1,2 đến 5,0); trên train không horizon nào chắc. So với "giữ nguyên" thì chắc ở mọi giai đoạn: 22,9% (10,7 đến 32,9) ở h = 28. Cột "để nguyên" ở h = 14, 7 không so được với trộn, vì trộn khi đó ở mức 28 ngày.
+2. V3 không có `hard_long` còn C336 có, nên "V3 so với C336" không phải ablation lồng nhau.
+3. "Lợi ích đến từ việc học trên mọi narrative" chưa được chứng minh: rút câu này.
+
+**Ablation lồng nhau (ghi trước khi chạy; chỉ train và validation)**: boosting như V3, đặc trưng TX + `hard_long` (C336) so với TX + `hard_long` + S1–S5 (C336+S), ba horizon, cùng mức phạt, seed cố định. Ngữ nghĩa "có thêm thông tin" ở h = 28 khi giảm dương ở cả hai giai đoạn và KTC khối 8 trên 0 ở train.
