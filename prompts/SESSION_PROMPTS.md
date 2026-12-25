@@ -30,6 +30,12 @@ Tự dùng Codex, Antigravity, ChatGPT/Gemini web (/delegate, /web-llm) khi có 
 Cuối giai đoạn soát lại bằng leakage-auditor, rồi /handoff.
 ```
 
+## S7 — Phân tích và chốt kết quả (Opus) — dán nguyên khối này
+```
+Bắt đầu giai đoạn S7. Đọc CLAUDE.md, docs/HANDOFF.md, mục S7 trong docs/PLAN.md và docs/09_forecast.md §9–11.
+Làm trước tiên: soát theo docs/s7_review_checklist.md, rồi phân xử nhãn hướng (điểm yếu số 1 trong HANDOFF); ghi luật trước khi chấm.
+Tự chọn cách làm tốt nhất, kết quả nào cũng báo thật, không dừng chờ tôi. Chỉ làm S7. Xong thì /handoff.
+```
 ## S4 — giai đoạn khó (Opus)
 Thêm vào mẫu chung: `Vào plan mode trước, trình bày thiết kế ngắn rồi mới làm. Cuối giai đoạn gọi subagent leakage-auditor và sửa mọi lỗi nghiêm trọng.`
 

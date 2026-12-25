@@ -119,7 +119,8 @@ Bảng: `reports/tables/s6b_v2_{val,test}.md`, bản 1 ở `s6b_{val,test}.md`. 
 
 Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải do tập con. Con số +3,2% là so hai mô hình đều thua hằng số, **không được dùng làm chỗ dựa**.
 - **Kết luận được**: mô hình đoán được hướng *theo cách đo của bộ gán chính*. Đáp án "tăng hay giảm" phụ thuộc mạnh vào bộ gán. Chưa có bằng chứng độc lập rằng hệ thống thấy trước được đợt tăng của thảo luận thật.
-- **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision tạm 0,62 so với 0,75, và chính số của nó cũng gần như không đoán được đợt tăng của nó (AUC 0,53). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
+- **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision 0,62 so với 0,76 (đủ 450 cặp, `s7_audit.md`; chênh 0,14, KTC 0,02 đến 0,27), và chính số của nó cũng gần như không đoán được đợt tăng của nó (AUC 0,53). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
+- Phép chấm 450 cặp ủng hộ (b) một phần: bộ chính gán đúng hơn. Nhưng nó chấm từng cặp bài–câu, không chấm hướng, và bộ chính bỏ sót nhiều hơn (giữ 49% cặp đúng, bộ hai 60%); bỏ sót không đều giữa hai cửa sổ cũng làm sai hướng.
 - Cần một trọng tài thứ ba ở mức *hướng*, không chỉ mức từng bài.
 
 ### Được nói gì
@@ -128,4 +129,4 @@ Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải 
 - Chưa được: "đoán được hướng thảo luận" mà không nói theo nhãn nào; "ngữ nghĩa chắc chắn giúp"; "phát hiện sớm đợt tăng"; "đã dự báo đúng tương lai".
 
 ## 11. Dự báo đăng ký trước
-`reports/registered/2026-12-25_h28.json`, commit 6e6c010, sha256 `a52614656421f8bf1745af139ea71db3720a1cee1da70de5aaf330e5c4b7ae01`: 361 dòng, origin 30/11, 07/12, 14/12/2026; chín ngày 28/12/2026, 04/01 và 11/01/2027. Dữ liệu của dự án dừng ở 20/12, nên phần 21/12 trở đi chưa ai trong dự án thấy; phần trước đó đã có trong kho. Chấm cần tải bài mới và chạy lại bộ gán (GPU). Không sửa tệp này. Luật chấm: `reports/registered/2026-12-25_h28_scoring.md`. Mốc thời gian hiện chỉ dựa vào commit trên máy; muốn bên ngoài kiểm được thì phải đẩy commit hoặc công bố mã băm.
+`reports/registered/2026-12-25_h28.json`, commit 6e6c010, sha256 `a52614656421f8bf1745af139ea71db3720a1cee1da70de5aaf330e5c4b7ae01`: 361 dòng, origin 30/11, 07/12, 14/12/2026; chín ngày 28/12/2026, 04/01 và 11/01/2027. Dữ liệu của dự án dừng ở 20/12, nên phần 21/12 trở đi chưa ai trong dự án thấy; phần trước đó đã có trong kho. Chấm cần tải bài mới và chạy lại bộ gán (GPU). Không sửa tệp này. Luật chấm: `reports/registered/2026-12-25_h28_scoring.md`. Đã đẩy lên GitHub công khai (`nguyenkyphuong/NarrativeCast`, `main`) lúc 21:25 ngày 25/12/2026 giờ Việt Nam, trước khi origin nào chín. Từ đây không ghi đè lịch sử `main` nữa.

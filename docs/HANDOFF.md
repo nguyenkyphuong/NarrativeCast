@@ -23,7 +23,7 @@
 - Hệ thống tự nói (test, h = 28): "tăng" đúng 35/70, "giảm" 105/140. Hiệu chỉnh: `s6b_calibration_*.md`.
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
-1. **Hướng phụ thuộc bộ gán nhãn (nghiêm trọng, việc số một của S7).** Hai bộ gán gần như không đồng ý về hướng (κ 0,11). Khi n và c đều của bộ hai, mô hình **kém** trộn 5,4% ở h = 28, AUC tăng 0,46 (`s6b_ruler.md`, `09_forecast.md` §10). Chưa biết do bộ hai nhiễu hay do mô hình học thói quen của bộ chính. Gợi ý: một trọng tài thứ ba mạnh hơn, chấm mù toàn bộ bài gần nghĩa của một mẫu narrative–tuần (đủ hai cửa sổ), rồi xem hướng của trọng tài khớp bộ nào và dự báo có hơn hằng số không; ghi luật trước. Tới khi xong, luôn viết "theo nhãn của bộ gán chính".
+1. **Hướng phụ thuộc bộ gán nhãn (nghiêm trọng, việc số một của S7).** Hai bộ gán gần như không đồng ý về hướng (κ 0,11). Khi n và c đều của bộ hai, mô hình **kém** trộn 5,4% ở h = 28, AUC tăng 0,46 (`s6b_ruler.md`, `09_forecast.md` §10). Chưa biết do bộ hai nhiễu hay do mô hình học thói quen của bộ chính; 450 cặp cho thấy bộ chính gán đúng hơn (0,76 so với 0,62) nhưng bỏ sót nhiều hơn, và phép đó không chấm hướng. Gợi ý: một trọng tài thứ ba mạnh hơn, chấm mù toàn bộ bài gần nghĩa của một mẫu narrative–tuần (đủ hai cửa sổ), rồi xem hướng của trọng tài khớp bộ nào và dự báo có hơn hằng số không; ghi luật trước. Tới khi xong, luôn viết "theo nhãn của bộ gán chính".
 2. **Đoán "tăng" yếu và nói quá**: nhóm cao nhất nói 38%, thật 27%. Precision@k chỉ hơn đối thủ 3–4 điểm, KTC chứa 0. Demo nên hiện xác suất, không chỉ nhãn.
 3. **Test không sạch**: đã bị xem cho giả thuyết khác (`07_disclosure.md`), chỉ gọi là mô tả. Bằng chứng sạch là dự báo đăng ký trước.
 4. **Ngữ nghĩa**: đạt luật theo đúng chữ nhưng nhỏ, chưa loại được lợi thế sân nhà. Đừng viết "chắc chắn giúp".
@@ -41,12 +41,13 @@
 
 ## Việc dở dang
 - **Chấm dự báo đăng ký trước** (`reports/registered/2026-12-25_h28.json`): chín 28/12/2026, 04/01, 11/01/2027. Luật chấm ở tệp `_scoring.md` cạnh đó. Cần tải bài mới và chạy bộ gán trên GPU. Nên làm trước khi nộp.
-- Commit và tag chưa có bản ở ngoài máy. Nội dung các bài trích trong `09_forecast.md` chưa đọc (mới kiểm mã và tên).
+- Nội dung các bài trích trong `09_forecast.md` chưa đọc (mới kiểm mã và tên).
 
 ## Đang chờ từ công cụ ngoài
-- Không còn. 450 cặp kiểm bộ gán đã chấm xong; `09_forecast.md` §10 còn ghi số tạm 0,75 (nay 0,76).
+- Không còn. 450 cặp kiểm bộ gán đã chấm xong (`reports/tables/s7_audit.md`).
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`. Bản 2: train 4 phút, validation khoảng 7 phút; test lâu hơn, chạy nền.
+- GitHub **công khai**: `origin` = `nguyenkyphuong/NarrativeCast`, `master` đẩy vào `main` bằng `git push` thường khi người dùng bảo. **Không ghi đè lịch sử `main`**: mốc 21:25 ngày 25/12/2026 là bằng chứng của dự báo đăng ký trước. Bản cũ của nhóm (18 nhánh) sao lưu ở `data/backup/github_cu/`.
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.

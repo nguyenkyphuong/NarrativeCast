@@ -74,9 +74,11 @@ Mục tiêu: hệ thống dự đoán được thảo luận của mọi ngườ
 ## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
 S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
 - [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
+- [ ] **Phân xử nhãn hướng** (điểm yếu số một, `09_forecast.md` §10): trọng tài thứ ba, khác họ với hai bộ gán, chấm mù một mẫu narrative–tuần đủ cả hai cửa sổ; ghi luật và cỡ mẫu trước. Trả lời: hướng của trọng tài khớp bộ nào, và mô hình có hơn hằng số và công thức trộn theo hướng đó không. Kết quả nào cũng báo.
 - [ ] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
 - [ ] Phân tích mô hình của S6b.
-- [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
+- [ ] Bảng chính: lấy từ S6b (`s6b_v2_*.md`: hướng và số tác giả, đối thủ trộn có hiệu chỉnh), kèm `s6b_ruler.md`; trên test ghi rõ là mô tả. `s7_main.md` chỉ còn là phụ.
+- [ ] Chấm dự báo đăng ký trước khi chín (28/12/2026, 04/01, 11/01/2027) theo `reports/registered/2026-12-25_h28_scoring.md`.
 - [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.
 - [ ] Phân tích lỗi: tuổi, kích thước, "sự kiện bất ngờ" và "lỗi gán"; 3 case study: đúng, báo động giả, bỏ sót.
