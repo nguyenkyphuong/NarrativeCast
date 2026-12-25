@@ -64,3 +64,20 @@ Dương ở cả 9 phép đo (ba giai đoạn × ba horizon). Narrative từ 182
 Đối chứng C336 đếm bằng kho của từng thời điểm cũ, nên narrative mới sinh có lịch sử bằng 0 ở đó. Bốn mô hình cùng bộ học với V3, đều thêm vào T+X + đếm cứng 336 ngày: **M1** chiếu ngược bằng embedding (S3); **M2** chiếu ngược bằng khớp từ (TF-IDF, tâm là các bài đã xác nhận trong 28 ngày cộng câu mệnh đề, ngưỡng đặt để tỉ lệ bài gần được gán bằng tỉ lệ của embedding); **M3** các họ ngữ nghĩa còn lại, bỏ S3; **M4** như M1 nhưng xáo giá trị giữa các narrative cùng tuần (giả dược).
 
 Cách đọc: M1 hơn C336 mà M3, M4 thì không → lợi ích đến từ dựng lại lịch sử. M1 hơn M2 → cần hiểu nghĩa, khớp từ không đủ. M2 ngang M1 → lợi ích là của lịch sử, chưa thể quy cho hiểu nghĩa. Đo cả ba giai đoạn; trên test đây là thăm dò vì đã biết H6.
+
+**Kết quả** (`reports/tables/s7_mechanism.txt`, `s7_mechanism_check.py`; narrative dưới 28 ngày, gộp ba giai đoạn; KTC khối 4):
+
+| So với C336 | h = 28 | h = 14 | h = 7 |
+|---|---|---|---|
+| M1 chiếu ngược bằng embedding | +6,3% (0,5 đến 11,4) | +5,9% (2,1 đến 9,6) | +4,7% (2,0 đến 7,5) |
+| M2 chiếu ngược bằng khớp từ | −0,1% | −0,7% | −0,2% |
+| M3 ngữ nghĩa khác, bỏ S3 | +4,7% (−0,4 đến 9,6) | +2,1% (−1,1 đến 5,2) | +1,7% (−0,4 đến 3,8) |
+| M4 giả dược (xáo S3) | +0,1% | −0,1% | 0,0% |
+| **M1 so với M2** | **+6,5% (0,9 đến 11,7)** | **+6,5% (2,6 đến 10,4)** | **+4,9% (1,7 đến 8,5)** |
+
+Ở khối 8, h = 28 gộp thì cận dưới của M1 so với C336 và so với M2 chạm nhẹ dưới 0 (−0,2 và −0,1%). Riêng test, h = 28: M1 +8,1% (4,2 đến 12,1), hơn M2 7,5% (3,4 đến 11,6).
+
+- **Theo cách đọc ghi trước: lợi ích đến từ dựng lại lịch sử, và cần embedding; khớp từ không đủ.** Giả dược bằng 0.
+- Khớp từ không phải đối thủ hình nộm: ở narrative già (≥364 ngày), nơi có lịch sử đếm thật để đối chiếu, tương quan Spearman là 0,34; embedding 0,71. Với số tác giả tương lai của narrative mới sinh (h = 28): 0,31 và 0,55.
+- Bootstrap theo narrative, gộp ba giai đoạn (374–379 narrative): V3 so với C336 là 7,6% (0,6 đến 14,1), 6,4% (1,3 đến 11,0), 5,4% (2,1 đến 8,6), đều trên 0; riêng test ở h = 28 vẫn chứa 0. Gộp thì có train và validation, tức phần dữ liệu đã gợi ra H6.
+- **Còn một lối giải thích phải loại**: tâm narrative và nhãn đều qua cùng một không gian embedding (bài phải gần tâm rồi LLM mới xác nhận), nên embedding có lợi thế sân nhà so với TF-IDF. Kiểm bằng nhãn của bộ gán thứ hai (MiniLM + phi-4) khi Kaggle xong.

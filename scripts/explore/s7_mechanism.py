@@ -37,8 +37,8 @@ def lexical():
     hasher = HashingVectorizer(
         n_features=2**18, stop_words="english", ngram_range=(1, 2), alternate_sign=False, norm=None
     )
-    known = texts(cfg, every.id.tolist())
-    x = hasher.transform([known[i] for i in every.id.tolist()]).tocsr()
+    known = texts(cfg, set(every.id.tolist()), times[-1])
+    x = hasher.transform([known[i][1] for i in every.id.tolist()]).tocsr()
     x.data = 1 + np.log(x.data)
     warm = x[: int(np.searchsorted(every.t, times[0]))]  # idf chỉ học trước origin đầu tiên
     df = np.bincount(warm.indices, minlength=x.shape[1])
