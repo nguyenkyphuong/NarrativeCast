@@ -73,7 +73,7 @@ Mục tiêu: hệ thống dự đoán được thảo luận của mọi ngườ
 
 ## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
 S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
-- [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
+- [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`** (tệp đã xong và gỡ, lấy lại ở tag `truoc-don-dep-s7`; kết quả soát ở `07_analysis.md`); chưa xong thì không tick mục nào dưới đây.
 - [ ] **Phân xử nhãn hướng** (điểm yếu số một, `09_forecast.md` §10): trọng tài thứ ba, khác họ với hai bộ gán, chấm mù một mẫu narrative–tuần đủ cả hai cửa sổ; ghi luật và cỡ mẫu trước. Trả lời: hướng của trọng tài khớp bộ nào, và mô hình có hơn hằng số và công thức trộn theo hướng đó không. Kết quả nào cũng báo.
 - [ ] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
 - [ ] Phân tích mô hình của S6b.

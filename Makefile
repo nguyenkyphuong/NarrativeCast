@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction analysis help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -66,6 +66,15 @@ direction: ## Mô hình dự báo hướng S6b, bản 2, train rồi validation 
 	$(PY) narrativecast.direction.run val v2
 	uv run --locked python scripts/s6b_after.py calibrate train
 	uv run --locked python scripts/s6b_after.py calibrate val
+
+analysis: ## Bảng phân tích S7 từ dự báo và lô đọc đã lưu (~1 phút trên CPU; không chạy lại mô hình)
+	test -f data/interim/s6b/second_panel.parquet || uv run --locked python scripts/explore/s7_h6_second.py > reports/tables/s7_h6_second.txt
+	uv run --locked python scripts/explore/s7_noise.py
+	uv run --locked python scripts/s7_errors.py
+	uv run --locked python scripts/s7_level.py
+	uv run --locked python scripts/s7_arbiter.py report val
+	uv run --locked python scripts/s7_arbiter.py report test
+	uv run --locked python scripts/s7_system.py
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

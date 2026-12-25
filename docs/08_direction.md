@@ -47,7 +47,7 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 
 > **ĐÃ BỊ THAY bởi §7.** "Giải thích 91–93%" là cách đọc sai. Không trích số nào ở mục này.
 
-**Vì sao cả ngày thử mà ít tiến bộ: phần còn lại để cải thiện rất nhỏ.** Độ lệch Poisson của số tác giả tương lai, mỗi tuần quy về cùng tổng nên chỉ chấm cách chia giữa các narrative. 0% = coi mọi narrative như nhau; 100% = biết đúng cường độ, chỉ còn may rủi khi đếm (`reports/tables/s7_explained.txt`, `scripts/explore/s7_explained.py`).
+**Vì sao cả ngày thử mà ít tiến bộ: phần còn lại để cải thiện rất nhỏ.** Độ lệch Poisson của số tác giả tương lai, mỗi tuần quy về cùng tổng nên chỉ chấm cách chia giữa các narrative. 0% = coi mọi narrative như nhau; 100% = biết đúng cường độ, chỉ còn may rủi khi đếm (`reports/tables/s7_explained.txt`, `scripts/explore/s7_explained.py`, mã ở tag `truoc-don-dep-s7`).
 
 | Phần giải thích được, h = 28 | Train | Validation |
 |---|---|---|
@@ -59,7 +59,7 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 - V3 so với công thức nửa–nửa: sai số giảm 7,6% (4,4 đến 11,5) trên train, 9,3% (3,6 đến 12,8) trên validation; h = 14: 4,2% và 8,4%; h = 7: 2,2% (KTC chứa 0) và 5,2%. C336 trên validation 9,9%, nên **phần hơn này không quy được cho ngữ nghĩa**.
 - Trần là ước lượng: giả sử nhiễu Gamma–Poisson, độ phân tán lấy từ sai số của C336. "Đều nhau" là mốc dễ nên phần trăm trông cao; phải luôn báo kèm mức của "giữ nguyên".
 
-**AUC hướng bị loại khỏi thước đo chính (rút lại D1).** Bỏ ngẫu nhiên một nửa số tác giả làm AUC của công thức về trung bình ở h = 28 tăng từ 0,635 lên 0,683 (`s7_thin.py`): nhãn "tăng so với mức đang đo" thưởng cho nhiễu của mức hiện tại. Hướng vẫn được hiển thị trong demo, suy ra từ dự báo số tác giả, nhưng không dùng để so mô hình.
+**AUC hướng bị loại khỏi thước đo chính (rút lại D1).** Bỏ ngẫu nhiên một nửa số tác giả làm AUC của công thức về trung bình ở h = 28 tăng từ 0,635 lên 0,683 (`s7_thin.py`, mã ở tag `truoc-don-dep-s7`): nhãn "tăng so với mức đang đo" thưởng cho nhiễu của mức hiện tại. Hướng vẫn được hiển thị trong demo, suy ra từ dự báo số tác giả, nhưng không dùng để so mô hình.
 
 **Giả thuyết "đếm thiếu là điểm nghẽn" cũng chưa được ủng hộ** bởi phép thử trên. Bài đúng mà bộ chính bỏ sót (62 cặp trong mẫu chấm mù): 28 ngoài bán kính, 21 gần narrative khác rồi bị LLM loại, 10 đã gán cho narrative khác, 3 đúng narrative nhưng LLM loại.
 

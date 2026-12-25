@@ -27,7 +27,7 @@ KTC khối 4. AP ở h = 28: logistic T 0,276; trộn N 0,257; trộn S 0,254; q
 
 **Kết luận: lợi ích trên train không lặp lại.** Mô phỏng đứng riêng còn kém logistic T ở h = 7 (−0,054; khối 4: −0,114 đến −0,004). Nhãn chặt nhích lên 0,005–0,007 ở cả ba horizon, nhưng KTC đều chứa 0. Vì thế **không** đem công thức này chấm lại test 2026. Validation từ đây coi như đã dùng.
 
-**Thăm dò: dự báo trọn Top-5, kể cả narrative đang nổi bật** (`s7_whole_list.py`, train và validation). Tỉ lệ trúng ở h = 28: giữ nguyên bảng 28 ngày qua 0,74 (train), 0,65 (val); λ̂ số đếm 0,74 và 0,67; λ̂ có V3 0,74 và 0,64. Bài toán này dễ vì bảng xếp hạng ít đổi, và không mô hình nào hơn hẳn cách giữ nguyên. Vì vậy mục tiêu chính vẫn là narrative **chưa** nổi bật; con số trọn Top-5 chỉ dùng kèm và luôn đi cùng baseline "giữ nguyên".
+**Thăm dò: dự báo trọn Top-5, kể cả narrative đang nổi bật** (`s7_whole_list.py`, mã ở tag `truoc-don-dep-s7`; train và validation). Tỉ lệ trúng ở h = 28: giữ nguyên bảng 28 ngày qua 0,74 (train), 0,65 (val); λ̂ số đếm 0,74 và 0,67; λ̂ có V3 0,74 và 0,64. Bài toán này dễ vì bảng xếp hạng ít đổi, và không mô hình nào hơn hẳn cách giữ nguyên. Vì vậy mục tiêu chính vẫn là narrative **chưa** nổi bật; con số trọn Top-5 chỉ dùng kèm và luôn đi cùng baseline "giữ nguyên".
 
 ## Ngữ nghĩa giúp khi nào (`scripts/explore/s7_when.py`)
 
@@ -115,7 +115,7 @@ Hai bộ gán bất đồng nhiều, nên phải biết nhãn nào đo đúng na
 
 ## Hỏi lại đúng ý tưởng gốc: thảo luận đi về hướng nào? (thăm dò, train và validation, 25/12/2026)
 
-Người dùng nhắc `DE_TAI.txt` chỉ là ý tưởng; câu hỏi thật là trong một chủ đề, thảo luận sẽ đi hướng nào. `scripts/explore/s7_direction.py` đo hướng thị phần của narrative có ≥3 tác giả, dùng λ̂ có sẵn (nhãn bộ chính).
+Người dùng nhắc `DE_TAI.txt` chỉ là ý tưởng; câu hỏi thật là trong một chủ đề, thảo luận sẽ đi hướng nào. `scripts/explore/s7_direction.py` (mã ở tag `truoc-don-dep-s7`) đo hướng thị phần của narrative có ≥3 tác giả, dùng λ̂ có sẵn (nhãn bộ chính).
 - h = 28: đúng hướng 0,65–0,69, AUC 0,68–0,72. **Luôn đoán "giảm" đã đúng 0,63 (train), 0,60 (validation)**; so với mức trung bình dài hạn (AUC 0,69 và 0,68), mô hình học hơn 0,03–0,04 AUC, chưa kiểm định.
 - V3 so với C336: AUC 0,72 và 0,68 trên train, 0,71 và 0,72 trên validation: ngữ nghĩa chưa cho lợi ích nhất quán.
 - Bức tranh chung (khoảng cách phân bố): V3 tốt hơn "giữ nguyên" 7,8% trên train, 5,3% trên validation (KTC chứa 0).
