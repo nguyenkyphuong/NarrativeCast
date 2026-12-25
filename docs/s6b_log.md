@@ -102,3 +102,11 @@ Mục đích: loại lối giải thích "lợi thế sân nhà" (nhãn và đ�
 - Theo cách đọc ghi trước: h = 28 dương nhưng KTC chứa 0, nên **chưa loại được lợi thế sân nhà**; mức 0,5% thực tế là không thấy lợi ích, và h = 14, 7 không dương.
 - Hai bộ gán khác nhau nhiều: gán 4,7% và 7,1% số bài; khi cả hai cùng gán thì chỉ 51,5% cùng narrative. Vì vậy kết quả này không chứng minh H6 sai, nhưng cũng không còn cơ sở nói H6 đúng độc lập với cách đo.
 - Cách viết trong báo cáo: lợi ích ở narrative mới sinh **chỉ thấy khi nhãn đo bằng bộ gán chính (Qwen)**.
+
+## Bộ gán nào đúng? (ghi trước khi chấm, 25/12/2026)
+
+Hai bộ gán bất đồng nhiều, nên phải biết nhãn nào đo đúng narrative. Đơn vị là cặp (bài, câu mệnh đề) trong [T, T+28) của các origin test, chia ba tầng: **cả hai** cùng gán, **chỉ bộ chính**, **chỉ bộ thứ hai**; mỗi tầng chia narrative dưới 28 ngày tuổi và còn lại. Rút 75 cặp mỗi ô (450 cặp), mỗi bài một lần, xáo lẫn, người chấm không biết nguồn. Codex và Claude chấm theo luật S/O/D của S4 (không bên nào thuộc họ Qwen hay phi); chỉ cả hai cùng cho S mới tính là đúng.
+
+- **Đo**: precision từng bộ (gộp tầng theo số cặp thật); độ phủ tương đối (phần cặp đúng của hợp hai bộ mà mỗi bộ giữ được). KTC bootstrap theo narrative.
+- **Cách đọc**: precision bộ chính cao hơn, KTC của chênh lệch trên 0, ở cả hai nhóm tuổi → nhãn chính đáng tin hơn, và việc H6 không lặp lại có thể do bộ thứ hai nhiễu (không chứng minh H6). Ở nhóm mới sinh không hơn → H6 bị bỏ khỏi kết luận. Precision bộ chính dưới 0,6 ở bất kỳ nhóm nào → phải xem lại cách gán trước khi viết báo cáo.
+- Có đọc bài thuộc giai đoạn test để kiểm nhãn; không dùng kết quả này để chọn mô hình dự báo.
