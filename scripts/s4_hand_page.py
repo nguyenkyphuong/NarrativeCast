@@ -48,6 +48,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-top:1px so
 <p><b>Khi phân vân</b></p><ul>
 <li>Giữa 1 và 3: chỉ chọn 1 nếu người viết đọc mệnh đề sẽ nói "đúng, đó là điều tôi vừa nói".</li>
 <li>Vừa khen vừa chê: chọn theo ý chính của bài.</li>
+<li>Mệnh đề có hai ý chính: chọn 1 khi bài khẳng định cả hai; chọn 2 khi bài bác bỏ rõ một ý; chọn 3 khi bài chỉ nói một ý và không nhắc ý kia.</li>
 <li>Câu trích lời người khác không tính là lời người viết. Để ý câu mỉa mai.</li>
 <li>Tiêu đề thread chỉ để hiểu ngữ cảnh, không phải thứ cần chấm.</li>
 <li>Bản dịch do máy làm. Câu nào khó hiểu thì mở "Bản gốc tiếng Anh" ở cuối bài.</li></ul>
