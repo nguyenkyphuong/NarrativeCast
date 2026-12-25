@@ -109,15 +109,15 @@ def report(stage):
     from s7_arbiter import READERS, folder, tables
 
     rows, alive = tables(stage)
-    read = {k: ro.reading(folder(stage), READERS[k][1]) for k in ("opus55", "gemini")}
-    seen = read["opus55"][1]
-    common = seen & read["gemini"][1]
-    both = read["gemini"][0].join(read["opus55"][0], on=["post_id", "narrative"])
+    read = {k: ro.reading(folder(stage), READERS[k][1]) for k in ("gemini", "opus")}
+    seen = read["gemini"][1]
+    common = seen & read["opus"][1]
+    both = read["opus"][0].join(read["gemini"][0], on=["post_id", "narrative"])
     whose = {  # (cặp được nêu, tập bài đã đọc)
-        "trọng tài": (read["opus55"][0], seen),
+        "trọng tài": (read["gemini"][0], seen),
         "Hai người đọc cùng nêu": (both, common),
-        "Opus 5.5, bài chung": (read["opus55"][0], common),
         "Gemini, bài chung": (read["gemini"][0], common),
+        "Opus 5.6, bài chung": (read["opus"][0], common),
     }
 
     def tally(pairs, posts):
@@ -145,7 +145,7 @@ def report(stage):
 
     out = [f"# S7 — Phân xử nhãn hướng bằng trọng tài đọc mở, {stage}, h = 28", "",
            "Luật: `docs/07_arbiter.md`. Sinh bởi `scripts/s7_arbiter.py report`.", "",
-           f"Bài trọng tài đã đọc: {len(seen)}; Gemini cũng đọc {len(common)}; {len(set(week))} origin.", "",
+           f"Bài trọng tài đã đọc: {len(seen)}; Opus 5.6 cũng đọc {len(common)}; {len(set(week))} origin.", "",
            "| Phép đo | Cặp bài–narrative | n trung vị (hàng hệ thống nói) | Giảm / chưa rõ / tăng |", "|---|---|---|---|"]  # fmt: skip  # noqa: E501
     for k, (n, _, y) in {"bộ chính": main, **got}.items():
         z = whole & (n >= model.ACTIVE)
@@ -173,7 +173,7 @@ def report(stage):
             f"| {name} | {rho(a[1][keep], b[1][keep]):.2f} | {cohen_kappa_score(a[2][keep], b[2][keep]):.2f} |"
         )  # noqa: E501
 
-    pair("Opus 5.5 và Gemini (cùng bài)", got["Gemini, bài chung"], got["Opus 5.5, bài chung"], z)
+    pair("Gemini và Opus 5.6 (cùng bài)", got["Opus 5.6, bài chung"], got["Gemini, bài chung"], z)
     pair("Trọng tài và bộ chính", got["trọng tài"], main, z)
 
     if stage == "test":  # bộ hai chỉ có cửa sổ sau T; n lấy từ origin T − 28 ngày
@@ -200,7 +200,7 @@ def report(stage):
         job("Đối chiếu: cùng hàng, nhãn bộ chính", main, z),
         job("Độ nhạy: n trọng tài ≥ 10", got["trọng tài"], z & (n >= 10)),
         job(
-            "Độ nhạy: Opus 5.5 và Gemini cùng nêu",
+            "Độ nhạy: Gemini và Opus 5.6 cùng nêu",
             got["Hai người đọc cùng nêu"],
             whole & (got["Hai người đọc cùng nêu"][0] >= model.ACTIVE),
         ),

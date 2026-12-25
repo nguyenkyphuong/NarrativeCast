@@ -23,7 +23,7 @@ cfg, H = load_config(), 28
 def judged() -> pl.DataFrame:
     """Hướng theo trọng tài ở các origin đã đọc."""
     rows, alive = tables("test")
-    said, _ = reading(folder("test"), READERS["opus55"][1])
+    said, _ = reading(folder("test"), READERS["gemini"][1])
     pairs = rows.select("T", "post_id", "t", "author").join(said, on="post_id")
     d = counts(pairs.join(alive.select(KEY), on=KEY), alive)
     n, _, y = measure(d)
