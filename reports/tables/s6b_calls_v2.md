@@ -35,6 +35,36 @@ tăng/giảm thật của giai đoạn), chọn các ca nó tin nhất, để so
 | train | 7 | giảm | trộn + đặc trưng | 86 | 14% | 5% | 7% |  |
 | train | 7 | giảm | trộn | 86 | 15% | 5% | 7% | +1 điểm (-6 đến +8) |
 | train | 7 | giảm | giữ nguyên | 86 | 14% | 19% | 7% | +0 điểm (-12 đến +9) |
+| val | 28 | tăng | đủ | 86 | 41% | 5% | 12% | +8 điểm (+3 đến +17) |
+| val | 28 | tăng | không ngữ nghĩa | 86 | 36% | 9% | 12% | +3 điểm (-0 đến +6) |
+| val | 28 | tăng | trộn + đặc trưng | 86 | 33% | 7% | 12% |  |
+| val | 28 | tăng | trộn | 86 | 29% | 10% | 12% | -3 điểm (-6 đến -0) |
+| val | 28 | tăng | giữ nguyên | 86 | 14% | 22% | 12% | -19 điểm (-30 đến -1) |
+| val | 28 | giảm | đủ | 172 | 51% | 2% | 24% | -1 điểm (-3 đến +2) |
+| val | 28 | giảm | không ngữ nghĩa | 172 | 51% | 3% | 24% | -1 điểm (-3 đến +1) |
+| val | 28 | giảm | trộn + đặc trưng | 172 | 52% | 5% | 24% |  |
+| val | 28 | giảm | trộn | 172 | 42% | 9% | 24% | -9 điểm (-12 đến -6) |
+| val | 28 | giảm | giữ nguyên | 172 | 25% | 11% | 24% | -27 điểm (-32 đến -22) |
+| val | 14 | tăng | đủ | 99 | 30% | 4% | 13% | +3 điểm (+0 đến +6) |
+| val | 14 | tăng | không ngữ nghĩa | 99 | 26% | 6% | 13% | -1 điểm (-4 đến +2) |
+| val | 14 | tăng | trộn + đặc trưng | 99 | 27% | 5% | 13% |  |
+| val | 14 | tăng | trộn | 99 | 25% | 5% | 13% | -2 điểm (-7 đến +4) |
+| val | 14 | tăng | giữ nguyên | 99 | 14% | 13% | 13% | -13 điểm (-18 đến -3) |
+| val | 14 | giảm | đủ | 109 | 38% | 3% | 14% | +2 điểm (-0 đến +3) |
+| val | 14 | giảm | không ngữ nghĩa | 109 | 39% | 5% | 14% | +4 điểm (-3 đến +8) |
+| val | 14 | giảm | trộn + đặc trưng | 109 | 36% | 6% | 14% |  |
+| val | 14 | giảm | trộn | 109 | 33% | 9% | 14% | -3 điểm (-13 đến +4) |
+| val | 14 | giảm | giữ nguyên | 109 | 10% | 18% | 14% | -26 điểm (-41 đến -18) |
+| val | 7 | tăng | đủ | 87 | 18% | 3% | 11% | +1 điểm (-3 đến +7) |
+| val | 7 | tăng | không ngữ nghĩa | 87 | 20% | 7% | 11% | +2 điểm (-1 đến +6) |
+| val | 7 | tăng | trộn + đặc trưng | 87 | 17% | 5% | 11% |  |
+| val | 7 | tăng | trộn | 87 | 18% | 7% | 11% | +1 điểm (-1 đến +5) |
+| val | 7 | tăng | giữ nguyên | 87 | 13% | 21% | 11% | -5 điểm (-11 đến +8) |
+| val | 7 | giảm | đủ | 63 | 30% | 5% | 8% | +2 điểm (-5 đến +7) |
+| val | 7 | giảm | không ngữ nghĩa | 63 | 27% | 6% | 8% | -2 điểm (-8 đến +4) |
+| val | 7 | giảm | trộn + đặc trưng | 63 | 29% | 8% | 8% |  |
+| val | 7 | giảm | trộn | 63 | 22% | 6% | 8% | -6 điểm (-14 đến -1) |
+| val | 7 | giảm | giữ nguyên | 63 | 16% | 13% | 8% | -13 điểm (-23 đến -3) |
 
 Chỉ nói khi lớp đó có xác suất cao nhất:
 
@@ -55,3 +85,18 @@ Chỉ nói khi lớp đó có xác suất cao nhất:
 | train | 7 | trộn + đặc trưng | 0/0 | 0/0 |
 | train | 7 | trộn | 0/0 | 0/0 |
 | train | 7 | giữ nguyên | 0/0 | 2/22 |
+| val | 28 | đủ | 8/14 | 30/40 |
+| val | 28 | không ngữ nghĩa | 2/7 | 23/31 |
+| val | 28 | trộn + đặc trưng | 3/12 | 17/25 |
+| val | 28 | trộn | 3/5 | 9/25 |
+| val | 28 | giữ nguyên | 0/0 | 8/55 |
+| val | 14 | đủ | 0/0 | 4/4 |
+| val | 14 | không ngữ nghĩa | 0/0 | 2/2 |
+| val | 14 | trộn + đặc trưng | 0/0 | 1/1 |
+| val | 14 | trộn | 0/0 | 0/0 |
+| val | 14 | giữ nguyên | 0/0 | 3/46 |
+| val | 7 | đủ | 0/0 | 0/0 |
+| val | 7 | không ngữ nghĩa | 0/0 | 0/0 |
+| val | 7 | trộn + đặc trưng | 0/0 | 0/0 |
+| val | 7 | trộn | 0/0 | 0/0 |
+| val | 7 | giữ nguyên | 0/0 | 2/9 |
