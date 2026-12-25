@@ -1,4 +1,4 @@
-"""Mô hình dự báo hướng thảo luận (docs/09_forecast.md §2): mức chung × chia phần → phân phối → hướng.
+"""Mô hình dự báo hướng (docs/09_forecast.md §2): mức chung × chia phần → phân phối → hướng.
 
 Mọi hàm học tại T chỉ nhận hàng của origin có T' + h ≤ T.
 """
@@ -190,13 +190,18 @@ def run(d: pl.DataFrame, h: int, seed: int, alpha: float = ALPHA, every: int = 1
     for name, s in guess.items():
         m = np.maximum(w.spread(s) * total[w.code], 1e-3)
         r = dispersion(w, m)
-        p = implied(w, m, r, total, alpha)
-        if name in extra:
-            p = (p + learned(w, p, label, extra[name], every)) / 2
-        out.append(
-            keys.with_columns(model=pl.lit(name), m=pl.Series(m), r=pl.Series(r),
-                              **{f"p{u}": pl.Series(p[:, u]) for u in range(3)})
-        )  # fmt: skip
+        raw = implied(w, m, r, total, alpha)
+        heads = {name: extra.get(name)}
+        if name == "trộn":  # đối thủ phụ: cùng phân phối, đầu học được thấy mọi đặc trưng đếm
+            heads["trộn + đặc trưng"] = PLAIN
+        for head, columns in heads.items():
+            p = raw
+            if columns is not None:
+                p = (raw + learned(w, raw, label, columns, every)) / 2
+            sides = {f"p{u}": pl.Series(p[:, u]) for u in range(3)}
+            out.append(
+                keys.with_columns(model=pl.lit(head), m=pl.Series(m), r=pl.Series(r), **sides)
+            )
     p = base_rate(w, label)
     rate = {f"p{u}": pl.Series(p[:, u]) for u in range(3)}
     blank = {"m": pl.lit(None, pl.Float64), "r": pl.lit(None, pl.Float64)}

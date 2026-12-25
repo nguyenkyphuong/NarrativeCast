@@ -6,6 +6,7 @@ import pytest
 
 from narrativecast.direction import model, table
 from narrativecast.direction.run import crps, rps
+from narrativecast.forecast import labels
 from narrativecast.narratives.space import DAY
 
 WEEK = 7 * DAY
@@ -68,3 +69,31 @@ def test_scores():
     assert rps(sure, np.array([2]))[0] == 0 and rps(sure, np.array([0]))[0] == 2
     assert crps(np.array([5.0]), np.array([1e6]), np.array([5.0]))[0] < crps(
         np.array([5.0]), np.array([1e6]), np.array([15.0]))[0]  # fmt: skip
+
+
+RULE = {"top": 5, "candidate_authors": 2, "floors": {7: (4, 3), 14: (5, 3), 28: (5, 3)}}
+
+
+def fake_views(until: int, noise: int) -> labels.Views:
+    """Kho giả 6 narrative; `noise` > 0 thì xáo tác giả và narrative của bài từ `until` trở đi."""
+    rng, other = np.random.default_rng(1), np.random.default_rng(noise)
+    t = np.sort(rng.integers(0, 24 * WEEK, 3000))
+    author, root, kind = (rng.integers(a, b, 3000) for a, b in ((0, 300), (0, 200), (-1, 6)))
+    if noise:
+        author = np.where(t >= until, other.integers(0, 300, 3000), author)
+        kind = np.where(t >= until, other.integers(-1, 6, 3000), kind)
+    d = pl.DataFrame({"t": t, "author": author, "root": root, "narrative": kind, "near": kind})
+    parts, alive = [], []
+    for T in range(4 * WEEK, 20 * WEEK, WEEK):
+        seen = pl.col("t").is_between(T - 28 * DAY, T + 28 * DAY, closed="left")
+        parts.append(d.filter(seen).with_columns(T=pl.lit(T)))
+        alive.append(pl.DataFrame({"narrative": np.arange(6), "born": [0] * 6, "T": [T] * 6}))
+    return labels.Views(pl.concat(parts), pl.concat(alive))
+
+
+def test_feature_table_ignores_posts_after_origin():
+    T = 14 * WEEK
+    a, b = (table.build(fake_views(T, noise), RULE) for noise in (0, 7))
+    here = pl.col("T") <= T
+    assert a.filter(here).equals(b.filter(here))
+    assert not a.filter(~here).equals(b.filter(~here))  # phép xáo có tác dụng

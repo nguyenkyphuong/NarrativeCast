@@ -19,9 +19,15 @@ from narrativecast.forecast import labels, panel, score
 from narrativecast.narratives.space import DAY
 
 PAIRS = [
-    ("trộn", "tỉ lệ nền"), ("đủ", "tỉ lệ nền"), ("đủ", "trộn"),
-    ("không ngữ nghĩa", "trộn"), ("đủ", "không ngữ nghĩa"),
-]  # fmt: skip
+    ("trộn", "tỉ lệ nền"),
+    ("đủ", "tỉ lệ nền"),
+    ("đủ", "giữ nguyên"),
+    ("đủ", "trộn"),
+    ("đủ", "trộn + đặc trưng"),
+    ("không ngữ nghĩa", "trộn"),
+    ("đủ", "không ngữ nghĩa"),
+]
+COUNTS = [p for p in PAIRS if not {"tỉ lệ nền", "trộn + đặc trưng"} & set(p)]
 
 
 def rps(p: np.ndarray, label: np.ndarray) -> np.ndarray:
@@ -40,7 +46,20 @@ def inputs(cfg: dict, stage: str) -> tuple[pl.DataFrame, labels.Views]:
     sem = panel.file_of(cfg, "train" if stage == "train" else "test", "sem")
     wanted = [*table.KEY, "hard_long", *model.SEMANTIC]
     sem = pl.scan_parquet(sem).select(wanted).filter(pl.col("T") <= views.times[-1]).collect()
-    return table.build(views, cfg["forecast"]).join(sem, on=table.KEY, how="inner"), views
+    x = table.build(views, cfg["forecast"])
+    d = x.join(sem, on=table.KEY, how="inner").sort(table.KEY)
+    if len(d) != len(x):
+        raise ValueError("bảng ngữ nghĩa thiếu hàng của kho")
+    if stage != "train":
+        check_same(inputs(cfg, "train")[0], d)
+    return d, views
+
+
+def check_same(old: pl.DataFrame, new: pl.DataFrame) -> None:
+    """Origin train phải có cùng đặc trưng dù đọc từ tệp của giai đoạn nào."""
+    new = new.filter(pl.col("T") <= old["T"].max()).select(old.columns)
+    if len(old) != len(new) or not np.allclose(old.to_numpy(), new.to_numpy(), atol=1e-6):
+        raise ValueError("đặc trưng của origin train khác nhau giữa hai giai đoạn")
 
 
 def one(job: tuple) -> pl.DataFrame:
@@ -81,7 +100,7 @@ def compare(got: pl.DataFrame, keep: pl.Expr, part: str) -> list[str]:
         for what, z in ok.items():
             if not z.any():
                 continue
-            pairs = PAIRS if what == "hướng" else [("trộn", "giữ nguyên"), *PAIRS[2:]]
+            pairs = PAIRS if what == "hướng" else [("trộn", "giữ nguyên"), *COUNTS]
             for a, b in pairs:
                 f = lambda i, a=e[what][a][z], b=e[what][b][z]: 1 - a[i].sum() / b[i].sum()  # noqa: E731
                 span = [score.interval(f, week[z], k, 1000, 0) for k in (4, 8)]

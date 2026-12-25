@@ -24,7 +24,8 @@ def weekly(views: labels.Views, T: int) -> tuple[np.ndarray, np.ndarray, int]:
 
 
 def smooth(views: labels.Views) -> pl.DataFrame:
-    """Tỉ lệ tác giả của narrative theo nhiều thang thời gian, nhân với số tác giả tuần hiện tại.
+    """Tỉ lệ tác giả của narrative theo nhiều thang thời gian, nhân với số tác giả mỗi tuần
+    của chủ đề (trung bình mũ, nửa đời 4 tuần).
 
     Trung bình mũ chia cho tổng trọng số kể từ origin đầu tiên narrative có mặt trong kho.
     """

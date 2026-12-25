@@ -30,16 +30,23 @@ Thước đo: RPS cho hướng, CRPS cho số tác giả. KTC bootstrap khối 8
 - h = 14 và 7 là phụ. Không đổi cấu hình sau khi mở validation; trượt thì báo trượt.
 - Validation và test **đều đã bị xem** cho giả thuyết khác (`07_disclosure.md`), nên kết quả là mô tả. Bằng chứng sạch duy nhất là dự báo đăng ký trước cho các ngày chưa xảy ra.
 
-## 5. Số thăm dò trên train (đã dùng để chọn thiết kế, không phải bằng chứng)
-Khớp lại mỗi 4 tuần. Hướng, α = 0,2, so với trộn có hiệu chỉnh (KTC khối 8):
+## 5. Số trên train (đã dùng để chọn thiết kế, không phải bằng chứng)
+Nguồn: `reports/tables/s6b_train.md`, khớp lại mọi tuần. Hướng, α = 0,2, KTC khối 8. Lượt thăm dò trước đó khớp lại mỗi 4 tuần nên lệch vài phần mười điểm phần trăm.
 
-| h | Không ngữ nghĩa | Đủ | Đủ so với tỉ lệ nền |
+| h | Không ngữ nghĩa so với trộn có hiệu chỉnh | Đủ so với trộn có hiệu chỉnh | Đủ so với tỉ lệ nền |
 |---|---|---|---|
-| 28 | +1,9% (0,6 đến 3,1) | +3,9% (2,4 đến 5,6) | +11,6% (7,6 đến 16,1) |
-| 14 | +1,5% (0,5 đến 2,6) | +2,5% (1,3 đến 3,8) | +7,8% (4,9 đến 11,3) |
-| 7 | −0,5% (−1,1 đến 0,1) | −0,2% (−1,0 đến 0,4) | +3,0% (−0,3 đến 5,4) |
+| 28 | +2,0% (0,9 đến 3,2) | +3,9% (2,3 đến 5,7) | +11,6% (7,7 đến 16,4) |
+| 14 | +1,1% (0,0 đến 2,3) | +2,1% (0,6 đến 3,7) | +7,2% (4,3 đến 11,3) |
+| 7 | −0,5% (−1,2 đến 0,0) | −0,3% (−1,1 đến 0,3) | +2,8% (−0,2 đến 5,1) |
 
-Trước khi có bước hiệu chỉnh cho đối thủ, con số ở h = 28 là 5,5% và ở h = 7 là 6,3%: phần lớn lợi ích ở h = 7 chỉ là hiệu chỉnh xác suất.
-Đã thử trên train: 6 mô hình điểm (3 horizon), 3 cách đặt mức, 3 mức α, 2 bộ học hướng.
+- Trong 11,6% ở h = 28, riêng công thức trộn đã cho 8,0%. Không trình bày 11,6% như công của mô hình.
+- Khi đối thủ chưa được hiệu chỉnh, lợi ích ở h = 28 là 5,5% và ở h = 7 là 6,3%: ở h = 7 phần hơn chỉ là hiệu chỉnh xác suất.
+- Đã thử trên train: 6 mô hình điểm (3 horizon), 3 cách đặt mức, 3 mức α, 2 bộ học hướng.
+
+## 6. Bổ sung sau `leakage-auditor`, trước khi mở validation (25/12/2026)
+- Không thấy rò rỉ: cắt hoặc xáo mọi bài từ một origin trở đi, dự báo tới origin đó không đổi (đo trên train thật).
+- **Phép phụ mới**: đối thủ *trộn + đặc trưng*, tức phân phối của công thức trộn, đầu học hướng được thấy mọi đặc trưng đếm. P1, P2 giữ nguyên.
+- Giả dược (xáo S1–S5 trong tuần, một seed) không giúp ở train: −0,2% (−0,7 đến 0,2) ở h = 28, nên lợi ích của ngữ nghĩa trên train không phải do thêm thành viên.
+- Validation ở h = 28 chỉ có khoảng 22 origin, chưa tới 3 khối 8 tuần: chỉ đọc dấu và độ lớn, KTC không đáng tin.
 
 Tra cứu phương pháp: `docs/external/s6b_forecast_methods_agy.md` (chưa mở kiểm từng nguồn).
