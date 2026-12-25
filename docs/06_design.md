@@ -125,3 +125,20 @@ Không thấy rò rỉ tương lai: cắt dữ liệu tại 5 origin rồi dựn
 3. Thêm test cắt dữ liệu rồi dựng lại cho cả chuỗi tầng S.
 4. Thêm đối chứng C336 cho H2: T+X cộng đếm cứng 336 ngày. Nếu V3 không hơn C336 thì lợi ích là của lịch sử dài. Đây là phép so phụ, không đổi luật của H2.
 5. Thêm phép so T+X+S với TabPFN (đã khai ở §4 nhưng thiếu trong mã).
+
+## 12. Bộ gán thứ hai: bản chốt và cách đọc (ghi trước khi mở test; **thay** §5)
+
+MiniLM chọn 2 câu gần nhất trong kho tại T; `microsoft/phi-4` (MIT, 12/2024, 4-bit) kiểm bằng lời nhắc của S4, ngưỡng log-odds 10,65 chọn trên mẫu tune.
+
+| Đo trên train | AUC | Precision | Recall |
+|---|---|---|---|
+| tune, 967 cặp | 0,750 (0,666–0,831) | 0,883 | 0,722 |
+| nghiệm thu, 595 cặp (đo một lần) | 0,733 | 0,920 | 0,791 |
+| người chấm, 95 cặp | 0,837 | 0,973 | 0,809 |
+
+Đã loại, AUC trên tune: DeBERTa zero-shot base 0,680 và large 0,740, NLI DeBERTa 0,606, Mistral-Nemo 0,655. Qwen3-14B của bộ chính: 0,757 trên cùng cặp, nhưng mẫu chỉ gồm cặp Qwen đã cho qua.
+
+**Phép đo này yếu.** Với 402 cặp đúng, hai câu MiniLM chọn chỉ chứa narrative của bộ chính ở 18%. Mẫu có 79–94% là cặp đúng nên precision trên dữ liệu thật thấp hơn. Nhiễu kéo mọi hiệu ứng về 0. Vì vậy, chốt trước:
+- H1 đạt trên nhãn chính **và** ΔAP dương trên nhãn thứ hai: ghi "không thấy dấu hiệu thắng ảo".
+- H1 đạt trên nhãn chính, ΔAP không dương trên nhãn thứ hai: ghi "chưa loại được thắng ảo", và phải chấm thêm bản tâm Qwen + phi-4 trước khi khẳng định.
+- H1 không đạt trên nhãn chính: kết luận là không đạt; nhãn thứ hai chỉ để báo cáo, không được dùng để cứu H1.

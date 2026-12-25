@@ -97,17 +97,34 @@ def test_limit_drops_unripe_origins_and_rejects_later_posts():
     assert got["T"].max() + 28 * DAY <= LIMIT
     with pytest.raises(ValueError):
         so.relabel(panel, alive, 28, int(panel["t"].max()), RULE)
-    with pytest.raises(ValueError):
-        so.labels_from(CFG, "test", 28)
 
 
 def test_top_rows_and_decide():
     sim = np.array([[0.1, 0.9, 0.5], [0.2, 0.1, 0.0]])
-    at = so.top_rows(sim, 2, 0.15)
-    assert at.tolist() == [[1, 2], [0, -1]]
-    odds = np.array([[0.1, 2.0], [-1.0, 9.0]])
-    assert so.decide(np.array([[7, 8], [5, -1]]), odds, 0.0).tolist() == [8, -1]
-    assert so.top_rows(sim[:, :1], 2, -1.0).shape == (2, 1)
+    assert so.top_rows(sim, 2).tolist() == [[1, 2], [0, 1]]
+    odds = np.array([[0.1, 2.0], [-1.0, -2.0], [3.0, 3.0]])
+    assert so.decide(np.array([[7, 8], [5, 6], [1, 2]]), odds, 0.0).tolist() == [8, -1, 1]
+    assert so.top_rows(sim[:, :1], 2).shape == (2, 1)
+
+
+def test_todo_and_add_round_trip(monkeypatch, tmp_path):
+    monkeypatch.setattr(so, "work", lambda cfg: tmp_path)
+    monkeypatch.setattr(so, "texts", lambda cfg, ids, end: {i: ("t", "x") for i in ids})
+    monkeypatch.setattr(so, "wanted", lambda *a: (None, {5: ["a", "b"], 6: ["a"]}))
+    so.run_todo(CFG, "test")
+    sent = pl.read_parquet(tmp_path / "todo_test.parquet")
+    p = [[1 / 3] * len(c) for c in sent["claims"]]
+    got = sent.select("i").with_columns(p_S=pl.Series(p), p_O=pl.Series(p), p_D=pl.Series(p))
+    files = [tmp_path / "r0.parquet", tmp_path / "r1.parquet"]
+    for k, f in enumerate(files):
+        got.gather_every(2, k).write_parquet(f)
+    so.run_add(CFG, "test", "nemo", *files)
+    known = so.scores(CFG, "nemo")
+    assert set(known) == {so.pair_key(c, i) for c, i in (("a", 5), ("b", 5), ("a", 6))}
+    assert np.allclose(list(known.values()), -np.log(2))
+    got.head(1).write_parquet(tmp_path / "r.parquet")
+    with pytest.raises(ValueError):
+        so.run_add(CFG, "test", "nemo", tmp_path / "r.parquet")
 
 
 def test_missing_scores_raise(monkeypatch):
@@ -128,3 +145,23 @@ def test_missing_scores_raise(monkeypatch):
     known = {so.pair_key("a", 5): so.CHOICE["limit"] + 1}
     monkeypatch.setattr(so, "scores", lambda cfg: known)
     assert so.attach(CFG, rows, Find())["second"].to_list() == [1]
+
+
+def test_picks_do_not_depend_on_batching():
+    rng = np.random.default_rng(0)
+    z, c = (rng.normal(size=(n, 384)) for n in (400, 60))
+    z, c = (
+        (x / np.linalg.norm(x, axis=1)[:, None]).astype(np.float16).astype(np.float32)
+        for x in (z, c)
+    )
+
+    class Reg:
+        snapshots = {T0: type("S", (), {"ids": np.arange(60)})}
+
+    find = so.Finder(CFG, reg=Reg())
+    find.__dict__["claims"] = dict(enumerate(c))
+    whole = z.astype(np.float64) @ c.astype(np.float64).T
+    alone = np.stack([[float(np.dot(a.astype(float), b.astype(float))) for b in c] for a in z[:40]])
+    assert np.array_equal(whole[:40], alone)
+    parts = np.concatenate([find.pick(T0, z[k : k + 7]) for k in range(0, 400, 7)])
+    assert np.array_equal(find.pick(T0, z), parts)

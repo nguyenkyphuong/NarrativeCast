@@ -1,24 +1,25 @@
 """Bộ gán độc lập: chấm lại H1 bằng một phép đo không dùng Qwen ở hai khâu gán (06_design.md §5).
 
 Khâu 1: MiniLM (2021) chọn `m` câu mệnh đề gần bài nhất trong các narrative còn sống tại T.
-Khâu 2: cross-encoder NLI họ DeBERTa chấm bài có kéo theo câu không; bài thuộc câu có điểm cao nhất
-nếu điểm đạt ngưỡng. Mọi lựa chọn trong `CHOICE` lấy từ nhãn cặp S4 của các mẫu tune (chỉ train).
+Khâu 2: một LLM mở khác họ Qwen chấm S/O/D bằng đúng lời nhắc của `narratives.verify`; bài thuộc câu
+có log-odds cao nhất nếu đạt ngưỡng. Mọi lựa chọn trong `CHOICE` lấy từ nhãn cặp S4 của các mẫu tune
+(chỉ train).
 
-python -m narrativecast.forecast.second_opinion tune     # so mô hình, m, sàn cosine, ngưỡng
-python -m narrativecast.forecast.second_opinion accept   # đo một lần trên mẫu nghiệm thu S4
-python -m narrativecast.forecast.second_opinion score train|later [mỗi mấy tuần]
-python -m narrativecast.forecast.second_opinion overlap [mỗi mấy tuần]   # so hai bộ gán, train
+M=narrativecast.forecast.second_opinion; mọi tệp nằm trong data/interim/s6/second_opinion
+python -m $M todo sample|test|train [mỗi mấy tuần]      # bảng việc cho GPU; test chia PARTS phần
+NC_BITS=4 NC_SLUG=nc-s6-second bash scripts/s4_kaggle.sh push <bảng việc> "<repo@revision>"
+NC_SLUG=nc-s6-second bash scripts/s4_kaggle.sh pull <thư mục>
+python -m $M add sample|test|train <mô hình> <kết quả.parquet> ...
+python -m $M tune | accept | overlap [mỗi mấy tuần]     # chỉ train
 
-Phần `later` (bài từ 07/2025) chỉ in tiến độ và số cặp, không in gì về điểm.
+Phần `test` chỉ in số cặp, không in gì về điểm.
 """
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
 import sys
-import time
 from functools import cached_property
 from pathlib import Path
 
@@ -28,77 +29,37 @@ from scipy.stats import spearmanr
 from sklearn.metrics import cohen_kappa_score
 
 from narrativecast.config import load_config
-from narrativecast.embed.encode import Encoder, corpus_window, fetch, make_batches
+from narrativecast.embed.encode import Encoder, corpus_window
 from narrativecast.forecast import labels
 from narrativecast.forecast.extra import AHEAD
 from narrativecast.forecast.panel import limit_of, load
 from narrativecast.forecast.score import auc
-from narrativecast.narratives.build import pair_key, texts
+from narrativecast.narratives.build import ASK, odds_of, pair_key, texts
 from narrativecast.narratives.gate import votes
 from narrativecast.narratives.registry import Registry
-from narrativecast.narratives.space import DAY, folder
+from narrativecast.narratives.space import DAY, epoch, folder
 
-MODELS = {  # đều phát hành trước 07/2025; giấy phép MIT, MIT, Apache-2.0
-    "zs_base": (
-        "MoritzLaurer/deberta-v3-base-zeroshot-v2.0",
-        "8e7e5af5983a0ddb1a5b45a38b129ab69e2258e8",
-    ),
-    "zs_large": (
-        "MoritzLaurer/deberta-v3-large-zeroshot-v2.0",
-        "cf44676c28ba7312e5c5f8f8d2c22b3e0c9cdae2",
-    ),
-    "nli_base": ("cross-encoder/nli-deberta-v3-base", "6c749ce3425cd33b46d187e45b92bbf96ee12ec7"),
+MODELS = {  # không cần xin quyền; trọng số phát hành trước 07/2025, ghim revision trước mốc đó
+    # MIT, trọng số 12/2024
+    "phi4": ("microsoft/phi-4", "187ef0342fff0eb3333be9f00389385e95ef0b61"),
+    # Apache-2.0, 07/2024; bản sao có sẵn token đệm, trọng số trùng SHA-256 với bản của mistralai
+    "nemo": ("unsloth/Mistral-Nemo-Instruct-2407", "e9976040f42d8a5590ed58cefe973061b3f973b5"),
 }
-# Chốt trên 967 cặp của mẫu tune, trước khi đo mẫu nghiệm thu và trước khi chấm bài sau 06/2025.
-# - Mô hình: `zs_large` có AUC cao hơn (0,740 so với 0,680) nhưng chậm khoảng 5 lần tại máy.
-# - `limit`: điểm có TPR − FPR lớn nhất. `m`: 2 thay cho 3 vì số cặp tăng gần 1,5 lần.
-# - `floor` −1: không có sàn cosine; sàn 0,25 chỉ bớt 1,5% số cặp.
-CHOICE = {"model": "zs_base", "premise": "post", "m": 2, "floor": -1.0, "limit": -0.138}
+# Đã loại: cross-encoder NLI DeBERTa (tune, 967 cặp): zeroshot-v2.0 base AUC 0,680, large 0,740,
+# cross-encoder/nli-deberta-v3-base 0,606.
+# Chốt trên 967 cặp tune (nhãn đa số của S4), trước khi đo mẫu nghiệm thu và trước khi chấm test:
+# phi4 AUC 0,750, nemo 0,655 (Qwen3-14B đã khóa trên cùng cặp: 0,757); `limit` là điểm có TPR − FPR
+# lớn nhất.
+CHOICE = {"model": "phi4", "m": 2, "limit": 10.65}
+PARTS = 4  # bảng việc `test` chia phần: một kernel Kaggle tối đa 12 giờ và chỉ ghi kết quả ở cuối
 TUNE = ["tune2", "tune3", "tune4", "tune5", "tune6"]
 ACCEPT = ["accept", "accept2"]
-SHARD = 2048  # số cặp mỗi tệp cache
-MAX_TOKENS = 512
 
 
 def work(cfg: dict) -> Path:
     out = Path(cfg["paths"]["interim"]) / "s6" / "second_opinion"
     out.mkdir(parents=True, exist_ok=True)
     return out
-
-
-def premise(title: str, post: str, kind: str) -> str:
-    return f"{title}\n\n{post}" if kind == "title" and title else post
-
-
-class Nli:
-    """Log-odds của "bài kéo theo câu"."""
-
-    def __init__(self, name: str, half: bool = True):
-        import torch
-        from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-        self.torch = torch
-        path = fetch(*MODELS[name])
-        self.tok = AutoTokenizer.from_pretrained(path)
-        dtype = torch.float16 if half else torch.float32
-        net = AutoModelForSequenceClassification.from_pretrained(path, dtype=dtype)
-        self.net = net.to("mps").eval()
-        self.yes = {v.lower(): k for k, v in net.config.id2label.items()}["entailment"]
-
-    def __call__(self, premises: list[str], claims: list[str], tokens: int = 8192) -> np.ndarray:
-        torch = self.torch
-        ids = self.tok(premises, claims, truncation="only_first", max_length=MAX_TOKENS)
-        out = np.empty(len(premises))
-        for rows in make_batches(np.array([len(x) for x in ids["input_ids"]]), tokens, 64):
-            part = {k: [v[i] for i in rows] for k, v in ids.items()}
-            batch = self.tok.pad(part, return_tensors="pt", pad_to_multiple_of=32).to("mps")
-            with torch.inference_mode():
-                z = self.net(**batch).logits.float().cpu()
-            rest = [k for k in range(z.shape[1]) if k != self.yes]
-            out[rows] = (z[:, self.yes] - torch.logsumexp(z[:, rest], 1)).numpy()
-        if not np.isfinite(out).all():
-            raise ValueError("điểm NLI hỏng")
-        return out
 
 
 # ---------------------------------------------------------------- mẫu đã có nhãn của S4
@@ -121,29 +82,12 @@ def labelled(cfg: dict, names: list[str]) -> pl.DataFrame:
     return got.unique(["post_id", "claim"], keep="last", maintain_order=True)
 
 
-def sample_scores(cfg: dict, name: str, kind: str, rows: pl.DataFrame, tag: str) -> np.ndarray:
-    """Điểm của một phương án trên mẫu có nhãn, lưu theo cặp."""
-    path = work(cfg) / f"sample_{tag}_{name}_{kind}.parquet"
-    keys = [pair_key(c, p) for c, p in rows.select("claim", "post_id").iter_rows()]
-    if path.exists():
-        d = pl.read_parquet(path)
-        have = dict(zip(d["pair"], d["odds"], strict=True))
-        if set(keys) <= set(have):
-            return np.array([have[k] for k in keys])
-    text = texts(cfg, set(rows["post_id"]), cfg["data"]["dev_end_epoch"])
-    odds = Nli(name)([premise(*text[p], kind) for p in rows["post_id"]], rows["claim"].to_list())
-    pl.DataFrame({"pair": keys, "odds": odds}).write_parquet(path)
-    return odds
-
-
 # ---------------------------------------------------------------- khâu 1: câu gần nhất theo MiniLM
 
 
-def top_rows(sim: np.ndarray, m: int, floor: float) -> np.ndarray:
-    """Vị trí `m` câu gần nhất của từng bài, −1 nếu dưới sàn."""
-    m = min(m, sim.shape[1])
-    order = np.argsort(-sim, axis=1, kind="stable")[:, :m]
-    return np.where(np.take_along_axis(sim, order, axis=1) >= floor, order, -1)
+def top_rows(sim: np.ndarray, m: int) -> np.ndarray:
+    """Vị trí `m` câu gần nhất của từng bài, gần nhất trước."""
+    return np.argsort(-sim, axis=1, kind="stable")[:, :m]
 
 
 class Finder:
@@ -176,51 +120,54 @@ class Finder:
         return z[at]
 
     def pick(self, T: int, z: np.ndarray) -> np.ndarray:
-        """Mã narrative của các câu được hỏi, −1 nếu không có; cột xếp theo cosine giảm."""
+        """Mã narrative của các câu được hỏi; cột xếp theo cosine giảm."""
         ids = self.reg.snapshots[T].ids
         centers = np.stack([self.claims[int(i)] for i in ids])
-        at = top_rows(z @ centers.T, CHOICE["m"], CHOICE["floor"])
-        return np.where(at >= 0, ids[at], -1)
+        # Vector lưu ở float16 nên tích vô hướng float64 là đúng tuyệt đối: thứ hạng không phụ thuộc
+        # cách chia lô, và lúc gán không bao giờ hỏi một cặp khác với lúc chấm.
+        sim = z.astype(np.float64) @ centers.astype(np.float64).T
+        return ids[top_rows(sim, CHOICE["m"])]
 
 
 def claim_posts(cfg: dict, reg: Registry, start: int, end: int) -> pl.DataFrame:
-    """Đúng tập bài của `reg.feed.window`, đọc từng tháng để không giữ mọi vector Qwen."""
-    parts = []
+    """Mọi bài mà `reg.feed.window` có thể trả về, đọc từng 28 ngày để không giữ vector Qwen.
+
+    Nới ngưỡng bộ dò mệnh đề 1e−4: sai số làm tròn theo cỡ lô không làm sót bài nào của panel. Bài
+    thừa chỉ tốn vài lượt chấm, vì việc gán luôn đi theo đúng các bài của panel.
+    """
+    least, parts = cfg["narratives"]["claim"]["limit"] - 1e-4, []
     for a in range(start, end, 28 * DAY):
-        batch = reg.feed.window(a, min(a + 28 * DAY, end))
-        parts.append(pl.DataFrame({"post_id": batch.id, "t": batch.t}))
-    return pl.concat(parts)
+        units, _ = reg.feed.space.window(a, min(a + 28 * DAY, end), reg.feed.after_dev)
+        parts.append(units.filter(pl.col("p_claim") >= least).select("post_id", "t"))
+    return pl.concat(parts).sort("t", "post_id")
 
 
 # ---------------------------------------------------------------- khâu 2: chấm và cache
 
 
-def score_dir(cfg: dict) -> Path:
-    spec = [*MODELS[CHOICE["model"]], CHOICE["premise"], MAX_TOKENS]
-    out = work(cfg) / f"nli_{hashlib.sha256(json.dumps(spec).encode()).hexdigest()[:12]}"
-    out.mkdir(exist_ok=True)
-    return out
+def score_file(cfg: dict, phase: str, name: str) -> Path:
+    return work(cfg) / f"scores_{phase}_{name}.parquet"
 
 
-def scores(cfg: dict) -> dict[str, float]:
-    files = sorted(score_dir(cfg).glob("part_*.parquet"))
-    if not files:
-        return {}
-    d = pl.concat([pl.read_parquet(f) for f in files])
-    return dict(zip(d["pair"], d["odds"], strict=True))
+def scores(cfg: dict, name: str = "") -> dict[str, float]:
+    """Log-odds của "khẳng định" (S so với O và D) theo cặp, gộp mọi phần đã chấm."""
+    files = [score_file(cfg, p, name or CHOICE["model"]) for p in ("sample", "train", "test")]
+    parts = [pl.read_parquet(f) for f in files if f.exists()]
+    return {k: v for d in reversed(parts) for k, v in d.iter_rows()}
 
 
-def wanted(cfg: dict, phase: str, every: int = 1) -> pl.DataFrame:
-    """Mọi cặp cần hỏi, mỗi cặp một lần dù nhiều origin cùng hỏi, xếp theo thời gian bài.
+def wanted(cfg: dict, phase: str, every: int = 1) -> tuple[Finder, dict]:
+    """Bài → các câu cần hỏi, gộp mọi origin nên mỗi cặp chỉ chấm một lần.
 
     `train`: origin và bài trước 07/2025, cả 28 ngày trước T (để so hai bộ gán) lẫn sau T.
-    `later`: phần còn lại tới hết dữ liệu; chỉ cần bài sau T vì chỉ nhãn tương lai được thay.
-    `every`: chỉ lấy một origin trong từng này tuần (chạy thử); cache dùng chung với bản đầy đủ.
+    `test`: bài trong [T, T+28) của các origin từ `test_first`; chỉ nhãn tương lai được thay.
+    `every`: chỉ lấy một origin trong từng này tuần.
     """
-    late = phase == "later"
+    late = {"train": False, "test": True}[phase]
     reg, dev = Registry(cfg, after_dev=late), cfg["data"]["dev_end_epoch"]
     end = cfg["data"]["end_epoch"] if late else dev
-    times = [T for T in sorted(reg.snapshots) if (dev - AHEAD * DAY if late else 0) <= T < end]
+    least = {"train": 0, "test": epoch(cfg["forecast"]["test_first"])}
+    times = [T for T in sorted(reg.snapshots) if least[phase] <= T < end]
     times = times[::every]
     first = times[0] - (0 if late else AHEAD * DAY)
     posts, find = claim_posts(cfg, reg, first, end), Finder(cfg, late, reg)
@@ -231,40 +178,63 @@ def wanted(cfg: dict, phase: str, every: int = 1) -> pl.DataFrame:
         a, b = np.searchsorted(t, [lo, min(T + AHEAD * DAY, end)])
         for k, row in zip(range(a, b), find.pick(T, z[a:b]).tolist(), strict=True):
             for i in row:
-                if i >= 0:
-                    need.setdefault((k, reg.claims[i]), None)
-    rows = sorted(need)
-    return pl.DataFrame(
+                need.setdefault(int(ids[k]), {})[reg.claims[i]] = None
+    return find, {p: list(c) for p, c in need.items()}
+
+
+def run_todo(cfg: dict, phase: str, every: int = 1) -> None:
+    limit = cfg["data"]["end_epoch" if phase == "test" else "dev_end_epoch"]
+    if phase == "sample":
+        need, known = {}, {}
+        for p, c in labelled(cfg, TUNE + ACCEPT).select("post_id", "claim").iter_rows():
+            need.setdefault(p, []).append(c)
+    else:
+        need, known = wanted(cfg, phase, every)[1], scores(cfg)
+    rows = []
+    for post, claims in need.items():
+        fresh = [c for c in dict.fromkeys(claims) if pair_key(c, post) not in known]
+        rows += [(post, fresh[k : k + ASK]) for k in range(0, len(fresh), ASK)]
+    text = texts(cfg, {p for p, _ in rows}, limit)
+    table = pl.DataFrame(
         {
-            "pair": [pair_key(c, int(ids[k])) for k, c in rows],
-            "post_id": [int(ids[k]) for k, _ in rows],
-            "claim": [c for _, c in rows],
+            "i": range(len(rows)),
+            "post_id": [p for p, _ in rows],
+            "claims": [c for _, c in rows],
+            "title": [text[p][0] for p, _ in rows],
+            "post": [text[p][1] for p, _ in rows],
         }
     )
+    table.write_parquet(work(cfg) / f"todo_{phase}.parquet")
+    if phase == "test":
+        for k in range(PARTS):
+            table.gather_every(PARTS, k).write_parquet(work(cfg) / f"todo_{phase}_{k}.parquet")
+    print(f"{phase}: {len(rows)} dòng, {sum(len(c) for _, c in rows)} cặp")
 
 
-def run_scores(cfg: dict, phase: str, every: int = 1) -> None:
-    """Chấm các cặp chưa có, ghi từng tệp `SHARD` cặp; ngắt lúc nào cũng chạy tiếp được."""
-    out = score_dir(cfg)
-    with (out / "lock").open("w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        table = wanted(cfg, phase, every)
-        todo = table.filter(~pl.col("pair").is_in(list(scores(cfg))))
-        print(f"{phase}: {len(table)} cặp, còn {len(todo)}", flush=True)
-        if not len(todo):
-            return
-        nli, start = Nli(CHOICE["model"]), time.time()
-        limit = cfg["data"]["end_epoch" if phase == "later" else "dev_end_epoch"]
-        for a in range(0, len(todo), SHARD):
-            part = todo[a : a + SHARD]
-            text = texts(cfg, set(part["post_id"]), limit)
-            given = [premise(*text[p], CHOICE["premise"]) for p in part["post_id"]]
-            got = part.select("pair", odds=pl.Series(nli(given, part["claim"].to_list())))
-            draft = out / "draft.parquet"
-            got.write_parquet(draft)
-            draft.replace(out / f"part_{part['pair'][0]}.parquet")
-            done, spent = a + len(part), time.time() - start
-            print(f"{done}/{len(todo)} cặp, {done / spent:.1f} cặp/giây", flush=True)
+def run_add(cfg: dict, phase: str, name: str, *results: str) -> None:
+    """Nhận mọi phần kết quả GPU của đúng bảng việc đã gửi; chỉ in số cặp."""
+    sent = pl.read_parquet(work(cfg) / f"todo_{phase}.parquet").select("i", "post_id", "claims")
+    made = pl.concat([pl.read_parquet(f) for f in results])
+    got = sent.join(made, on="i", how="full", coalesce=True)
+    if len(got) != len(sent) or got.null_count().sum_horizontal().item():
+        raise ValueError("kết quả không khớp với bảng việc đã gửi")
+    rows = [
+        (pair_key(c, r["post_id"]), s, o + d)
+        for r in got.iter_rows(named=True)
+        for c, s, o, d in zip(r["claims"], r["p_S"], r["p_O"], r["p_D"], strict=True)
+    ]
+    d = pl.DataFrame(rows, schema=["pair", "yes", "no"], orient="row")
+    value = np.log(np.maximum(d["yes"], 1e-12)) - np.log(np.maximum(d["no"], 1e-12))
+    if not np.isfinite(value.to_numpy()).all():
+        raise ValueError("có điểm hỏng")  # tràn số ở float16 cho ra NaN
+    fresh, path = d.select("pair", odds=pl.Series(value)), score_file(cfg, phase, name)
+    if path.exists():
+        fresh = pl.concat([pl.read_parquet(path), fresh])
+    fresh = fresh.unique("pair", keep="first", maintain_order=True)
+    draft = path.with_suffix(".new")
+    fresh.write_parquet(draft)
+    draft.replace(path)
+    print(f"{phase} {name}: có {len(fresh)} cặp")
 
 
 # ---------------------------------------------------------------- gán và nhãn
@@ -272,12 +242,9 @@ def run_scores(cfg: dict, phase: str, every: int = 1) -> None:
 
 def decide(picks: np.ndarray, odds: np.ndarray, limit: float) -> np.ndarray:
     """Câu có điểm cao nhất nếu đạt ngưỡng (hòa: câu gần hơn theo MiniLM), không thì −1."""
-    if not picks.shape[1]:
-        return np.full(len(picks), -1)
-    value = np.where(picks >= 0, odds, -np.inf)
-    best = value.argmax(axis=1)
+    best = odds.argmax(axis=1)
     rows = np.arange(len(picks))
-    return np.where(value[rows, best] >= limit, picks[rows, best], -1)
+    return np.where(odds[rows, best] >= limit, picks[rows, best], -1)
 
 
 def attach(cfg: dict, panel: pl.DataFrame, find: Finder | None = None) -> pl.DataFrame:
@@ -289,11 +256,11 @@ def attach(cfg: dict, panel: pl.DataFrame, find: Finder | None = None) -> pl.Dat
     for (T,), rows in panel.group_by("T", maintain_order=True):
         post = rows["post_id"].to_numpy()
         picks = find.pick(T, z[np.searchsorted(ids, post)])
-        odds = np.full(picks.shape, -np.inf)
-        for r, c in np.argwhere(picks >= 0):
+        odds = np.empty(picks.shape)
+        for r, c in np.ndindex(picks.shape):
             key = pair_key(find.reg.claims[int(picks[r, c])], int(post[r]))
             if key not in known:
-                raise KeyError(f"còn cặp chưa chấm: chạy lại bước score (origin {T})")
+                raise KeyError(f"còn cặp chưa chấm: chạy todo rồi add (origin {T})")
             odds[r, c] = known[key]
         out.append(rows.with_columns(second=pl.Series(decide(picks, odds, CHOICE["limit"]))))
     return pl.concat(out)
@@ -326,11 +293,14 @@ def labels_from(cfg: dict, stage: str, h: int, data=None, limit: int | None = No
     """Nhãn chấm lại của một giai đoạn, cùng hàng (T, narrative) với nhãn chính.
 
     `train`, `val`: đọc panel có sẵn. Giai đoạn khác phải tự đưa `data = (panel, alive)` và `limit`
-    (mốc cuối, giây UTC); mã không tự mở tập test.
+    (mốc cuối, giây UTC). `test` chỉ chạy khi đã có khóa (`limit_of`) và chỉ trả các origin từ
+    `test_first`: các origin trước đó đã thuộc hai giai đoạn kia.
     """
     if limit is None:
         limit = limit_of(cfg, stage)
     panel, alive = data or load(cfg, stage)
+    if stage == "test":
+        panel = panel.filter(pl.col("T") >= epoch(cfg["forecast"]["test_first"]))
     # Chỉ bài trong [T, T+h) cần bộ gán thứ hai; phần trước T giữ nguyên bộ gán chính.
     panel = panel.filter(pl.col("t") < pl.col("T") + h * DAY)
     ahead = pl.col("t") >= pl.col("T")
@@ -361,36 +331,45 @@ def show(name: str, got: dict) -> None:
     )
 
 
+def on_sample(rows: pl.DataFrame, known: dict[str, float]) -> np.ndarray:
+    """Điểm của các cặp có nhãn; NaN nếu chưa chấm."""
+    keys = [pair_key(c, p) for c, p in rows.select("claim", "post_id").iter_rows()]
+    return np.array([known.get(k, np.nan) for k in keys])
+
+
 def run_tune(cfg: dict) -> None:
-    """AUC của mọi phương án và ngưỡng có TPR − FPR lớn nhất (không phụ thuộc tỉ lệ S của mẫu)."""
+    """AUC của từng mô hình và ngưỡng có TPR − FPR lớn nhất (không phụ thuộc tỉ lệ S của mẫu)."""
     rows = labelled(cfg, TUNE)
     y = rows["y"].to_numpy()
+    first = on_sample(rows, odds_of(cfg))
+    have = ~np.isnan(first)
     for name in MODELS:
-        for kind in ("post", "title"):
-            s = sample_scores(cfg, name, kind, rows, "tune")
-            gain = [(s[y] >= x).mean() - (s[~y] >= x).mean() for x in np.unique(s)]
-            best = float(np.unique(s)[int(np.argmax(gain))])
-            show(f"{name}/{kind} ngưỡng {best:.3f}", quality(y, s, best))
+        s = on_sample(rows, scores(cfg, name))
+        cuts = np.unique(s)
+        best = cuts[int(np.argmax([(s[y] >= x).mean() - (s[~y] >= x).mean() for x in cuts]))]
+        show(f"{name} ngưỡng {best:.3f}", quality(y, s, best))
+        show("  phần Qwen3-14B cũng có điểm", quality(y[have], s[have], best))
+    print(f"Qwen3-14B trên phần đó: AUC {auc(y[have], first[have]):.3f}")
 
 
 def run_accept(cfg: dict) -> None:
     """Đo cấu hình đã chọn trên mẫu nghiệm thu, bỏ cặp trùng mẫu tune; không quay lại chỉnh."""
     seen = labelled(cfg, TUNE).select("post_id", "claim")
     rows = labelled(cfg, ACCEPT).join(seen, on=["post_id", "claim"], how="anti")
-    s = sample_scores(cfg, CHOICE["model"], CHOICE["premise"], rows, "accept")
-    y = rows["y"].to_numpy()
-    show("nghiệm thu", quality(y, s, CHOICE["limit"]))
+    s, first = on_sample(rows, scores(cfg)), on_sample(rows, odds_of(cfg))
+    y, limit = rows["y"].to_numpy(), CHOICE["limit"]
+    show("nghiệm thu", quality(y, s, limit))
     for name in ACCEPT:
         m = (rows["sample"] == name).to_numpy()
-        show(name, quality(y[m], s[m], CHOICE["limit"]))
+        show(name, quality(y[m], s[m], limit))
+    have = ~np.isnan(first)
+    print(f"cùng {have.sum()} cặp: AUC bộ thứ hai {auc(y[have], s[have]):.3f}, "
+          f"Qwen3-14B {auc(y[have], first[have]):.3f}")  # fmt: skip
     path = folder(cfg) / "accept2_match" / "human.csv"
     human = pl.read_csv(path, has_header=False, new_columns=["i", "human"])
     both = rows.with_columns(s=pl.Series(s)).filter(pl.col("sample") == "accept2")
     both = both.join(human, on="i").drop_nulls("human")
-    show(
-        "người chấm",
-        quality((both["human"] == "S").to_numpy(), both["s"].to_numpy(), CHOICE["limit"]),
-    )
+    show("người chấm", quality((both["human"] == "S").to_numpy(), both["s"].to_numpy(), limit))
 
 
 def run_overlap(cfg: dict, every: int = 1) -> None:
@@ -440,8 +419,10 @@ def main() -> None:
         run_tune(cfg)
     elif step == "accept":
         run_accept(cfg)
-    elif step == "score":
-        run_scores(cfg, rest[0], int(rest[1]) if len(rest) > 1 else 1)
+    elif step == "todo":
+        run_todo(cfg, rest[0], int(rest[1]) if len(rest) > 1 else 1)
+    elif step == "add":
+        run_add(cfg, *rest)
     elif step == "overlap":
         run_overlap(cfg, int(rest[0]) if rest else 1)
     else:
