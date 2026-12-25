@@ -66,6 +66,13 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [ ] (đang chờ Kaggle, `scripts/s6_second.py`) Chấm lại H1 bằng nhãn từ bộ gán độc lập.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
+## S6b — Cải thiện dự báo, kiểm lại ngữ nghĩa · **Opus** (thêm 25/12/2026, `docs/07_design.md`)
+- [ ] Mô phỏng Top-5 từ số tác giả, đủ luật nhãn; trung bình với logistic T; MDE trên train.
+- [ ] Tối đa ba tín hiệu ngữ nghĩa mới (E1–E3) với ba đối chứng bắt buộc, chỉ trên train.
+- [ ] Đếm và chọn một chủ đề mới từ `data/raw` mà không xem nhãn; đo thử chi phí GPU.
+- [ ] Khóa bằng tag, chấm một lần trên chủ đề mới.
+- **Done khi**: H3 và H4 được trả lời, `leakage-auditor` sạch.
+
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet
 - [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding; đổi K và W.
 - [ ] Lỗi theo tuổi, kích thước, loại narrative; tách "sự kiện bên ngoài bất ngờ" và "lỗi gán".
