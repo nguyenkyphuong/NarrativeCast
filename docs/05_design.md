@@ -150,3 +150,18 @@ Vậy cách nối kho ở §8.1 làm bẩn cả phép đo lẫn nhãn h = 28. **
 
 Chạy lại §10 với **đúng luật chọn cũ**, h ∈ {3, 7, 14, 21, 28}; bỏ 42 vì chưa đủ điểm và chỉ có 8 giai đoạn test. Horizon chính chỉ được chốt sau lượt này.
 Phải khai: bảng việc gồm cả giai đoạn test (thuê GPU một lần, như ngoại lệ ở `04_design.md` §9.19); chỉ xem tổng số cặp.
+
+## 12. Chốt horizon: 28 ngày là chính (25/12/2026, trước khi tính nhãn validation)
+
+Kho đóng băng tại T cho mọi h; điểm bù khớp điểm khóa trên 2 × 100 cặp đối chứng (tương quan 1,0000; lệch lớn nhất 0,12 log-odds với 14B, 0,09 với 32B). Bảng: `reports/tables/s5_horizon.md`.
+
+Áp luật §10:
+- **D** loại h = 3 (48 nhãn dương) và h = 7 (67). Còn 14 (105 nhãn; 25 giai đoạn test), 21 (119; 16), 28 (159; 12).
+- **A** (gần nghĩa) cao nhất ở 28: 0,079, nhưng KTC chồng với 14 (0,062) và 21 (0,073).
+- Nên dùng **B**: 28 có |B| nhỏ nhất (−0,06; h = 14 là 0,38, KTC không chứa 0). → **h = 28 là chính; 14 và 7 là phụ.**
+
+Phải khai:
+1. Trên **bài đã xác nhận, A không khác 0 ở bất kỳ h nào**. Không horizon nào được chứng minh là "đúng thang thời gian" của narrative. A cũng tăng theo cỡ cửa sổ đơn giản vì đếm được nhiều hơn; đối chứng một kho không cho thấy A tăng theo khoảng cách.
+2. Luật §10 không nói rõ dùng cột A nào khi hai cột bất đồng. Ở đây hai cột cho cùng kết quả (28 cao nhất, KTC chồng nhau).
+3. C ủng hộ lựa chọn này: logistic hơn mức hiện tại 0,098 AP (KTC 0,041–0,154), lớn nhất trong các h. C không nằm trong luật chọn.
+4. Test ở h = 28 chỉ có khoảng 12 giai đoạn không chồng nhau.

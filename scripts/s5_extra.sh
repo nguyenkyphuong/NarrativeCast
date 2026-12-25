@@ -43,7 +43,7 @@ wait14)
 run32)
   : "${NC_SSH:?cần NC_SSH của máy thuê}"
   extra todo second
-  NC_BITS=4 NC_TOKENS=6000 NC_HF="${NC_HF:-/root/hf}" ./scripts/s4_ssh.sh $OUT/todo_second.parquet $OUT/out_second $M32
+  NC_BITS=4 NC_TOKENS="${NC_TOKENS:-2000}" NC_HF="${NC_HF:-/root/hf}" ./scripts/s4_ssh.sh $OUT/todo_second.parquet $OUT/out_second $M32
   extra add second $OUT/out_second/Qwen3-32B.parquet
   say "XONG 32B, trả máy thuê được rồi"
   ;;
