@@ -32,3 +32,4 @@ Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, 
 - Validation (07–12/2025), vốn đã bị xem trước đó: bản 1 mở một lần sau khi khóa tiêu chuẩn (commit c6b105f); bảng "nói đúng bao nhiêu lần" nghĩ ra sau khi mở; bản 2 chấm lại lần hai, chỉ mô tả.
 - Lựa chọn thiết kế làm trên train: 6 mô hình điểm, 3 cách đặt mức, 3 mức α, 2 bộ học hướng; sau validation thêm 9 cách ghép E1/E2, 2 biến thể boosting, 3 biến thể TabPFN.
 - Test 2026: bản 2 (chính) và bản 1, chấm một lần sau tag `s6b-lock`; kèm nhãn thứ hai và độ hiệu chỉnh.
+- Sau khi mở test (hậu nghiệm): độ bền theo narrative (`s6b_robust.md`) và phụ thuộc bộ gán (`s6b_ruler.md`, **không xác nhận** P1 bằng nhãn cùng thước của bộ hai).

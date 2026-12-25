@@ -1,57 +1,52 @@
 # HANDOFF — bàn giao giữa các session
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
-## Mục tiêu (người dùng nhắc lại 25/12/2026)
-**ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. S6b là phần quyết định: làm hẳn hoi, không làm cho xong. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
+## Mục tiêu
+**ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. Đánh giá và trình bày theo hệ thống trước; "ngữ nghĩa có giúp không" chỉ là ablation.
 
 ## Giai đoạn vừa xong
-- S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt**, nhãn thứ hai cũng không. Thiết kế: `docs/06_design.md` (§7–13 là bản cuối).
-- Các thử nghiệm sau S6, để biết đã làm gì: H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
+- S6b — Mô hình dự báo hướng (25/12/2026). Thiết kế, luật, kết quả, được nói gì: **`docs/09_forecast.md`** (đọc §1–4, §9–11).
+- Mỗi thứ Hai, mỗi narrative: phân phối số tác giả và xác suất thị phần giảm rõ / chưa rõ / tăng rõ, h = 28, 14, 7. Bản 2 là bản chính (trung bình đều của phân phối, logistic, TabPFN).
 
 ## Giai đoạn tiếp theo
-- **S6b — Xây mô hình dự báo, phần quan trọng nhất của đồ án** (`docs/PLAN.md`). Chưa bắt đầu. Session đó tự quyết mọi thứ, theo mục tiêu ở trên và `CLAUDE.md`. Đọc `docs/s6b_pitfalls.md` để không lặp lại lỗi của session trước, và `docs/TOOLS.md` để biết công cụ; **cần plugin hay quyền gì thì hỏi người dùng, họ sẵn sàng cấp**.
-- Sau đó mới tới S7, bắt đầu bằng `docs/s7_review_checklist.md`: soát phần S6 đã làm lấn, chưa soát thì chưa dùng số nào.
-- Test đã xem nhiều lần: mọi phân tích trên test là mô tả hoặc thăm dò. Chưa làm: demo (S8).
-- Số dễ trích sai: **13,6%** là chia phần khi biết tổng tuần, không phải dự báo. Dự báo thật ở h = 28, V3 hơn trộn 7,0% (KTC −0,7 đến 14,8), hơn "giữ nguyên" 22,9% (10,7 đến 32,9).
+- **S7 — Phân tích và chốt kết quả.** Bắt đầu bằng `docs/s7_review_checklist.md`. Bảng chính nay là bảng S6b, không phải `s7_main.md`; đặt lại `07_analysis.md` quanh nó.
 
-## Kết quả test (47 origin, 2.017 ứng viên, 75 dương ở h = 28, nền 0,037)
-| AP | Mức 28 ngày | Quay về TB | Logistic T | T+X | T+X+S | TabPFN T |
-|---|---|---|---|---|---|---|
-| h = 28 | 0,157 | 0,216 | **0,245** | 0,238 | 0,236 | 0,227 |
-| h = 14 | 0,192 | 0,216 | **0,243** | 0,233 | 0,233 | 0,237 |
-| h = 7 | 0,158 | 0,187 | 0,190 | 0,191 | 0,193 | **0,196** |
+## Con số chính (bản 2, hướng, giảm RPS, h = 28, KTC khối 8)
+| So với | Train | Validation | Test 2026 | Test, nhãn thứ hai |
+|---|---|---|---|---|
+| Trộn có hiệu chỉnh (P1) | +5,1% | +8,2% | **+11,5% (9,6 đến 13,0)** | +3,2% (1,3 đến 4,9) |
+| Trộn + đặc trưng | +3,1% | +4,6% | +5,5% (4,0 đến 7,0) | +1,3% (−0,3 đến 2,4) |
+| Tỉ lệ nền | +13,2% | +14,6% | +16,3% (11,7 đến 21,0) | +0,5%; kém hằng số tốt nhất 10,3% |
+| Không ngữ nghĩa | +2,5% | +2,9% | +2,9% (2,0 đến 4,0) | +0,9% (KTC chạm 0) |
 
-- **H1**: ΔAP −0,002; KTC −0,015 đến 0,009 (khối 4), −0,011 đến 0,012 (khối 8). Không đạt.
-- **H2** (số tác giả tương lai, mọi narrative): độ lệch giảm 3,2% (khối 8: 1,3–5,0), đạt tiêu chí. **Không được nói là nhờ ngữ nghĩa**: chỉ thêm đếm cứng 336 ngày đã giảm 2,2%; V3 hơn đối chứng này 1,0% và KTC chứa 0, còn ở h = 14 và 7 thì kém hơn.
-- Bảng: `reports/tables/s6_{trials,train,test,h2,sensitivity}.md`. Hình: `reports/figures/s6_{calibration,h1}.png`.
-
-## Được nói gì
-- Được: "mô hình học từ chuỗi thời gian xếp hạng tốt gấp 6,6 lần tỉ lệ nền; mô hình đầy đủ hơn mức hiện tại"; "phương án ngữ nghĩa đã khóa không giúp thêm".
-- Chưa được: "ngữ nghĩa giúp dự báo"; "hơn quay về trung bình" (+0,020, KTC −0,052 đến 0,055); "phát hiện sớm đà tăng".
-
-## Trạng thái và lệnh
-- Khóa: tag `s6-lock`, `configs/s6_{lock,ticket,choice}.json`. **Không sửa** `src/narrativecast/forecast/` (trừ `figures.py`, `trial.py`), `narratives/`, `config.py`, `embed/encode.py`, `configs/default.yaml`; `s6_second.md` đã có nhưng giữ nguyên để kiểm lại được. Mã S7 đặt trong thư mục con mới hoặc `scripts/`.
-- `make semantic` dựng lại phần train. `verdict` cố ý từ chối chấm lần hai. Điểm test đã ghép nhãn: `data/processed/forecast/scored_test.parquet`.
-- Mã mới: `semantic` (S1–S5), `intensity` (λ̂, δ), `trial`, `final` (khóa, phiếu), `verdict`, `second_opinion`, `figures`.
-- Không commit, mất thì phải thuê GPU lại: `data/interim/s4/{claims,scores}*.parquet`, `data/interim/s5/scores_*.parquet`, `data/interim/s6/`. Nên chép ra ổ ngoài.
+- Test: h = 14 hơn trộn 5,2%, h = 7 hơn 2,4%. Số người (CRPS, h = 28) hơn trộn 7,8%, hơn giữ nguyên 12,1%.
+- Hệ thống tự nói (test, h = 28): "tăng" đúng 35/70, "giảm" 105/140. Hiệu chỉnh: `s6b_calibration_*.md`.
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
-1. **Ngữ nghĩa không giúp dự báo ổn định** (H8: train +6,6%, validation +0,9%, test −0,3%, nhãn thứ hai +3,3%). Đừng giấu. Câu chuyện của báo cáo: đánh giá khóa trước, đối thủ mạnh, kết quả âm có KTC hẹp, và đối chứng cho thấy vì sao dễ tưởng nhầm là thắng. S7 nên giải thích vì sao: khoảng 160 nhãn dương; δ hầu như không đổi thứ hạng; lịch sử đếm dài cho lợi ích cùng cỡ.
-2. **Ngữ nghĩa vẫn nằm ở khâu phát hiện narrative** (S4), chỉ là không giúp thêm ở khâu dự báo. S7 cần ablation khâu theo dõi để nói rõ phần này.
-3. **35 bộ đã thử trên train, luật chọn chạy lại theo thời gian cho Δ âm** (−0,009 ở h = 28). Phải khai cả hai con số.
-4. **Đối chứng của H2, nhãn chặt và khối 2 tuần bị sót khỏi mã khóa**, tính bù sau khi mở test bằng `scripts/s6_after.py`. Các phép so đã khai trước, thời điểm tính thì sau (`06_design.md` §14 liệt kê mọi điểm phải khai).
-5. **Nhãn do máy tạo và bỏ sót nhiều**: số tạm (300/450 cặp) precision 0,75, độ phủ tương đối 0,49; bộ thứ hai 0,62 và 0,61. Hai bộ chỉ cùng narrative ở 51,5% bài cả hai gán.
-6. **Test mỏng**: khoảng 12 giai đoạn 28 ngày rời nhau, KTC có thể hẹp hơn thực tế.
-7. **Với nhãn chặt (tăng ≥1,5 lần), AP ở h = 28 chỉ 0,045** (nền 0,016, 33 nhãn dương): mô hình chủ yếu nhận ra narrative gần ngưỡng. S7 nên phân tích lỗi theo hướng này.
-8. Kế thừa S4–S5: chỉ 8–9% bài được gán; chưa đo phần bỏ sót; horizon chọn sau khi thấy số train; G4 bản đầu trượt.
+1. **Hướng phụ thuộc bộ gán nhãn (nghiêm trọng, việc số một của S7).** Hai bộ gán gần như không đồng ý về hướng (κ 0,11). Khi n và c đều của bộ hai, mô hình **kém** trộn 5,4% ở h = 28, AUC tăng 0,46 (`s6b_ruler.md`, `09_forecast.md` §10). Chưa biết do bộ hai nhiễu hay do mô hình học thói quen của bộ chính. Gợi ý: một trọng tài thứ ba mạnh hơn, chấm mù toàn bộ bài gần nghĩa của một mẫu narrative–tuần (đủ hai cửa sổ), rồi xem hướng của trọng tài khớp bộ nào và dự báo có hơn hằng số không; ghi luật trước. Tới khi xong, luôn viết "theo nhãn của bộ gán chính".
+2. **Đoán "tăng" yếu và nói quá**: nhóm cao nhất nói 38%, thật 27%. Precision@k chỉ hơn đối thủ 3–4 điểm, KTC chứa 0. Demo nên hiện xác suất, không chỉ nhãn.
+3. **Test không sạch**: đã bị xem cho giả thuyết khác (`07_disclosure.md`), chỉ gọi là mô tả. Bằng chứng sạch là dự báo đăng ký trước.
+4. **Ngữ nghĩa**: đạt luật theo đúng chữ nhưng nhỏ, chưa loại được lợi thế sân nhà. Đừng viết "chắc chắn giúp".
+5. **Phạm vi**: chỉ narrative đã có trong kho, chỉ 6–8% bài được gán, chưa dự báo narrative mới sinh. Hướng chỉ chấm khi n ≥ 3.
+6. **TabPFN giúp cả đối thủ**, không phải lợi thế riêng. Phép "nhìn trộm" chỉ là gợi ý, không phải trần.
+7. Kế thừa: nhãn máy precision 0,75, giữ khoảng 49% cặp đúng (số tạm); H1 và H8 vẫn âm, không được bỏ khỏi báo cáo.
+
+## Trạng thái và lệnh
+- `make direction` dựng lại train và validation. Test: `python -m narrativecast.direction.run test v2`, chỉ chạy khi mọi tệp trùng tag `s6b-lock`.
+- **Không sửa** `src/narrativecast/{direction,forecast,narratives}/`, `config.py`, `configs/default.yaml`, `uv.lock`, `scripts/s6b_after.py`: khóa S6b và S6 phủ các tệp này. **`uv add` sẽ làm hỏng khóa**: S8 cần streamlit thì dùng môi trường hoặc nhóm riêng, hoặc chấp nhận và ghi lại.
+- Dự báo từng dòng: `data/processed/direction/forecast_v2_{train,val,test}.parquet` (cột model, m, r, p0 giảm, p1 chưa rõ, p2 tăng, label; −1 là chưa chín). Tệp test đã đủ cho demo và case study, không cần chạy lại.
+- Mã: `direction/{table,model,run}.py`; `scripts/s6b_{after,calls,robust,ruler}.py`; các thử nghiệm bỏ: `s6b_{early,ceiling,peek,tabpfn}.py`, `direction/early.py`.
+- Không commit, nên chép ra ổ ngoài: `data/interim/s4`, `s5`, `s6`, `s6b`, `data/processed/direction`.
+- pytest: 121 qua. `leakage-auditor` soát ba lần: không có rò rỉ, P1 tính lại độc lập ra cùng số; lần cuối bắt lỗi diễn giải ở mục 1, đã sửa.
 
 ## Việc dở dang
-- Commit và tag chưa có bản ở ngoài máy (đẩy lên repo riêng tư nếu người dùng đồng ý). S9 phải đọc bản gốc các bài ở `06_design.md` §10. Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
+- **Chấm dự báo đăng ký trước** (`reports/registered/2026-12-25_h28.json`): chín 28/12/2026, 04/01, 11/01/2027. Luật chấm ở tệp `_scoring.md` cạnh đó. Cần tải bài mới và chạy bộ gán trên GPU. Nên làm trước khi nộp.
+- Commit và tag chưa có bản ở ngoài máy. Nội dung các bài trích trong `09_forecast.md` chưa đọc (mới kiểm mã và tên).
 
 ## Đang chờ từ công cụ ngoài
-- Codex chấm 150 cặp còn lại (từ 20:37 ngày 25/12). Nếu `cat data/interim/s4/audit_match/codex_batch_*.csv | wc -l` chưa đủ 450: xóa tệp `codex_batch` **rỗng**, chạy `./scripts/s4_label.sh codex data/interim/s4/audit_match docs/04_codebook_match.md SOD 3`, rồi `scripts/s7_audit.py report`.
+- Codex chấm 150 cặp còn lại (hạn mức mở lại 20:37 ngày 25/12). Nếu `cat data/interim/s4/audit_match/codex_batch_*.csv | wc -l` chưa đủ 450: xóa tệp `codex_batch` **rỗng**, chạy `./scripts/s4_label.sh codex data/interim/s4/audit_match docs/04_codebook_match.md SOD 3`, rồi `scripts/s7_audit.py report`.
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
-- Apple M4, 16 GB, dùng chung. TabPFN cho test mất khoảng 35 phút. Lệnh nhiều tiến trình nên đặt `OMP_NUM_THREADS=1`.
+- Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`. Bản 2: train 4 phút, validation khoảng 7 phút; test lâu hơn, chạy nền.
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.

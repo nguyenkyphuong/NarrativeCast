@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report forecast semantic help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -60,6 +60,12 @@ semantic: ## Tầng ngữ nghĩa S6 trên train: đặc trưng, λ̂, bảng th�
 	$(PY) narrativecast.forecast.intensity train
 	$(PY) narrativecast.forecast.trial
 	$(PY) narrativecast.forecast.final train
+
+direction: ## Mô hình dự báo hướng S6b, bản 2, train rồi validation (~15 phút, cần GPU mps; cần make semantic trước)
+	$(PY) narrativecast.direction.run train v2
+	$(PY) narrativecast.direction.run val v2
+	uv run --locked python scripts/s6b_after.py calibrate train
+	uv run --locked python scripts/s6b_after.py calibrate val
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

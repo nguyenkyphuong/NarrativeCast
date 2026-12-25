@@ -82,8 +82,50 @@ TabPFN giúp cả đối thủ (trộn + đặc trưng cũng khá hơn 1,5% ở 
 ## 9. Bản 2 và luật chấm test (ghi trước khi chạy bản 2 trên validation và test)
 - Bản 2 = bản 1 cộng TabPFN v2 vào đầu học hướng của **mọi** mô hình, kể cả trộn, trộn + đặc trưng và bản không ngữ nghĩa. Phần số người không đổi.
 - Validation chấm lại là lần xem thứ hai, chỉ mô tả, không đổi gì sau đó.
-- **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần, chỉ khi `configs/s6b_lock.json` trùng tag `s6b-lock`; khóa phủ mã, cấu hình, thư viện và bảng đầu vào.
+- **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần, chỉ khi `configs/s6b_lock.json` trùng tag `s6b-lock`; khóa phủ mã, cấu hình, thư viện và bảng đầu vào (trừ `second_panel.parquet` và trọng số TabPFN).
 - `top5` trong tệp đăng ký là xác suất *nổi bật*, bỏ qua sàn 3 thread; cột `candidate` cho biết narrative có đang chưa nổi bật hay không.
 - **Nhãn thứ hai trên test** (ghi trước): chỉ có số tác giả tương lai. Tổng của bộ thứ hai được quy về mức chung qua C, rồi cắt nhãn hướng như §1 với n của bộ chính. Hai cây thước khác nhau nên nhãn này nhiễu hơn; chỉ dùng cho phép ablation và để xem dấu của P1.
 - **Hiệu chỉnh**: xác suất nói ra so với tần suất thật, chia năm nhóm bằng nhau; độ phủ khoảng 80% của số người.
 - **Đăng ký trước**: dự báo của ba origin cuối (30/11, 07/12, 14/12/2026) có h = 28 chưa chín được ghi ra tệp kèm mã băm và commit. Phần ngày đã nằm trong dữ liệu (tới 20/12) không được gọi là "chưa ai thấy".
+
+## 10. Kết quả (validation bản 2 và test 2026, 25/12/2026)
+Bảng: `reports/tables/s6b_v2_{val,test}.md`, bản 1 ở `s6b_{val,test}.md`. Test chấm một lần, mã ở tag `s6b-lock`. Giảm RPS hướng, bản 2, h = 28 (KTC khối 8):
+
+| So với | Train | Validation | Test | Test, nhãn thứ hai |
+|---|---|---|---|---|
+| Tỉ lệ nền | +13,2% (8,7 đến 18,7) | +14,6% (7,9 đến 20,2) | +16,3% (11,7 đến 21,0) | **+0,5% (−0,9 đến 2,0)** |
+| **Trộn có hiệu chỉnh (P1)** | +5,1% (2,8 đến 7,8) | +8,2% (5,8 đến 10,2) | **+11,5% (9,6 đến 13,0)** | +3,2% (1,3 đến 4,9) |
+| Trộn + đặc trưng | +3,1% (1,3 đến 5,4) | +4,6% (2,8 đến 6,5) | +5,5% (4,0 đến 7,0) | +1,3% (−0,3 đến 2,4) |
+| Không ngữ nghĩa | +2,5% (0,7 đến 4,9) | +2,9% (1,5 đến 4,4) | +2,9% (2,0 đến 4,0) | +0,9% (0,0 đến 1,9; cận dưới hơi âm) |
+
+- **P1 đạt.** h = 14: +5,2% (3,5 đến 6,6); h = 7: +2,4% (1,6 đến 3,2).
+- **P2 đạt**: CRPS số người, h = 28, hơn trộn 7,8% (6,4 đến 9,3), hơn giữ nguyên 12,1% (8,1 đến 16,5).
+- **Ngữ nghĩa ở h = 28**: dương ở cả bốn cột nên đạt luật "giúp ổn định" theo đúng chữ, nhưng nhỏ, và với nhãn thứ hai KTC chạm 0; luật này quá dễ nếu xét bảng ngay dưới, nên **không coi là xác nhận**. Chưa loại được lợi thế sân nhà (đặc trưng và nhãn chính cùng qua embedding Qwen). Ở h = 14 và 7, nhãn thứ hai cho +0,1%, KTC chứa 0. Không trái với H1: H1 là xếp hạng Top-5, đây là hướng thị phần.
+- **Không dựa vào vài narrative** (`s6b_robust.md`, nghĩ ra sau khi mở test): bootstrap theo narrative +11,5% (8,4 đến 14,8) so với trộn, +2,9% (1,1 đến 5,0) cho ngữ nghĩa; 75% narrative được lợi; bỏ 5 narrative lợi nhất còn 10,1%; hai nửa năm +9,9% và +13,2%.
+- **Khi hệ thống tự nói** (lớp có xác suất cao nhất, test, h = 28): tăng 35/70, giảm 105/140; trộn + đặc trưng 20/41 và 67/98. Cho cùng số lần nói (precision@k): tăng 32% so với 28%, giảm 49% so với 46%, hai KTC đều chứa 0.
+- **Hiệu chỉnh trên test**: giảm rất sát (48% nói, 50% thật); **tăng bị nói quá ở nhóm cao nhất: 38% nói, 27% thật**.
+
+- h = 14: "tăng" 5/9 (trộn + đặc trưng 8/10), "giảm" 40/52. h = 7: không lần nào nói "tăng".
+- Khoảng "80%" phủ 93–95% là do số đếm rời rạc; với PIT ngẫu nhiên hóa thì phủ 81–82% (`leakage-auditor` đo), tức phân phối đúng độ rộng.
+
+### Giới hạn lớn nhất: hướng phụ thuộc bộ gán nhãn (`s6b_ruler.md`, hậu nghiệm)
+
+| Test, h = 28 | Nhãn chính | n chính, c bộ hai | n và c đều của bộ hai (1.299 hàng) |
+|---|---|---|---|
+| κ với nhãn chính | 1 | 0,11 | 0,10 |
+| Đủ so với trộn | +11,5% | +3,2% | **−5,4% (−7,9 đến −2,8)** |
+| Đủ so với hằng số tốt nhất của nhãn đó | +16,1% | −10,3% | −10,8% |
+| AUC tăng / giảm | 0,74 / 0,80 | 0,52 / 0,62 | 0,46 / 0,57 |
+
+Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải do tập con. Con số +3,2% là so hai mô hình đều thua hằng số, **không được dùng làm chỗ dựa**.
+- **Kết luận được**: mô hình đoán được hướng *theo cách đo của bộ gán chính*. Đáp án "tăng hay giảm" phụ thuộc mạnh vào bộ gán. Chưa có bằng chứng độc lập rằng hệ thống thấy trước được đợt tăng của thảo luận thật.
+- **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision tạm 0,62 so với 0,75, và chính số của nó cũng gần như không đoán được đợt tăng của nó (AUC 0,53). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
+- Cần một trọng tài thứ ba ở mức *hướng*, không chỉ mức từng bài.
+
+### Được nói gì
+- Được: "đoán hướng **theo nhãn của bộ gán chính** tốt hơn công thức đếm có hiệu chỉnh ở cả ba horizon trên test" (kèm: trên train ở h = 7 là −0,3%); "lợi ích trải trên nhiều narrative"; "xác suất giảm sát thực tế".
+- Phải nói kèm: test đã bị xem cho giả thuyết khác nên là mô tả; **bộ gán thứ hai không xác nhận**; đoán "tăng" chỉ đúng một nửa và bị nói quá.
+- Chưa được: "đoán được hướng thảo luận" mà không nói theo nhãn nào; "ngữ nghĩa chắc chắn giúp"; "phát hiện sớm đợt tăng"; "đã dự báo đúng tương lai".
+
+## 11. Dự báo đăng ký trước
+`reports/registered/2026-12-25_h28.json`, commit 6e6c010, sha256 `a52614656421f8bf1745af139ea71db3720a1cee1da70de5aaf330e5c4b7ae01`: 361 dòng, origin 30/11, 07/12, 14/12/2026; chín ngày 28/12/2026, 04/01 và 11/01/2027. Dữ liệu của dự án dừng ở 20/12, nên phần 21/12 trở đi chưa ai trong dự án thấy; phần trước đó đã có trong kho. Chấm cần tải bài mới và chạy lại bộ gán (GPU). Không sửa tệp này. Luật chấm: `reports/registered/2026-12-25_h28_scoring.md`. Mốc thời gian hiện chỉ dựa vào commit trên máy; muốn bên ngoài kiểm được thì phải đẩy commit hoặc công bố mã băm.

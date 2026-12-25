@@ -11,13 +11,13 @@ Danh mục, không phải chỉ dẫn phải dùng cái nào. **Người dùng n
 | ChatGPT, Gemini web, Gemini Deep Research, Google AI Studio | skill `/web-llm`, qua Chrome của người dùng | Deep Research chậm, gửi sớm. Không vượt CAPTCHA |
 
 ## Tìm tài liệu và dữ liệu
-- WebSearch, subagent `web-fetch` (đọc trang), skill `deep-research`.
+- WebSearch, subagent `web-fetch` (đọc trang), skill `deep-research`. Có thể dùng deep research của anti/gemini.
 - MCP `context7` (tài liệu thư viện), `hf` (mô hình, dataset, bài báo trên Hugging Face).
 - Trình duyệt: Claude in Chrome (Chrome của người dùng), Playwright.
 
 ## Tính toán
 - Máy: Apple M4, 10 nhân, 16 GB, GPU `mps`, còn khoảng 62 GB đĩa; dùng chung nên đừng chiếm hết.
-- Việc GPU từ 1 giờ: báo người dùng thuê (loại máy, số giờ, giá). Chạy qua ssh: `scripts/s4_ssh.sh`, `scripts/s7_rent.sh`. Colab: `colab --help`. Kaggle: `scripts/s4_kaggle.sh`, hàng chờ có thể rất lâu.
+- Việc GPU từ 1 giờ: báo người dùng thuê (loại máy, số giờ, giá). Chạy qua ssh: `scripts/s4_ssh.sh`, `scripts/s7_rent.sh`. Colab: `colab --help`. Kaggle: `scripts/s4_kaggle.sh`, hàng chờ có thể rất lâu. Colab cli có luôn.
 
 ## Thư viện
 - Có sẵn: torch 2.16, scikit-learn 1.10, lightgbm 4.7, tabpfn 10.5, chronos-forecasting 3.0, transformers 5.27, sentence-transformers 6.3, mlx, scipy, polars, pandas, matplotlib.
