@@ -1,10 +1,15 @@
 """Chạy và chấm mô hình hướng (docs/09_forecast.md §4).
 
-python -m narrativecast.direction.run train|val     → data/processed/direction/, reports/tables/
+python -m narrativecast.direction.run train|val|test [v2]
+    → data/processed/direction/forecast*.parquet, reports/tables/s6b*.md
+python -m narrativecast.direction.run lock
+    → configs/s6b_lock.json, mở đường cho test
 """
 
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -16,7 +21,7 @@ from scipy.stats import nbinom
 from narrativecast.config import ROOT, load_config
 from narrativecast.direction import model, table
 from narrativecast.forecast import labels, panel, score
-from narrativecast.narratives.space import DAY
+from narrativecast.narratives.space import DAY, epoch
 
 PAIRS = [
     ("trộn", "tỉ lệ nền"),
@@ -63,23 +68,24 @@ def check_same(old: pl.DataFrame, new: pl.DataFrame) -> None:
 
 
 def one(job: tuple) -> pl.DataFrame:
-    x, y, h, seed, alpha = job
+    x, y, h, seed, alpha, deep = job
     d = x.join(y, on=table.KEY, how="left")
-    return model.run(d, h, seed, alpha).with_columns(alpha=pl.lit(alpha))
+    return model.run(d, h, seed, alpha, deep=deep).with_columns(alpha=pl.lit(alpha))
 
 
-def forecast(cfg: dict, stage: str) -> pl.DataFrame:
+def forecast(cfg: dict, stage: str, deep: bool = False) -> pl.DataFrame:
     x, views = inputs(cfg, stage)
     limit = panel.limit_of(cfg, stage)
+    levels = (model.ALPHA,) if deep else (model.ALPHA, 0.3)
     jobs = [
-        (x, table.target(views, h, limit), h, cfg["seed"], a)
-        for h in cfg["forecast"]["horizons"] for a in (model.ALPHA, 0.3)
+        (x, table.target(views, h, limit), h, cfg["seed"], a, deep)
+        for h in cfg["forecast"]["horizons"] for a in levels
     ]  # fmt: skip
-    with ProcessPoolExecutor(3) as pool:
+    with ProcessPoolExecutor(2 if deep else 3) as pool:
         got = pl.concat(pool.map(one, jobs))
     out = Path(cfg["paths"]["processed"]) / "direction"
     out.mkdir(parents=True, exist_ok=True)
-    got.write_parquet(out / f"forecast_{stage}.parquet")
+    got.write_parquet(out / f"forecast{'_v2' if deep else ''}_{stage}.parquet")
     return got
 
 
@@ -120,19 +126,37 @@ HEAD = [
 ]
 
 
-def main(stage: str) -> None:
+LOCK = ROOT / "configs/s6b_lock.json"
+
+
+def digest() -> dict[str, str]:
+    here = Path(__file__).parent
+    names = ("table.py", "model.py", "run.py")
+    return {n: hashlib.sha256((here / n).read_bytes()).hexdigest() for n in names}
+
+
+def check_lock() -> None:
+    if not LOCK.exists() or json.loads(LOCK.read_text()) != digest():
+        raise SystemExit("test chỉ mở khi mã trùng configs/s6b_lock.json")
+
+
+def main(stage: str, deep: bool = False) -> None:
     cfg = load_config()
-    got, dev = forecast(cfg, stage), cfg["data"]["dev_end_epoch"]
+    got, dev = forecast(cfg, stage, deep), cfg["data"]["dev_end_epoch"]
     ripe = pl.col("T") + pl.col("h") * DAY
-    keep = ripe <= dev if stage == "train" else pl.col("T") >= dev
+    first = dev if stage == "val" else epoch(cfg["forecast"]["test_first"])
+    keep = ripe <= dev if stage == "train" else pl.col("T") >= first
     note = "Hướng chấm bằng RPS, số người bằng CRPS; dương là tốt hơn."
     title = f"# S6b — Mô hình hướng, {stage}\n\n{note}\n"
     text = "\n".join([title, *HEAD, *compare(got, keep, stage)]) + "\n"
-    (ROOT / cfg["paths"]["tables"] / f"s6b_{stage}.md").write_text(text)
+    (ROOT / cfg["paths"]["tables"] / f"s6b{'_v2' if deep else ''}_{stage}.md").write_text(text)
     print(text)
 
 
 if __name__ == "__main__":
-    if sys.argv[1] not in ("train", "val"):
-        raise SystemExit("test chỉ mở sau khi khóa S6b")
-    main(sys.argv[1])
+    if sys.argv[1] == "lock":
+        LOCK.write_text(json.dumps(digest(), indent=1) + "\n")
+        raise SystemExit
+    if sys.argv[1] == "test":
+        check_lock()
+    main(sys.argv[1], "v2" in sys.argv[2:])

@@ -31,6 +31,7 @@ SPREAD = [(a, b) for a in (0.1, 0.2, 0.3, 0.5, 0.8, 1.2, 2, 3) for b in (0, 0.5,
 WARM, RECENT, PRIOR = 16, 26, 4  # origin khởi động; số origin đặt mức; độ co của mức
 ROWS, SHOWN = 300, 250  # số hàng đã chín tối thiểu cho độ phân tán và cho bộ học hướng
 ACTIVE, ALPHA, TOP = 3, 0.2, 400  # n tối thiểu để chấm hướng; mức cắt nhãn; số đếm lớn nhất
+BLOCK = 8  # TabPFN học lại sau mỗi 8 origin
 MEMBERS = {
     "trộn": ["blend"],
     "không ngữ nghĩa": ["blend", "linear", "boost", "resid"],
@@ -152,12 +153,47 @@ def implied(w: Weeks, m, r, total, alpha: float) -> np.ndarray:
     return out
 
 
-def learned(w: Weeks, p, label, columns: list[str], every: int) -> np.ndarray:
-    """Logistic ba lớp trên xác suất suy ra, log n và đặc trưng."""
+def head_inputs(w: Weeks, p, columns: list[str]) -> np.ndarray:
     odds = np.log(p)
     x = np.column_stack([odds[:, 0] - odds[:, 1], odds[:, 2] - odds[:, 1], np.log1p(w.n)])
     if columns:
         x = np.column_stack([x, w.x.select(columns).to_numpy()])
+    return x
+
+
+def tabular(w: Weeks, p, label, columns: list[str], seed: int) -> np.ndarray:
+    """TabPFN v2 (học sẵn trên dữ liệu tổng hợp), cùng đầu vào với logistic.
+
+    Học lại mỗi `BLOCK` origin rồi đoán cả khối một lượt: hàng cần đoán không ảnh hưởng lẫn nhau
+    nên kết quả như đoán từng tuần, chỉ nhanh hơn.
+    """
+    import os
+
+    os.environ.setdefault("TABPFN_DISABLE_TELEMETRY", "1")
+    from tabpfn import TabPFNClassifier
+    from tabpfn.constants import ModelVersion
+
+    x = head_inputs(w, p, columns)
+    use, out, j = ~np.isnan(x).any(1), np.full(p.shape, np.nan), 0
+    while j < len(w.times):
+        z = w.ripe(w.times[j]) & use
+        if z.sum() < SHOWN or len(set(label[z])) < 3:
+            j += 1
+            continue
+        fit = TabPFNClassifier.create_default_for_version(
+            ModelVersion.V2, device="mps", n_estimators=4, random_state=seed
+        )
+        fit.fit(x[z], label[z])
+        q = (w.code >= j) & (w.code < j + BLOCK) & use
+        if q.any():
+            out[q] = fit.predict_proba(x[q])
+        j += BLOCK
+    return out
+
+
+def learned(w: Weeks, p, label, columns: list[str], every: int) -> np.ndarray:
+    """Logistic ba lớp trên xác suất suy ra, log n và đặc trưng."""
+    x = head_inputs(w, p, columns)
     use, out, fit = ~np.isnan(x).any(1), np.full(p.shape, np.nan), None
     for j, T in enumerate(w.times):
         z, q = w.ripe(T) & use, (w.code == j) & use
@@ -178,8 +214,13 @@ def base_rate(w: Weeks, label) -> np.ndarray:
     return out
 
 
-def run(d: pl.DataFrame, h: int, seed: int, alpha: float = ALPHA, every: int = 1) -> pl.DataFrame:
-    """Dự báo cuốn chiếu cho mọi hàng: m, r và p0/p1/p2 của từng mô hình."""
+def run(
+    d: pl.DataFrame, h: int, seed: int, alpha: float = ALPHA, every: int = 1, deep: bool = False
+) -> pl.DataFrame:
+    """Dự báo cuốn chiếu cho mọi hàng: m, r và p0/p1/p2 của từng mô hình.
+
+    `deep`: bản 2, đầu học hướng của MỌI mô hình (kể cả đối thủ) có thêm TabPFN.
+    """
     w = Weeks(d.sort("T", "narrative"), h)
     total, parts = level(w), shares(w, seed, every)
     label = direction(np.nan_to_num(w.c), w.n, np.nan_to_num(w.ahead / w.now)[w.code], alpha)
@@ -197,7 +238,10 @@ def run(d: pl.DataFrame, h: int, seed: int, alpha: float = ALPHA, every: int = 1
         for head, columns in heads.items():
             p = raw
             if columns is not None:
-                p = (raw + learned(w, raw, label, columns, every)) / 2
+                p = [raw, learned(w, raw, label, columns, every)]
+                if deep:
+                    p.append(tabular(w, raw, label, columns, seed))
+                p = sum(p) / len(p)
             sides = {f"p{u}": pl.Series(p[:, u]) for u in range(3)}
             out.append(
                 keys.with_columns(model=pl.lit(head), m=pl.Series(m), r=pl.Series(r), **sides)

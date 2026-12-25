@@ -97,3 +97,33 @@ def test_feature_table_ignores_posts_after_origin():
     here = pl.col("T") <= T
     assert a.filter(here).equals(b.filter(here))
     assert not a.filter(~here).equals(b.filter(~here))  # phép xáo có tác dụng
+
+
+def test_test_stage_needs_matching_lock(tmp_path, monkeypatch):
+    from narrativecast.direction import run
+
+    monkeypatch.setattr(run, "LOCK", tmp_path / "lock.json")
+    with pytest.raises(SystemExit):
+        run.check_lock()
+    run.LOCK.write_text('{"model.py": "khác"}')
+    with pytest.raises(SystemExit):
+        run.check_lock()
+
+
+def test_tabular_block_equals_week_by_week(data):
+    """Đoán cả khối phải như đoán từng tuần: tuần sau trong khối không được ảnh hưởng tuần trước."""
+    import torch
+
+    if not torch.backends.mps.is_available():
+        pytest.skip("cần GPU mps")
+    d = data.filter(pl.col("T") < 32 * WEEK)
+    w = model.Weeks(d.sort("T", "narrative"), 28)
+    p, label = np.full((len(w.c), 3), 1 / 3), np.arange(len(w.c)) % 3
+    full = model.tabular(w, p, label, model.SHAPE, 0)
+    first = int(w.code[~np.isnan(full).any(1)].min())
+    end = w.times[first]  # chỉ giữ tuần đầu của khối: không còn hàng nào của tương lai
+    short = model.Weeks(d.filter(pl.col("T") <= end).sort("T", "narrative"), 28)
+    k = len(short.c)
+    alone = model.tabular(short, p[:k], label[:k], model.SHAPE, 0)
+    here = short.code == first
+    np.testing.assert_allclose(alone[here], full[:k][here], atol=1e-3)

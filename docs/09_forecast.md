@@ -61,3 +61,23 @@ Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có
 - Mỗi hướng thử cả ở phần chia (thêm thành viên boosting) lẫn ở đầu học hướng. So với bản đã khóa, RPS hướng, α = 0,2.
 - **Nhận** khi ở h = 28 giảm dương với KTC khối 8 trên 0, và ở h = 14 không âm. Không đạt thì bỏ. Mọi biến thể đã thử đều ghi lại.
 - Validation đã dùng: bản nhận được chỉ được chấm lại ở đó như phép mô tả lần hai.
+- **Kiểm thêm, ghi trước khi chạy**: giả dược cho E1+E2 (xáo cột trong tuần, 3 seed). Nếu bản thật không hơn giả dược với KTC khối 8 trên 0 ở h = 28 thì không nhận, dù đạt luật trên.
+- **E3, đầu học khác loại**: boosting phân lớp và TabPFN, thay hoặc thêm vào logistic; cùng luật nhận.
+- **Trần (nhìn trộm, chỉ để chẩn đoán)**: cho đầu học thấy số tác giả trong cửa sổ ngay sau horizon.
+
+### Kết quả E1–E3 trên train (25/12/2026)
+`scripts/s6b_{early,ceiling,peek,tabpfn}.py`, khớp lại mỗi 4 tuần (TabPFN mỗi 8). RPS hướng so với bản khóa, KTC khối 8.
+
+| Thử | h = 28 | h = 14 | Quyết định |
+|---|---|---|---|
+| E1+E2, cả hai chỗ (tốt nhất trong 9 cách ghép) | +0,8% (0,0 đến 1,7) | +0,4% (−0,2 đến 0,9) | **Bỏ**: so với giả dược +0,6% (−0,2 đến 1,4) |
+| Boosting phân lớp, thêm | +0,3% (−0,4 đến 1,0) | +0,6% (0,1 đến 1,2) | Bỏ |
+| **TabPFN, thêm** (trung bình đều ba nguồn) | **+1,7% (0,7 đến 3,2)** | **+0,9% (0,3 đến 1,8)** | **Nhận** |
+| TabPFN, thay logistic | +2,2% (0,5 đến 4,1) | +0,7% (−0,3 đến 1,6) | Không lấy: kém ổn định ở h = 14 |
+
+**Nhìn trộm**: biết trước số tác giả của cửa sổ [T+h, T+2h) chỉ giảm thêm 2,3% (0,6 đến 4,1) ở h = 28; biết chính đáp án thì 68% (phép đo có tác dụng). Vậy phần lớn biến động là cú sốc không kéo sang cửa sổ sau. Đây là chẩn đoán, không phải trần: tín hiệu ngoài dữ liệu này vẫn có thể giúp.
+
+## 9. Bản 2 và luật chấm test (ghi trước khi chạy bản 2 trên validation và test)
+- Bản 2 = bản 1 cộng TabPFN v2 vào đầu học hướng của **mọi** mô hình, kể cả trộn, trộn + đặc trưng và bản không ngữ nghĩa. Phần số người không đổi.
+- Validation chấm lại là lần xem thứ hai, chỉ mô tả, không đổi gì sau đó.
+- **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần sau khi có `configs/s6b_lock.json`.
