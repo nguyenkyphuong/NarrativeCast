@@ -1,0 +1,27 @@
+# 08 — Bản đồ hướng thảo luận (khung mới của đồ án, 25/12/2026)
+
+Người dùng xác nhận `DE_TAI.txt` chỉ là ý tưởng và giao quyền thiết kế. Đồ án xoay quanh một câu hỏi: **trong một chủ đề, máy đọc được mọi người đang bàn gì tới đâu, và đoán được thảo luận sẽ đi hướng nào tới đâu?**
+
+## 1. Ba phần
+1. **Đọc**: narrative là một luận điểm nhiều người cùng khẳng định. Bằng chứng: kho S4, kiểm định bộ gán (`s7_audit`), bậc thang hiểu nghĩa (H5).
+2. **Đoán**: mỗi tuần, cho từng narrative: hướng (thị phần tác giả tăng hay giảm), số tác giả kèm khoảng, và khả năng vào Top-5. Horizon 7, 14, 28 ngày.
+3. **Giới hạn**: vì sao đọc giỏi hơn không kéo theo đoán giỏi hơn (H1, H6 với hai bộ nhãn, H7).
+
+## 2. Bài toán hướng (thêm vào nhãn nổi bật của S5, không thay)
+- Thị phần tại T: số tác giả của narrative trong 28 ngày trước T chia tổng trên mọi narrative còn sống. Thị phần sau: tính tương tự trên [T, T+h). Nhãn "tăng" khi thị phần sau lớn hơn trước.
+- Chấm trên narrative có ít nhất 3 tác giả trong 28 ngày trước T. Dưới mức đó thị phần chủ yếu là nhiễu đếm.
+- Đo: AUC, tỉ lệ đúng hướng so với "luôn đoán giảm", Brier skill. KTC bootstrap khối 4 và 8 tuần.
+- Đối thủ bắt buộc: luôn đoán giảm; về trung bình dài hạn (chỉ số đếm); logistic chỉ có mức hiện tại và mức dài hạn.
+- Đã loại: đo hướng bằng số tuyệt đối, vì khối lượng chung của chủ đề tăng mạnh và lấn át mọi thứ.
+
+## 3. Ngân sách thử nghiệm (hết thì dừng, chuyển sang hoàn thiện)
+1. **D1**: học trực tiếp nhãn hướng, các tầng T, T+X, T+X+S; train và validation.
+2. **D2**: thêm sự kiện bên ngoài đọc từ `data/raw` (bài lên trang đầu trước T).
+3. **D3**: bộ nhãn gộp của hai bộ gán, có bên duyệt, để chốt H6.
+Mỗi hướng ghi tiêu chuẩn trước. Chỉ cấu hình cuối cùng được đo trên test 2026, một lần, và phải khai test đã mở ở S6 và H6.
+
+## 4. Sản phẩm
+Demo là bản đồ: chọn ngày T → luồng ý kiến và độ lớn → mũi tên lên/xuống kèm xác suất → bấm xem thực tế. Kèm phân tích lỗi, 3 case study, báo cáo, slide, bộ hỏi đáp.
+
+## 5. D1, ghi trước khi chạy
+Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting với siêu tham số T đã chốt ở S5 (không dò thêm). So với "logistic 2 số" (log số tác giả hiện tại và đếm 336 ngày). **Đạt** khi AUC ở h = 28 cao hơn đối thủ này, KTC khối 4 trên 0 trên train và chênh dương trên validation. Ngữ nghĩa được tính là giúp khi T+X+dài hạn+S hơn T+X+dài hạn theo cùng luật.
