@@ -1,6 +1,6 @@
 """S6b: mô phỏng Top-5 đủ luật nhãn từ λ̂ có sẵn. Dùng: s6b_trial.py <h> [seed] [train|val]
 
-val chỉ chấm origin từ 07/2025 và nhãn chín trước 2026; λ̂ của val lấy từ bản cuốn chiếu đã niêm phong.
+val chỉ chấm origin từ 07/2025 và nhãn chín trước 2026; λ̂ của val do s6b_intensity.py dựng.
 
 N = trung bình hình học mọi λ̂ chỉ dùng số đếm; S = thêm mọi biến thể ngữ nghĩa V1–V4 (không chọn).
 """
@@ -16,7 +16,7 @@ from narrativecast.narratives.space import DAY
 
 cfg, h = load_config(), int(sys.argv[1])
 rng = np.random.default_rng(int(sys.argv[2]) if len(sys.argv) > 2 else 0)
-K, DRAWS, WARM = ["T", "narrative"], 2000, 12
+K, DRAWS, WARM = ["T", "narrative"], 20_000, 12
 NUM = ["TX boosting", "TX poisson", "C336"]
 SEM = ["V1", "V2", "V3", "V4"]
 stage = sys.argv[3] if len(sys.argv) > 3 else "train"
@@ -36,10 +36,10 @@ def seen(T):
 
 
 past = pl.concat([seen(T) for T in times])
-source = "test" if stage == "val" else "train"
-lam = pl.read_parquet(panel.file_of(cfg, source, "intensity")).filter(
-    (pl.col("h") == h) & (pl.col("T") + h * DAY <= limit)
-)
+file = "data/interim/s6b/intensity_val.parquet"
+if stage == "train":
+    file = panel.file_of(cfg, stage, "intensity")
+lam = pl.read_parquet(file).filter((pl.col("h") == h) & (pl.col("T") + h * DAY <= limit))
 lam = lam.pivot("model", index=K, values="m").sort(K)
 logs = {m: np.log(np.maximum(lam[m].to_numpy(), 1e-3)) for m in NUM + SEM}
 lam = lam.select(K).with_columns(
@@ -70,7 +70,7 @@ def simulate(name):
         now = d.filter(pl.col("T") == T)
         mu = now[name].to_numpy() * np.exp(rng.normal(0, ratio.std(), (DRAWS, 1)))
         x = rng.poisson(mu * rng.gamma(1 / a, a, (DRAWS, len(now))))
-        line = -np.sort(-x, axis=1)[:, [4]]
+        line = np.partition(x, x.shape[1] - 5, axis=1)[:, [-5]]
         chance = np.where(x >= 12, 1.0, ok[np.clip(x - least, 0, 11 - least)])
         p = ((x >= least) & (x >= line)) * chance
         out.append(now.select(K).with_columns(pl.Series(name, p.mean(0))))
