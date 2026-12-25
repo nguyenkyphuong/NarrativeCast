@@ -92,6 +92,8 @@ def test():
                         + " \\| ".join(f"{lo:+.1%} đến {hi:+.1%}" for lo, hi in span)
                         + ")"
                     )
+                if column == "other":  # nhãn thứ hai không có trước test nên không tính được hệ số
+                    cells[1] = "–"
                 lines.append(f"| {h} | {label} | {name} | " + " | ".join(cells) + " |")
     open("reports/tables/s7_nested_test.md", "w").write("\n".join(lines) + "\n")
     print("\n".join(lines[4:]))

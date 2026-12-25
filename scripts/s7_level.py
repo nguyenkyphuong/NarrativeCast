@@ -4,7 +4,6 @@ Ba cách đặt mức: tổng tuần thật (bản chính), hệ số học từ
 """
 
 import numpy as np
-import polars as pl
 from s7_main import NAMES, cfg, epoch, intensity, scaled, score, table
 
 from narrativecast.narratives.space import DAY

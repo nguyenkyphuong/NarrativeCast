@@ -126,3 +126,16 @@ Không thấy rò rỉ tương lai (cắt dữ liệu tại T rồi khớp lại
 - **Đạt** khi, với nhãn chính, giảm dương và KTC khối 4 và 8 đều trên 0 (chia phần theo tổng thật), đồng thời dương với hệ số đã chín. **Được nhãn thứ hai ủng hộ** khi dấu dương và KTC khối 8 trên 0 với nhãn thứ hai.
 - Giả dược: S1–S5 xáo giữa các narrative trong cùng tuần; phải không giúp.
 - h = 14, 7 là phụ. Chạy một lần; đạt hay không đều báo, và không thử thêm biến thể.
+
+**Kết quả H8: không đạt** (`reports/tables/s7_nested_test.md`; h = 28, KTC khối 8):
+
+| | Nhãn chính | Nhãn thứ hai |
+|---|---|---|
+| C336+S so với C336, chia phần | **−0,3% (−1,2 đến 0,8)** | +3,3% (2,3 đến 4,2) |
+| Như trên, hệ số đã chín | +4,4% (1,2 đến 7,9) | không tính được |
+| Giả dược, chia phần | −0,2% (−0,4 đến 0,0) | +0,1% (0,0 đến 0,3) |
+
+- Phép so chính với nhãn chính không dương nên H8 trượt, dù ba ô còn lại nghiêng về ngữ nghĩa. Không được chọn ô đẹp để báo.
+- Nhãn thứ hai dương ở cả ba horizon (2,5–3,3%), giả dược thì không: có thể có tín hiệu nhỏ, phụ thuộc cách gán. Đây là câu để mở, không phải kết luận.
+- Bản chạy đầu có in hệ số đã chín cho nhãn thứ hai (0,8 đến 1,8%); số đó sai vì nhãn thứ hai không có trước 2026, đã bỏ.
+- **Trả lời cuối**: khi đã có số đếm gần và dài hạn, ngữ nghĩa giúp rõ ở train (3 đến 7%), nhỏ dần ở validation (khoảng 1%) và không thấy ở test với nhãn chính. Dừng ở đây.
