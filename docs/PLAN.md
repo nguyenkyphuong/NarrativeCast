@@ -63,7 +63,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [x] Đối thủ phải vượt: logistic T/T+X **và** "quay về trung bình". Cùng bộ học, cùng 4 cấu hình, cùng hiệu chuẩn cho T, T+X, T+X+S. Ghi lại số bộ đặc trưng đã thử.
 - [x] Tính lại MDE cho cặp của H1 trên train; khóa tầng S bằng commit có tag **trước** khi mở test.
 - [x] Mở test **một lần**; lưu phiếu dự đoán kèm mã băm.
-- [ ] (đang chờ Kaggle, `scripts/s6_second.sh`) Chấm lại H1 bằng nhãn từ bộ gán độc lập.
+- [ ] (đang chờ Kaggle, `scripts/s6_second.py`) Chấm lại H1 bằng nhãn từ bộ gán độc lập.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
 ## S7 — Ablation, phân tích lỗi, case study · Sonnet

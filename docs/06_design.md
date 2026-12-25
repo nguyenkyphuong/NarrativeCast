@@ -138,7 +138,7 @@ MiniLM chọn 2 câu gần nhất trong kho tại T; `microsoft/phi-4` (MIT, 12/
 
 Đã loại, AUC trên tune: DeBERTa zero-shot base 0,680 và large 0,740, NLI DeBERTa 0,606, Mistral-Nemo 0,655. Qwen3-14B của bộ chính: 0,757 trên cùng cặp, nhưng mẫu chỉ gồm cặp Qwen đã cho qua.
 
-**Phép đo này yếu.** Với 402 cặp đúng, hai câu MiniLM chọn chỉ chứa narrative của bộ chính ở 18%. Mẫu có 79–94% là cặp đúng nên precision trên dữ liệu thật thấp hơn. Nhiễu kéo mọi hiệu ứng về 0. Vì vậy, chốt trước:
+**Phép đo này yếu.** Với 402 cặp đúng, hai câu MiniLM chọn chỉ chứa narrative của bộ chính ở 18%. Mẫu có 78–94% là cặp đúng nên precision trên dữ liệu thật thấp hơn. Nhiễu kéo mọi hiệu ứng về 0. Vì vậy, chốt trước:
 - H1 đạt trên nhãn chính **và** ΔAP dương trên nhãn thứ hai: ghi "không thấy dấu hiệu thắng ảo".
 - H1 đạt trên nhãn chính, ΔAP không dương trên nhãn thứ hai: ghi "chưa loại được thắng ảo", và phải chấm thêm bản tâm Qwen + phi-4 trước khi khẳng định.
 - H1 không đạt trên nhãn chính: kết luận là không đạt; nhãn thứ hai chỉ để báo cáo, không được dùng để cứu H1.
@@ -149,14 +149,15 @@ Bảng: `reports/tables/s6_test.md`, `s6_h2.md`; hình: `reports/figures/s6_cali
 
 **H1: không đạt.** ΔAP = −0,002 (khối 4: −0,015 đến 0,009; khối 8: −0,011 đến 0,012). KTC trên test hẹp hơn MDE dự tính (0,057) vì cột δ hầu như không đổi thứ hạng ứng viên. Vậy với phương án ngữ nghĩa này, test không ủng hộ cải thiện AP lớn hơn khoảng 0,012; KTC có thể hẹp hơn thực tế vì chỉ có khoảng 12 giai đoạn rời nhau. Kết quả không nói gì về phương án khác. Ở h = 14 và 7 cũng không khác 0 (0,000 và 0,002).
 
-**H2: đạt tiêu chí, nhưng không được đọc là "ngữ nghĩa giúp dự báo cường độ".** Độ lệch giảm 3,2% (khối 4: 1,0–5,4; khối 8: 1,3–5,0). Theo quy tắc ghi trước ở §11:
+**H2: đạt tiêu chí, nhưng chưa quy được cho ngữ nghĩa.** Độ lệch ở h = 28 giảm 3,2% (khối 4: 1,0–5,4; khối 8: 1,3–5,0). Ở h = 14 giảm 1,3% nhưng KTC khối 4 chạm 0; ở h = 7 không khác 0. So với đối chứng đếm cứng 336 ngày (C336, khai ở §11):
 
-| So sánh | Giảm | KTC khối 8 |
-|---|---|---|
-| Đếm cứng 336 ngày so với T+X | 2,2% | 1,2 đến 3,3 |
-| V3 so với T+X cộng đếm cứng 336 ngày | 1,0% | −0,9 đến 3,1 |
+| h | V3 so với T+X | C336 so với T+X | V3 so với C336 | KTC khối 8 |
+|---|---|---|---|---|
+| 28 | 3,2% | 2,2% | 1,0% | −0,9 đến 3,1 |
+| 14 | 1,3% | 1,8% | −0,5% | −1,6 đến 0,6 |
+| 7 | 0,3% | 0,7% | −0,4% | −1,3 đến 0,3 |
 
-Phần lớn lợi ích đến từ **lịch sử dài**, thứ mà đếm cứng cũng cho được; phần riêng của ngữ nghĩa chưa phân biệt được với 0. Trên train thì ngược lại (đếm cứng 0,5%, V3 hơn đối chứng 3,6%), nên phần riêng này không ổn định. Thăm dò sau khi thấy kết quả: bỏ 5 narrative được lợi nhất thì chỉ còn 1,4% và KTC chứa 0.
+Chỉ thêm lịch sử đếm dài đã cho mức giảm cùng cỡ; ở h = 14 và 7 còn nhỉnh hơn V3. Phần V3 hơn đối chứng **không phân biệt được với 0**; KTC rộng nên cũng chưa loại trừ được một phần riêng tới khoảng 3% ở h = 28. Trên train thì V3 hơn đối chứng 3,6%, nên phần này không ổn định. H2 cũng chưa được chấm lại bằng bộ gán thứ hai, dù đặc trưng và số đếm đến từ cùng một bộ đo.
 
 **Phải khai**: dòng đối chứng này được hứa ở §11 nhưng bị sót khỏi `verdict.py` lúc khóa. Nó được tính sau bằng `scripts/s6_after.py`, từ λ̂ đã niêm phong. Phép so đã khai trước; thời điểm tính là sau khi thấy H2.
 
@@ -165,3 +166,14 @@ Phần lớn lợi ích đến từ **lịch sử dài**, thứ mà đếm cứn
 - Sau Holm, chỉ có một phép so phụ còn ý nghĩa: T+X+S hơn "mức 28 ngày" 0,078 (p = 0,009). So với "quay về trung bình": +0,020, KTC −0,052 đến 0,055, **chưa phân biệt được**.
 - Boosting T+X+S hơn boosting T+X 0,008 (p Holm = 0,14): không có ý nghĩa.
 - Xác suất ở h = 28: Brier skill 0,117 (T), 0,119 (T+X), trong khi quay về trung bình là −0,007 và mức 28 ngày là −0,051, dù cùng một cách hiệu chuẩn. Ở h = 14 và 7, quay về trung bình có Brier skill dương (0,041 và 0,050), nên ở đó lợi thế này nhỏ hoặc không có.
+
+## 14. Bổ sung sau lần soát cuối của `leakage-auditor`
+
+Auditor tự viết mã tính lại và ra cùng H1, H2; bỏ hết nhãn chưa chín tại ba origin test thì điểm T+X và T+X+S không đổi. Không có lỗi nghiêm trọng. Phần phải khai:
+
+1. **Độ nhạy đã khai ở S1 nhưng sót trong `verdict.py`**, tính bù từ phiếu đã niêm phong (`reports/tables/s6_sensitivity.md`). Khối 2 tuần: H1 vẫn không đạt (−0,017 đến 0,008). Nhãn chặt ở h = 28: 33 nhãn dương, ΔAP 0,001 (khối 8: −0,001 đến 0,003).
+2. **Với nhãn chặt, mọi thứ yếu đi rõ**: AP của T+X ở h = 28 chỉ 0,045 so với nền 0,016 (khoảng 2,7 lần, trong khi nhãn chính là 6,4 lần). Mô hình chủ yếu nhận ra narrative vốn gần ngưỡng, không phải narrative sắp tăng mạnh. Đây là lý do không được nói "phát hiện sớm đà tăng".
+3. Phiếu chỉ có điểm, không có xác suất như §4 hứa; xác suất tính lúc chấm bằng luật đã khóa. Tệp nhãn test nằm trên đĩa trước khi phiếu được niêm phong.
+4. Bài test được gửi lên Kaggle để chấm phi-4 khoảng 3 phút **trước** commit khóa; điểm chưa hề được kéo về lúc đó.
+5. Commit và tag chỉ nằm trên máy này, nên người ngoài chưa kiểm được mốc thời gian.
+6. Trong `s6_second.md`, Brier skill dùng xác suất học từ nhãn chính nên không diễn giải được. Trên train, narrative của bộ chính nằm trong top-2 MiniLM ở 23,5% bài đã gán: đó gần như một phép đo khác.
