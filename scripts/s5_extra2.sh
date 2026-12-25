@@ -1,41 +1,30 @@
 #!/usr/bin/env bash
-# Chấm bù cho h = 28: lấy điểm 14B từ Kaggle (đã gửi bằng s5_extra.sh), rồi chấm 32B trên Colab.
-# Colab hết GPU thì quay về Kaggle (hai T4). Lỗi ở bước nào dừng ở bước đó; luôn trả máy Colab.
+# Chấm bù cho h = 28 (docs/05_design.md §11): phần còn thiếu của 14B rồi 32B, trong một phiên Colab.
+# Chạy lại được: phần đã có điểm không chấm lại. Luôn trả máy khi xong hoặc khi lỗi.
 set -euo pipefail
 PY=.venv/bin/python; OUT=data/interim/s5; S=nc-s5
+M14=Qwen/Qwen3-14B@40c069824f4251a91eefaf281ebe4c544efd3e18
 M32=Qwen/Qwen3-32B@d47b0d4ae4b48fde975756bf360a63a9cca8d470
 say() { echo "$(date +%H:%M) $*"; }
 lim() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 mine() { lim 40 colab sessions 2>/dev/null | grep -qw "$S"; }
-trap 'if mine; then lim 60 colab stop -s "$S" >/dev/null 2>&1 || true; mine && say "CẢNH BÁO: phiên $S chưa tắt" || say "đã trả máy Colab"; fi' EXIT
-wait_kaggle() { # <slug> <phút>
-  local end=$((SECONDS + $2 * 60)) s last=""
-  while ((SECONDS < end)); do
-    s="$(NC_SLUG=$1 ./scripts/s4_kaggle.sh status 2>&1 | tail -1 || true)"
-    [ "$s" = "$last" ] || { say "$s"; last="$s"; }
-    case "$s" in *COMPLETE*) return 0 ;; *ERROR* | *CANCEL* | *"Cannot access"*) return 1 ;; esac
-    sleep 20
-  done
-  say "Error: $1 quá $2 phút"; return 1
+give_back() { mine || return 0; lim 60 colab stop -s "$S" >/dev/null 2>&1 || true; if mine; then say "CẢNH BÁO: phiên $S chưa tắt"; else say "đã trả máy Colab"; fi; }
+trap give_back EXIT
+get() { for g in "$@"; do say "xin $g"; lim 90 colab new -s $S --gpu "$g" >/dev/null 2>&1 || true; if mine; then GPU=$g; say "được $g"; return 0; fi; done; return 1; }
+score() { # <vai> <mô hình> <token mỗi lô>
+  say "chấm $1"; NC_SESSION=$S NC_BITS=4 NC_TOKENS=$3 ./scripts/s4_colab.sh "$OUT/todo_$1.parquet" "$OUT/out_$1" "$2" || return 1
+  local f="${2#*/}"; $PY -m narrativecast.forecast.extra add "$1" "$OUT/out_$1/${f%@*}.parquet"
 }
-wait_kaggle nc-s5-14b 90
-NC_SLUG=nc-s5-14b ./scripts/s4_kaggle.sh pull $OUT/out_judge
-$PY -m narrativecast.forecast.extra add judge $OUT/out_judge/Qwen3-14B.parquet
-$PY -m narrativecast.forecast.extra todo second
-done32=""
-for g in L4 L4 G4 A100 H100; do # GPU nhỏ nhất đủ dùng trước; tràn bộ nhớ thì trả máy, thử loại lớn hơn
-  say "xin $g"; lim 90 colab new -s $S --gpu $g >/dev/null 2>&1 || true
-  mine || continue
-  tokens=9000; [ "$g" = L4 ] && tokens=3000
-  say "được $g, chấm 32B"
-  if NC_SESSION=$S NC_BITS=4 NC_TOKENS=$tokens ./scripts/s4_colab.sh $OUT/todo_second.parquet $OUT/out_second "$M32"; then done32=1; break; fi
-  say "hỏng trên $g, trả máy"; lim 60 colab stop -s $S >/dev/null 2>&1 || true
-done
-if [ -z "${done32:-}" ]; then
-  say "32B trên Kaggle"
-  NC_PARTS=1 NC_TOKENS=5000 NC_BITS=4 NC_SLUG=nc-s5-32b ./scripts/s4_kaggle.sh push $OUT/todo_second.parquet "$M32" 2>&1 | tail -1
-  sleep 45; wait_kaggle nc-s5-32b 180
-  NC_SLUG=nc-s5-32b ./scripts/s4_kaggle.sh pull $OUT/out_second
+get L4 L4 G4 A100 H100 || { say "Error: Colab hết GPU"; exit 1; }
+if [ "${1:-all}" = all ]; then
+  $PY -m narrativecast.forecast.extra todo judge
+  score judge $M14 7000
 fi
-$PY -m narrativecast.forecast.extra add second $OUT/out_second/Qwen3-32B.parquet
+$PY -m narrativecast.forecast.extra todo second
+tokens=9000; [ "$GPU" = L4 ] && tokens=3000
+if ! score second $M32 $tokens; then
+  say "32B hỏng trên $GPU, thử GPU lớn hơn"; give_back
+  get G4 A100 H100 || { say "Error: Colab hết GPU lớn"; exit 1; }
+  score second $M32 6000
+fi
 say XONG

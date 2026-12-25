@@ -63,8 +63,7 @@ def todo(cfg: dict, role: str) -> None:
             if need:
                 wanted.setdefault(post, set()).add(reg.claims[i])
     rows = [(p, sorted(c)[k : k + ASK]) for p, c in wanted.items() for k in range(0, len(c), ASK)]
-    if role == "second":
-        rows += control(cfg, reg)
+    rows += control(cfg, reg, role)
     text = texts(cfg, {p for p, _ in rows}, end)
     pl.DataFrame(
         {
@@ -78,14 +77,16 @@ def todo(cfg: dict, role: str) -> None:
     print("cặp cần chấm:", sum(len(c) for _, c in rows))
 
 
-def control(cfg: dict, reg: Registry) -> list[tuple[int, list[str]]]:
-    """Cặp đã có điểm 32B khóa ở S4, rải đều theo thời gian, chỉ lấy trong train."""
-    found = {}
+def control(cfg: dict, reg: Registry, role: str) -> list[tuple[int, list[str]]]:
+    """Cặp đã có điểm khóa ở S4, rải đều theo thời gian, chỉ lấy trong train."""
+    from narrativecast.narratives.build import odds_of
+
+    found, locked = {}, odds_of(cfg, role)
     for T in [t for t in reg.snapshots if t < cfg["data"]["dev_end_epoch"]][::4]:
         batch = reg.feed.window(T - 28 * DAY, T)
         near = reg.snapshots[T].nearest(batch.z, 1)[:, 0]
         for post, i in zip(batch.id.tolist(), near.tolist(), strict=True):
-            if i >= 0 and pair_key(reg.claims[i], post) in reg.second:
+            if i >= 0 and pair_key(reg.claims[i], post) in locked:
                 found[post] = [reg.claims[i]]
     rows = sorted(found.items())
     return rows[:: max(1, len(rows) // CONTROL)][:CONTROL]
@@ -107,12 +108,17 @@ def compare(cfg: dict, role: str, fresh: pl.DataFrame) -> None:
         )
 
 
-def add(cfg: dict, role: str, result: str) -> None:
+def add(cfg: dict, role: str, result: str, partial: bool = False) -> None:
+    """Thêm điểm vào tệp bù. `partial`: máy hỏng giữa chừng, nhận phần đã xong rồi chạy lại todo."""
     import numpy as np
 
     sent = pl.read_parquet(folder(cfg) / f"todo_{role}.parquet").select("i", "post_id", "claims")
     got = sent.join(pl.read_parquet(result), on="i", how="full", coalesce=True)
-    if got.null_count().sum_horizontal().item():
+    if partial:
+        done = got.drop_nulls()
+        print(f"nhận {len(done)}/{len(sent)} dòng")
+        got = done
+    if len(got) > len(sent) or got.null_count().sum_horizontal().item():
         raise ValueError("kết quả không khớp với bảng việc đã gửi")
     rows = [
         (pair_key(c, r["post_id"]), s, o + d)
@@ -123,7 +129,10 @@ def add(cfg: dict, role: str, result: str) -> None:
     value = np.log(np.maximum(d["yes"], 1e-12)) - np.log(np.maximum(d["no"], 1e-12))
     fresh = d.select("pair", odds=pl.Series(value))
     compare(cfg, role, fresh)
-    fresh.write_parquet(folder(cfg) / f"scores_{role}.parquet")
+    path = folder(cfg) / f"scores_{role}.parquet"
+    if path.exists():
+        fresh = pl.concat([pl.read_parquet(path), fresh]).unique("pair", keep="first")
+    fresh.write_parquet(path)
     print("đã thêm", len(d), role)
 
 
@@ -132,4 +141,4 @@ if __name__ == "__main__":
     if step == "todo":
         todo(load_config(), role)
     else:
-        add(load_config(), role, sys.argv[3])
+        add(load_config(), role, sys.argv[3], partial="partial" in sys.argv[4:])
