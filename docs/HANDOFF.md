@@ -1,6 +1,9 @@
 # HANDOFF — bàn giao giữa các session
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
+## Mục tiêu (người dùng nhắc lại 25/12/2026)
+**Một hệ thống dự đoán hướng thảo luận của một chủ đề**: ý kiến nào sẽ lên, xuống, giữ nguyên. Ngữ nghĩa là công cụ (đang dùng để tìm và gán narrative), "ngữ nghĩa có giúp dự báo không" chỉ là một ablation. Đánh giá và trình bày theo hệ thống trước.
+
 ## Giai đoạn vừa xong
 - S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt**, nhãn thứ hai cũng không. Thiết kế: `docs/06_design.md` (§7–13 là bản cuối).
 - S6b — Cải thiện dự báo, đã dừng, **không tìm mô hình mới nữa**. H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62). H6 chỉ thấy với nhãn chính; H7, H8 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/08_direction.md` §7–10.
@@ -45,8 +48,7 @@
 ## Việc dở dang
 - `leakage-auditor` soát lần cuối: tính lại độc lập ra cùng H1, H2; không lỗi nghiêm trọng; lỗi vừa đã sửa.
 - Commit và tag chưa có bản ở ngoài máy. Nếu người dùng đồng ý, đẩy lên một repo riêng tư để có mốc thời gian.
-- Các bài mới ở `06_design.md` §10 mới đọc qua tóm tắt; S9 phải đọc bản gốc và thêm vào `reports/refs.bib`.
-- Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
+- S9 phải đọc bản gốc các bài ở `06_design.md` §10. Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
 
 ## Đang chờ từ công cụ ngoài
 - Codex chấm 150 cặp còn lại của `audit_match` (hạn mức mở lại 20:37 ngày 25/12); sau đó `scripts/s7_audit.py report`.

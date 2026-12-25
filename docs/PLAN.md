@@ -72,6 +72,7 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 ## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
 S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, `docs/07_disclosure.md`, `reports/tables/s7_{main,level,nested,nested_test,errors}.md`. 
 - [ ] **Làm trước tiên: soát phần làm lấn theo `docs/s7_review_checklist.md`**; chưa xong thì không tick mục nào dưới đây.
+- [ ] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
 - [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
 - [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.
