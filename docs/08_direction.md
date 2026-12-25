@@ -88,3 +88,17 @@ Một Claude context sạch tự chạy lại (`scripts/explore/s7_review_*.py`,
 Dự báo số tác giả tương lai của mọi narrative, mỗi tuần quy về cùng tổng, độ lệch Poisson; đối thủ là trộn cuốn chiếu. Ba giai đoạn, ba horizon; test chấm bằng cả hai bộ nhãn. λ̂ là bản niêm phong ở S6, công thức trộn chỉ học nhãn đã chín tại T. **Đây là lần xem test thứ tư** (S6, H6, H6 bằng nhãn thứ hai), phép so được nghĩ ra sau khi đã biết H1, H2, H6 nên chỉ là **mô tả**.
 - Mô hình được nói là "hơn cách đếm đơn giản" ở h = 28 khi giảm dương ở cả ba giai đoạn và KTC khối 4, 8 trên 0 ở test với nhãn chính; nếu nhãn thứ hai không dương thì phải nói kèm.
 - Ngữ nghĩa (V3 so với C336) được nói là "giúp ổn định" chỉ khi dương ở cả ba giai đoạn và cả hai bộ nhãn.
+
+### Kết quả bảng chính (`reports/tables/s7_main.md`, `s7_main_robust.txt`)
+
+Giảm sai số so với trộn cuốn chiếu, h = 28 (KTC khối 8):
+
+| | Train | Validation | Test, nhãn chính | Test, nhãn thứ hai |
+|---|---|---|---|---|
+| Học, chỉ đếm (C336) | −2,3% (−5,4 đến 0,2) | +8,8% (6,7 đến 10,4) | +15,2% (11,1 đến 18,8) | +6,8% (4,4 đến 8,7) |
+| Học, thêm ngữ nghĩa (V3) | +3,9% (0,7 đến 6,9) | +8,2% (4,7 đến 11,0) | +13,6% (9,8 đến 16,6) | +8,9% (6,7 đến 10,9) |
+| V3 so với C336 | +6,0% (2,3 đến 10,1) | −0,6% (−2,5 đến 1,1) | −1,9% (−3,7 đến 0,1) | +2,2% (1,4 đến 3,1) |
+
+- **V3 đạt tiêu chuẩn §8**: hơn cách đếm đơn giản ở cả ba giai đoạn, KTC trên 0 ở test. Bootstrap theo narrative 8,4 đến 18,4%; bỏ 5 narrative lớn nhất còn 14,4%, bỏ 5 narrative lợi nhất còn 10,6%. h = 14: 7,8%; h = 7: 4,3%. So với giữ nguyên: 25,8%, 18,3%, 11,8%. C336 không đạt vì âm trên train.
+- **Ngữ nghĩa không đạt tiêu chuẩn "giúp ổn định"**: dấu đổi giữa các giai đoạn và giữa hai bộ nhãn. Lợi ích đến từ việc **học trên mọi narrative cùng lúc**, không phải từ ngữ nghĩa.
+- **Giới hạn phải nói kèm**: (1) mô tả, vì test đã được xem ba lần trước; (2) với nhãn thứ hai, "giữ nguyên" lại hơn công thức trộn 5,9%, và V3 chỉ hơn "giữ nguyên" 3,1% (theo narrative −2,4 đến 9,4), tức chưa chắc; công thức trộn được chỉnh trên nhãn chính nên bất lợi ở nhãn thứ hai; (3) đây là độ chính xác về số người, không phải về Top-5 (H1 vẫn âm).
