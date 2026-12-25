@@ -38,3 +38,23 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 - **Đạt theo luật ghi trước**: T+X+dài hơn "2 số" 0,034 (0,014 đến 0,051) trên train, 0,031 trên validation. Ngữ nghĩa thêm 0,036 (0,012 đến 0,064) trên train và 0,012 trên validation (KTC −0,021 đến 0,043).
 - "2 số" yếu hơn công thức về trung bình trên train, nên thêm phép so này sau khi thấy số (phải khai): không có ngữ nghĩa thì mô hình **không** hơn công thức đó trên train (−0,005); có ngữ nghĩa thì hơn 0,031 (0,004 đến 0,054), validation 0,037 (−0,008 đến 0,084); chênh dương ở cả ba horizon và hai giai đoạn.
 - **Chưa được kết luận**: với boosting ngữ nghĩa không giúp rõ (+0,013 và −0,009); tỉ lệ đúng hướng chỉ 0,64–0,67 so với luôn đoán giảm 0,60–0,64; hai khái niệm này cùng đi qua embedding Qwen nên có thể lặp lại chuyện H6. Phải qua D3 trước khi mở test.
+
+## 6. Nghiên cứu lại (25/12/2026): đo trần trước, thay thước đo
+
+**Vì sao cả ngày thử mà ít tiến bộ: phần còn lại để cải thiện rất nhỏ.** Độ lệch Poisson của số tác giả tương lai, mỗi tuần quy về cùng tổng nên chỉ chấm cách chia giữa các narrative. 0% = coi mọi narrative như nhau; 100% = biết đúng cường độ, chỉ còn may rủi khi đếm (`reports/tables/s7_explained.txt`, `scripts/explore/s7_explained.py`).
+
+| Phần giải thích được, h = 28 | Train | Validation |
+|---|---|---|
+| Giữ nguyên hiện tại | 86% | 87% |
+| Nửa hiện tại, nửa dài hạn | 90% | 91% |
+| C336 (học, không ngữ nghĩa) | 91% | 93% |
+| V3 (học, có ngữ nghĩa) | 92% | 93% |
+
+- V3 so với công thức nửa–nửa: sai số giảm 7,6% (4,4 đến 11,5) trên train, 9,3% (3,6 đến 12,8) trên validation; h = 14: 4,2% và 8,4%; h = 7: 2,2% (KTC chứa 0) và 5,2%. C336 trên validation 9,9%, nên **phần hơn này không quy được cho ngữ nghĩa**.
+- Trần là ước lượng: giả sử nhiễu Gamma–Poisson, độ phân tán lấy từ sai số của C336. "Đều nhau" là mốc dễ nên phần trăm trông cao; phải luôn báo kèm mức của "giữ nguyên".
+
+**AUC hướng bị loại khỏi thước đo chính (rút lại D1).** Bỏ ngẫu nhiên một nửa số tác giả làm AUC của công thức về trung bình ở h = 28 tăng từ 0,635 lên 0,683 (`s7_thin.py`): nhãn "tăng so với mức đang đo" thưởng cho nhiễu của mức hiện tại. Hướng vẫn được hiển thị trong demo, suy ra từ dự báo số tác giả, nhưng không dùng để so mô hình.
+
+**Giả thuyết "đếm thiếu là điểm nghẽn" cũng chưa được ủng hộ** bởi phép thử trên. Bài đúng mà bộ chính bỏ sót (62 cặp trong mẫu chấm mù): 28 ngoài bán kính, 21 gần narrative khác rồi bị LLM loại, 10 đã gán cho narrative khác, 3 đúng narrative nhưng LLM loại.
+
+Tài liệu: Patton 2011 (J. Econometrics; qua bản nháp và các bài nối tiếp, [2109.02432](https://arxiv.org/abs/2109.02432)): khi kết quả đo có nhiễu, chỉ một số hàm mất mát giữ đúng thứ hạng mô hình, trong đó có QLIKE; mới đọc qua kết quả tìm kiếm. Abeliuk và cs. 2020 ([2001.06547](https://arxiv.org/abs/2001.06547), tóm tắt): lấy mẫu thưa làm mất khả năng dự đoán và tín hiệu ngoài không bù được. Egami và cs. 2023 ([2306.04746](https://arxiv.org/abs/2306.04746)): sửa ước lượng bằng một mẫu nhãn chuẩn rút với xác suất biết trước. S9 phải đọc bản gốc.
