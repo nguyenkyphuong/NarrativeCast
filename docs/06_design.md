@@ -142,3 +142,26 @@ MiniLM chọn 2 câu gần nhất trong kho tại T; `microsoft/phi-4` (MIT, 12/
 - H1 đạt trên nhãn chính **và** ΔAP dương trên nhãn thứ hai: ghi "không thấy dấu hiệu thắng ảo".
 - H1 đạt trên nhãn chính, ΔAP không dương trên nhãn thứ hai: ghi "chưa loại được thắng ảo", và phải chấm thêm bản tâm Qwen + phi-4 trước khi khẳng định.
 - H1 không đạt trên nhãn chính: kết luận là không đạt; nhãn thứ hai chỉ để báo cáo, không được dùng để cứu H1.
+
+## 13. Kết quả test (chấm một lần, tag `s6-lock`)
+
+Bảng: `reports/tables/s6_test.md`, `s6_h2.md`; hình: `reports/figures/s6_calibration.png`, `s6_h1.png`. 47 origin, 2.017 ứng viên, 75 nhãn dương ở h = 28 (nền 0,037).
+
+**H1: không đạt.** ΔAP = −0,002 (khối 4: −0,015 đến 0,009; khối 8: −0,011 đến 0,012). KTC trên test hẹp hơn MDE dự tính (0,057) vì cột δ hầu như không đổi thứ hạng ứng viên. Vậy với phương án ngữ nghĩa này, test không ủng hộ cải thiện AP lớn hơn khoảng 0,012; KTC có thể hẹp hơn thực tế vì chỉ có khoảng 12 giai đoạn rời nhau. Kết quả không nói gì về phương án khác. Ở h = 14 và 7 cũng không khác 0 (0,000 và 0,002).
+
+**H2: đạt tiêu chí, nhưng không được đọc là "ngữ nghĩa giúp dự báo cường độ".** Độ lệch giảm 3,2% (khối 4: 1,0–5,4; khối 8: 1,3–5,0). Theo quy tắc ghi trước ở §11:
+
+| So sánh | Giảm | KTC khối 8 |
+|---|---|---|
+| Đếm cứng 336 ngày so với T+X | 2,2% | 1,2 đến 3,3 |
+| V3 so với T+X cộng đếm cứng 336 ngày | 1,0% | −0,9 đến 3,1 |
+
+Phần lớn lợi ích đến từ **lịch sử dài**, thứ mà đếm cứng cũng cho được; phần riêng của ngữ nghĩa chưa phân biệt được với 0. Trên train thì ngược lại (đếm cứng 0,5%, V3 hơn đối chứng 3,6%), nên phần riêng này không ổn định. Thăm dò sau khi thấy kết quả: bỏ 5 narrative được lợi nhất thì chỉ còn 1,4% và KTC chứa 0.
+
+**Phải khai**: dòng đối chứng này được hứa ở §11 nhưng bị sót khỏi `verdict.py` lúc khóa. Nó được tính sau bằng `scripts/s6_after.py`, từ λ̂ đã niêm phong. Phép so đã khai trước; thời điểm tính là sau khi thấy H2.
+
+**Các đối thủ khác, h = 28**
+- Logistic T cao nhất (AP 0,245, gấp 6,6 lần tỉ lệ nền); T+X 0,238; T+X+S 0,236; TabPFN 0,227; quay về trung bình 0,216; mức 28 ngày 0,157.
+- Sau Holm, chỉ có một phép so phụ còn ý nghĩa: T+X+S hơn "mức 28 ngày" 0,078 (p = 0,009). So với "quay về trung bình": +0,020, KTC −0,052 đến 0,055, **chưa phân biệt được**.
+- Boosting T+X+S hơn boosting T+X 0,008 (p Holm = 0,14): không có ý nghĩa.
+- Xác suất ở h = 28: Brier skill 0,117 (T), 0,119 (T+X), trong khi quay về trung bình là −0,007 và mức 28 ngày là −0,051, dù cùng một cách hiệu chuẩn. Ở h = 14 và 7, quay về trung bình có Brier skill dương (0,041 và 0,050), nên ở đó lợi thế này nhỏ hoặc không có.

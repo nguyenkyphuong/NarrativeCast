@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report forecast help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast semantic help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -54,6 +54,12 @@ forecast: ## Nhãn, baseline và bảng S5 trên train rồi validation (~10 ph�
 	$(PY) narrativecast.forecast.report labels
 	$(PY) narrativecast.forecast.report mde
 	./scripts/s5_forecast.sh val
+
+semantic: ## Tầng ngữ nghĩa S6 trên train: đặc trưng, λ̂, bảng thử, MDE (~5 phút; cần make forecast trước)
+	$(PY) narrativecast.forecast.semantic train
+	$(PY) narrativecast.forecast.intensity train
+	$(PY) narrativecast.forecast.trial
+	$(PY) narrativecast.forecast.final train
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest
