@@ -26,3 +26,5 @@ Trước lượt này đã thử trên train: mô phỏng từng λ̂ riêng (7 
 KTC khối 4. AP ở h = 28: logistic T 0,276; trộn N 0,257; trộn S 0,254; quay về trung bình 0,230.
 
 **Kết luận: lợi ích trên train không lặp lại.** Mô phỏng đứng riêng còn kém logistic T ở h = 7 (−0,054; khối 4: −0,114 đến −0,004). Nhãn chặt nhích lên 0,005–0,007 ở cả ba horizon, nhưng KTC đều chứa 0. Vì thế **không** đem công thức này chấm lại test 2026. Validation từ đây coi như đã dùng.
+
+**Thăm dò: dự báo trọn Top-5, kể cả narrative đang nổi bật** (`s7_whole_list.py`, train và validation). Tỉ lệ trúng ở h = 28: giữ nguyên bảng 28 ngày qua 0,74 (train), 0,65 (val); λ̂ số đếm 0,74 và 0,67; λ̂ có V3 0,74 và 0,64. Bài toán này dễ vì bảng xếp hạng ít đổi, và không mô hình nào hơn hẳn cách giữ nguyên. Vì vậy mục tiêu chính vẫn là narrative **chưa** nổi bật; con số trọn Top-5 chỉ dùng kèm và luôn đi cùng baseline "giữ nguyên".
