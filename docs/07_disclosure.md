@@ -38,7 +38,9 @@ Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, 
 Mọi phép dưới đây dùng dự báo đã lưu và khóa từ trước, không khớp hay chọn mô hình nào theo test.
 - `leakage-auditor` soát phần S6 làm lấn: khớp lại C336, C336+S và giả dược ở h = 28 bằng cùng mã (H8 tái lập đúng −0,3%), đếm "bất ngờ" bằng nhị thức âm, tính lại lợi ích theo nhóm khi không biết tổng tuần.
 - `s7_errors.md` sửa **sau khi đã xem test**: khoảng 95% đổi từ Poisson sang nhị thức âm (độ phân tán học trên validation). Số lần "bùng lên" giảm từ 249 xuống 114, "tụt xuống" từ 83 xuống 7. `s7_level.md`: "giữ nguyên" nay dùng cùng mức làm trơn với bảng chính nên lợi ích của V3 giảm từ 22,9% xuống 18,1%.
-- Phân xử nhãn hướng (`07_arbiter.md`): luật ghi ở f9eb50d; đổi người đọc ở 597a4ba vì hết hạn mức, trước khi có bảng nào. Chấm test một lần theo Q1–Q3.
+- Phân xử nhãn hướng (`07_arbiter.md`): câu hỏi, cách tính và điều kiện "Đạt" ghi ở f9eb50d và không đổi. Người đọc đổi **bốn lần** vì hết hạn mức (§6.3, 6.4, 6.5, 6.8); hai lần cuối diễn ra **sau khi đã thấy validation âm**. Cách đọc khi Q2 trượt được nới theo sức phát hiện (§6.7), cũng sau khi thấy validation.
+- Lỡ nhìn sớm: lúc trọng tài mới đọc 55/854 lô test, một bảng mô tả đã in 31 dòng chấm bằng trọng tài (§6.6).
+- `s7_power.md`: sức phát hiện của phép chấm, chỉ dùng nhãn bộ chính (test đã mở từ S6b).
 - Phân tích lỗi của S6b (`s7_system.md`): luật ghi trước ở `07_arbiter.md` §7.
 
 **Giới hạn của "ghi trước"**: có vài cặp commit luật và commit kết quả cách nhau dưới một phút (3dfd69b và 490c215, b534e1e và f0791af, 66edc38 và a63e689). Git chứng minh thứ tự hai commit, không chứng minh mã chưa được chạy trước commit đầu.
