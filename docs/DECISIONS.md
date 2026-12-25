@@ -120,3 +120,4 @@
 2026-12-25 | S5 | Phép xáo nhãn giữ chuỗi nhiều tuần của narrative; G4(b) đòi cả khối 4 và 8 tuần | `leakage-auditor`: nhãn h = 28 chồng 3/4, xáo độc lập từng tuần cho p quá nhỏ | Xáo độc lập; chỉ khối 4
 2026-12-25 | S5 | Baseline: 7 công thức, logistic, boosting, TabPFN v2, Chronos-2; hiệu chuẩn Platt chung | Từ đơn giản tới mạnh, cùng luật nhãn chín; nguồn ở `01_literature.md` | Tinh chỉnh Chronos-2 (quá ít chuỗi)
 2026-12-25 | S5 | Chấm validation một lần sau tag `s5-lock`: G4 sửa **đạt** (logistic T 0,276 so với nền 0,059 ở h = 28); giữ logistic cho H1 dù TabPFN cao hơn 0,017 | Chênh lệch với TabPFN không có ý nghĩa, và bộ học đã khóa trước | Đổi bộ học theo validation
+2026-12-25 | S5 | H1 đạt khi KTC 95% của chênh AP ghép cặp trên 0 ở cả khối 4 và 8 tuần | Chốt trước khi có đặc trưng ngữ nghĩa và trước khi mở test, để không chọn khối sau khi thấy kết quả (`leakage-auditor` lượt hai) | Chỉ khối 4

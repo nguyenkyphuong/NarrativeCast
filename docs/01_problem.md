@@ -128,7 +128,7 @@ Bộ học: hồi quy logistic có phạt (dùng cho H1) và gradient boosting (
 
 - **Chỉ số chính**: Average Precision ở h = 28, gộp mọi dòng test. Lý do: người dùng xem một danh sách ngắn, nên cần chính xác ở đầu danh sách. *Không* viện dẫn "dữ liệu lệch thì AUPRC tốt hơn", vì McDermott và cs. (2024) đã bác bỏ.
 - **Phụ**: AUROC, Precision@5, Brier skill so với tỉ lệ nền, biểu đồ hiệu chuẩn; kết quả ở h = 7 và 14.
-- **Giả thuyết chính H1**: AP(T+X+S) > AP(T+X) ở h = 28, bộ học logistic. Chỉ một phép kiểm định chính. Luôn báo kèm chênh so với "quay về trung bình".
+- **Giả thuyết chính H1**: AP(T+X+S) > AP(T+X) ở h = 28, bộ học logistic. Đạt khi KTC 95% của chênh ghép cặp nằm hẳn trên 0 ở cả khối 4 và 8 tuần (`05_design.md` §15). Chỉ một phép kiểm định chính. Luôn báo kèm chênh so với "quay về trung bình".
 - **Đối chứng hiệu chuẩn**: mọi tầng và mọi baseline được hiệu chuẩn bằng cùng một quy trình, để cải thiện Brier không bị nhầm là công của ngữ nghĩa (Lin và cs. 2026).
 - **Trôi tỉ lệ nền**: báo cáo số ca dương và tỉ lệ nền theo từng tháng của test.
 - **Ablation khâu theo dõi**: nối bằng độ tương đồng đơn thuần so với độ tương đồng + độ phủ hai chiều (BERTilda).

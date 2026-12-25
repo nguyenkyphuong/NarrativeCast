@@ -194,7 +194,7 @@ Phải khai:
 - MDE hiện đo TX so với T, vì tầng S chưa có. S6 tính lại cho cặp của H1 trên train trước khi mở test.
 - Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người; đó là một baseline gần đúng. Ở h = 28, "Mức h ngày gần nhất" trùng "Mức 28 ngày".
 - Điểm bù có mã băm ở `configs/s5_lock.json`; mã từ chối tệp khác bản khóa.
-- Sàn khác không đổi bức tranh ở h = 28: sàn 4/2 cho 176 nhãn dương, 6/4 cho 147, luật chính 159.
+- Số nhãn dương ở h = 28 cùng cỡ khi đổi sàn (chưa chấm mô hình nào ở sàn khác): sàn 4/2 cho 176 nhãn dương, 6/4 cho 147, luật chính 159.
 
 ## 14. Kết quả validation (chấm một lần sau tag `s5-lock`, 25/12/2026)
 
@@ -205,5 +205,9 @@ Bảng: `reports/tables/s5_baselines_val.md`. Mã trong `src/` và cấu hình k
 - So với đối thủ thật ở h = 28: logistic T hơn "quay về trung bình" 0,046 (KTC 0,018–0,091); hơn "mức 28 ngày" 0,029 nhưng KTC **chứa 0** (−0,017 đến 0,072). Trên train thì ngược lại: hơn rõ mức 28 ngày, chưa rõ với quay về trung bình. Vậy **chưa công thức đơn giản nào bị vượt chắc chắn trên cả hai tập**; hai phép so này là phụ, chưa hiệu chỉnh đa so sánh.
 - Ở h = 14, công thức "quay về trung bình" (0,236) ngang logistic T (0,231).
 - Tầng X gần như không thêm gì (+0,004; KTC −0,020 đến 0,035).
-- TabPFN cao nhất (0,293) nhưng không khác logistic T (KTC −0,068 đến 0,110). H1 vẫn dùng logistic như đã khóa.
+- TabPFN cao nhất (0,293) nhưng chưa phân biệt được với logistic T (KTC −0,068 đến 0,110). H1 vẫn dùng logistic như đã khóa.
 - Chỉ 45 nhãn dương và khoảng 5–6 giai đoạn rời nhau, nên KTC có thể hẹp hơn thực tế.
+
+## 15. Tiêu chí đạt của H1 (chốt 25/12/2026: sau validation, trước khi có đặc trưng tầng S nào và trước khi mở test)
+
+H1 **đạt** khi chênh AP ghép cặp (T+X+S trừ T+X, logistic, h = 28, gộp mọi origin test) có KTC 95% hai phía nằm hẳn trên 0 ở **cả khối 4 và khối 8 tuần** (2.000 lần rút, seed trong cấu hình). Chỉ đạt một khối thì ghi là **không đạt**, báo cả hai KTC và MDE. Các phép so khác (h = 7, 14; boosting; với công thức đơn giản) là phụ, hiệu chỉnh Holm. Dùng đúng tiêu chuẩn khắt khe của G4(b) để không phải chọn khối sau khi thấy test.

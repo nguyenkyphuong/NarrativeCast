@@ -2,7 +2,7 @@
 (Session sau CHỈ cần đọc file này + CLAUDE.md + mục giai đoạn trong PLAN.md. Giữ file < 60 dòng; ghi đè, không nối dài.)
 
 ## Giai đoạn vừa xong
-- S5 — Nhãn, đặc trưng, baseline & khung đánh giá (25/12/2026). **Qua G4 bản sửa; G4 bản đầu trượt** và phải khai trong báo cáo. Test chưa mở. Thiết kế: `docs/05_design.md` (§12–14 là bản cuối; §2–9 có phần đã bị thay).
+- S5 — Nhãn, đặc trưng, baseline & khung đánh giá (25/12/2026). **Qua G4 bản sửa; G4 bản đầu trượt** và phải khai trong báo cáo. Test chưa mở. Thiết kế: `docs/05_design.md` (§12–15 là bản cuối; §2–9 có phần đã bị thay).
 
 ## Giai đoạn tiếp theo
 - S6 — Mô hình chính (Opus). Câu hỏi: thêm ngữ nghĩa có dự báo tốt hơn không (H1). Thứ tự đặc trưng nên thử ở `docs/PLAN.md` mục S6.
@@ -10,7 +10,7 @@
 ## Những điều đã chốt (tag `s5-lock`, commit 32dbc9f; không đổi)
 - Phạm vi: tranh luận về AI viết phần mềm trên Hacker News. Origin 00:00 UTC thứ Hai. Train tới 06/2025, validation 07–12/2025 (đã chấm, **không chọn gì theo nó**), test khóa từ 05/01/2026.
 - Horizon 28 ngày là chính; 14 và 7 phụ. Nổi bật: dưới 5 narrative có nhiều tác giả hơn hẳn, sàn tác giả/thread 4/3, 5/3, 5/3. Ứng viên: ≥2 tác giả trong 28 ngày và chưa nổi bật.
-- **H1**: AP(T+X+S) > AP(T+X), h = 28, logistic, trên test. Luôn báo kèm chênh so với "quay về trung bình" và "mức 28 ngày".
+- **H1**: AP(T+X+S) > AP(T+X), h = 28, logistic, trên test; đạt khi KTC 95% trên 0 ở cả khối 4 và 8 tuần (`05_design.md` §15). Luôn báo kèm chênh so với "quay về trung bình" và "mức 28 ngày".
 - Kho S4 khóa ở `configs/s4_lock.json`, điểm bù ở `configs/s5_lock.json`. Bộ lọc, embedding, luật gán không chỉnh thêm.
 - **Không in thống kê nào của phần từ 01/2026** cho tới lần chấm khóa. Người thiết kế không đọc nội dung sau 06/2025.
 - Được nói: "dự báo narrative nào sẽ lọt nhóm nổi bật". **Chưa** được nói "phát hiện sớm đà tăng".
@@ -40,7 +40,7 @@
 - **Chờ người chấm** (tự nguyện): `data/interim/s4/cham_tay.html`, 100 mục, đã có hướng dẫn và bản dịch tiếng Việt. Nhận `cham_tay.csv` thì tính κ người–AI. Người dùng chấm trên bản dịch máy, phải khai.
 - Chưa làm: độ nhạy W = 56; đổi embedding cho kho (MiniLM); bản ablation khâu theo dõi (S7).
 - MDE đo cặp TX–T; S6 tính lại cho cặp của H1. Poisson–Gamma cộng tác giả theo tuần nên đếm trùng người.
-- `leakage-auditor` soát trước khi khóa: không rò rỉ tương lai; 2 lỗi nặng, 4 lỗi vừa đã sửa. Chưa soát lại lần hai sau khi sửa.
+- `leakage-auditor` soát trước khi khóa: không rò rỉ tương lai; 2 lỗi nặng, 4 lỗi vừa đã sửa. Soát lại lần hai: không còn lỗi nghiêm trọng, các điểm nhỏ đã sửa.
 - Đã hứa: chấm mù một mẫu 2026 cho bộ lọc, chỉ để báo cáo, sau lần chấm khóa. Trọng số bộ lọc không có tại máy.
 
 ## Đang chờ từ công cụ ngoài

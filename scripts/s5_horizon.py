@@ -48,7 +48,8 @@ def halves(v: labels.View, k: np.ndarray) -> np.ndarray:
 x = pl.concat([features.at(views, T, f) for T in views.times])
 print("# S5 — Kiểm chứng horizon (chỉ train)\n")
 print(
-    f"{len(times)} origin chung cho mọi h. Luật ghi trước ở `docs/05_design.md` §10; "
+    f"{len(times)} origin chung cho mọi h. Luật chọn (đặt sau khi đã thấy số nhãn và cột "
+    "B, xem §13) ở `docs/05_design.md` §10; "
     "mọi h đếm bằng kho đóng băng tại T. "
     f"A: tương quan giữa hai nửa thread của mức thay đổi thị phần, {SPLITS} lần chia, 0 là nhiễu "
     "thuần; 'gần nghĩa' là đếm theo khoảng cách, nhiều bài hơn nhưng lẫn ý. "

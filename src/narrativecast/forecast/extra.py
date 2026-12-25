@@ -22,7 +22,7 @@ from narrativecast.narratives.registry import Registry
 from narrativecast.narratives.space import DAY
 
 AHEAD = 28
-LOCK = "configs/s5_lock.json"  # mã băm hai tệp điểm bù
+LOCK = Path(__file__).parents[3] / "configs/s5_lock.json"  # mã băm hai tệp điểm bù
 CONTROL = 100  # cặp train đã có điểm khóa, chấm lại để đo độ lệch giữa hai máy
 
 
@@ -36,8 +36,7 @@ def odds(cfg: dict, role: str) -> dict[str, float]:
     path = folder(cfg) / f"scores_{role}.parquet"
     if not path.exists():
         return {}
-    lock = Path(LOCK)
-    if lock.exists() and json.loads(lock.read_text())[path.name] != digest(path):
+    if LOCK.exists() and json.loads(LOCK.read_text())[path.name] != digest(path):
         raise ValueError(f"{path.name} khác bản đã khóa trong {LOCK}")
     d = pl.read_parquet(path)
     return dict(zip(d["pair"], d["odds"], strict=True))

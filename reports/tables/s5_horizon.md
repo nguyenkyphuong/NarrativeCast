@@ -1,6 +1,6 @@
 # S5 — Kiểm chứng horizon (chỉ train)
 
-114 origin chung cho mọi h. Luật ghi trước ở `docs/05_design.md` §10; mọi h đếm bằng kho đóng băng tại T. A: tương quan giữa hai nửa thread của mức thay đổi thị phần, 40 lần chia, 0 là nhiễu thuần; 'gần nghĩa' là đếm theo khoảng cách, nhiều bài hơn nhưng lẫn ý. KTC 95%, khối 4 tuần.
+114 origin chung cho mọi h. Luật chọn (đặt sau khi đã thấy số nhãn và cột B, xem §13) ở `docs/05_design.md` §10; mọi h đếm bằng kho đóng băng tại T. A: tương quan giữa hai nửa thread của mức thay đổi thị phần, 40 lần chia, 0 là nhiễu thuần; 'gần nghĩa' là đếm theo khoảng cách, nhiều bài hơn nhưng lẫn ý. KTC 95%, khối 4 tuần.
 
 | h | Dương | Giai đoạn test | A: bài đã xác nhận | A: bài gần nghĩa | B: tương quan với lượng bài | AP nền / mức / logistic T | C: logistic − mức |
 |---|---|---|---|---|---|---|---|
