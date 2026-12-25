@@ -1,4 +1,7 @@
-"""Chấm test một lần (docs/06_design.md §9): python -m narrativecast.forecast.verdict
+"""Chấm test một lần (docs/06_design.md §9).
+
+python -m narrativecast.forecast.verdict          # H1, H2, mọi bảng → s6_test.md
+python -m narrativecast.forecast.verdict second   # chấm lại bằng bộ gán độc lập → s6_second.md
 
 Viết và khóa trước khi có phiếu dự đoán. Từ chối chạy khi mã, phiếu lệch mã băm đã commit, hoặc khi
 đã có kết quả.
@@ -8,6 +11,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +36,7 @@ OTHERS = [  # (h, phương pháp, đối thủ): so phụ, hiệu chỉnh Holm
 ]
 
 
-def check(cfg: dict) -> None:
+def check(cfg: dict, name: str) -> None:
     final.check_lock()
     sealed = json.loads(final.TICKET.read_text())
     paths = {n: final.ticket_file(cfg, n) for n in ("main", "deep")}
@@ -47,8 +51,8 @@ def check(cfg: dict) -> None:
     ).returncode
     if tracked or known:
         raise ValueError("phải commit mã băm của phiếu trước khi chấm")
-    if (Path(cfg["paths"]["tables"]) / "s6_test.md").exists():
-        raise ValueError("test đã chấm; không chấm lại")
+    if (Path(cfg["paths"]["tables"]) / f"{name}.md").exists():
+        raise ValueError(f"đã có {name}.md; không chấm lại")
 
 
 def scored(cfg: dict, truth: pl.DataFrame | None = None) -> pl.DataFrame:
@@ -194,9 +198,40 @@ def monthly(d: pl.DataFrame) -> list[str]:
     ]
 
 
+def second(cfg: dict) -> None:
+    """Cùng phiếu, cùng ứng viên; kết quả tương lai đếm bằng MiniLM và NLI thay cho Qwen."""
+    from narrativecast.forecast.second_opinion import labels_from
+
+    check(cfg, "s6_second")
+    hs = cfg["forecast"]["horizons"]
+    truth = pl.concat(
+        [
+            labels_from(cfg, "test", h).select(
+                "T", "narrative", h=pl.lit(h), y=pl.col("y2").cast(pl.Boolean)
+            )
+            for h in hs
+        ]
+    )
+    first, d = scored(cfg), scored(cfg, truth)
+    y, z = (arrays(x, 28, H1[0])[0] for x in (first, d))
+    lines = [
+        "# S6 — Chấm lại bằng bộ gán độc lập",
+        "",
+        "Phiếu, ứng viên và hiệu chuẩn giữ nguyên; chỉ nhãn tương lai được đếm lại.",
+        f"h = 28: nhãn dương {y.sum()} (bộ chính), {z.sum()} (độc lập), chung {(y & z).sum()}.",
+        "",
+        "## H1 với nhãn độc lập",
+        "",
+        *primary(cfg, d),
+    ]
+    for h in (28, 14, 7):
+        lines += overview(cfg, d, h)
+    write(cfg, "s6_second", lines)
+
+
 def main() -> None:
     cfg = load_config()
-    check(cfg)
+    check(cfg, "s6_test")
     d = scored(cfg)
     d.write_parquet(file_of(cfg, "test", "scored"))
     lines = [
@@ -216,4 +251,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    second(load_config()) if "second" in sys.argv[1:] else main()
