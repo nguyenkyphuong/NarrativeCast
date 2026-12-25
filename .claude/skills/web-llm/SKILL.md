@@ -1,6 +1,6 @@
 ---
 name: web-llm
-description: Tự mở ChatGPT (chatgpt.com) hoặc Gemini (gemini.google.com) trong Chrome của người dùng qua Claude in Chrome, gửi một prompt trong prompts/outbox/, chờ trả lời và lưu kết quả vào docs/external/. Dùng cho việc 💬 trong PLAN: suy luận toán, Deep Research, viết văn báo cáo.
+description: "Tự mở ChatGPT (chatgpt.com) hoặc Gemini (gemini.google.com) trong Chrome của người dùng qua Claude in Chrome, gửi một prompt trong prompts/outbox/, chờ trả lời và lưu kết quả vào docs/external/. Dùng cho việc 💬 trong PLAN: suy luận toán, Deep Research, viết văn báo cáo."
 ---
 Điều kiện: session chạy với `claude --chrome` (hoặc `/chrome` đã bật mặc định), Chrome đang mở và người dùng đã đăng nhập ChatGPT/Gemini.
 
