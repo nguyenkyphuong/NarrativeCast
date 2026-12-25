@@ -34,9 +34,12 @@ def blend(week, count, now, long, h):
     return out
 
 
-def second_counts(h):
-    d = pl.read_parquet("data/interim/s6b/second_panel.parquet")
-    d = d.filter((pl.col("t") < pl.col("T") + h * DAY) & (pl.col("second") >= 0))
+def second_counts(h, d=None):
+    """Số tác giả trong [T, T+h) theo bộ gán thứ hai."""
+    if d is None:
+        d = pl.read_parquet("data/interim/s6b/second_panel.parquet")
+    inside = pl.col("t").is_between(pl.col("T"), pl.col("T") + h * DAY, closed="left")
+    d = d.filter(inside & (pl.col("second") >= 0))
     return d.group_by("T", narrative="second").agg(other=pl.col("author").n_unique())
 
 

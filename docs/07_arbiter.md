@@ -27,3 +27,7 @@ n, c là số tác giả (trong mẫu) khẳng định mệnh đề trong 28 ng�
 - Q2 đạt, Q3 không: có đoán được hướng, nhưng phần hơn công thức đếm chỉ thấy ở nhãn chính.
 - Q2 không đạt: phải viết là hệ thống chỉ đoán được phép đo của chính nó. Không đổi luật, không thử người đọc khác để cứu.
 - Test đã bị xem nên đây vẫn là mô tả; nhưng nhãn trọng tài thì chưa từng tồn tại khi mô hình được khóa.
+
+## 6. Thay đổi và đính chính sau khi khóa
+1. **Đính chính lý do loại Gemini** (25/12/2026, trước khi có bảng validation hay test nào). Mục 2 ghi Gemini Neon chỉ giữ 2% cặp đúng; con số đó tính khi Gemini mới xong 1/12 lô. Đủ 12 lô: giữ 39% cặp đúng, F1 với Opus 0,57, với GPT 0,54, tức là đọc được. Vẫn không dùng vì sót nhiều hơn Opus (54%) và GPT (65%) và chậm hơn khoảng bốn lần. Luật ở mục 3–5 không đổi.
+2. **Đính chính mốc nhiễu ở mục 1**: κ 0,06 và tương quan 0,27 được đo trên mọi origin của tệp validation, tức gộp cả train. Chỉ validation: κ 0,05, Spearman 0,19 (`s7_noise.md`). Kết luận không đổi.

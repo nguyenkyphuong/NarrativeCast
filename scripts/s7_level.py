@@ -28,7 +28,7 @@ def main():
     for h in cfg["forecast"]["horizons"][::-1]:
         d = table(h).drop_nulls("trộn")
         w, c = d["T"].to_numpy(), d["count"].to_numpy().astype(float)
-        guess = {"giữ nguyên": d["n28"].to_numpy() * h / 28 + 0.1} | {
+        guess = {"giữ nguyên": (d["n28"].to_numpy() + 0.25) * h / 28} | {
             m: d[m].to_numpy() for m in ("trộn", *NAMES)
         }
         ways = [

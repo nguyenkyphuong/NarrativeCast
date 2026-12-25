@@ -30,6 +30,8 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 
 ### Kết quả D1 (`reports/tables/s7_d1.txt`, nhãn bộ chính)
 
+> **ĐÃ RÚT** (xem §6, §7): đối thủ quá yếu. Không trích.
+
 | AUC hướng, h = 28 | Train (1.405) | Validation (720) |
 |---|---|---|
 | 2 số | 0,629 | 0,666 |
@@ -42,6 +44,8 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 - **Chưa được kết luận**: với boosting ngữ nghĩa không giúp rõ (+0,013 và −0,009); tỉ lệ đúng hướng chỉ 0,64–0,67 so với luôn đoán giảm 0,60–0,64; hai khái niệm này cùng đi qua embedding Qwen nên có thể lặp lại chuyện H6. Phải qua D3 trước khi mở test.
 
 ## 6. Nghiên cứu lại (25/12/2026): đo trần trước, thay thước đo
+
+> **ĐÃ BỊ THAY bởi §7.** "Giải thích 91–93%" là cách đọc sai. Không trích số nào ở mục này.
 
 **Vì sao cả ngày thử mà ít tiến bộ: phần còn lại để cải thiện rất nhỏ.** Độ lệch Poisson của số tác giả tương lai, mỗi tuần quy về cùng tổng nên chỉ chấm cách chia giữa các narrative. 0% = coi mọi narrative như nhau; 100% = biết đúng cường độ, chỉ còn may rủi khi đếm (`reports/tables/s7_explained.txt`, `scripts/explore/s7_explained.py`).
 
@@ -93,6 +97,8 @@ Dự báo số tác giả tương lai của mọi narrative, mỗi tuần quy v�
 
 ### Kết quả bảng chính (`reports/tables/s7_main.md`, `s7_main_robust.txt`)
 
+> **CÁCH ĐỌC ĐÃ BỊ THAY bởi §10.** Các số dưới đây chia phần khi *biết tổng thật của tương lai*, không phải dự báo. "V3 so với C336" không lồng nhau. Câu "lợi ích đến từ việc học trên mọi narrative" đã rút. Bảng chính của đồ án nay là S6b (`09_forecast.md`).
+
 Giảm sai số so với trộn cuốn chiếu, h = 28 (KTC khối 8):
 
 | | Train | Validation | Test, nhãn chính | Test, nhãn thứ hai |
@@ -115,7 +121,7 @@ Test, h = 28, dự báo V3 (niêm phong), chỉ mô tả.
 ## 10. Sửa sau `leakage-auditor` (25/12/2026) — **thay cách đọc của §8**
 
 Không thấy rò rỉ tương lai (cắt dữ liệu tại T rồi khớp lại C336, V3: trùng bản niêm phong; xáo nhãn chưa chín: công thức trộn không đổi). Ba chỗ diễn giải sai:
-1. Bảng §8 quy mỗi tuần về **tổng thật của tương lai**, nên chỉ chấm việc *chia phần*, không phải dự báo số tác giả. Đặt mức bằng 8 origin gần nhất đã chín (`reports/tables/s7_level.md`; lần xem test thêm): V3 so với trộn ở h = 28 trên test còn **+7,0% (−0,7 đến 14,8), chưa chắc**; h = 14 là +5,1% (1,6 đến 8,8), h = 7 là +3,2% (1,2 đến 5,0); trên train không horizon nào chắc. So với "giữ nguyên" thì chắc ở mọi giai đoạn: 22,9% (10,7 đến 32,9) ở h = 28. Cột "để nguyên" ở h = 14, 7 không so được với trộn, vì trộn khi đó ở mức 28 ngày.
+1. Bảng §8 quy mỗi tuần về **tổng thật của tương lai**, nên chỉ chấm việc *chia phần*, không phải dự báo số tác giả. Đặt mức bằng 8 origin gần nhất đã chín (`reports/tables/s7_level.md`; lần xem test thêm): V3 so với trộn ở h = 28 trên test còn **+7,0% (−0,7 đến 14,8), chưa chắc**; h = 14 là +5,1% (1,6 đến 8,8), h = 7 là +3,2% (1,2 đến 5,0); trên train không horizon nào chắc. So với "giữ nguyên" thì chắc ở mọi giai đoạn: 18,1% (5,6 đến 28,5) ở h = 28 (bản đầu ghi 22,9% vì làm trơn "giữ nguyên" ở mức yếu hơn bảng chính; sửa ở S7). Cột "để nguyên" ở h = 14, 7 không so được với trộn, vì trộn khi đó ở mức 28 ngày.
 2. V3 không có `hard_long` còn C336 có, nên "V3 so với C336" không phải ablation lồng nhau.
 3. "Lợi ích đến từ việc học trên mọi narrative" chưa được chứng minh: rút câu này.
 

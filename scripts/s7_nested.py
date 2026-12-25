@@ -40,10 +40,20 @@ def run(job):
     return h, name, m.join(y, on=K).sort(K)
 
 
+def aligned(got):
+    """Mọi mô hình của cùng h phải có cùng hàng, cùng thứ tự, cùng số đếm."""
+    first = {}
+    for (h, name), d in got.items():
+        if not d.select(*K, "count").equals(first.setdefault(h, d.select(*K, "count"))):
+            raise ValueError(f"hàng của {name}, h = {h} không khớp")
+    return got
+
+
 def main():
     dev = cfg["data"]["dev_end_epoch"]
     with ProcessPoolExecutor(3) as pool:
-        got = {(h, n): d for h, n, d in pool.map(run, [(h, n) for h in (28, 14, 7) for n in SETS])}
+        jobs = [(h, n) for h in (28, 14, 7) for n in SETS]
+        got = aligned({(h, n): d for h, n, d in pool.map(run, jobs)})
     lines = ["# S7 — Ablation lồng nhau: thêm ngữ nghĩa vào C336 (train, validation)", "",
              "Giảm độ lệch Poisson của C336+S so với C336; KTC 95% khối 8.", "",
              "| h | Giai đoạn | Tổng thật | Hệ số đã chín |", "|---|---|---|---|"]  # fmt: skip
@@ -68,7 +78,8 @@ def main():
 def test():
     first, names = epoch(cfg["forecast"]["test_first"]), ["C336", "C336+S", "giả dược"]
     with ProcessPoolExecutor(3) as pool:
-        got = {(h, n): d for h, n, d in pool.map(run, [(h, n) for h in (28, 14, 7) for n in names])}
+        jobs = [(h, n) for h in (28, 14, 7) for n in names]
+        got = aligned({(h, n): d for h, n, d in pool.map(run, jobs)})
     lines = ["# S7 — H8: thêm ngữ nghĩa vào C336 trên test", "",
              "Giảm độ lệch Poisson so với C336; KTC 95% khối 4 | 8. Tiêu chuẩn: `docs/08_direction.md`, H8.", "",
              "| h | Nhãn | Thêm vào C336 | Tổng thật | Hệ số đã chín |", "|---|---|---|---|---|"]  # fmt: skip
