@@ -42,7 +42,7 @@ Trạng thái xác nhận/thăm dò của từng dòng: `07_disclosure.md`. Dòn
 
 ## 4. Giới hạn phải nói trước khi bị hỏi
 
-1. Nhãn do máy tạo và bỏ sót nhiều; số chính thức chờ đủ 450 cặp ở `s7_audit.md`.
+1. Nhãn do máy tạo và bỏ sót nhiều; precision 0,76, giữ khoảng 49% cặp đúng (đủ 450 cặp, `s7_audit.md`).
 2. Với nhãn thứ hai, V3 chỉ hơn "giữ nguyên" 3,1% và theo narrative KTC chứa 0.
 3. Test đã được xem nhiều lần.
 4. Một nền tảng, một chủ đề, tiếng Anh.

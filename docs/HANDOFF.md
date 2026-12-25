@@ -29,7 +29,7 @@
 4. **Ngữ nghĩa**: đạt luật theo đúng chữ nhưng nhỏ, chưa loại được lợi thế sân nhà. Đừng viết "chắc chắn giúp".
 5. **Phạm vi**: chỉ narrative đã có trong kho, chỉ 6–8% bài được gán, chưa dự báo narrative mới sinh. Hướng chỉ chấm khi n ≥ 3.
 6. **TabPFN giúp cả đối thủ**, không phải lợi thế riêng. Phép "nhìn trộm" chỉ là gợi ý, không phải trần.
-7. Kế thừa: nhãn máy precision 0,75, giữ khoảng 49% cặp đúng (số tạm); H1 và H8 vẫn âm, không được bỏ khỏi báo cáo.
+7. Kế thừa: nhãn máy precision 0,76 (bộ hai 0,62), giữ khoảng 49% cặp đúng (đủ 450 cặp, `s6b_log.md`); H1 và H8 vẫn âm, không được bỏ khỏi báo cáo.
 
 ## Trạng thái và lệnh
 - `make direction` dựng lại train và validation. Test: `python -m narrativecast.direction.run test v2`, chỉ chạy khi mọi tệp trùng tag `s6b-lock`.
@@ -44,7 +44,7 @@
 - Commit và tag chưa có bản ở ngoài máy. Nội dung các bài trích trong `09_forecast.md` chưa đọc (mới kiểm mã và tên).
 
 ## Đang chờ từ công cụ ngoài
-- Codex chấm 150 cặp còn lại (hạn mức mở lại 20:37 ngày 25/12). Nếu `cat data/interim/s4/audit_match/codex_batch_*.csv | wc -l` chưa đủ 450: xóa tệp `codex_batch` **rỗng**, chạy `./scripts/s4_label.sh codex data/interim/s4/audit_match docs/04_codebook_match.md SOD 3`, rồi `scripts/s7_audit.py report`.
+- Không còn. 450 cặp kiểm bộ gán đã chấm xong; `09_forecast.md` §10 còn ghi số tạm 0,75 (nay 0,76).
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau

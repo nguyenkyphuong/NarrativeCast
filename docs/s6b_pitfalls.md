@@ -22,6 +22,6 @@ Chỉ ghi lỗi đã mắc và số đã đo. Không phải thiết kế, không
 
 ## Tình trạng dữ liệu cần biết
 - **Test 2026 đã bị xem nhiều lần** (`docs/07_disclosure.md`), validation cũng vậy. Không gọi là sạch.
-- Nhãn do máy gán: số tạm precision 0,75, giữ được khoảng 49% cặp đúng. Mất thêm 25% tác giả ở đầu vào làm sai số công thức nửa–nửa tăng 5–8%.
+- Nhãn do máy gán: precision 0,76 (450 cặp), giữ được khoảng 49% cặp đúng. Mất thêm 25% tác giả ở đầu vào làm sai số công thức nửa–nửa tăng 5–8%.
 - D1 (thử hai lớp, h = 28): đúng hướng 0,64–0,67; luôn đoán "giảm" 0,60–0,64.
 - Mọi số trong `07_analysis.md`, `08_direction.md` và bảng `s7_*` là bản nháp, chưa soát xong.
