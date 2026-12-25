@@ -1,0 +1,119 @@
+"""Chạy và chấm mô hình hướng (docs/09_forecast.md §4).
+
+python -m narrativecast.direction.run train|val     → data/processed/direction/, reports/tables/
+"""
+
+from __future__ import annotations
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+from scipy.stats import nbinom
+
+from narrativecast.config import ROOT, load_config
+from narrativecast.direction import model, table
+from narrativecast.forecast import labels, panel, score
+from narrativecast.narratives.space import DAY
+
+PAIRS = [
+    ("trộn", "tỉ lệ nền"), ("đủ", "tỉ lệ nền"), ("đủ", "trộn"),
+    ("không ngữ nghĩa", "trộn"), ("đủ", "không ngữ nghĩa"),
+]  # fmt: skip
+
+
+def rps(p: np.ndarray, label: np.ndarray) -> np.ndarray:
+    return ((p.cumsum(1) - np.eye(3)[label].cumsum(1)) ** 2).sum(1)
+
+
+def crps(m: np.ndarray, r: np.ndarray, c: np.ndarray) -> np.ndarray:
+    grid = np.arange(model.TOP)[None]
+    below = nbinom.cdf(grid, r[:, None], (r / (r + m))[:, None])
+    return ((below - (grid >= c[:, None])) ** 2).sum(1)
+
+
+def inputs(cfg: dict, stage: str) -> tuple[pl.DataFrame, labels.Views]:
+    views = labels.Views(*panel.load(cfg, stage))
+    # Tệp đặc trưng ngữ nghĩa của giai đoạn test chứa mọi origin; phép nối chỉ giữ origin của stage.
+    sem = panel.file_of(cfg, "train" if stage == "train" else "test", "sem")
+    wanted = [*table.KEY, "hard_long", *model.SEMANTIC]
+    sem = pl.scan_parquet(sem).select(wanted).filter(pl.col("T") <= views.times[-1]).collect()
+    return table.build(views, cfg["forecast"]).join(sem, on=table.KEY, how="inner"), views
+
+
+def one(job: tuple) -> pl.DataFrame:
+    x, y, h, seed, alpha = job
+    d = x.join(y, on=table.KEY, how="left")
+    return model.run(d, h, seed, alpha).with_columns(alpha=pl.lit(alpha))
+
+
+def forecast(cfg: dict, stage: str) -> pl.DataFrame:
+    x, views = inputs(cfg, stage)
+    limit = panel.limit_of(cfg, stage)
+    jobs = [
+        (x, table.target(views, h, limit), h, cfg["seed"], a)
+        for h in cfg["forecast"]["horizons"] for a in (model.ALPHA, 0.3)
+    ]  # fmt: skip
+    with ProcessPoolExecutor(3) as pool:
+        got = pl.concat(pool.map(one, jobs))
+    out = Path(cfg["paths"]["processed"]) / "direction"
+    out.mkdir(parents=True, exist_ok=True)
+    got.write_parquet(out / f"forecast_{stage}.parquet")
+    return got
+
+
+def compare(got: pl.DataFrame, keep: pl.Expr, part: str) -> list[str]:
+    lines = []
+    for (h, alpha), g in sorted(got.filter(keep & (pl.col("label") >= 0)).group_by("h", "alpha")):
+        by = {k[0]: v.sort(table.KEY) for k, v in g.group_by("model")}
+        P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
+        week, label = by["đủ"]["T"].to_numpy(), by["đủ"]["label"].to_numpy()
+        c = by["đủ"]["count"].to_numpy().astype(float)
+        ok = {"hướng": ~np.isnan(np.stack(list(P.values()))).any((0, 2))}
+        e = {"hướng": {k: rps(v, label) for k, v in P.items()}}
+        if alpha == model.ALPHA:
+            counted = {k: v for k, v in by.items() if k != "tỉ lệ nền"}
+            mr = {k: v.select("m", "r").to_numpy().astype(float) for k, v in counted.items()}
+            ok["số người"] = ~np.isnan(np.stack(list(mr.values()))).any((0, 2))
+            e["số người"] = {k: crps(v[:, 0], v[:, 1], c) for k, v in mr.items()}
+        for what, z in ok.items():
+            if not z.any():
+                continue
+            pairs = PAIRS if what == "hướng" else [("trộn", "giữ nguyên"), *PAIRS[2:]]
+            for a, b in pairs:
+                f = lambda i, a=e[what][a][z], b=e[what][b][z]: 1 - a[i].sum() / b[i].sum()  # noqa: E731
+                span = [score.interval(f, week[z], k, 1000, 0) for k in (4, 8)]
+                size = f"{z.sum()} hàng, {len(set(week[z]))} tuần"
+                cut = alpha if what == "hướng" else ""
+                cells = " \\| ".join(f"{lo:+.1%} đến {hi:+.1%}" for lo, hi in span)
+                lines.append(
+                    f"| {part} | {what} | {h} | {cut} | {size} | {a} so với {b} "
+                    f"| {f(slice(None)):+.1%} | {cells} |"
+                )
+    return lines
+
+
+HEAD = [
+    "| Giai đoạn | Thước đo | h | α | Cỡ | So sánh | Giảm sai số | KTC khối 4 \\| 8 |",
+    "|---|---|---|---|---|---|---|---|",
+]
+
+
+def main(stage: str) -> None:
+    cfg = load_config()
+    got, dev = forecast(cfg, stage), cfg["data"]["dev_end_epoch"]
+    ripe = pl.col("T") + pl.col("h") * DAY
+    keep = ripe <= dev if stage == "train" else pl.col("T") >= dev
+    note = "Hướng chấm bằng RPS, số người bằng CRPS; dương là tốt hơn."
+    title = f"# S6b — Mô hình hướng, {stage}\n\n{note}\n"
+    text = "\n".join([title, *HEAD, *compare(got, keep, stage)]) + "\n"
+    (ROOT / cfg["paths"]["tables"] / f"s6b_{stage}.md").write_text(text)
+    print(text)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] not in ("train", "val"):
+        raise SystemExit("test chỉ mở sau khi khóa S6b")
+    main(sys.argv[1])
