@@ -112,3 +112,10 @@ Hai bộ gán bất đồng nhiều, nên phải biết nhãn nào đo đúng na
 - Có đọc bài thuộc giai đoạn test để kiểm nhãn; không dùng kết quả này để chọn mô hình dự báo.
 
 **Kết quả tạm** (300/450 cặp đủ hai phiếu; Codex hết hạn mức, 150 cặp còn lại chấm sau 20:37 rồi mới kết luận theo tiêu chuẩn trên). Cả hai bên cho S: precision bộ chính 0,75 (0,66 đến 0,85), bộ thứ hai 0,62 (0,49 đến 0,74). Mới sinh: 0,86 và 0,66, chênh 0,20 (0,05 đến 0,34). Còn lại: 0,74 và 0,61, chênh 0,13 (−0,03 đến 0,30). Gần như không có cặp trái lập trường. **Điểm yếu lộ ra**: bộ chính chỉ giữ được khoảng 49% cặp đúng của hợp hai bộ, và 37% ở narrative mới sinh; tức nó đúng nhưng bỏ sót nhiều.
+
+## Hỏi lại đúng ý tưởng gốc: thảo luận đi về hướng nào? (thăm dò, train và validation, 25/12/2026)
+
+Người dùng nhắc `DE_TAI.txt` chỉ là ý tưởng; câu hỏi thật là trong một chủ đề, thảo luận sẽ đi hướng nào. `scripts/explore/s7_direction.py` đo hướng thị phần của narrative có ≥3 tác giả, dùng λ̂ có sẵn (nhãn bộ chính).
+- h = 28: đúng hướng 0,65–0,69, AUC 0,68–0,72. **Luôn đoán "giảm" đã đúng 0,63 (train), 0,60 (validation)**; so với mức trung bình dài hạn (AUC 0,69 và 0,68), mô hình học hơn 0,03–0,04 AUC, chưa kiểm định.
+- V3 so với C336: AUC 0,72 và 0,68 trên train, 0,71 và 0,72 trên validation: ngữ nghĩa chưa cho lợi ích nhất quán.
+- Bức tranh chung (khoảng cách phân bố): V3 tốt hơn "giữ nguyên" 7,8% trên train, 5,3% trên validation (KTC chứa 0).
