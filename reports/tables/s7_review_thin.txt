@@ -1,0 +1,24 @@
+h=28 đủ: độ lệch 1.391/1.640, AUC nhãn cố định 0.635
+  đầu vào giữ 75%, kết cục đủ: độ lệch train +7.6%, val +5.2%; AUC nhãn cố định 0.627
+  đầu vào giữ 50%, kết cục đủ: độ lệch train +20.2%, val +18.1%; AUC nhãn cố định 0.618
+  đầu vào giữ 25%, kết cục đủ: độ lệch train +52.4%, val +48.4%; AUC nhãn cố định 0.592
+  mô phỏng: đổi thật sd=0, giữ 1: AUC biết mức nền 0.829; biết cả tương lai 0.829; mức nền nhiễu 0.740
+  mô phỏng: đổi thật sd=0, giữ 0.5: AUC biết mức nền 0.826; biết cả tương lai 0.826; mức nền nhiễu 0.771
+  mô phỏng: đổi thật sd=0.5, giữ 1: AUC biết mức nền 0.723; biết cả tương lai 0.924; mức nền nhiễu 0.669
+  mô phỏng: đổi thật sd=0.5, giữ 0.5: AUC biết mức nền 0.757; biết cả tương lai 0.894; mức nền nhiễu 0.714
+h=14 đủ: độ lệch 0.962/1.171, AUC nhãn cố định 0.607
+  đầu vào giữ 75%, kết cục đủ: độ lệch train +5.4%, val +3.7%; AUC nhãn cố định 0.598
+  đầu vào giữ 50%, kết cục đủ: độ lệch train +14.6%, val +13.2%; AUC nhãn cố định 0.588
+  đầu vào giữ 25%, kết cục đủ: độ lệch train +38.6%, val +35.8%; AUC nhãn cố định 0.570
+  mô phỏng: đổi thật sd=0, giữ 1: AUC biết mức nền 0.763; biết cả tương lai 0.763; mức nền nhiễu 0.688
+  mô phỏng: đổi thật sd=0, giữ 0.5: AUC biết mức nền 0.754; biết cả tương lai 0.754; mức nền nhiễu 0.711
+  mô phỏng: đổi thật sd=0.5, giữ 1: AUC biết mức nền 0.690; biết cả tương lai 0.879; mức nền nhiễu 0.637
+  mô phỏng: đổi thật sd=0.5, giữ 0.5: AUC biết mức nền 0.715; biết cả tương lai 0.841; mức nền nhiễu 0.681
+h=7 đủ: độ lệch 0.681/0.849, AUC nhãn cố định 0.583
+  đầu vào giữ 75%, kết cục đủ: độ lệch train +4.0%, val +2.7%; AUC nhãn cố định 0.578
+  đầu vào giữ 50%, kết cục đủ: độ lệch train +10.4%, val +9.3%; AUC nhãn cố định 0.566
+  đầu vào giữ 25%, kết cục đủ: độ lệch train +27.5%, val +25.4%; AUC nhãn cố định 0.553
+  mô phỏng: đổi thật sd=0, giữ 1: AUC biết mức nền 0.697; biết cả tương lai 0.697; mức nền nhiễu 0.646
+  mô phỏng: đổi thật sd=0, giữ 0.5: AUC biết mức nền 0.669; biết cả tương lai 0.669; mức nền nhiễu 0.635
+  mô phỏng: đổi thật sd=0.5, giữ 1: AUC biết mức nền 0.664; biết cả tương lai 0.824; mức nền nhiễu 0.622
+  mô phỏng: đổi thật sd=0.5, giữ 0.5: AUC biết mức nền 0.647; biết cả tương lai 0.756; mức nền nhiễu 0.619

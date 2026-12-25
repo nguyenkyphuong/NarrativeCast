@@ -1,0 +1,174 @@
+28 trộn cuốn chiếu (số học) chọn đầu/giữa/cuối ('ari', np.float64(0.8), 0.5) ('ari', np.float64(0.5), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+28 trộn cuốn chiếu (cả hai) chọn đầu/giữa/cuối ('ari', np.float64(0.8), 0.5) ('ari', np.float64(0.5), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+
+== h=28 train n=8626 | 5 lớn nhất chiếm 47% tác giả, 45% độ lệch của 'đều nhau'
+ tất cả (8626): sàn 0.85 đều 5.94 C336 1.31; phần sai số C336 trên sàn 36%
+   mốc đều: giữ nguyên=86% nửa nửa=90% trộn cuốn chiếu (số học)=91% trộn cuốn chiếu (cả hai)=91% TX boosting=90% C336=91% V3=92%
+   mốc dài hạn: giữ nguyên=51% nửa nửa=68% trộn cuốn chiếu (số học)=71% trộn cuốn chiếu (cả hai)=71% TX boosting=68% C336=69% V3=74%
+   mốc giữ nguyên: nửa nửa=33% trộn cuốn chiếu (số học)=40% trộn cuốn chiếu (cả hai)=40% TX boosting=34% C336=36% V3=47%
+ bỏ 5 lớn (8096): sàn 0.83 đều 3.50 C336 1.27; phần sai số C336 trên sàn 34%
+   mốc đều: giữ nguyên=76% nửa nửa=82% trộn cuốn chiếu (số học)=84% trộn cuốn chiếu (cả hai)=84% TX boosting=83% C336=84% V3=86%
+   mốc dài hạn: giữ nguyên=58% nửa nửa=69% trộn cuốn chiếu (số học)=73% trộn cuốn chiếu (cả hai)=73% TX boosting=71% C336=72% V3=77%
+   mốc giữ nguyên: nửa nửa=26% trộn cuốn chiếu (số học)=35% trộn cuốn chiếu (cả hai)=35% TX boosting=31% C336=33% V3=44%
+ n28 3-20 (1538): sàn 1.07 đều 10.20 C336 2.39; phần sai số C336 trên sàn 55%
+   mốc đều: giữ nguyên=82% nửa nửa=86% trộn cuốn chiếu (số học)=87% trộn cuốn chiếu (cả hai)=87% TX boosting=86% C336=86% V3=87%
+   mốc dài hạn: giữ nguyên=72% nửa nửa=78% trộn cuốn chiếu (số học)=79% trộn cuốn chiếu (cả hai)=79% TX boosting=77% C336=77% V3=80%
+   mốc giữ nguyên: nửa nửa=22% trộn cuốn chiếu (số học)=25% trộn cuốn chiếu (cả hai)=25% TX boosting=20% C336=19% V3=28%
+ n28<3 (6941): sàn 0.79 đều 3.09 C336 1.05; phần sai số C336 trên sàn 25%
+   mốc đều: giữ nguyên=78% nửa nửa=87% trộn cuốn chiếu (số học)=89% trộn cuốn chiếu (cả hai)=89% TX boosting=88% C336=89% V3=91%
+   mốc dài hạn: giữ nguyên=-13% nửa nửa=32% trộn cuốn chiếu (số học)=45% trộn cuốn chiếu (cả hai)=45% TX boosting=37% C336=43% V3=56%
+   mốc giữ nguyên: nửa nửa=40% trộn cuốn chiếu (số học)=51% trộn cuốn chiếu (cả hai)=51% TX boosting=44% C336=49% V3=61%
+ đổi k (tất cả; C336): gốc k=13.8 sàn 0.85 đều=91% dài hạn=69%; trung vị tuần k=12.9 sàn 0.85 đều=91% dài hạn=69%; NB hợp lý cực đại k=3.3 sàn 0.82 đều=90% dài hạn=68%; NB trên V3 k=3.9 sàn 0.82 đều=90% dài hạn=68%; NB chỉ m<20 k=2.7 sàn 0.81 đều=90% dài hạn=67%; tiên nghiệm, k gốc k=13.8 sàn 0.85 đều=91% dài hạn=69%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +3.9% (+2.0%..+6.1%); TX boosting +0.3% (-3.2%..+3.5%); C336 +1.7% (-2.1%..+4.7%); V3 +7.6% (+4.4%..+11.5%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting -3.7% (-6.9%..-1.1%); C336 -2.3% (-5.4%..-0.1%); V3 +3.9% (+1.0%..+6.7%)
+  V3 so với C336 [tất cả]: +6.0% (+2.5%..+10.0%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) +2.0% (+0.9%..+3.7%); TX boosting -1.9% (-6.3%..+1.7%); C336 -2.2% (-6.1%..+1.2%); V3 +3.7% (-5.0%..+12.5%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting -3.9% (-9.3%..-0.3%); C336 -4.2% (-9.3%..-0.6%); V3 +1.8% (-7.3%..+10.3%)
+  V3 so với C336 [n28 3-20]: +5.8% (-3.2%..+16.1%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +4.2% (+2.2%..+6.5%); TX boosting +2.2% (-1.2%..+5.4%); C336 +3.3% (-0.1%..+6.3%); V3 +8.8% (+5.6%..+12.7%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting -2.1% (-5.0%..+0.9%); C336 -0.9% (-3.6%..+1.3%); V3 +4.8% (+1.6%..+7.9%)
+  V3 so với C336 [bỏ 5 lớn]: +5.7% (+2.3%..+9.4%)
+
+== h=28 val n=2372 | 5 lớn nhất chiếm 36% tác giả, 39% độ lệch của 'đều nhau'
+ tất cả (2372): sàn 0.90 đều 8.38 C336 1.43; phần sai số C336 trên sàn 37%
+   mốc đều: giữ nguyên=87% nửa nửa=91% trộn cuốn chiếu (số học)=91% trộn cuốn chiếu (cả hai)=91% TX boosting=93% C336=93% V3=93%
+   mốc dài hạn: giữ nguyên=52% nửa nửa=66% trộn cuốn chiếu (số học)=67% trộn cuốn chiếu (cả hai)=67% TX boosting=73% C336=74% V3=73%
+   mốc giữ nguyên: nửa nửa=30% trộn cuốn chiếu (số học)=32% trộn cuốn chiếu (cả hai)=32% TX boosting=44% C336=46% V3=45%
+ bỏ 5 lớn (2262): sàn 0.89 đều 5.36 C336 1.38; phần sai số C336 trên sàn 35%
+   mốc đều: giữ nguyên=79% nửa nửa=85% trộn cuốn chiếu (số học)=86% trộn cuốn chiếu (cả hai)=86% TX boosting=89% C336=89% V3=89%
+   mốc dài hạn: giữ nguyên=52% nửa nửa=66% trộn cuốn chiếu (số học)=68% trộn cuốn chiếu (cả hai)=68% TX boosting=74% C336=75% V3=76%
+   mốc giữ nguyên: nửa nửa=29% trộn cuốn chiếu (số học)=33% trộn cuốn chiếu (cả hai)=33% TX boosting=46% C336=48% V3=50%
+ n28 3-20 (646): sàn 1.07 đều 6.71 C336 2.20; phần sai số C336 trên sàn 51%
+   mốc đều: giữ nguyên=67% nửa nửa=73% trộn cuốn chiếu (số học)=73% trộn cuốn chiếu (cả hai)=73% TX boosting=80% C336=80% V3=80%
+   mốc dài hạn: giữ nguyên=68% nửa nửa=73% trộn cuốn chiếu (số học)=73% trộn cuốn chiếu (cả hai)=73% TX boosting=80% C336=80% V3=80%
+   mốc giữ nguyên: nửa nửa=17% trộn cuốn chiếu (số học)=17% trộn cuốn chiếu (cả hai)=17% TX boosting=39% C336=39% V3=39%
+ n28<3 (1652): sàn 0.82 đều 4.84 C336 1.11; phần sai số C336 trên sàn 26%
+   mốc đều: giữ nguyên=84% nửa nửa=91% trộn cuốn chiếu (số học)=92% trộn cuốn chiếu (cả hai)=92% TX boosting=92% C336=93% V3=93%
+   mốc dài hạn: giữ nguyên=-26% nửa nửa=29% trộn cuốn chiếu (số học)=37% trộn cuốn chiếu (cả hai)=37% TX boosting=41% C336=45% V3=46%
+   mốc giữ nguyên: nửa nửa=44% trộn cuốn chiếu (số học)=50% trộn cuốn chiếu (cả hai)=50% TX boosting=53% C336=56% V3=57%
+ đổi k (tất cả; C336): gốc k=13.8 sàn 0.90 đều=93% dài hạn=74%; trung vị tuần k=12.9 sàn 0.89 đều=93% dài hạn=74%; NB hợp lý cực đại k=3.3 sàn 0.87 đều=93% dài hạn=73%; NB trên V3 k=3.9 sàn 0.88 đều=93% dài hạn=73%; NB chỉ m<20 k=2.7 sàn 0.86 đều=92% dài hạn=73%; tiên nghiệm, k gốc k=13.8 sàn 0.90 đều=93% dài hạn=74%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +1.2% (-1.0%..+2.8%); TX boosting +8.5% (+2.6%..+12.2%); C336 +9.9% (+5.7%..+12.5%); V3 +9.3% (+3.6%..+12.8%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting +7.4% (+3.5%..+10.1%); C336 +8.8% (+6.6%..+10.5%); V3 +8.2% (+4.6%..+11.0%)
+  V3 so với C336 [tất cả]: -0.6% (-2.5%..+1.3%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) -0.1% (-1.0%..+0.6%); TX boosting +15.4% (+7.7%..+22.0%); C336 +15.7% (+8.3%..+22.2%); V3 +15.2% (+8.0%..+21.5%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting +15.5% (+8.3%..+21.4%); C336 +15.8% (+8.9%..+21.8%); V3 +15.3% (+8.6%..+21.2%)
+  V3 so với C336 [n28 3-20]: -0.6% (-2.9%..+1.7%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +2.3% (-0.2%..+3.9%); TX boosting +10.6% (+6.0%..+13.6%); C336 +11.6% (+8.3%..+13.8%); V3 +12.7% (+7.7%..+16.1%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting +8.5% (+6.1%..+10.3%); C336 +9.5% (+8.1%..+10.7%); V3 +10.7% (+8.0%..+12.8%)
+  V3 so với C336 [bỏ 5 lớn]: +1.2% (-0.9%..+3.1%)
+14 trộn cuốn chiếu (số học) chọn đầu/giữa/cuối ('ari', np.float64(0.7000000000000001), 0.25) ('ari', np.float64(0.6000000000000001), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+14 trộn cuốn chiếu (cả hai) chọn đầu/giữa/cuối ('ari', np.float64(0.7000000000000001), 0.25) ('ari', np.float64(0.6000000000000001), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+
+== h=14 train n=8833 | 5 lớn nhất chiếm 47% tác giả, 42% độ lệch của 'đều nhau'
+ tất cả (8833): sàn 0.69 đều 3.31 C336 0.92; phần sai số C336 trên sàn 25%
+   mốc đều: giữ nguyên=87% nửa nửa=91% trộn cuốn chiếu (số học)=92% trộn cuốn chiếu (cả hai)=92% TX boosting=91% C336=91% V3=92%
+   mốc dài hạn: giữ nguyên=56% nửa nửa=70% trộn cuốn chiếu (số học)=74% trộn cuốn chiếu (cả hai)=74% TX boosting=70% C336=71% V3=75%
+   mốc giữ nguyên: nửa nửa=32% trộn cuốn chiếu (số học)=40% trộn cuốn chiếu (cả hai)=40% TX boosting=31% C336=34% V3=43%
+ bỏ 5 lớn (8293): sàn 0.67 đều 2.04 C336 0.88; phần sai số C336 trên sàn 24%
+   mốc đều: giữ nguyên=78% nửa nửa=84% trộn cuốn chiếu (số học)=86% trộn cuốn chiếu (cả hai)=86% TX boosting=84% C336=85% V3=87%
+   mốc dài hạn: giữ nguyên=63% nửa nửa=72% trộn cuốn chiếu (số học)=76% trộn cuốn chiếu (cả hai)=76% TX boosting=73% C336=74% V3=78%
+   mốc giữ nguyên: nửa nửa=24% trộn cuốn chiếu (số học)=34% trộn cuốn chiếu (cả hai)=34% TX boosting=27% C336=30% V3=40%
+ n28 3-20 (1602): sàn 1.09 đều 5.65 C336 1.86; phần sai số C336 trên sàn 41%
+   mốc đều: giữ nguyên=81% nửa nửa=84% trộn cuốn chiếu (số học)=85% trộn cuốn chiếu (cả hai)=85% TX boosting=83% C336=83% V3=85%
+   mốc dài hạn: giữ nguyên=71% nửa nửa=77% trộn cuốn chiếu (số học)=78% trộn cuốn chiếu (cả hai)=78% TX boosting=75% C336=75% V3=77%
+   mốc giữ nguyên: nửa nửa=19% trộn cuốn chiếu (số học)=22% trộn cuốn chiếu (cả hai)=22% TX boosting=13% C336=13% V3=20%
+ n28<3 (7071): sàn 0.60 đều 1.74 C336 0.68; phần sai số C336 trên sàn 13%
+   mốc đều: giữ nguyên=82% nửa nửa=90% trộn cuốn chiếu (số học)=92% trộn cuốn chiếu (cả hai)=92% TX boosting=91% C336=92% V3=94%
+   mốc dài hạn: giữ nguyên=-12% nửa nửa=38% trộn cuốn chiếu (số học)=54% trộn cuốn chiếu (cả hai)=54% TX boosting=44% C336=53% V3=65%
+   mốc giữ nguyên: nửa nửa=45% trộn cuốn chiếu (số học)=59% trộn cuốn chiếu (cả hai)=59% TX boosting=50% C336=59% V3=68%
+ đổi k (tất cả; C336): gốc k=10.8 sàn 0.69 đều=91% dài hạn=71%; trung vị tuần k=13.7 sàn 0.70 đều=91% dài hạn=71%; NB hợp lý cực đại k=4.0 sàn 0.68 đều=91% dài hạn=70%; NB trên V3 k=4.3 sàn 0.68 đều=91% dài hạn=70%; NB chỉ m<20 k=3.5 sàn 0.67 đều=91% dài hạn=69%; tiên nghiệm, k gốc k=10.8 sàn 0.70 đều=91% dài hạn=71%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +3.0% (+1.6%..+4.7%); TX boosting -0.5% (-3.9%..+2.4%); C336 +0.7% (-3.3%..+3.8%); V3 +4.2% (+1.1%..+7.1%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting -3.5% (-6.9%..-1.0%); C336 -2.3% (-5.7%..-0.1%); V3 +1.2% (-1.3%..+3.7%)
+  V3 so với C336 [tất cả]: +3.5% (+1.0%..+6.1%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) +1.6% (+0.4%..+3.3%); TX boosting -2.5% (-5.7%..+0.4%); C336 -2.8% (-5.8%..+0.4%); V3 +0.6% (-4.5%..+6.1%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting -4.2% (-7.7%..-1.4%); C336 -4.5% (-7.2%..-1.9%); V3 -1.0% (-6.3%..+4.3%)
+  V3 so với C336 [n28 3-20]: +3.4% (-2.0%..+8.6%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +3.3% (+1.8%..+5.2%); TX boosting +0.9% (-2.6%..+4.1%); C336 +2.0% (-1.6%..+4.9%); V3 +5.3% (+2.3%..+8.5%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting -2.5% (-5.8%..-0.1%); C336 -1.4% (-4.4%..+0.4%); V3 +2.0% (-0.6%..+4.7%)
+  V3 so với C336 [bỏ 5 lớn]: +3.4% (+0.9%..+5.8%)
+
+== h=14 val n=2592 | 5 lớn nhất chiếm 37% tác giả, 37% độ lệch của 'đều nhau'
+ tất cả (2592): sàn 0.78 đều 4.69 C336 1.05; phần sai số C336 trên sàn 25%
+   mốc đều: giữ nguyên=88% nửa nửa=91% trộn cuốn chiếu (số học)=91% trộn cuốn chiếu (cả hai)=91% TX boosting=93% C336=93% V3=93%
+   mốc dài hạn: giữ nguyên=53% nửa nửa=66% trộn cuốn chiếu (số học)=68% trộn cuốn chiếu (cả hai)=68% TX boosting=73% C336=75% V3=75%
+   mốc giữ nguyên: nửa nửa=27% trộn cuốn chiếu (số học)=31% trộn cuốn chiếu (cả hai)=31% TX boosting=42% C336=46% V3=46%
+ bỏ 5 lớn (2472): sàn 0.77 đều 3.09 C336 1.02; phần sai số C336 trên sàn 25%
+   mốc đều: giữ nguyên=80% nửa nửa=85% trộn cuốn chiếu (số học)=86% trộn cuốn chiếu (cả hai)=86% TX boosting=89% C336=89% V3=89%
+   mốc dài hạn: giữ nguyên=53% nửa nửa=65% trộn cuốn chiếu (số học)=68% trộn cuốn chiếu (cả hai)=68% TX boosting=73% C336=75% V3=75%
+   mốc giữ nguyên: nửa nửa=26% trộn cuốn chiếu (số học)=31% trộn cuốn chiếu (cả hai)=31% TX boosting=43% C336=46% V3=47%
+ n28 3-20 (705): sàn 1.09 đều 4.25 C336 1.75; phần sai số C336 trên sàn 38%
+   mốc đều: giữ nguyên=66% nửa nửa=72% trộn cuốn chiếu (số học)=73% trộn cuốn chiếu (cả hai)=73% TX boosting=79% C336=79% V3=79%
+   mốc dài hạn: giữ nguyên=63% nửa nửa=70% trộn cuốn chiếu (số học)=71% trộn cuốn chiếu (cả hai)=71% TX boosting=77% C336=77% V3=78%
+   mốc giữ nguyên: nửa nửa=18% trộn cuốn chiếu (số học)=20% trộn cuốn chiếu (cả hai)=20% TX boosting=37% C336=38% V3=39%
+ n28<3 (1809): sàn 0.65 đều 2.66 C336 0.75; phần sai số C336 trên sàn 13%
+   mốc đều: giữ nguyên=88% nửa nửa=92% trộn cuốn chiếu (số học)=94% trộn cuốn chiếu (cả hai)=94% TX boosting=94% C336=95% V3=95%
+   mốc dài hạn: giữ nguyên=-2% nửa nửa=38% trộn cuốn chiếu (số học)=48% trộn cuốn chiếu (cả hai)=48% TX boosting=52% C336=59% V3=60%
+   mốc giữ nguyên: nửa nửa=40% trộn cuốn chiếu (số học)=49% trộn cuốn chiếu (cả hai)=49% TX boosting=54% C336=60% V3=61%
+ đổi k (tất cả; C336): gốc k=10.8 sàn 0.78 đều=93% dài hạn=75%; trung vị tuần k=13.7 sàn 0.79 đều=93% dài hạn=75%; NB hợp lý cực đại k=4.0 sàn 0.77 đều=93% dài hạn=73%; NB trên V3 k=4.3 sàn 0.77 đều=93% dài hạn=74%; NB chỉ m<20 k=3.5 sàn 0.77 đều=93% dài hạn=73%; tiên nghiệm, k gốc k=10.8 sàn 0.79 đều=93% dài hạn=75%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +1.9% (+0.2%..+3.4%); TX boosting +6.5% (+3.1%..+9.2%); C336 +8.1% (+5.8%..+10.3%); V3 +8.4% (+4.6%..+10.9%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting +4.7% (+2.7%..+7.2%); C336 +6.3% (+4.4%..+8.5%); V3 +6.6% (+4.3%..+8.6%)
+  V3 so với C336 [tất cả]: +0.3% (-1.9%..+2.6%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) +1.4% (-0.3%..+3.6%); TX boosting +10.7% (+6.5%..+15.6%); C336 +11.3% (+7.1%..+16.2%); V3 +11.5% (+6.6%..+15.4%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting +9.5% (+4.7%..+15.1%); C336 +10.0% (+5.1%..+15.8%); V3 +10.2% (+4.2%..+14.7%)
+  V3 so với C336 [n28 3-20]: +0.2% (-2.8%..+3.6%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +2.2% (+0.3%..+3.7%); TX boosting +7.2% (+4.4%..+9.3%); C336 +8.5% (+6.7%..+10.2%); V3 +8.8% (+5.7%..+11.0%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting +5.1% (+3.4%..+7.0%); C336 +6.5% (+4.6%..+8.5%); V3 +6.7% (+5.2%..+8.1%)
+  V3 so với C336 [bỏ 5 lớn]: +0.3% (-2.0%..+2.6%)
+7 trộn cuốn chiếu (số học) chọn đầu/giữa/cuối ('ari', np.float64(0.7000000000000001), 0.25) ('ari', np.float64(0.6000000000000001), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+7 trộn cuốn chiếu (cả hai) chọn đầu/giữa/cuối ('ari', np.float64(0.7000000000000001), 0.25) ('ari', np.float64(0.6000000000000001), 0.1) ('ari', np.float64(0.6000000000000001), 0.1)
+
+== h=7 train n=8933 | 5 lớn nhất chiếm 47% tác giả, 40% độ lệch của 'đều nhau'
+ tất cả (8933): sàn 0.54 đều 1.86 C336 0.66; phần sai số C336 trên sàn 18%
+   mốc đều: giữ nguyên=87% nửa nửa=91% trộn cuốn chiếu (số học)=92% trộn cuốn chiếu (cả hai)=92% TX boosting=90% C336=91% V3=92%
+   mốc dài hạn: giữ nguyên=57% nửa nửa=71% trộn cuốn chiếu (số học)=75% trộn cuốn chiếu (cả hai)=75% TX boosting=68% C336=70% V3=75%
+   mốc giữ nguyên: nửa nửa=33% trộn cuốn chiếu (số học)=41% trộn cuốn chiếu (cả hai)=41% TX boosting=25% C336=30% V3=41%
+ bỏ 5 lớn (8388): sàn 0.51 đều 1.20 C336 0.61; phần sai số C336 trên sàn 17%
+   mốc đều: giữ nguyên=79% nửa nửa=84% trộn cuốn chiếu (số học)=86% trộn cuốn chiếu (cả hai)=86% TX boosting=84% C336=85% V3=87%
+   mốc dài hạn: giữ nguyên=64% nửa nửa=73% trộn cuốn chiếu (số học)=77% trộn cuốn chiếu (cả hai)=77% TX boosting=72% C336=73% V3=78%
+   mốc giữ nguyên: nửa nửa=24% trộn cuốn chiếu (số học)=35% trộn cuốn chiếu (cả hai)=35% TX boosting=22% C336=26% V3=39%
+ n28 3-20 (1633): sàn 1.04 đều 3.39 C336 1.50; phần sai số C336 trên sàn 31%
+   mốc đều: giữ nguyên=79% nửa nửa=83% trộn cuốn chiếu (số học)=83% trộn cuốn chiếu (cả hai)=83% TX boosting=80% C336=80% V3=83%
+   mốc dài hạn: giữ nguyên=69% nửa nửa=74% trộn cuốn chiếu (số học)=75% trộn cuốn chiếu (cả hai)=75% TX boosting=70% C336=71% V3=74%
+   mốc giữ nguyên: nửa nửa=16% trộn cuốn chiếu (số học)=20% trộn cuốn chiếu (cả hai)=20% TX boosting=4% C336=5% V3=16%
+ n28<3 (7134): sàn 0.41 đều 0.98 C336 0.44; phần sai số C336 trên sàn 6%
+   mốc đều: giữ nguyên=84% nửa nửa=93% trộn cuốn chiếu (số học)=96% trộn cuốn chiếu (cả hai)=96% TX boosting=94% C336=95% V3=97%
+   mốc dài hạn: giữ nguyên=-20% nửa nửa=46% trộn cuốn chiếu (số học)=67% trộn cuốn chiếu (cả hai)=67% TX boosting=51% C336=63% V3=79%
+   mốc giữ nguyên: nửa nửa=55% trộn cuốn chiếu (số học)=73% trộn cuốn chiếu (cả hai)=73% TX boosting=59% C336=69% V3=83%
+ đổi k (tất cả; C336): gốc k=7.8 sàn 0.54 đều=91% dài hạn=70%; trung vị tuần k=13.9 sàn 0.55 đều=91% dài hạn=70%; NB hợp lý cực đại k=3.9 sàn 0.53 đều=90% dài hạn=67%; NB trên V3 k=4.3 sàn 0.53 đều=90% dài hạn=68%; NB chỉ m<20 k=3.8 sàn 0.53 đều=90% dài hạn=68%; tiên nghiệm, k gốc k=7.8 sàn 0.54 đều=91% dài hạn=70%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +2.2% (+1.2%..+3.5%); TX boosting -1.9% (-4.8%..+0.8%); C336 -0.8% (-3.4%..+1.6%); V3 +2.2% (-1.0%..+5.0%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting -4.2% (-6.5%..-2.2%); C336 -3.1% (-5.3%..-1.4%); V3 +0.0% (-2.6%..+2.1%)
+  V3 so với C336 [tất cả]: +3.0% (+1.3%..+4.8%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) +1.1% (+0.4%..+2.1%); TX boosting -4.2% (-6.8%..-1.3%); C336 -3.9% (-6.4%..-1.1%); V3 -0.2% (-3.8%..+3.9%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting -5.3% (-7.6%..-3.0%); C336 -5.1% (-7.3%..-2.8%); V3 -1.3% (-4.6%..+2.3%)
+  V3 so với C336 [n28 3-20]: +3.6% (+0.5%..+7.0%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +2.6% (+1.4%..+4.1%); TX boosting -0.6% (-3.6%..+2.1%); C336 +0.5% (-2.4%..+2.9%); V3 +3.5% (+0.2%..+6.5%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting -3.3% (-5.5%..-1.2%); C336 -2.2% (-4.5%..-0.5%); V3 +1.0% (-1.6%..+3.3%)
+  V3 so với C336 [bỏ 5 lớn]: +3.0% (+1.4%..+4.7%)
+
+== h=7 val n=2701 | 5 lớn nhất chiếm 37% tác giả, 34% độ lệch của 'đều nhau'
+ tất cả (2701): sàn 0.65 đều 2.62 C336 0.80; phần sai số C336 trên sàn 19%
+   mốc đều: giữ nguyên=88% nửa nửa=91% trộn cuốn chiếu (số học)=91% trộn cuốn chiếu (cả hai)=91% TX boosting=92% C336=92% V3=93%
+   mốc dài hạn: giữ nguyên=52% nửa nửa=65% trộn cuốn chiếu (số học)=67% trộn cuốn chiếu (cả hai)=67% TX boosting=69% C336=71% V3=73%
+   mốc giữ nguyên: nửa nửa=25% trộn cuốn chiếu (số học)=30% trộn cuốn chiếu (cả hai)=30% TX boosting=34% C336=38% V3=43%
+ bỏ 5 lớn (2576): sàn 0.63 đều 1.80 C336 0.77; phần sai số C336 trên sàn 18%
+   mốc đều: giữ nguyên=80% nửa nửa=85% trộn cuốn chiếu (số học)=86% trộn cuốn chiếu (cả hai)=86% TX boosting=88% C336=88% V3=89%
+   mốc dài hạn: giữ nguyên=53% nửa nửa=65% trộn cuốn chiếu (số học)=67% trộn cuốn chiếu (cả hai)=67% TX boosting=70% C336=71% V3=74%
+   mốc giữ nguyên: nửa nửa=25% trộn cuốn chiếu (số học)=31% trộn cuốn chiếu (cả hai)=31% TX boosting=37% C336=39% V3=44%
+ n28 3-20 (736): sàn 1.07 đều 2.72 C336 1.47; phần sai số C336 trên sàn 28%
+   mốc đều: giữ nguyên=65% nửa nửa=71% trộn cuốn chiếu (số học)=72% trộn cuốn chiếu (cả hai)=72% TX boosting=75% C336=75% V3=77%
+   mốc dài hạn: giữ nguyên=60% nửa nửa=67% trộn cuốn chiếu (số học)=68% trộn cuốn chiếu (cả hai)=68% TX boosting=71% C336=72% V3=74%
+   mốc giữ nguyên: nửa nửa=17% trộn cuốn chiếu (số học)=20% trộn cuốn chiếu (cả hai)=20% TX boosting=28% C336=30% V3=34%
+ n28<3 (1885): sàn 0.47 đều 1.46 C336 0.51; phần sai số C336 trên sàn 8%
+   mốc đều: giữ nguyên=89% nửa nửa=94% trộn cuốn chiếu (số học)=95% trộn cuốn chiếu (cả hai)=95% TX boosting=95% C336=96% V3=96%
+   mốc dài hạn: giữ nguyên=5% nửa nửa=44% trộn cuốn chiếu (số học)=54% trộn cuốn chiếu (cả hai)=54% TX boosting=57% C336=63% V3=67%
+   mốc giữ nguyên: nửa nửa=41% trộn cuốn chiếu (số học)=52% trộn cuốn chiếu (cả hai)=52% TX boosting=55% C336=62% V3=66%
+ đổi k (tất cả; C336): gốc k=7.8 sàn 0.65 đều=92% dài hạn=71%; trung vị tuần k=13.9 sàn 0.66 đều=93% dài hạn=72%; NB hợp lý cực đại k=3.9 sàn 0.64 đều=92% dài hạn=69%; NB trên V3 k=4.3 sàn 0.65 đều=92% dài hạn=70%; NB chỉ m<20 k=3.8 sàn 0.64 đều=92% dài hạn=70%; tiên nghiệm, k gốc k=7.8 sàn 0.66 đều=93% dài hạn=71%
+  giảm so với nửa nửa [tất cả]: trộn cuốn chiếu (cả hai) +1.5% (+0.2%..+2.4%); TX boosting +2.6% (+0.5%..+4.2%); C336 +3.7% (+2.7%..+4.7%); V3 +5.2% (+2.9%..+6.8%)
+  giảm so với trộn cuốn chiếu (cả hai) [tất cả]: TX boosting +1.1% (+0.1%..+2.1%); C336 +2.3% (+1.1%..+3.4%); V3 +3.8% (+2.5%..+4.9%)
+  V3 so với C336 [tất cả]: +1.5% (-0.2%..+3.0%)
+  giảm so với nửa nửa [n28 3-20]: trộn cuốn chiếu (cả hai) +1.0% (-0.1%..+2.2%); TX boosting +4.1% (+2.0%..+6.0%); C336 +4.6% (+2.5%..+6.5%); V3 +6.2% (+3.0%..+8.4%)
+  giảm so với trộn cuốn chiếu (cả hai) [n28 3-20]: TX boosting +3.2% (+0.1%..+5.4%); C336 +3.7% (+1.0%..+5.9%); V3 +5.3% (+1.9%..+7.7%)
+  V3 so với C336 [n28 3-20]: +1.7% (-0.5%..+3.8%)
+  giảm so với nửa nửa [bỏ 5 lớn]: trộn cuốn chiếu (cả hai) +1.6% (+0.2%..+2.7%); TX boosting +3.5% (+2.2%..+4.6%); C336 +4.1% (+3.0%..+5.4%); V3 +5.4% (+3.3%..+6.9%)
+  giảm so với trộn cuốn chiếu (cả hai) [bỏ 5 lớn]: TX boosting +1.9% (+1.0%..+2.8%); C336 +2.5% (+0.6%..+4.4%); V3 +3.9% (+2.9%..+4.7%)
+  V3 so với C336 [bỏ 5 lớn]: +1.4% (-1.2%..+3.5%)

@@ -58,3 +58,27 @@ Mỗi origin học cuốn chiếu trên nhãn đã chín. Logistic và boosting 
 **Giả thuyết "đếm thiếu là điểm nghẽn" cũng chưa được ủng hộ** bởi phép thử trên. Bài đúng mà bộ chính bỏ sót (62 cặp trong mẫu chấm mù): 28 ngoài bán kính, 21 gần narrative khác rồi bị LLM loại, 10 đã gán cho narrative khác, 3 đúng narrative nhưng LLM loại.
 
 Tài liệu: Patton 2011 (J. Econometrics; qua bản nháp và các bài nối tiếp, [2109.02432](https://arxiv.org/abs/2109.02432)): khi kết quả đo có nhiễu, chỉ một số hàm mất mát giữ đúng thứ hạng mô hình, trong đó có QLIKE; mới đọc qua kết quả tìm kiếm. Abeliuk và cs. 2020 ([2001.06547](https://arxiv.org/abs/2001.06547), tóm tắt): lấy mẫu thưa làm mất khả năng dự đoán và tín hiệu ngoài không bù được. Egami và cs. 2023 ([2306.04746](https://arxiv.org/abs/2306.04746)): sửa ước lượng bằng một mẫu nhãn chuẩn rút với xác suất biết trước. S9 phải đọc bản gốc.
+
+## 7. Phản biện độc lập và quyết định (25/12/2026) — **thay các kết luận của §6**
+
+Một Claude context sạch tự chạy lại (`scripts/explore/s7_review_*.py`, `reports/tables/s7_review_*.txt`; tôi chạy lại ra cùng số) và Gemini phản biện riêng (`docs/external/s7_bottleneck_critique_agy.md`, các bài trong đó chưa đọc toàn văn).
+
+**Sửa sai ở §6**
+- "Giải thích 91–93%, gần chạm trần" là **cách đọc sai**: mốc 0% quá dễ, và 5 narrative lớn chiếm 47% (train), 36% (validation) số tác giả. So với "giữ nguyên", mô hình chỉ thu hẹp 36–47% khoảng cách tới sàn lý tưởng; 36–37% sai số của C336 còn nằm trên sàn, gồm cả cú sốc không đoán được. Không dùng 91–93% làm kết quả.
+- Công thức nửa–nửa quá yếu. **Đối thủ bắt buộc mới: trộn cuốn chiếu** (trọng số và làm trơn chọn từ nhãn đã chín). Giảm sai số so với nó, h = 28 (KTC khối 8):
+
+| | Train | Validation (22 tuần, KTC khối kém tin) |
+|---|---|---|
+| TX boosting | −3,7% (−6,9 đến −1,1) | +7,4% (3,5 đến 10,1) |
+| C336 | −2,3% (−5,4 đến −0,1) | +8,8% (6,6 đến 10,5) |
+| V3 | +3,9% (1,0 đến 6,7) | +8,2% (4,6 đến 11,0) |
+| V3 so với C336 | +6,0% (2,5 đến 10,0) | −0,6% (−2,5 đến 1,3) |
+
+  V3 là mô hình duy nhất không thua ở h = 28; ở h = 14, 7 trên train KTC chứa 0. Lợi ích của ngữ nghĩa có ở train, không lặp lại ở validation.
+- AUC hướng không "hỏng": trên cùng bộ nhãn nó vẫn xếp đúng, chỉ không so được giữa các mức nhiễu và bị hồi quy về trung bình thổi lên. Dùng làm thước đo phụ, luôn kèm công thức về trung bình.
+- Phép làm thưa ở §6 đổi cả đầu vào lẫn nhãn nên không kết luận được. Giữ kết cục đủ, chỉ làm thưa đầu vào: còn 75% tác giả thì sai số tăng 7,6% (train), 5,2% (validation); còn 50% thì tăng 20% và 18%. **Đếm thiếu có hại, cỡ bằng hoặc hơn lợi ích của mô hình.**
+
+**Quyết định**
+- Câu hỏi trung tâm: *máy đọc nghĩa giỏi hơn có giúp đoán thảo luận sẽ đi đâu giỏi hơn không, so với chỉ đếm theo thời gian?* Trả lời: đọc giỏi hơn rõ rệt (0,20 → 0,37 → 0,62); lợi ích dự báo không lặp lại ổn định. Không viết "ngữ nghĩa vô ích".
+- **Dừng tìm mô hình, đặc trưng và câu hỏi LLM mới. Bỏ D2.** D3 chỉ còn là đo sai số nhãn (chấm nốt 150 cặp). Không dựng lại kho để tăng độ phủ; báo cáo đường làm thưa như một giới hạn đã đo.
+- Việc còn lại: bảng chính có đối thủ trộn cuốn chiếu; bảng khai mọi lần mở test; phân tích lỗi và 3 case study; demo; báo cáo, slide, hỏi đáp.

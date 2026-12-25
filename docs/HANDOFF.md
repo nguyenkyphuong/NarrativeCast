@@ -5,7 +5,7 @@
 - S6 — Tầng ngữ nghĩa và lần chấm test (25/12/2026). **H1 không đạt.** Test đã mở, đúng một lần. Thiết kế và kết quả: `docs/06_design.md` (§7–13 là bản cuối; §2, §3, §5 có phần đã bị thay).
 
 ## Giai đoạn tiếp theo
-- **S6b trước S7** (người dùng yêu cầu 25/12): cải thiện dự báo và kiểm lại ngữ nghĩa, theo `docs/07_design.md`. Mô phỏng Top-5 thắng trên train nhưng **trượt validation** (`docs/s6b_log.md`), nên không chấm test. Validation đã dùng hết. **H6 đạt**: ngữ nghĩa giảm 8,0% sai số dự báo số tác giả ở narrative dưới 28 ngày tuổi (lần xem test thứ hai, đã khai; giới hạn ở `docs/s6b_log.md`). Cơ chế: embedding dựng lại lịch sử, khớp từ thì không. **Nhưng nhãn thứ hai không xác nhận H6** (+0,5%, KTC chứa 0; h = 14, 7 không dương): chỉ được viết là đúng với bộ gán chính. **H7 không đạt** (LLM đọc rồi đoán), test không mở. **H5 đạt** (`docs/07_ladder.md`): nhận ra cùng mệnh đề, BM25 0,20 < embedding 4B 0,37 < LLM 0,62.
+- **S7 theo `docs/08_direction.md` §7** (đọc trước tiên). S6b đã dừng: H5 đạt (đọc: BM25 0,20 < embedding 4B 0,37 < LLM 0,62); H6 chỉ thấy với bộ gán chính, nhãn thứ hai không xác nhận; H7 không đạt; D1 rút. Nhật ký: `docs/s6b_log.md`, `docs/07_ladder.md`. **Không tìm mô hình mới nữa.**
 - S7 — Ablation, phân tích lỗi, case study. Test đã lộ: mọi phân tích mới trên test là **thăm dò**, phải ghi như vậy; không chọn phương pháp theo test.
 
 ## Kết quả test (47 origin, 2.017 ứng viên, 75 dương ở h = 28, nền 0,037)
@@ -25,7 +25,7 @@
 - Chưa được: "ngữ nghĩa giúp dự báo"; "hơn quay về trung bình" (+0,020, KTC −0,052 đến 0,055); "phát hiện sớm đà tăng".
 
 ## Trạng thái và lệnh
-- Khóa: tag `s6-lock`, `configs/s6_{lock,ticket,choice}.json`. **Không sửa** `src/narrativecast/forecast/` (trừ `figures.py`, `trial.py`), `narratives/`, `config.py`, `embed/encode.py`, `configs/default.yaml` cho tới khi có `s6_second.md`: sửa là `verdict second` từ chối chạy. Mã S7 đặt trong thư mục con mới hoặc `scripts/`.
+- Khóa: tag `s6-lock`, `configs/s6_{lock,ticket,choice}.json`. **Không sửa** `src/narrativecast/forecast/` (trừ `figures.py`, `trial.py`), `narratives/`, `config.py`, `embed/encode.py`, `configs/default.yaml`; `s6_second.md` đã có nhưng giữ nguyên để kiểm lại được. Mã S7 đặt trong thư mục con mới hoặc `scripts/`.
 - `make semantic` dựng lại phần train. `verdict` cố ý từ chối chấm lần hai. Điểm test đã ghép nhãn: `data/processed/forecast/scored_test.parquet`.
 - Mã mới: `semantic` (S1–S5), `intensity` (λ̂, δ), `trial`, `final` (khóa, phiếu), `verdict`, `second_opinion`, `figures`.
 - Không commit, mất thì phải thuê GPU lại: `data/interim/s4/{claims,scores}*.parquet`, `data/interim/s5/scores_*.parquet`, `data/interim/s6/`. Nên chép ra ổ ngoài.
@@ -44,14 +44,12 @@
 - `leakage-auditor` soát lần cuối: tính lại độc lập ra cùng H1, H2; không lỗi nghiêm trọng; lỗi vừa đã sửa.
 - Commit và tag chưa có bản ở ngoài máy. Nếu người dùng đồng ý, đẩy lên một repo riêng tư để có mốc thời gian.
 - Các bài mới ở `06_design.md` §10 mới đọc qua tóm tắt; S9 phải đọc bản gốc và thêm vào `reports/refs.bib`.
-- Chưa đo độ trùng của bộ gán thứ hai trên train (`second_opinion overlap`; bảng việc đã có, cần khoảng 2 giờ Kaggle).
 - Chưa làm: độ nhạy W = 56; kho bằng MiniLM; chấm mù mẫu 2026 cho bộ lọc (đã hứa, nay làm được vì test đã chấm).
 
 ## Đang chờ từ công cụ ngoài
-- Kaggle (phi-4, 4 phần): `.venv/bin/python scripts/s6_second.py` tự nhận kết quả, gửi phần 2 và 3, rồi ghi `reports/tables/s6_second.md`. Máy tắt thì chạy lại đúng lệnh đó. Log: `logs/s6_second_kaggle.log`. Hạn mức làm mới 07:00 ngày 26/12.
+- Codex chấm 150 cặp còn lại của `audit_match` (hạn mức mở lại 20:37 ngày 25/12); sau đó `scripts/s7_audit.py report`.
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
-- Phần 2, 3 của phi-4 đang thử ở Colab (`scripts/s6_colab.sh "2 3"`, phiên `nc-s6-second`, script tự tắt phiên). Colab hết GPU thì chờ Kaggle: chạy `scripts/s6_second.py` không kèm `NC_ELSEWHERE`.
 - Apple M4, 16 GB, dùng chung. TabPFN cho test mất khoảng 35 phút. Lệnh nhiều tiến trình nên đặt `OMP_NUM_THREADS=1`.
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.

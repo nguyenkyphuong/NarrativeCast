@@ -66,18 +66,15 @@ Model Claude: **Opus** cho S1, S2, S4, S5, S6; **Sonnet** cho phần còn lại.
 - [ ] (đang chờ Kaggle, `scripts/s6_second.py`) Chấm lại H1 bằng nhãn từ bộ gán độc lập.
 - **Done khi**: bảng kết quả h = 7/14/28 có khoảng tin cậy, H1 được trả lời, có biểu đồ hiệu chuẩn, `leakage-auditor` sạch.
 
-## S6b — Cải thiện dự báo, kiểm lại ngữ nghĩa · **Opus** (thêm 25/12/2026, `docs/07_design.md`)
-- [ ] Mô phỏng Top-5 từ số tác giả, đủ luật nhãn; trung bình với logistic T; MDE trên train.
-- [ ] Tối đa ba tín hiệu ngữ nghĩa mới (E1–E3) với ba đối chứng bắt buộc, chỉ trên train.
-- [ ] Đếm và chọn một chủ đề mới từ `data/raw` mà không xem nhãn; đo thử chi phí GPU.
-- [ ] Khóa bằng tag, chấm một lần trên chủ đề mới.
-- **Done khi**: H3 và H4 được trả lời, `leakage-auditor` sạch.
+## S6b — Cải thiện dự báo, kiểm lại ngữ nghĩa · **Opus** ✅ (dừng 25/12/2026: không có cải thiện lặp lại ổn định, `docs/08_direction.md` §7)
 
-## S7 — Ablation, phân tích lỗi, case study · Sonnet
-- [ ] Bỏ từng nhóm đặc trưng ngữ nghĩa; đổi embedding; đổi K và W.
-- [ ] Lỗi theo tuổi, kích thước, loại narrative; tách "sự kiện bên ngoài bất ngờ" và "lỗi gán".
-- [ ] 3 case study trên test: một đúng, một báo động giả, một bỏ sót, theo dạng "các tuần → dự đoán → kiểm chứng" như trong đề.
-- **Done khi**: `docs/07_analysis.md` trả lời "ngữ nghĩa có giúp không, khi nào".
+## S7 — Phân tích và chốt kết quả · Opus (viết lại 25/12/2026, `docs/08_direction.md`)
+- [ ] Chấm nốt 150 cặp kiểm bộ gán, kết luận theo tiêu chuẩn ở `docs/s6b_log.md`.
+- [ ] Bảng chính: dự báo số tác giả với đối thủ trộn cuốn chiếu; trên test ghi rõ là mô tả.
+- [ ] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H7, D1), tách xác nhận với thăm dò.
+- [ ] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.
+- [ ] Phân tích lỗi: tuổi, kích thước, "sự kiện bất ngờ" và "lỗi gán"; 3 case study: đúng, báo động giả, bỏ sót.
+- **Done khi**: `docs/07_analysis.md` trả lời câu hỏi trung tâm, `leakage-auditor` sạch, pytest xanh.
 
 ## S8 — Demo · Sonnet
 - [ ] Chọn tuần và horizon; Top-K, xác suất, câu mệnh đề, văn bản bằng chứng đã ẩn danh; bật/tắt "thực tế sau đó".
