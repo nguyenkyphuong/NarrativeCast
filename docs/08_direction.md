@@ -82,3 +82,9 @@ Một Claude context sạch tự chạy lại (`scripts/explore/s7_review_*.py`,
 - Câu hỏi trung tâm: *máy đọc nghĩa giỏi hơn có giúp đoán thảo luận sẽ đi đâu giỏi hơn không, so với chỉ đếm theo thời gian?* Trả lời: đọc giỏi hơn rõ rệt (0,20 → 0,37 → 0,62); lợi ích dự báo không lặp lại ổn định. Không viết "ngữ nghĩa vô ích".
 - **Dừng tìm mô hình, đặc trưng và câu hỏi LLM mới. Bỏ D2.** D3 chỉ còn là đo sai số nhãn (chấm nốt 150 cặp). Không dựng lại kho để tăng độ phủ; báo cáo đường làm thưa như một giới hạn đã đo.
 - Việc còn lại: bảng chính có đối thủ trộn cuốn chiếu; bảng khai mọi lần mở test; phân tích lỗi và 3 case study; demo; báo cáo, slide, hỏi đáp.
+
+## 8. Bảng chính (ghi trước khi chạy, 25/12/2026)
+
+Dự báo số tác giả tương lai của mọi narrative, mỗi tuần quy về cùng tổng, độ lệch Poisson; đối thủ là trộn cuốn chiếu. Ba giai đoạn, ba horizon; test chấm bằng cả hai bộ nhãn. λ̂ là bản niêm phong ở S6, công thức trộn chỉ học nhãn đã chín tại T. **Đây là lần xem test thứ tư** (S6, H6, H6 bằng nhãn thứ hai), phép so được nghĩ ra sau khi đã biết H1, H2, H6 nên chỉ là **mô tả**.
+- Mô hình được nói là "hơn cách đếm đơn giản" ở h = 28 khi giảm dương ở cả ba giai đoạn và KTC khối 4, 8 trên 0 ở test với nhãn chính; nếu nhãn thứ hai không dương thì phải nói kèm.
+- Ngữ nghĩa (V3 so với C336) được nói là "giúp ổn định" chỉ khi dương ở cả ba giai đoạn và cả hai bộ nhãn.
