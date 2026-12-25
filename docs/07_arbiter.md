@@ -45,6 +45,9 @@ n, c là số tác giả (trong mẫu) khẳng định mệnh đề trong 28 ng�
    - *Người đọc được nhận*: chỉ người đã qua mẫu thử train. Độ đúng (trọng số theo tầng) và phần cặp đúng giữ được: GPT-6.2 0,82 và 0,65; Opus 5.6 0,90 và 0,54; Opus 5.5 0,95 và 0,43; Gemini Neon 0,95 và 0,39.
    - *Mỗi lô dùng đúng một người đọc*; lô có nhiều người đọc thì lấy theo F1 trên train: GPT-6.2, Opus 5.6, Opus 5.5, Gemini Neon. Lô mới chỉ giao khi chưa ai đọc.
    - **Trọng tài chính = bản gộp này.** Độ nhạy: Gemini một mình; Gemini và Opus 5.6 cùng nêu trên bài chung. Q1–Q3, điều kiện "Đạt", giờ dừng 09:00 và cách đọc theo n trung vị ở mục 7 giữ nguyên. Đây là lần đổi người đọc thứ tư, vẫn do hạn mức, và là lần thứ hai sau khi thấy validation âm.
+9. **Q4, thêm trước khi chấm test: dự báo *mức* có đúng theo trọng tài không?** (26/12/2026 02:25). Lý do: `s7_halves.md` (validation, chỉ bộ chính) cho thấy khi mốc n lấy từ nửa tác giả độc lập, lợi thế về hướng đổi từ +6,4% thành −4,7%, còn dự báo số tác giả tương lai giữ nguyên lợi thế (+11,6% so với trộn). Hướng so với số vừa đo thưởng cho việc đoán nhiễu của chính số đó; số tác giả tương lai thì không.
+   - *Cách chấm*: mọi narrative còn sống ở 12 origin; dự báo m đã lưu (bản 2) của mỗi mô hình, mỗi origin quy về tổng số tác giả tương lai theo trọng tài; độ lệch Poisson với c của trọng tài. So đủ với giữ nguyên và với trộn. **Đạt** khi giảm dương và cả hai KTC (theo origin, theo narrative) trên 0. Báo kèm: chỉ hàng n ≥ 3 của bộ chính; bộ hai làm người chấm; bỏ ngữ nghĩa.
+   - Q4 là câu hỏi **phụ, nghĩ ra sau** khi validation về hướng âm; Q2 vẫn là câu hỏi chính và phải báo trước Q4. Kết quả thử mã trên validation được phép xem trước.
 
 ## 7. Phân tích lỗi của hệ thống S6b (ghi trước khi chạy, 25/12/2026)
 Test, h = 28, α = 0,2, dự báo bản 2 đã lưu, nhãn bộ chính trừ khi ghi khác. Tổng test và nhóm V3 đã xem, nên chỉ mô tả.

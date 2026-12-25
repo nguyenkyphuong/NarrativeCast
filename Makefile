@@ -71,6 +71,7 @@ analysis: ## Bảng phân tích S7 từ dự báo và lô đọc đã lưu (~1 p
 	test -f data/interim/s6b/second_panel.parquet || uv run --locked python scripts/explore/s7_h6_second.py > reports/tables/s7_h6_second.txt
 	uv run --locked python scripts/explore/s7_noise.py
 	uv run --locked python scripts/s7_power.py
+	uv run --locked python scripts/s7_halves.py
 	uv run --locked python scripts/s7_errors.py
 	uv run --locked python scripts/s7_level.py
 	uv run --locked python scripts/s7_arbiter.py report val

@@ -11,6 +11,7 @@ from sklearn.metrics import cohen_kappa_score, roc_auc_score
 
 from narrativecast.config import load_config
 from narrativecast.direction import model, run
+from narrativecast.forecast.intensity import deviance
 from narrativecast.narratives.space import DAY, epoch
 
 cfg, KEY, H, DRAWS = load_config(), ["T", "narrative"], 28, 2000
@@ -228,6 +229,25 @@ def report(stage):
     with ProcessPoolExecutor(4) as pool:
         for lines in pool.map(judge, jobs):
             out += lines
+    # Q4 (luật §6.9): dự báo mức, chia phần theo tổng của người chấm
+    m = {k: order.join(saved.filter(pl.col("model") == k), on=KEY, how="left")["m"].to_numpy()
+         for k in ("đủ", "trộn", "giữ nguyên", "không ngữ nghĩa")}  # fmt: skip
+    fine = ~np.isnan(np.stack(list(m.values()))).any(0)
+    judges = {"trọng tài": counts(pairs["trọng tài"], alive), "bộ chính": counts(assigned, alive)}
+    if stage == "test":
+        judges["bộ hai"] = counts(late.select(*KEY, "author", "t"), alive)
+    out += ["", "| Q4: số tác giả tương lai (độ lệch Poisson, chia phần) | Giá trị | KTC theo origin | KTC theo narrative |", "|---|---|---|---|"]  # noqa: E501
+    for who_, table in judges.items():
+        y = table["c"].to_numpy().astype(float)
+        for title, q in (("mọi narrative", fine), ("n ≥ 3", fine & (main[0] >= model.ACTIVE))):
+            code = np.unique(week[q], return_inverse=True)[1]
+            top, e = np.bincount(code, y[q]), {}
+            for k, v in m.items():
+                e[k] = deviance(y[q], v[q] * (top / np.maximum(np.bincount(code, v[q]), 1e-9))[code])
+            for b in ("giữ nguyên", "trộn", "không ngữ nghĩa"):
+                f = lambda i, a=e["đủ"], b=e[b]: 1 - a[i].sum() / b[i].sum()  # noqa: E731
+                out.append(line(f"{who_}, {title} ({q.sum()} hàng): đủ so với {b}", f, week[q], who[q]))  # noqa: E501
+
     y, w = got["trọng tài"][2][z], week[z]
     e = {k: run.rps(shift(P[k][z], y, main[2][z], w), y) for k in ("đủ", "trộn")}
     e["hằng số"] = run.rps(np.tile(np.bincount(y, minlength=3) / len(y), (len(y), 1)), y)
