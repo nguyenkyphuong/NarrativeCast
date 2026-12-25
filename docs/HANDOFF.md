@@ -35,6 +35,7 @@
 6. **Ngữ nghĩa vừa tạo nhãn vừa làm đặc trưng** nên có thể thắng ảo: phải chấm lại H1 bằng bộ gán độc lập (có thể cần GPU).
 7. **Tỉ lệ nền và số ứng viên trôi**: 17 ứng viên/origin ở train, 35 ở validation. Báo tỉ lệ nền theo tháng trên test.
 8. Kế thừa S4: chỉ 8–9% bài được gán; ARI hai seed 0,80 chỉ tính trên phần cả hai cùng gán; độ đúng validation 0,80, sát ngưỡng; vài narrative quá chung hoặc gần nghĩa.
+9. **Mới đo độ đúng của bài đã gán, chưa đo phần bỏ sót.** Người chấm 0,94 chỉ nói bài được gán thì đa số gán đúng; người và mô hình chỉ cùng chỉ ra 2 mục sai. Gợi ý: chấm một mẫu nhỏ bài gần nghĩa nhưng không được gán (chỉ train), nhất là khi S6 dùng cột `near`.
 
 ## Việc dở dang / lỗi đã biết
 - **Người đã chấm 100 mục** (`reports/tables/s4_human.md`): bài khớp đúng mệnh đề 0,94 (KTC 0,89–1,00), qua ngưỡng 0,80. Trùng với đa số mô hình 0,93 nhưng κ chỉ 0,33 vì gần hết là nhãn S; hai bên chỉ cùng chỉ ra 2 mục sai. Phải khai: một người chấm, là tác giả đồ án, trên bản dịch máy. Phiếu gốc: `data/interim/s4/accept2_match/human.csv`.
