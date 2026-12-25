@@ -1,6 +1,8 @@
 """Chấm nốt bộ gán thứ hai (phi-4) trên Kaggle rồi chấm lại H1 → reports/tables/s6_second.md
 
 Chạy lại được: phần đã kéo về thì bỏ qua. Dùng: .venv/bin/python scripts/s6_second.py [số giờ chờ]
+NC_ELSEWHERE="2 3": các phần đang chấm ở Colab (scripts/s6_colab.sh),
+không gửi Kaggle.
 """
 
 import os
@@ -14,6 +16,8 @@ ROOT = Path(__file__).parents[1]
 D = ROOT / "data/interim/s6/second_opinion"
 MODEL = "microsoft/phi-4@187ef0342fff0eb3333be9f00389385e95ef0b61"
 PARTS, ROOM, CRASHES = range(4), 2, 3  # tối đa 2 phiên GPU cùng lúc; mỗi phần hỏng tối đa 3 lần
+
+ELSEWHERE = {int(k) for k in os.environ.get("NC_ELSEWHERE", "").split()}
 
 
 def say(*words) -> None:
@@ -39,6 +43,8 @@ def kaggle(k: int, *args: str, limit: int = 120) -> tuple[bool, str]:
 def state(k: int) -> str:
     if (D / f"out_{k}/phi-4.parquet").exists():
         return "xong"
+    if k in ELSEWHERE:
+        return "ở Colab"
     text = kaggle(k, "status")[1]
     for word, name in {
         "RUNNING": "chạy", "QUEUED": "chạy", "COMPLETE": "kéo", "ERROR": "hỏng",

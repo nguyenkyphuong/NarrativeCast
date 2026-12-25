@@ -51,5 +51,6 @@
 WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
+- Phần 2, 3 của phi-4 đang thử ở Colab (`scripts/s6_colab.sh "2 3"`, phiên `nc-s6-second`, script tự tắt phiên). Colab hết GPU thì chờ Kaggle: chạy `scripts/s6_second.py` không kèm `NC_ELSEWHERE`.
 - Apple M4, 16 GB, dùng chung. TabPFN cho test mất khoảng 35 phút. Lệnh nhiều tiến trình nên đặt `OMP_NUM_THREADS=1`.
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.
