@@ -101,3 +101,17 @@ với hai λ̂ là hai hồi quy Poisson cùng dữ liệu, cùng mức phạt, 
 3. `verdict`: chấm một lần; từ chối nếu mã hay phiếu lệch, hoặc đã có `s6_test.md`.
 4. Chấm lại H1 bằng bộ gán độc lập trên cùng phiếu.
 Phép so phụ được liệt kê cứng trong `verdict.OTHERS`, khối 8 tuần, hiệu chỉnh Holm.
+
+**Chạy thử chuỗi chấm** trên "test giả" 01–06/2025 (nằm trong train, chỉ để kiểm mã): đặc trưng, nhãn và λ̂ dựng lại trùng khớp bản train. Ở đoạn này ΔAP của H1 là +0,017 (khối 8: −0,022 đến 0,074), H2 giảm 1,8% (−2,8 đến 5,5%). Cả hai không đạt; không đổi gì theo kết quả này.
+
+## 10. Tài liệu mới dùng ở S6
+
+Danh sách 20 công trình do Antigravity tìm: `docs/external/s6_literature_agy.md`. Đã đối chiếu tên và tác giả của các bài dưới đây với API arXiv; mới đọc tóm tắt qua kênh ngoài, phải đọc bản gốc trước khi dùng làm luận cứ chính ở S9.
+
+| Bài | Dùng để |
+|---|---|
+| Nguyen và cs. 2026, REST-TS, [2606.19413](https://arxiv.org/abs/2606.19413) | Cho nhánh ngữ nghĩa học phần dư của mô hình số: cơ sở của δ |
+| Zhang và cs. 2025, [2506.21611](https://arxiv.org/abs/2506.21611) | Văn bản không luôn giúp dự báo; cần đủ dữ liệu và tin bổ sung |
+| Kim và cs. 2024, [2411.06735](https://arxiv.org/abs/2411.06735) | Kết quả âm tương tự: mô hình đa phương thức không hơn chuỗi số |
+| Bai và Chu 2025, [2511.12749](https://arxiv.org/abs/2511.12749) | Mượn thông tin có ích nhất khi lịch sử ngắn: cơ sở của S3, S4 |
+| Egami và cs. 2023, [2306.04746](https://arxiv.org/abs/2306.04746); Linder và cs. 2026, [2604.21549](https://arxiv.org/abs/2604.21549) | Không cộng thô nhãn máy; phải hiệu chỉnh trước khi đếm mềm (S1) |
