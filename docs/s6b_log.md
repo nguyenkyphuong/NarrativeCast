@@ -58,3 +58,9 @@ Dương ở cả 9 phép đo (ba giai đoạn × ba horizon). Narrative từ 182
 2. **Không giúp chọn Top-5**: ở h = 28 chỉ 2 trong 271 ứng viên dưới 28 ngày tuổi trở nên nổi bật. Đây là lợi ích ở dự báo số tác giả.
 3. So với T+X (không có đối chứng 336 ngày) thì lợi ích ở h = 14 và 7 chỉ là 2,6% và 0,9%; một phần chênh lệch với C336 là do C336 kém đi ở nhóm này.
 4. Cơ chế **giả định, chưa kiểm**: đặc trưng chiếu ngược (S3) tìm lại các bài cũ gần nghĩa có từ trước khi narrative vào kho, nên dựng được lịch sử mà phép đếm không có. Cần bỏ riêng S3, và một đối chứng chiếu ngược bằng khớp từ.
+
+## Cơ chế của H6 (ghi trước khi chạy, 25/12/2026)
+
+Đối chứng C336 đếm bằng kho của từng thời điểm cũ, nên narrative mới sinh có lịch sử bằng 0 ở đó. Bốn mô hình cùng bộ học với V3, đều thêm vào T+X + đếm cứng 336 ngày: **M1** chiếu ngược bằng embedding (S3); **M2** chiếu ngược bằng khớp từ (TF-IDF, tâm là các bài đã xác nhận trong 28 ngày cộng câu mệnh đề, ngưỡng đặt để tỉ lệ bài gần được gán bằng tỉ lệ của embedding); **M3** các họ ngữ nghĩa còn lại, bỏ S3; **M4** như M1 nhưng xáo giá trị giữa các narrative cùng tuần (giả dược).
+
+Cách đọc: M1 hơn C336 mà M3, M4 thì không → lợi ích đến từ dựng lại lịch sử. M1 hơn M2 → cần hiểu nghĩa, khớp từ không đủ. M2 ngang M1 → lợi ích là của lịch sử, chưa thể quy cho hiểu nghĩa. Đo cả ba giai đoạn; trên test đây là thăm dò vì đã biết H6.
