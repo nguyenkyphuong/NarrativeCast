@@ -40,3 +40,14 @@ LLM phải có mốc kiến thức **trước** giai đoạn được dự báo,
 - 4B chọn đúng một bài cùng mệnh đề ở 37% số lần, trong khi LLM tìm được bài như vậy ngay trong 10 bài đầu của chính 4B ở 62%. Vậy vector đưa đúng bài vào danh sách nhưng hay xếp sai thứ tự.
 
 **Giới hạn.** Người chấm là hai LLM (Claude, Codex), khớp nhau 74,6% trên 661 cặp Claude không cho là D; độ khớp của nhãn AI với người ở S3 là κ 0,70–0,75. LLM chấm có thể thiên về lựa chọn của một LLM khác, dù khác họ. Bài neo thuộc 04/2023–06/2025, tức nằm trong tầm kiến thức của các mô hình.
+
+## 4. LLM đọc trực tiếp rồi dự báo (ghi trước khi chạy, 25/12/2026)
+
+- **Mô hình**: phi-4 (14B, mốc kiến thức 06/2024). Chỉ dùng origin từ 01/07/2024, nên nó không thể nhớ kết cục. Điểm là log-odds Yes/No, không sinh văn bản.
+- **Đọc gì**: câu mệnh đề và tối đa 12 bài đã xác nhận trong 28 ngày trước T, mỗi người một bài, 350 ký tự. Không cho biết ngày tháng, số đếm hay thứ hạng.
+- **Năm câu hỏi cố định** (`reading/table.py`): có tăng không; có sự kiện sắp tới không; có phải phản ứng với một sự kiện vừa rồi không; có gây tranh cãi không; có ảnh hưởng tới số đông lập trình viên không. Không đổi câu hỏi sau khi thấy điểm.
+- **H7 (chính)**: thêm năm điểm này vào T+X + S3 (chiếu ngược) + đếm 336 ngày, cùng bộ học boosting, làm giảm độ lệch Poisson của số tác giả ở h = 28. So trên cùng các hàng, học cuốn chiếu từ 07/2024.
+- **Phụ**: AP trên ứng viên khi thêm riêng câu "có tăng không" vào logistic T; nhãn chặt.
+- **Đối chứng**: (a) xáo năm điểm giữa các narrative trong cùng tuần; (b) thêm số bài đã cho đọc, vì độ dài phần đọc lộ ra số người.
+- **Trình tự**: xem train (07/2024–06/2025) và validation trước. Chỉ mở test nếu H7 dương ở cả hai; tiêu chuẩn trên test là KTC 95% trên 0 ở cả khối 4 và 8 tuần. Nếu mở thì đây là lần xem test thứ ba, phải khai.
+- **Cách đọc**: đạt → máy đọc trực tiếp khai thác được thông tin mà vector bỏ sót. Không đạt → với mô hình cỡ này, nội dung không thêm gì đo được; không suy ra cho mô hình lớn hơn hay cho con người.
