@@ -27,3 +27,8 @@
 7. H8 (`s7_nested_test.md`).
 
 Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, chỉ để đo chất lượng nhãn. S6 đã thử 35 bộ đặc trưng trên train. H5 dùng lại 300 bài neo train đã dùng khi giữ mô hình 4B ở S3, nên lợi thế của 4B có thể hơi lạc quan.
+
+## S6b (mô hình hướng, `09_forecast.md`)
+- Validation (07–12/2025), vốn đã bị xem trước đó: bản 1 mở một lần sau khi khóa tiêu chuẩn (commit c6b105f); bảng "nói đúng bao nhiêu lần" nghĩ ra sau khi mở; bản 2 chấm lại lần hai, chỉ mô tả.
+- Lựa chọn thiết kế làm trên train: 6 mô hình điểm, 3 cách đặt mức, 3 mức α, 2 bộ học hướng; sau validation thêm 9 cách ghép E1/E2, 2 biến thể boosting, 3 biến thể TabPFN.
+- Test 2026: bản 2 (chính) và bản 1, chấm một lần sau tag `s6b-lock`; kèm nhãn thứ hai và độ hiệu chỉnh.

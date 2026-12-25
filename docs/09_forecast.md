@@ -53,7 +53,7 @@ Tra cứu phương pháp: `docs/external/s6b_forecast_methods_agy.md` (chưa m�
 
 ## 7. Kết quả validation (mở một lần, 25/12/2026, mã c6b105f)
 Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có hiệu chỉnh +7,3%, hơn trộn + đặc trưng +5,7%, hơn không ngữ nghĩa +2,6%. CRPS số người: +6,3% so với trộn. P1, P2 đạt phần validation (chênh dương). Chỉ 22 tuần.
-`reports/tables/s6b_calls.md` (nghĩ ra sau khi mở, mô tả): khi nói "tăng" đúng 36%, đối thủ mạnh nhất 28%; "giảm" 53% so với 47%. **Đoán tăng là chỗ yếu nhất.**
+`reports/tables/s6b_calls.md` (nghĩ ra sau khi mở, mô tả): hai cách đọc, phải nêu cả hai. (a) *Cho mỗi mô hình chọn đúng k ca nó tin nhất, k bằng số ca thật của cả giai đoạn*: "tăng" 36%, đối thủ mạnh nhất 28%; "giảm" 53% so với 47%. Đây là precision@k để so mô hình; lúc chạy thật không biết k. (b) *Khi hệ thống thật sự nói, tức lớp đó có xác suất cao nhất*: "tăng" 1/4, "giảm" 31/43. **Đoán tăng là chỗ yếu nhất.**
 
 ## 8. Hai hướng ngoài khung cũ (luật ghi trước khi thử; chỉ train)
 - **E1, tín hiệu sớm**: thread còn đang sống lúc T, tác giả mới, người từng quay lại, bùng nổ theo ngày, bài mở thread mới.
@@ -73,14 +73,17 @@ Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có
 | E1+E2, cả hai chỗ (tốt nhất trong 9 cách ghép) | +0,8% (0,0 đến 1,7) | +0,4% (−0,2 đến 0,9) | **Bỏ**: so với giả dược +0,6% (−0,2 đến 1,4) |
 | Boosting phân lớp, thêm | +0,3% (−0,4 đến 1,0) | +0,6% (0,1 đến 1,2) | Bỏ |
 | **TabPFN, thêm** (trung bình đều ba nguồn) | **+1,7% (0,7 đến 3,2)** | **+0,9% (0,3 đến 1,8)** | **Nhận** |
-| TabPFN, thay logistic | +2,2% (0,5 đến 4,1) | +0,7% (−0,3 đến 1,6) | Không lấy: kém ổn định ở h = 14 |
+| TabPFN, thay logistic | +2,2% (0,5 đến 4,1) | +0,7% (−0,3 đến 1,6) | Cũng đạt luật. Chọn "thêm" vì KTC ở h = 14 trên 0; đây là lựa chọn sau khi thấy số, giữa hai biến thể cùng đạt |
 
-**Nhìn trộm**: biết trước số tác giả của cửa sổ [T+h, T+2h) chỉ giảm thêm 2,3% (0,6 đến 4,1) ở h = 28; biết chính đáp án thì 68% (phép đo có tác dụng). Vậy phần lớn biến động là cú sốc không kéo sang cửa sổ sau. Đây là chẩn đoán, không phải trần: tín hiệu ngoài dữ liệu này vẫn có thể giúp.
+**Nhìn trộm**: biết trước số tác giả của cửa sổ [T+h, T+2h) chỉ giảm thêm 2,3% (0,6 đến 4,1) ở h = 28; biết chính đáp án thì 68% (phép đo có tác dụng). So với đầu logistic cùng bộ cột thì là 3,1%; đặt trong mô hình đủ cột thì 0,8%. Chỉ được viết: *biết thêm số đếm của cửa sổ sau, đầu logistic chỉ khá hơn 1–3%*. Điều này gợi ý nhiều biến động là ngắn hạn, nhưng không chứng minh, vì phần còn lại lẫn cả nhiễu đếm và mẫu chỉ có 814 hàng, 54 tuần. Không phải trần: tín hiệu ngoài dữ liệu này vẫn có thể giúp.
+
+TabPFN giúp cả đối thủ (trộn + đặc trưng cũng khá hơn 1,5% ở h = 28), nên không phải lợi thế riêng của mô hình đủ.
 
 ## 9. Bản 2 và luật chấm test (ghi trước khi chạy bản 2 trên validation và test)
 - Bản 2 = bản 1 cộng TabPFN v2 vào đầu học hướng của **mọi** mô hình, kể cả trộn, trộn + đặc trưng và bản không ngữ nghĩa. Phần số người không đổi.
 - Validation chấm lại là lần xem thứ hai, chỉ mô tả, không đổi gì sau đó.
-- **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần sau khi có `configs/s6b_lock.json`.
+- **P1 trên test dùng bản 2**, cùng đối thủ và tiêu chuẩn ở §4. Bản 1 báo kèm. Test mở một lần, chỉ khi `configs/s6b_lock.json` trùng tag `s6b-lock`; khóa phủ mã, cấu hình, thư viện và bảng đầu vào.
+- `top5` trong tệp đăng ký là xác suất *nổi bật*, bỏ qua sàn 3 thread; cột `candidate` cho biết narrative có đang chưa nổi bật hay không.
 - **Nhãn thứ hai trên test** (ghi trước): chỉ có số tác giả tương lai. Tổng của bộ thứ hai được quy về mức chung qua C, rồi cắt nhãn hướng như §1 với n của bộ chính. Hai cây thước khác nhau nên nhãn này nhiễu hơn; chỉ dùng cho phép ablation và để xem dấu của P1.
 - **Hiệu chỉnh**: xác suất nói ra so với tần suất thật, chia năm nhóm bằng nhau; độ phủ khoảng 80% của số người.
 - **Đăng ký trước**: dự báo của ba origin cuối (30/11, 07/12, 14/12/2026) có h = 28 chưa chín được ghi ra tệp kèm mã băm và commit. Phần ngày đã nằm trong dữ liệu (tới 20/12) không được gọi là "chưa ai thấy".

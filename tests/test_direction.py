@@ -103,11 +103,21 @@ def test_test_stage_needs_matching_lock(tmp_path, monkeypatch):
     from narrativecast.direction import run
 
     monkeypatch.setattr(run, "LOCK", tmp_path / "lock.json")
+    monkeypatch.setattr(run, "digest", lambda cfg: {"model.py": "a"})
+    monkeypatch.setattr(run, "committed", lambda: run.LOCK.read_text())
     with pytest.raises(SystemExit):
-        run.check_lock()
+        run.forecast({}, "test")
     run.LOCK.write_text('{"model.py": "khác"}')
+    with pytest.raises(SystemExit, match="đã đổi"):
+        run.forecast({}, "test")
+    run.LOCK.unlink()
+    run.lock({})
+    run.check_lock({})
     with pytest.raises(SystemExit):
-        run.check_lock()
+        run.lock({})  # không ghi đè
+    monkeypatch.setattr(run, "committed", lambda: "")
+    with pytest.raises(SystemExit):
+        run.check_lock({})
 
 
 def test_tabular_block_equals_week_by_week(data):
@@ -127,3 +137,21 @@ def test_tabular_block_equals_week_by_week(data):
     alone = model.tabular(short, p[:k], label[:k], model.SHAPE, 0)
     here = short.code == first
     np.testing.assert_allclose(alone[here], full[:k][here], atol=1e-3)
+
+
+def test_second_version_ignores_future(data):
+    import torch
+
+    if not torch.backends.mps.is_available():
+        pytest.skip("cần GPU mps")
+    T, d = 55 * WEEK, data
+    late = pl.col("T") + 28 * DAY > T
+    fake = pl.when(late).then(pl.col("count") * 7 + 3).otherwise(pl.col("count"))
+    a, b = (
+        model.run(x, 28, 0, every=8, deep=True).filter(pl.col("T") <= T)
+        for x in (d, d.with_columns(count=fake).filter(pl.col("T") <= T))
+    )
+    cols = ["p0", "p1", "p2"]
+    assert a.filter(model="đủ")["p0"].is_not_nan().any()
+    x, y = (d.select(cols).to_numpy() for d in (a, b))
+    np.testing.assert_allclose(x, y, atol=1e-3)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -74,6 +75,8 @@ def one(job: tuple) -> pl.DataFrame:
 
 
 def forecast(cfg: dict, stage: str, deep: bool = False) -> pl.DataFrame:
+    if stage == "test":
+        check_lock(cfg)
     x, views = inputs(cfg, stage)
     limit = panel.limit_of(cfg, stage)
     levels = (model.ALPHA,) if deep else (model.ALPHA, 0.3)
@@ -129,15 +132,36 @@ HEAD = [
 LOCK = ROOT / "configs/s6b_lock.json"
 
 
-def digest() -> dict[str, str]:
-    here = Path(__file__).parent
-    names = ("table.py", "model.py", "run.py")
-    return {n: hashlib.sha256((here / n).read_bytes()).hexdigest() for n in names}
+TAG = "s6b-lock"
+CODE = ["src/narrativecast/direction", "src/narrativecast/forecast", "src/narrativecast/narratives"]
+FILES = ["src/narrativecast/config.py", "configs/default.yaml", "uv.lock", "scripts/s6b_after.py"]
 
 
-def check_lock() -> None:
-    if not LOCK.exists() or json.loads(LOCK.read_text()) != digest():
-        raise SystemExit("test chỉ mở khi mã trùng configs/s6b_lock.json")
+def digest(cfg: dict) -> dict[str, str]:
+    """Mã băm của mọi tệp có thể làm đổi số test: mã, cấu hình, thư viện và hai bảng đầu vào."""
+    paths = [p for d in CODE for p in sorted((ROOT / d).glob("*.py"))] + [ROOT / f for f in FILES]
+    paths += [ROOT / panel.file_of(cfg, "test", n) for n in ("panel", "alive", "sem")]
+    return {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+
+
+def committed() -> str:
+    where = f"{TAG}:{LOCK.relative_to(ROOT)}" if LOCK.is_relative_to(ROOT) else TAG + ":không có"
+    got = subprocess.run(["git", "show", where], cwd=ROOT, capture_output=True, text=True)
+    return got.stdout if got.returncode == 0 else ""
+
+
+def check_lock(cfg: dict) -> None:
+    if not LOCK.exists() or committed() != LOCK.read_text():
+        raise SystemExit(f"test còn khóa: configs/s6b_lock.json phải nằm trong tag {TAG}")
+    old, new = json.loads(LOCK.read_text()), digest(cfg)
+    if changed := [k for k in old | new if old.get(k) != new.get(k)]:
+        raise SystemExit(f"đã đổi sau khi khóa: {changed}")
+
+
+def lock(cfg: dict) -> None:
+    if LOCK.exists():
+        raise SystemExit("đã khóa rồi, không ghi đè")
+    LOCK.write_text(json.dumps(digest(cfg), indent=1) + "\n")
 
 
 def main(stage: str, deep: bool = False) -> None:
@@ -155,8 +179,6 @@ def main(stage: str, deep: bool = False) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "lock":
-        LOCK.write_text(json.dumps(digest(), indent=1) + "\n")
-        raise SystemExit
-    if sys.argv[1] == "test":
-        check_lock()
-    main(sys.argv[1], "v2" in sys.argv[2:])
+        lock(load_config())
+    else:
+        main(sys.argv[1], "v2" in sys.argv[2:])

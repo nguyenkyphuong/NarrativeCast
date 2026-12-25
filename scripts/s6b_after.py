@@ -19,6 +19,7 @@ from narrativecast.narratives.space import DAY, epoch
 
 cfg = load_config()
 KEY = ["T", "narrative"]
+NOTE = "top5: xác suất nổi bật (ít hơn 5 narrative đông hơn hẳn, từ 5 tác giả), bỏ qua sàn 3 thread"
 PAIRS = [("đủ", "tỉ lệ nền"), ("đủ", "trộn"), ("đủ", "trộn + đặc trưng"), ("đủ", "không ngữ nghĩa")]
 
 
@@ -88,13 +89,18 @@ def second():
 
 def register():
     """Dự báo h = 28 chưa chín, kèm câu mệnh đề và xác suất vào Top-5 (mô phỏng độc lập)."""
+    from narrativecast.forecast import labels, panel
     from narrativecast.forecast.extra import registry
 
-    claims = registry(cfg, True).claims
+    claims, views = registry(cfg, True).claims, labels.Views(*panel.load(cfg, "test"))
     d = saved("test", 28).filter((pl.col("model") == "đủ") & (pl.col("label") < 0)).sort(KEY)
     rng, rows = np.random.default_rng(cfg["seed"]), []
     for T in sorted(d["T"].unique()):
         g = d.filter(pl.col("T") == T)
+        v = views.past(T)
+        size = len(v.ids)
+        people, rooms = (labels.distinct(v.k, who, size) for who in (v.author, v.root))
+        new = set(v.ids[labels.candidates(people, rooms, cfg["forecast"])].tolist())
         m, r = g["m"].to_numpy(), g["r"].to_numpy()
         draw = rng.negative_binomial(r, r / (r + m), size=(20000, len(m)))
         fifth = np.sort(draw, axis=1)[:, -5][:, None]
@@ -104,11 +110,11 @@ def register():
             sides = {k: None if np.isnan(x[p]) else round(x[p], 4)
                      for k, p in (("giảm", "p0"), ("chưa rõ", "p1"), ("tăng", "p2"))}  # fmt: skip  # noqa: E501
             rows.append({"T": T, "narrative": x["narrative"], "claim": claims[x["narrative"]],
-                         "n28": int(x["n28"]), "mean": round(x["m"], 3), "low80": int(lo[j]),
+                         "candidate": x["narrative"] in new, "n28": int(x["n28"]), "mean": round(x["m"], 3), "low80": int(lo[j]),  # noqa: E501
                          "high80": int(hi[j]), "top5": round(float(top[j]), 4)} | sides)  # fmt: skip  # noqa: E501
     path = Path("reports/registered/2026-12-25_h28.json")
     path.parent.mkdir(exist_ok=True)
-    text = json.dumps({"h": 28, "lock": run.digest(), "rows": rows}, ensure_ascii=False, indent=1)
+    text = json.dumps({"h": 28, "note": NOTE, "lock": run.digest(cfg), "rows": rows}, ensure_ascii=False, indent=1)  # noqa: E501
     path.write_text(text + "\n")
     print(path, len(rows), "hàng, sha256", hashlib.sha256(path.read_bytes()).hexdigest())
 
