@@ -19,12 +19,12 @@
 ## Mọi lần chấm trên test (theo thứ tự)
 
 1. S6: H1, H2 và các phép so phụ đã khóa; sau đó đối chứng của H2 và các phép độ nhạy.
-2. H1 chấm lại bằng nhãn thứ hai (`s6_second.md`).
-3. H6; nhóm 28–84 ngày tuổi (bị bác); cơ chế M1–M4.
+2. H6; nhóm 28–84 ngày tuổi (bị bác); cơ chế M1–M4.
+3. H1 chấm lại bằng nhãn thứ hai (`s6_second.md`).
 4. H6 bằng nhãn thứ hai. Phép này đổi cả nhãn lẫn cách chuẩn mức, nên "không xác nhận" lẫn hai yếu tố.
 5. Bảng chính (`s7_main.md`), độ bền theo narrative, phân tích lỗi và ba case.
 6. Độ nhạy theo mức tuần (`s7_level.md`), do `leakage-auditor` chỉ ra.
-7. H8 (`s7_nested_test.md`).
+7. H8 (`s7_nested_test.md`). Sau lần chạy đầu có sửa mã in: bỏ cột hệ số đã chín của nhãn thứ hai vì tính sai (`08_direction.md` §10); phép so chính không đổi.
 
 Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, chỉ để đo chất lượng nhãn. S6 đã thử 35 bộ đặc trưng trên train. H5 dùng lại 300 bài neo train đã dùng khi giữ mô hình 4B ở S3, nên lợi thế của 4B có thể hơi lạc quan.
 
@@ -33,3 +33,12 @@ Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, 
 - Lựa chọn thiết kế làm trên train: 6 mô hình điểm, 3 cách đặt mức, 3 mức α, 2 bộ học hướng; sau validation thêm 9 cách ghép E1/E2, 2 biến thể boosting, 3 biến thể TabPFN.
 - Test 2026: bản 2 (chính) và bản 1, chấm một lần sau tag `s6b-lock`; kèm nhãn thứ hai và độ hiệu chỉnh.
 - Sau khi mở test (hậu nghiệm): độ bền theo narrative (`s6b_robust.md`) và phụ thuộc bộ gán (`s6b_ruler.md`, **không xác nhận** P1 bằng nhãn cùng thước của bộ hai).
+
+## S7 (soát và phân xử, 25–26/12/2026)
+Mọi phép dưới đây dùng dự báo đã lưu và khóa từ trước, không khớp hay chọn mô hình nào theo test.
+- `leakage-auditor` soát phần S6 làm lấn: khớp lại C336, C336+S và giả dược ở h = 28 bằng cùng mã (H8 tái lập đúng −0,3%), đếm "bất ngờ" bằng nhị thức âm, tính lại lợi ích theo nhóm khi không biết tổng tuần.
+- `s7_errors.md` sửa **sau khi đã xem test**: khoảng 95% đổi từ Poisson sang nhị thức âm (độ phân tán học trên validation). Số lần "bùng lên" giảm từ 249 xuống 114, "tụt xuống" từ 83 xuống 7. `s7_level.md`: "giữ nguyên" nay dùng cùng mức làm trơn với bảng chính nên lợi ích của V3 giảm từ 22,9% xuống 18,1%.
+- Phân xử nhãn hướng (`07_arbiter.md`): luật ghi ở f9eb50d; đổi người đọc ở 597a4ba vì hết hạn mức, trước khi có bảng nào. Chấm test một lần theo Q1–Q3.
+- Phân tích lỗi của S6b (`s7_system.md`): luật ghi trước ở `07_arbiter.md` §7.
+
+**Giới hạn của "ghi trước"**: có vài cặp commit luật và commit kết quả cách nhau dưới một phút (3dfd69b và 490c215, b534e1e và f0791af, 66edc38 và a63e689). Git chứng minh thứ tự hai commit, không chứng minh mã chưa được chạy trước commit đầu.

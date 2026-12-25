@@ -21,14 +21,10 @@ cfg, H = load_config(), 28
 
 
 def judged() -> pl.DataFrame:
-    """Hướng theo trọng tài (cặp cả hai người đọc cùng nêu) ở các origin đã đọc."""
+    """Hướng theo trọng tài ở các origin đã đọc."""
     rows, alive = tables("test")
-    (a, seen_a), (b, seen_b) = (reading(folder("test"), m) for _, m in READERS.values())
-    if len(seen_a & seen_b) < rows["post_id"].n_unique() * 0.2:
-        raise SystemExit("trọng tài chưa đọc xong test")
-    pairs = rows.select("T", "post_id", "t", "author").join(
-        a.join(b, on=["post_id", "narrative"]), on="post_id"
-    )
+    said, _ = reading(folder("test"), READERS["gemini"][1])
+    pairs = rows.select("T", "post_id", "t", "author").join(said, on="post_id")
     d = counts(pairs.join(alive.select(KEY), on=KEY), alive)
     n, _, y = measure(d)
     y = np.where(n >= model.ACTIVE, y, -1)
@@ -70,7 +66,10 @@ def pick(d: pl.DataFrame) -> dict:
     used, out = [], {}
     for name, (y, high) in rules.items():
         r = d.filter((pl.col("label") == y) & ~pl.col("narrative").is_in(used))
-        out[name] = (len(r), r.sort(["p2", *KEY], descending=[high, False, False]).row(0, named=True))  # noqa: E501
+        out[name] = (
+            len(r),
+            r.sort(["p2", *KEY], descending=[high, False, False]).row(0, named=True),
+        )  # noqa: E501
         used.append(out[name][1]["narrative"])
     return out
 
@@ -90,29 +89,56 @@ def main():
     e = {k: run.rps(v, y) for k, v in P.items()}
     out = ["# S7 — Hệ thống S6b tốt ở đâu, sai ở đâu (test, h = 28; mô tả)", "",
            "Luật: `docs/07_arbiter.md` §7. Sinh bởi `scripts/s7_system.py`.", ""]  # fmt: skip
-    out += gains("Tuổi narrative", {"dưới 28 ngày": age < 28, "28–84 ngày": (age >= 28) & (age < 84), "từ 84 ngày": age >= 84}, e, week)  # noqa: E501
-    out += gains("Tác giả 28 ngày qua", {"3–4": n < 5, "5–9": (n >= 5) & (n < 10), "10–19": (n >= 10) & (n < 20), "từ 20": n >= 20}, e, week)  # noqa: E501
-    out += ["| Chấm bằng | Mô hình | Chỉ nói khi chắc từ | Nói | Số lần | Nó nêu | Đúng rõ | Ngược hẳn |", "|---|---|---|---|---|---|---|---|"]  # noqa: E501
+    out += gains(
+        "Tuổi narrative",
+        {"dưới 28 ngày": age < 28, "28–84 ngày": (age >= 28) & (age < 84), "từ 84 ngày": age >= 84},
+        e,
+        week,
+    )  # noqa: E501
+    out += gains(
+        "Tác giả 28 ngày qua",
+        {"3–4": n < 5, "5–9": (n >= 5) & (n < 10), "10–19": (n >= 10) & (n < 20), "từ 20": n >= 20},
+        e,
+        week,
+    )  # noqa: E501
+    out += [
+        "| Chấm bằng | Mô hình | Chỉ nói khi chắc từ | Nói | Số lần | Nó nêu | Đúng rõ | Ngược hẳn |",
+        "|---|---|---|---|---|---|---|---|",
+    ]  # noqa: E501
     out += voice(P, y, "bộ gán chính")
     out += voice(P, a["yA"].fill_null(-1).to_numpy(), "trọng tài")
 
-    b = scope(saved("test", H), "test", H).filter((pl.col("model") == "đủ") & pl.col("r").is_not_nan())  # noqa: E501
+    b = scope(saved("test", H), "test", H).filter(
+        (pl.col("model") == "đủ") & pl.col("r").is_not_nan()
+    )  # noqa: E501
     m, r, c = (b[k].to_numpy().astype(float) for k in ("m", "r", "count"))
     lo, hi = (nbinom.ppf(q, r, r / (r + m)) for q in (0.025, 0.975))
     loss = run.crps(m, r, c)
     out += ["", "| Số người thật | Hàng | Phần trong tổng CRPS |", "|---|---|---|"]
-    for label, z in {"trên khoảng 95%": c > hi, "dưới khoảng 95%": c < lo, "trong khoảng": (c >= lo) & (c <= hi)}.items():  # noqa: E501
+    for label, z in {
+        "trên khoảng 95%": c > hi,
+        "dưới khoảng 95%": c < lo,
+        "trong khoảng": (c >= lo) & (c <= hi),
+    }.items():  # noqa: E501
         out.append(f"| {label} | {z.sum()} ({z.mean():.1%}) | {loss[z].sum() / loss.sum():.0%} |")
 
     claims, words = registry(cfg, True).claims, {0: "giảm", 1: "chưa rõ", 2: "tăng", -1: "quá ít"}
     rows = panel.load(cfg, "test")[0].filter(pl.col("T").is_in(origins("test")))
-    out += ["", "| Case | Số hàng đủ điều kiện | T | Mệnh đề | p giảm / chưa rõ / tăng | Số người: trước → dự báo → thật | Nhãn chính | Trọng tài: trước → sau, hướng | Theo tuần (4 trước \\| 4 sau) |", "|---|---|---|---|---|---|---|---|---|"]  # noqa: E501
+    out += [
+        "",
+        "| Case | Số hàng đủ điều kiện | T | Mệnh đề | p giảm / chưa rõ / tăng | Số người: trước → dự báo → thật | Nhãn chính | Trọng tài: trước → sau, hướng | Theo tuần (4 trước \\| 4 sau) |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]  # noqa: E501
     cases = {}
     for name, (size, x) in pick(a).items():
         T, k = x["T"], x["narrative"]
         cases[name] = [T, k]
         g = rows.filter((pl.col("T") == T) & (pl.col("narrative") == k))
-        g = dict(g.group_by(w=(pl.col("t") - T) // (7 * DAY)).agg(pl.col("author").n_unique()).iter_rows())  # noqa: E501
+        g = dict(
+            g.group_by(w=(pl.col("t") - T) // (7 * DAY))
+            .agg(pl.col("author").n_unique())
+            .iter_rows()
+        )  # noqa: E501
         g = [str(g.get(w, 0)) for w in range(-4, 4)]
         out.append(f"| {name} | {size} | {np.datetime64(T, 's').astype('datetime64[D]')} | {claims[k]} "
                    f"| {x['p0']:.0%} / {x['p1']:.0%} / {x['p2']:.0%} | {x['n28']:.0f} → {x['m']:.1f} → {x['count']} "  # noqa: E501

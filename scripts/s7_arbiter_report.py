@@ -75,13 +75,29 @@ def judge(job):
     lines = ["", HEAD.format(f"{title} ({len(y)} hàng)"), "|---|---|---|---|"]
     for kind, p in (("sửa tần suất", fixed), ("để nguyên", raw)):
         e = {k: run.rps(v, y) for k, v in (p | {"hằng số": flat}).items()}
-        for a, b in (("đủ", "hằng số"), ("đủ", "trộn"), ("trộn", "hằng số"), ("đủ", "trộn + đặc trưng"), ("đủ", "không ngữ nghĩa")):  # noqa: E501
+        for a, b in (
+            ("đủ", "hằng số"),
+            ("đủ", "trộn"),
+            ("trộn", "hằng số"),
+            ("đủ", "trộn + đặc trưng"),
+            ("đủ", "không ngữ nghĩa"),
+        ):  # noqa: E501
             f = lambda i, a=e[a], b=e[b]: 1 - a[i].sum() / b[i].sum()  # noqa: E731
             lines.append(line(f"RPS, {kind}: {a} so với {b}", f, w, g))
     s = {k: raw[k][:, 2] - raw[k][:, 0] for k in ("đủ", "trộn")}
     for k in s:
-        lines.append(line(f"Spearman dự báo–Δ: {k}", lambda i, k=k: rho(s[k][i], d[i]), w, g, "{:.2f}"))  # noqa: E501
-    lines.append(line("Spearman: đủ trừ trộn", lambda i: rho(s["đủ"][i], d[i]) - rho(s["trộn"][i], d[i]), w, g, "{:+.2f}"))  # noqa: E501
+        lines.append(
+            line(f"Spearman dự báo–Δ: {k}", lambda i, k=k: rho(s[k][i], d[i]), w, g, "{:.2f}")
+        )  # noqa: E501
+    lines.append(
+        line(
+            "Spearman: đủ trừ trộn",
+            lambda i: rho(s["đủ"][i], d[i]) - rho(s["trộn"][i], d[i]),
+            w,
+            g,
+            "{:+.2f}",
+        )
+    )  # noqa: E501
     for u, word in ((2, "tăng"), (0, "giảm")):
         if 0 < (y == u).sum() < len(y):
             x = [f"{k} {roc_auc_score(y == u, raw[k][:, u]):.2f}" for k in ("đủ", "trộn")]
@@ -93,19 +109,34 @@ def report(stage):
     from s7_arbiter import READERS, folder, tables
 
     rows, alive = tables(stage)
-    read = {k: ro.reading(folder(stage), m) for k, (_, m) in READERS.items()}
-    seen = read["opus"][1] & read["gpt"][1]
-    batches = {"cả hai": read["opus"][0].join(read["gpt"][0], on=["post_id", "narrative"])}
-    batches |= {k: v[0] for k, v in read.items()}
-    base = rows.filter(pl.col("post_id").is_in(list(seen))).select("T", "post_id", "t", "author")
-    pairs = {k: base.join(v, on="post_id").join(alive.select(KEY), on=KEY) for k, v in batches.items()}  # noqa: E501
+    read = {k: ro.reading(folder(stage), READERS[k][1]) for k in ("gemini", "opus")}
+    seen = read["gemini"][1]
+    common = seen & read["opus"][1]
+    both = read["opus"][0].join(read["gemini"][0], on=["post_id", "narrative"])
+    whose = {  # (cặp được nêu, tập bài đã đọc)
+        "trọng tài": (read["gemini"][0], seen),
+        "Opus và Gemini cùng nêu": (both, common),
+        "Gemini, bài chung": (read["gemini"][0], common),
+        "Opus, bài chung": (read["opus"][0], common),
+    }
+
+    def tally(pairs, posts):
+        d = rows.filter(pl.col("post_id").is_in(list(posts))).select("T", "post_id", "t", "author")
+        return d.join(pairs, on="post_id").join(alive.select(KEY), on=KEY)
+
+    pairs = {k: tally(*v) for k, v in whose.items()}
     got = {k: measure(counts(v, alive)) for k, v in pairs.items()}
     order = alive.select(KEY).sort(KEY)
     assigned = rows.filter(pl.col("narrative") >= 0).select(*KEY, "author", "t")
     main = measure(counts(assigned, alive))
     saved = pl.read_parquet(f"data/processed/direction/forecast_v2_{stage}.parquet")
     saved = saved.filter(pl.col("h") == H).with_columns(pl.col("T").cast(pl.Int64))
-    P = {k: order.join(saved.filter(pl.col("model") == k), on=KEY, how="left").select("p0", "p1", "p2").to_numpy() for k in NAMES}  # noqa: E501
+    P = {
+        k: order.join(saved.filter(pl.col("model") == k), on=KEY, how="left")
+        .select("p0", "p1", "p2")
+        .to_numpy()
+        for k in NAMES
+    }  # noqa: E501
     kept = order.join(saved.filter(pl.col("model") == "đủ"), on=KEY, how="left")
     if not np.array_equal(kept["n28"].to_numpy(), main[0]):
         raise ValueError("n của bộ chính khác bảng dự báo")
@@ -114,7 +145,7 @@ def report(stage):
 
     out = [f"# S7 — Phân xử nhãn hướng bằng trọng tài đọc mở, {stage}, h = 28", "",
            "Luật: `docs/07_arbiter.md`. Sinh bởi `scripts/s7_arbiter.py report`.", "",
-           f"Bài cả hai người đọc đã đọc: {len(seen)}; {len(set(week))} origin.", "",
+           f"Bài trọng tài đã đọc: {len(seen)}; Opus cũng đọc {len(common)}; {len(set(week))} origin.", "",
            "| Phép đo | Cặp bài–narrative | n trung vị (hàng hệ thống nói) | Giảm / chưa rõ / tăng |", "|---|---|---|---|"]  # fmt: skip  # noqa: E501
     for k, (n, _, y) in {"bộ chính": main, **got}.items():
         z = whole & (n >= model.ACTIVE)
@@ -123,25 +154,27 @@ def report(stage):
         out.append(f"| {k} | {size} | {np.median(n[whole]):.0f} | {share} |")
 
     # Mốc nhiễu
-    n, delta, label = got["cả hai"]
+    n = got["trọng tài"][0]
     z = whole & (n >= model.ACTIVE)
     out += ["", f"Hàng chấm: {z.sum()} trên {whole.sum()} hàng hệ thống nói.", "",
             "| Đồng ý về hướng | Spearman Δ | κ nhãn |", "|---|---|---|"]  # fmt: skip
-    rng, both = np.random.default_rng(0), pairs["cả hai"]
-    people, code = np.unique(both["author"].to_numpy(), return_inverse=True)
+    rng, mine = np.random.default_rng(0), pairs["trọng tài"]
+    people, code = np.unique(mine["author"].to_numpy(), return_inverse=True)
     halves = []
     for _ in range(20):
         side = rng.random(len(people))[code] < 0.5
-        a, b = (measure(counts(both.filter(pl.Series(s)), alive)) for s in (side, ~side))
+        a, b = (measure(counts(mine.filter(pl.Series(s)), alive)) for s in (side, ~side))
         halves.append([rho(a[1][z], b[1][z]), cohen_kappa_score(a[2][z], b[2][z])])
     half = np.mean(halves, 0)
     out.append(f"| Hai nửa tác giả của trọng tài (20 lần chia) | {half[0]:.2f} | {half[1]:.2f} |")
 
     def pair(name, a, b, keep):
-        out.append(f"| {name} | {rho(a[1][keep], b[1][keep]):.2f} | {cohen_kappa_score(a[2][keep], b[2][keep]):.2f} |")  # noqa: E501
+        out.append(
+            f"| {name} | {rho(a[1][keep], b[1][keep]):.2f} | {cohen_kappa_score(a[2][keep], b[2][keep]):.2f} |"
+        )  # noqa: E501
 
-    pair("Opus và GPT (cùng bài)", got["opus"], got["gpt"], z)
-    pair("Trọng tài và bộ chính", got["cả hai"], main, z)
+    pair("Opus và Gemini (cùng bài)", got["Opus, bài chung"], got["Gemini, bài chung"], z)
+    pair("Trọng tài và bộ chính", got["trọng tài"], main, z)
 
     if stage == "test":  # bộ hai chỉ có cửa sổ sau T; n lấy từ origin T − 28 ngày
         raw = pl.read_parquet("data/interim/s6b/second_panel.parquet").filter(pl.col("second") >= 0)
@@ -150,9 +183,9 @@ def report(stage):
         early = raw.with_columns(pl.col("T") + H * DAY).join(alive.select(KEY), on=KEY)
         second = measure(counts(pl.concat([early, late]).select(*KEY, "author", "t"), alive))
         q = z & (week > epoch(cfg["forecast"]["test_first"])) & (second[0] >= model.ACTIVE)
-        pair("Trọng tài và bộ hai", got["cả hai"], second, q)
+        pair("Trọng tài và bộ hai", got["trọng tài"], second, q)
         pair("Bộ chính và bộ hai", main, second, q)
-        a, b, c = (x[1][q] for x in (got["cả hai"], main, second))
+        a, b, c = (x[1][q] for x in (got["trọng tài"], main, second))
         out += ["", HEAD.format(f"Q1 ({q.sum()} hàng)"), "|---|---|---|---|",
                 line("Spearman với bộ chính", lambda i: rho(a[i], b[i]), week[q], who[q], "{:.2f}"),
                 line("Spearman với bộ hai", lambda i: rho(a[i], c[i]), week[q], who[q], "{:.2f}"),
@@ -163,11 +196,16 @@ def report(stage):
         return title, truth[2][keep], truth[1][keep], main[2][keep], week[keep], who[keep], raw
 
     jobs = [
-        job("Q2, Q3: chấm bằng trọng tài", got["cả hai"], z),
+        job("Q2, Q3: chấm bằng trọng tài", got["trọng tài"], z),
         job("Đối chiếu: cùng hàng, nhãn bộ chính", main, z),
-        job("Độ nhạy: n trọng tài ≥ 10", got["cả hai"], z & (n >= 10)),
-        *(job(f"Độ nhạy: chỉ {k}", got[k], whole & (got[k][0] >= model.ACTIVE)) for k in READERS),
+        job("Độ nhạy: n trọng tài ≥ 10", got["trọng tài"], z & (n >= 10)),
+        job(
+            "Độ nhạy: Opus và Gemini cùng nêu",
+            got["Opus và Gemini cùng nêu"],
+            whole & (got["Opus và Gemini cùng nêu"][0] >= model.ACTIVE),
+        ),
     ]
+    jobs = [j for j in jobs if len(set(j[4])) > 2]
     with ProcessPoolExecutor(4) as pool:
         for lines in pool.map(judge, jobs):
             out += lines
