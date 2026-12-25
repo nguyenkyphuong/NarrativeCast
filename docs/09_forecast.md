@@ -49,7 +49,7 @@ Nguồn: `reports/tables/s6b_train.md`, khớp lại mọi tuần. Hướng, α 
 - Giả dược (xáo S1–S5 trong tuần, một seed) không giúp ở train: −0,2% (−0,7 đến 0,2) ở h = 28, nên lợi ích của ngữ nghĩa trên train không phải do thêm thành viên.
 - Validation ở h = 28 chỉ có khoảng 22 origin, chưa tới 3 khối 8 tuần: chỉ đọc dấu và độ lớn, KTC không đáng tin.
 
-Tra cứu phương pháp: `docs/external/s6b_forecast_methods_agy.md` (chưa mở kiểm từng nguồn).
+Tra cứu phương pháp: `docs/external/s6b_forecast_methods_agy.md`. Đã kiểm 24 mã arXiv/DOI trong đó (25/12/2026): đều có thật, đúng tên bài và tác giả đầu. **Nội dung từng bài thì chưa đọc**; S9 phải mở bài gốc trước khi trích. Bài dùng thẳng cho thiết kế: Wang và cs. 2024 ([2304.03092](https://arxiv.org/abs/2304.03092), tổ hợp dự báo phân phối cho chuỗi thưa), Davis và cs. 2026 ([10.64898/2026.08.31.26361843](https://doi.org/10.64898/2026.08.31.26361843), chấm xu hướng theo hạng mục), Ng và cs. 2022 ([2210.05847](https://arxiv.org/abs/2210.05847), baseline "giữ nguyên" rất mạnh trên mạng xã hội), Karumuri và cs. 2026 ([2610.35628](https://arxiv.org/abs/2610.35628), dự báo trên mạng narrative).
 
 ## 7. Kết quả validation (mở một lần, 25/12/2026, mã c6b105f)
 Bảng: `reports/tables/s6b_val.md`. Hướng, h = 28: mô hình hơn trộn có hiệu chỉnh +7,3%, hơn trộn + đặc trưng +5,7%, hơn không ngữ nghĩa +2,6%. CRPS số người: +6,3% so với trộn. P1, P2 đạt phần validation (chênh dương). Chỉ 22 tuần.
