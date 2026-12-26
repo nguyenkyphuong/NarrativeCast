@@ -40,7 +40,7 @@
 
 Điểm: GPT-6.2 8,9; Gemini Neon 8,5; Opus 5.5 8,25. Bài chấm: `docs/external/s10_cham_lan2_*.md`. Lần này Opus chạy bằng dòng lệnh, chỉ đọc tệp.
 
-Lỗi mới, chưa sửa:
+Lỗi mới, đã tự kiểm với mã và bảng gốc rồi sửa ngày 26/12/2026 khi chuyển báo cáo sang mẫu IEEE:
 - Đối thủ "giữ nguyên" không qua khâu hiệu chỉnh xác suất (đã kiểm ở `direction/model.py`, hàm `run`): ghi rõ ở §6 và Bảng 2. Không ảnh hưởng số 11,5% so với trộn.
 - Tóm tắt dùng −3,7%; nên dùng −6,6%, bản chỉ chỉnh bằng quá khứ (GPT, Gemini).
 - "Chia khá tốt mức thảo luận" ở kết luận mạnh hơn bằng chứng (Opus).
@@ -48,3 +48,7 @@ Lỗi mới, chưa sửa:
 - Bảng 1: chưa giải thích đặc trưng xã hội; chưa ghi là bảng rút gọn (Opus, Gemini).
 - Chưa nói số narrative: 130 ở phần chấm hướng (Opus).
 - Phương trình (1) là quy ước đặt nhãn, vì một người có thể có mặt ở cả hai kỳ (GPT).
+
+Cả bảy ý đều đúng. Riêng ý −3,7% / −6,6%: không thay hẳn mà báo cả hai trong tóm tắt, vì −3,7% là số theo luật khóa trước, còn −6,6% là phép kiểm thêm sau khi đã thấy kết quả; chỉ giữ một số thì thành chọn số sau khi xem.
+
+`leakage-auditor` soát lại cùng ngày: `s10_shift_past.py` không rò rỉ, tính lại ra đúng −6,6% (−14,0 đến 0,9). Đã sửa thêm trong báo cáo: câu "mọi bảng dựng lại bằng một lệnh" (sai), nơi để tham số mô hình, κ của nhãn học, mô tả hồi quy Poisson, "mô hình ngôn ngữ đọc trực tiếp" (thật ra chọn trong 10 bài đầu của embedding), lợi thế theo tuổi narrative; bổ sung hai số bất lợi của bộ gán hai (hướng kém trộn 5,1%, mức thảo luận từ ba người kém giữ nguyên 5,3%).

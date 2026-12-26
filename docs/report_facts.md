@@ -83,6 +83,12 @@ Quy ước: "+x%" là phần sai số giảm được so với đối thủ, âm
 | E7 | hai nửa tác giả của trọng tài chỉ tương quan 0,05 | reports/tables/s7_arbiter_test.md | (20 lần chia) \| 0.05 \| | Trọng tài cũng nhiễu |
 | E8 | mốc cùng nhóm A: +10,0% và +10,7% so với hằng số | reports/tables/s7_halves_test.md | \| +10.0% (+9.4% đến +10.4%) ;; \| +10.7% (+7.6% đến +13.1%) | Bản rút gọn, trung bình 8 lần chia; khoảng là nhỏ nhất–lớn nhất |
 | E9 | mốc nhóm B: −2,8% và −2,4% so với hằng số; vẫn hơn trộn +4,0% | reports/tables/s7_halves_test.md | \| -2.8% (-6.8% đến -0.9%) \| +4.0% (+2.3% đến +5.1%) ;; \| -2.4% (-4.7% đến -0.4%) \| +4.0% (+2.4% đến +5.0%) | |
+| E24 | chia đôi, mốc A: +10,0% (9,4 đến 10,4), so trộn +7,2% (5,2 đến 8,7), ρ 0,42; kết quả B: +10,7% (7,6 đến 13,1), +7,3% (6,2 đến 8,5), ρ 0,44 | reports/tables/s7_halves_test.md | +7.2% (+5.2% đến +8.7%) ;; 0.42 (0.39 đến 0.45) ;; +7.3% (+6.2% đến +8.5%) ;; 0.44 (0.36 đến 0.53) | Bản rút gọn; khoảng là nhỏ nhất và lớn nhất của 8 lần chia |
+| E25 | chia đôi, mốc B: −2,8% (−6,8 đến −0,9), so trộn +4,0% (2,3 đến 5,1), ρ 0,13; kết quả B: −2,4% (−4,7 đến −0,4), +4,0% (2,4 đến 5,0), ρ 0,15 | reports/tables/s7_halves_test.md | 0.13 (0.07 đến 0.18) ;; 0.15 (0.11 đến 0.19) | Như E24 |
+| E26 | chia đôi, mốc B, kết quả B: trộn kém hằng số −6,7% (−9,1 đến −5,0) | reports/tables/s7_halves_test.md | -6.7% (-9.1% đến -5.0%) | Nêu cạnh "vẫn hơn trộn 4,0%" |
+| E27 | trọng tài đọc khoảng 9% số bài mỗi kỳ | reports/tables/s7_arbiter_test.md | 9%, 9%, 9%, 9%, 9%, 9%, 9%, 9%, 9%, 9%, 8%, 9%, 9% | Mẫu 25% tác giả (E20) |
+| C21 | narrative 28 đến 84 ngày tuổi: +20,9% (17,1 đến 24,8) so với trộn | reports/tables/s7_system.md | +20.9% (+17.1% đến +24.8%) | Đi cùng C17 |
+| A14 | nhãn học: κ 0,82 đến 0,90 trên các bài gán chung | docs/02_data.md | κ = 0,90 (300 bài, đợt đầu) và 0,82 (200 bài, đợt p6) | Không phải ba bên cùng gán mọi bài |
 | E10 | bộ hai cùng thước: so với trộn −5,1% (−8,7 đến −1,7); so với hằng số −11,7% (−15,6 đến −8,1); κ 0,12; 1.299 hàng | reports/tables/s6b_ruler.md | \| 1299 \| 29% / 63% / 8% \| 0.12 \| -5.1% (-8.7% đến -1.7%) ;; -11.7% (-15.6% đến -8.1%) | Bản đã sửa ở S8 |
 | E11 | bộ chính so với hằng số tốt nhất: +16,1% (11,4 đến 20,9) | reports/tables/s6b_ruler.md | +16.1% (+11.4% đến +20.9%) | |
 | E12 | hai nửa tác giả của cùng bộ chính chỉ đồng ý κ 0,05 (validation) | reports/tables/s7_noise.md | \| n ≥ 3 (720) \| 0.05 \| 0.19 \| | Mốc nhiễu để đọc κ 0,12 |

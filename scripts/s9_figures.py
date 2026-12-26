@@ -184,13 +184,19 @@ def rivals() -> None:
     save(fig, "rivals")
 
 
-def cases() -> None:
+def cases(en: bool = False) -> None:
     text = (T / "s7_system.md").read_text().replace("\\|", "|")
     names = {
         "đúng": "Đoán đúng: tăng năng suất",
         "báo động giả": "Báo động giả: mã không đáng tin",
         "bỏ sót": "Bỏ sót: gánh nặng bảo trì",
     }
+    if en:
+        names = {
+            "đúng": "Hit: productivity gains",
+            "báo động giả": "False alarm: unreliable code",
+            "bỏ sót": "Miss: maintenance burden",
+        }
     fig, axes = plt.subplots(1, 3, figsize=(6.3, 1.9))
     for ax, (key, title) in zip(axes, names.items(), strict=True):
         line = next(x for x in text.splitlines() if x.startswith(f"| {key} |"))
@@ -218,16 +224,18 @@ def cases() -> None:
         ax.text(
             3.6,
             max(week) * 1.43,
-            f"{before} → dự báo {guess.replace('.', ',')}, thật {after}",
+            f"{before} → forecast {guess}, actual {after}"
+            if en
+            else f"{before} → dự báo {guess.replace('.', ',')}, thật {after}",
             va="top",
             ha="center",
-            fontsize=9,
+            fontsize=8 if en else 9,
             color=INK,
         )
-        ax.set_xlabel("Tuần so với ngày dự báo", color=SOFT)
-    axes[0].set_ylabel("Số người mỗi tuần", color=SOFT)
+        ax.set_xlabel("Weeks from forecast date" if en else "Tuần so với ngày dự báo", color=SOFT)
+    axes[0].set_ylabel("Authors per week" if en else "Số người mỗi tuần", color=SOFT)
     fig.tight_layout(w_pad=1.2)
-    save(fig, "cases")
+    save(fig, "cases" + ("_en" if en else ""))
 
 
 if __name__ == "__main__":
@@ -235,5 +243,5 @@ if __name__ == "__main__":
     for en in (False, True):
         volume(en)
         rulers(en)
+        cases(en)
     rivals()
-    cases()

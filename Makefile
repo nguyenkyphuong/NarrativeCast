@@ -100,15 +100,16 @@ report:  ## Kiểm số rồi dựng PDF báo cáo (cần tectonic: brew install
 	uv run --locked python scripts/s9_top5.py > reports/tables/s9_top5.md
 	uv run --locked python scripts/s9_figures.py
 	uv run --locked python scripts/s9_check_numbers.py
-	cd reports/paper && tectonic -X compile report.tex
+	cd reports/paper && tectonic -X compile report.tex && tectonic -X compile report_en.tex && tectonic -X compile aiti.tex
 
 slides:  ## Dựng PDF slide
 	cd reports/slides && tectonic -X compile slides.tex
 
 .PHONY: nop
-nop: ## bản nộp có mã số và email (cần hai tệp *_nop.tex chỉ có trên máy)
+nop: ## bản nộp có mã số và email (cần ba tệp *_nop.tex chỉ có trên máy)
 	mkdir -p reports/nop
-	cd reports/paper && tectonic -X compile report_nop.tex --outdir ../nop
+	cd reports/paper && tectonic -X compile report_nop.tex --outdir ../nop && tectonic -X compile report_en_nop.tex --outdir ../nop
+	cd reports/paper && tectonic -X compile aiti.tex --outdir ../nop
 	cd reports/slides && tectonic -X compile slides_nop.tex --outdir ../nop
 
 .PHONY: quick reproduce package numbers
@@ -119,10 +120,10 @@ numbers:
 
 quick: setup test numbers demo  ## MỘT LỆNH, chỉ cần gói mã nguồn: cài đặt, test, vẽ lại hình, kiểm số, mở demo
 
-reproduce: setup test  ## MỘT LỆNH, cần thêm gói dữ liệu: dựng lại mọi bảng phân tích rồi so với bảng gốc (~5 phút)
+reproduce: setup test  ## MỘT LỆNH, cần thêm gói dữ liệu: dựng lại các bảng phân tích S7 rồi so với bảng gốc (~5 phút)
 	rm -rf logs/tables_goc && mkdir -p logs && cp -R reports/tables logs/tables_goc
 	$(MAKE) analysis numbers
-	diff -r logs/tables_goc reports/tables && echo "ĐẠT: mọi bảng dựng lại giống hệt bảng gốc"
+	diff -r logs/tables_goc reports/tables && echo "ĐẠT: các bảng phân tích dựng lại giống hệt bảng gốc"
 
 package: ## Đóng gói bài nộp vào dist/
 	./scripts/package.sh

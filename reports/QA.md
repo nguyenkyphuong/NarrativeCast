@@ -44,7 +44,7 @@ Giả thuyết đó không đạt thật: chênh lệch −0,002, khoảng tin c
 
 ## 11. Trọng tài phủ nhận phần hướng, vậy đồ án thất bại à?
 
-Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc thấy được kết luận đổi khi đổi cách đo mốc là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận đứng vững hơn: khi biết tổng của kỳ, trọng tài chấm hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
+Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Phép chỉnh đó có mượn cả những thời điểm về sau; em thử lại chỉ bằng quá khứ thì là −6,6%, từ −14,0 đến 0,9, kết luận không đổi. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc thấy được kết luận đổi khi đổi cách đo mốc là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận đứng vững hơn: khi biết tổng của kỳ, trọng tài chấm hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
 
 ## 12. Dự báo đăng ký trước được bao nhiêu?
 

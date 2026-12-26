@@ -4,7 +4,7 @@ Hệ thống theo dõi những nhận định được nhiều người lặp l�
 
 ![Demo: dự báo ngày 27/04/2026 đặt cạnh thực tế](reports/figures/s8_demo_thuc_te.png)
 
-Báo cáo: [`reports/paper/report.pdf`](reports/paper/report.pdf). Slide: [`reports/slides/slides.pdf`](reports/slides/slides.pdf). Câu hỏi vấn đáp: [`reports/QA.md`](reports/QA.md).
+Báo cáo (mẫu IEEE): [tiếng Việt](reports/paper/report.pdf), [tiếng Anh](reports/paper/report_en.pdf). Slide: [`reports/slides/slides.pdf`](reports/slides/slides.pdf). Câu hỏi vấn đáp: [`reports/QA.md`](reports/QA.md).
 
 ## Kết quả, nói ngắn
 
@@ -18,7 +18,7 @@ Cần [uv](https://docs.astral.sh/uv/) và `make`; uv tự tải Python 3.12 và
 
 ```bash
 make quick      # một lệnh: cài đặt, chạy test, vẽ lại hình, kiểm mọi con số, mở demo
-make reproduce  # một lệnh: dựng lại mọi bảng phân tích rồi so với bảng gốc, khoảng 5 phút
+make reproduce  # một lệnh: dựng lại các bảng phân tích S7 (trọng tài, chia đôi, mức thảo luận, lỗi) rồi so với bảng gốc, khoảng 5 phút
 make report     # dựng PDF báo cáo (cần tectonic)
 make help       # các lệnh khác, theo từng khâu
 ```

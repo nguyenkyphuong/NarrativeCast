@@ -23,7 +23,7 @@ Trên Hacker News, dân lập trình cãi nhau suốt về chuyện dùng AI đ�
 
 Lúc đầu kết quả rất đẹp: đoán ý nào tăng, ý nào giảm tốt hơn đối thủ chính 11,5\%. Nhưng khi đổi người đếm thì phần thắng đó gần như biến mất. Nhóm lần theo và thấy lỗi nhiều khả năng nằm ở cách đặt nhãn ``tăng so với hiện tại'', một kiểu nhãn rất nhiều nơi đang dùng. Đó là phần hay nhất của đồ án, và cũng là phần thầy dễ hỏi nhất.
 
-\nho{Hệ thống chia khá tốt mức thảo luận giữa các ý, nhưng chưa chứng minh được là biết ý nào sắp tăng. Nhóm tự tìm ra điều đó và báo cáo thẳng.}
+\nho{Trên test, hệ thống chia mức thảo luận giữa các ý tốt hơn các cách đếm đơn giản, nhưng chưa chứng minh được là biết ý nào sắp tăng. Nhóm tự tìm ra điều đó và báo cáo thẳng.}
 
 \section{Bài toán}
 
@@ -110,7 +110,7 @@ Khoảng trong ngoặc là khoảng tin cậy 95\%. Khoảng chứa số 0 thì 
 \begin{table}[h]\centering\small
 \begin{tabular}{@{}lp{10.5cm}@{}}\toprule
 Tên & Nó làm gì \\ \midrule
-Giữ nguyên & chép lại phần của 28 ngày vừa rồi \\
+Giữ nguyên & chép lại phần của 28 ngày vừa rồi; không qua khâu hiệu chỉnh xác suất \\
 Trộn (đối thủ chính) & lấy trung bình giữa mức gần đây và mức dài hạn; đang cao bất thường thì đoán sẽ hạ xuống \\
 Trộn + đặc trưng & như trên, thêm mọi đặc trưng thời gian; đây mới là đối thủ mạnh nhất \\
 Tỉ lệ nền & luôn nói tần suất ba hướng của quá khứ \\
@@ -141,7 +141,7 @@ Vậy phép kiểm là: chia đôi tác giả thật, cho mô hình học trên 
 \caption{Cùng một câu hỏi về hướng, khác cách đo mốc. Xanh: mốc là số mô hình đã thấy. Cam: mốc đo riêng. Bên phải vạch 0 là hơn hằng số.}
 \end{figure}
 
-Kết quả đi từ +10,7\% xuống −2,4\%. Hai cách đo riêng khác cũng ra số âm: trọng tài −3,7\% (−10,5 đến 3,4), bộ gán hai −11,7\%.
+Kết quả đi từ +10,7\% xuống −2,4\%. Hai cách đo riêng khác cũng ra số âm: trọng tài −3,7\% (−10,5 đến 3,4; nếu chỉ chỉnh bằng quá khứ thì −6,6\%), bộ gán hai −11,7\%.
 
 \nho{Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc, phần thắng mất sạch. Hồi quy về trung bình là lời giải thích hợp lý nhất, nhưng nhóm \emph{chưa chứng minh} được.}
 

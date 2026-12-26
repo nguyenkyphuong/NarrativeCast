@@ -95,7 +95,8 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - AITI (tra 26/12/2026, xem lại trang trước khi nộp): **không nhận mẫu ACL**. Mẫu IEEE hai cột `\documentclass[conference,a4paper]{IEEEtran}`, tiếng Anh, **tối đa 6 trang gồm cả tài liệu tham khảo**, abstract 150–250 từ, PDF. Hạn (23:59 giờ VN): abstract **19/02/2027**, toàn văn **26/02/2027**, kết quả 12/04, camera-ready 19/04; hội nghị 20–21/05/2027 ở TP.HCM, phải có tác giả trình bày. Nộp qua CMT, hợp nhất là Track 6.
 - **Phản biện kín hai chiều**: bỏ tên, trường, email, lời cảm ơn; repo công khai có tên người dùng nên bài nộp không dẫn link repo, dùng bản ẩn danh; cân nhắc đổi tên hệ thống trong bài.
 - [x] Bản ACL tiếng Việt (`reports/paper/report.pdf`), slide, QA: xong 26/12/2026.
-- [ ] **S9b**: bản IEEE 6 trang tiếng Anh, viết sau 11/01/2027 khi có đủ ba lần chấm chính thức. Cả hai lấy số từ `docs/report_facts.md`.
+- [x] Đổi cả bản Việt sang mẫu IEEE và viết bản Anh cùng nội dung (26/12/2026, người dùng yêu cầu): `report.tex`, `aiti.tex`, `report_en.tex`.
+- [ ] **S9b**: sau 11/01/2027 thay số chính thức vào cả hai bản; lấy số từ `docs/report_facts.md`.
 - [x] Trục bài: dự báo mức thảo luận của narrative, và cách chấm hướng bằng mốc đo độc lập cho thấy nhãn "tăng/giảm so với số vừa đếm" thổi phồng kết quả.
 - [ ] (đã có số sơ bộ) Đưa kết quả dự báo đăng ký trước (chín 28/12, 04/01, 11/01) vào bài.
 - [ ] Kiểm chính sách khai báo dùng AI của IEEE; khai đúng mức. Người dùng tự tạo tài khoản CMT và tự nộp.

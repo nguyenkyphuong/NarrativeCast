@@ -1,0 +1,324 @@
+% lang: en
+% Bản tiếng Anh, cùng nội dung với report.tex, đúng yêu cầu AITI 2027. Mặc định ẨN DANH.
+% Bản có tên cho thầy: report_en.tex đặt \sysname và \authors rồi \input tệp này.
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\usepackage{amsmath,booktabs,graphicx,tikz,microtype,array}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{url}
+\usetikzlibrary{positioning,arrows.meta}
+\renewcommand{\bibfont}{\footnotesize}
+\newcommand{\kt}[1]{(#1)}
+\newcommand{\note}[1]{\par\vspace{3pt}\parbox{\columnwidth}{\footnotesize #1}}
+\setlength{\emergencystretch}{2em}
+\providecommand{\titlehead}{}
+\providecommand{\sysname}{Our system}
+\providecommand{\repolink}{link withheld for review}
+\providecommand{\authors}{\IEEEauthorblockN{Anonymous Authors}\IEEEauthorblockA{Paper under double-blind review}}
+
+\title{\titlehead Forecasting How Much Narratives Are Discussed on Social Media,\\ and the Trap in ``Rising or Falling'' Labels}
+\author{\authors}
+
+\special{pdf:minorversion 6}
+\begin{document}
+\maketitle
+\nocite{IEEEexample:BSTcontrol}
+
+\begin{abstract}
+When a community argues, some claims are repeated by more and more people while others fade. We track such claims, called narratives, in the Hacker News debate about programming with AI, and every week forecast how many people will voice each one over the next 7, 14 and 28 days. On 2026 data, the system predicts rising or falling direction 11.5\% better than a calibrated counting formula (95\% confidence interval 9.6 to 13.0). When a separate group of language models rereads the original posts, that advantage shrinks to 1.4\% (−2.7 to 5.4), and the system does not even beat a constant forecast (−3.7\% under the rule fixed in advance, −6.6\% if adjusted with past data only; both intervals contain 0). The most plausible cause is the label: the baseline that defines ``rising'' is the same count the model has already seen, so guessing the counting error earns credit. Splitting authors into two halves exposes the problem without any new labels. Forecasts of how discussion is shared among narratives hold up better, although our measurements do not fully agree. Semantics clearly helps to find narratives and helps very little to forecast them.
+\end{abstract}
+
+\begin{IEEEkeywords}
+narratives, count forecasting, social media, regression to the mean, data leakage, language models
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Social media analysis tools usually report what people are discussing now. A harder question is what they will be discussing in a few weeks. We try to answer it for one specific debate, the use of AI to write software, on Hacker News from early 2023 to December 2026. People there make claims that others can accept or reject, for example that AI-written code increases the maintenance burden. A claim repeated independently by many people is a \emph{narrative}. \sysname{} finds narratives, counts the people who voice them, and every week forecasts the number of people, the chance of entering the Top-5 and the rising or falling direction over the next 7, 14 and 28 days.
+
+At first we treated direction as our main result, because the system beat its main rival by 11.5\%. Once we measured in a different way, most of that advantage was gone. The most plausible reason lies in labels defined ``relative to now'', which are very common, so we spend most of the paper analyzing them. We make three contributions: a system that forecasts narratives from raw posts; a measurement of how far direction labels can inflate results; and three rounds of forecasts published before their outcomes were complete, so that anyone can score them again.
+
+\section{Related Work}
+
+\paragraph*{Finding and tracking narratives} Our notion of a narrative is close to that of \citet{upravitelev2026repetitionrecognitioninductivediscovery}: a generalized claim that a reader can endorse or oppose. \citet{chua2026lookclusterhatenarrative} argue that clustering embeddings is not enough, because a cluster must be consistent in both target and stance. To follow narratives over time, systems usually cluster within each window and then link similar clusters \citep{farr2026temporalnarrativemonitoringdynamic}, \citep{oliveira2026bertildaexplainabletopiclifecycle}.
+
+\paragraph*{Forecasting} BERTrend classifies topics as weak or strong signals in the present \citep{boutaleb2024bertrendneuraltopicmodeling}. \citet{zve2026predictingemergingtopicsoutliers} predict whether an isolated article will become the seed of a new topic, and \citet{gerard2025crossplatformnarrativepredictionleveraging} predict whether a narrative will spread to another platform. Closest to us is DEEP \citep{La_Gatta_2026}, which forecasts the \#MeToo movement with rising or falling labels relative to the 28-day mean of the input series itself. We read all eight works above in full; none compares with keeping the last observed level or measures the label baseline separately from the input.
+
+\paragraph*{Evaluation} Repeating the past is a strong rival on social media data \citep{ng2022experimentalevaluationbaselinesforecasting}, and without it one can hardly tell whether a complex model is useful \citep{Hewamalage_2022}. Data leakage is also a common error in machine-learning-based science \citep{Kapoor_2023}. For change labels in particular, statisticians have long known that when the initial count contains error and is part of the calculation, change correlates negatively with it even if nothing happens \citep{fontanari2026correctingregressionmeanworse}. \citet{gracia2026sealedbetsemergingresearch} raises this risk for scoring emerging research topics but does not measure it. We measure it on a narrative forecasting system.
+
+\section{Problem}
+\label{sec:problem}
+
+Let $A_i(a,b)$ be the number of distinct authors who assert narrative $i$ in $[a,b)$. We count people rather than posts because in one week a single thread held 45.2\% of the posts. On each Monday $T$ the system sees only posts before $T$ and forecasts every narrative already in its registry. For a horizon $h$ of 7, 14 or 28 days, let $n_i=A_i(T-28,T)$, $c_i=A_i(T,T+h)$, $N=\sum_i n_i$ and $C=\sum_i c_i$. The main horizon is 28 days, chosen on the training period; a 3-day horizon leaves too few cases to score.
+
+We forecast three quantities. The most basic is the \emph{number of people} $c_i$ with its full distribution, which also gives the probability of entering the Top-5, the five narratives with the most people. The \emph{discussion level} is the share $c_i/C$ when the total $C$ is known. \emph{Direction} is set by a convention: if shares did not change, we would have
+\begin{equation}
+c_i \sim \mathrm{Bin}\!\left(n_i+c_i,\; \tfrac{C}{N+C}\right).
+\label{eq:binom}
+\end{equation}
+A narrative is \emph{clearly rising} when the upper tail of this distribution is at most 0.2, \emph{clearly falling} when the lower tail is at most 0.2, and \emph{unclear} otherwise. This is a labeling rule, not an exact model, since one person may appear in both periods. It keeps small changes caused by counting noise from being called a rise. Direction is scored only when $n_i\ge 3$.
+
+\section{Data}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/volume_en.pdf}
+\caption{On-topic posts per month and the three data periods. The last month covers only 20 days.}
+\label{fig:volume}
+\end{figure}
+
+The data contain 15,844,178 Hacker News posts from January 2023 to 20 December 2026, taken from a public mirror on Hugging Face and the official API. We chose this platform because its archive is complete, timestamps are exact to the second, and its writers are largely the programmers whom the debate affects. Votes and comment counts are discarded, because the archive stores only their values at collection time.
+
+On-topic posts are selected by keywords and then by classifiers trained only on past labels, leaving 432,030 posts by 73,978 authors (Fig.~\ref{fig:volume}). Training labels were divided among three families of language models ($\kappa$ from 0.82 to 0.90 on shared posts), and evaluation labels were assigned independently by all three ($\kappa$ from 0.87 to 0.92); in two blind checks on two earlier versions of the filter, human judgment matched the model majority on 75/80 and 72/80 posts. On 1,200 blindly labeled posts the classifier reaches precision 0.865 and recall 0.786; counting posts lost at the keyword step, recall is only about 0.69. Training runs from April 2023 to June 2025, validation is the second half of 2025, and the test period is 2026.
+
+\section{System}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\small, >={Latex[length=2mm]},
+ box/.style={draw=black!55, rounded corners=2pt, align=center, minimum height=11mm, text width=23mm, inner sep=1.5pt},
+ note/.style={align=center, text width=25mm, font=\footnotesize, text=black!65}]
+\node[box] (a) {Filter on-topic\\posts};
+\node[box, right=3.3mm of a] (b) {Embedding\\Qwen3 4B};
+\node[box, right=3.3mm of b] (c) {Narrative registry,\\updated weekly};
+\node[box, right=3.3mm of c] (d) {Verify posts,\\count authors};
+\node[box, right=3.3mm of d] (e) {Temporal and\\semantic features};
+\node[box, right=3.3mm of e, fill=blue!7] (f) {Forecast people,\\Top-5, direction};
+\foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} \draw[->, black!65] (\x) -- (\y);
+\node[note, below=1mm of a] {trained on past labels};
+\node[note, below=1mm of b] {frozen};
+\node[note, below=1mm of c] {birth, merge, split, sleep};
+\node[note, below=1mm of d] {Qwen3 14B and 32B};
+\node[note, below=1mm of e] {posts before $T$ only};
+\node[note, below=1mm of f] {refitted weekly};
+\end{tikzpicture}
+\caption{Stages of the system. Every Monday the whole chain runs on data available before that day.}
+\label{fig:pipeline}
+\end{figure*}
+
+\paragraph*{Narrative registry} If clustering restarted every week, narrative identities would change with the seed and there would be nothing to forecast. The system therefore keeps a persistent registry (Fig.~\ref{fig:pipeline}): each week inherits the centers of the previous one, new claims are born in regions with enough distinct authors that belong to no center, and two centers merge when their similarity is at least 0.65 and each covers at least 0.30 of the other's posts. A post is considered only for its nearest center, at similarity 0.55 or above. Posts are represented by Qwen3-Embedding-4B \citep{zhang2025qwen3embeddingadvancingtext} with an instruction to attend to stance.
+
+\paragraph*{Verification} Two posts that are close in embedding space need not say the same thing. Qwen3 14B and 32B \citep{yang2025qwen3technicalreport} therefore read each post together with the claim, and the post is counted only when the summed log-odds of the two models reach 38, a threshold chosen on the training period. This is accurate but selective: only about 8\% of posts are assigned. On validation, in a single blind check by other language models after the system was locked, 0.800 of posts matched their claim (0.746 to 0.873). The registry barely changes between consecutive weeks (ARI 0.99) but is much more sensitive to randomly dropping 10\% of authors: two runs jointly assign only 32\% of posts, with ARI 0.80 on that common part and 0.42 when unmatched posts are included.
+
+\paragraph*{Forecasting} The system separates the total from its division. The total is estimated from the latest 26 weeks with known outcomes, shrunk towards $h/28$:
+\begin{equation}
+\hat C_T = N_T\,\frac{\sum_{t} C_t+\lambda h/28}{\sum_{t} N_t+\lambda},
+\end{equation}
+where $\lambda$ is four times the mean of $N_t$. Shares are the geometric mean of five member forecasts $s_i^{(k)}$, and the number of people follows a negative binomial distribution around the forecast:
+\begin{equation}
+\hat s_i\propto\exp\Bigl(\tfrac15\sum_{k=1}^{5}\ln s_i^{(k)}\Bigr),\quad
+c_i\sim\mathrm{NB}\bigl(\hat C_T\hat s_i,\; r_i\bigr).
+\end{equation}
+The members are the blend $s_i\propto a\,n_i+(1-a)\,\ell_i+e$ of the recent level $n_i$ and the long-run level $\ell_i$, a Poisson regression on the temporal features, and three boosting models. The coefficients $a$, $e$ and the dispersion $r_i=\hat m_i^{\,b}/g$, with $\hat m_i=\hat C_T\hat s_i$, are chosen again each week on forecasts whose outcomes are known. Combining forecasts for sparse count series has been studied by \citet{wang2024combiningprobabilisticforecastsintermittent}. The three direction probabilities implied by this distribution are averaged with a logistic regression and TabPFN \citep{Hollmann_2025}. Temporal features cover level, momentum, volatility, age and number of threads. Semantic features use posts that are close in meaning but unverified, neighboring narratives and cluster tightness.
+
+\section{Evaluation Setup}
+\label{sec:eval}
+
+\paragraph*{Rivals and metrics} \emph{Persistence} repeats the shares of the last 28 days and does not pass through probability calibration, so part of the system's direction advantage over it may come from that step. \emph{Blend} is a weighted average of the recent and long-run levels with the same calibration as the system; it is in essence regression to the mean, and it is the main rival, fixed before validation was opened. \emph{Blend + features} also receives every temporal feature. \emph{Base rate} outputs past frequencies of the three directions. Direction is scored with RPS and the number of people with CRPS \citep{Gneiting_2007}, both summed squared differences between forecast cumulative probabilities and the outcome; the discussion level is scored with Poisson deviance. We report error reduction, where negative means worse; Data and registry parameters are in \texttt{configs/default.yaml} and model parameters in \texttt{direction/model.py} in the source code. Parentheses give 95\% confidence intervals from a bootstrap over 8-week blocks, or over 12 disjoint time points for the arbiter.
+
+\paragraph*{Leakage control} At $T$ the models learn only from weeks $T'$ with $T'+h\le T$; the registry and normalization also use only posts before $T$. An automated test deletes or shuffles all posts from $T$ onwards, rebuilds, and requires a bit-identical registry. Seeds and library versions are locked, and the tables for the arbiter, author split, discussion level and error analysis can be rebuilt with one command, while the main scoring tables are stored as is in the source code. Even so, the test set is no longer clean: before the final model, 2026 had been opened several times for other hypotheses, so we treat test numbers as descriptive. Every hypothesis and every opening is listed in a disclosure file in the source code.
+
+\paragraph*{Three ways to measure again} The \emph{second labeler} replaces claim selection and verification with models of other families, MiniLM and phi-4 \citep{abdin2024phi4technicalreport}. The \emph{arbiter}, made up of GPT-6.2, Opus 5.6 and Gemini Neon, read 12,314 posts at 12 time points without knowing dates or forecasts. \emph{Other writers} keeps the main labeler but randomly splits authors into halves A and B: a reduced version of the system learns from half A, while the baseline $n_i$ and the outcome $c_i$ are counted on A or B. When individual post--claim pairs are checked, the main labeler reaches precision 0.76 and keeps 49\% of correct pairs, the second 0.62 and 60\%.
+
+\section{Results}
+
+\subsection{Which Narratives Will Stand Out}
+\label{sec:top5}
+
+\begin{table}[t]
+\caption{Ranking Narratives About to Enter the Top-5}
+\label{tab:h1}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Method & AP & Gain over base rate \\
+\midrule
+Logistic, temporal features & 0.245 & 0.208 \kt{0.168, 0.307} \\
+Logistic, plus social & 0.238 & 0.201 \kt{0.157, 0.304} \\
+Logistic, plus semantic & 0.236 & 0.199 \kt{0.154, 0.305} \\
+TabPFN, temporal features & 0.227 & 0.190 \kt{0.152, 0.304} \\
+Regression to the mean & 0.216 & 0.179 \kt{0.153, 0.324} \\
+28-day level & 0.157 & 0.120 \kt{0.096, 0.209} \\
+Chronos-2 & 0.112 & 0.075 \kt{0.062, 0.117} \\
+BERTrend (adapted) & 0.046 & 0.009 \kt{0.007, 0.013} \\
+Momentum & 0.037 & 0.000 \kt{−0.003, 0.006} \\
+\bottomrule
+\end{tabular}
+\note{Average precision (AP) at 28 days, test 2026; the base rate is 0.037. BERTrend is adapted into a ranking score and is not the original system. Social features are the number of threads, the share of the largest thread, posts per person, the share of new authors and the total number of people. Shortened table with the main methods only.}
+\end{table}
+
+When picking the five narratives with the most people in the whole registry, the system gets 3.60 out of 5 right on average at 28 days, exactly as many as copying the Top-5 of the previous 28 days; at 14 days both get 3.33, and at 7 days the system is slightly worse (3.20 against 3.30). Much harder is finding claims that are \emph{not yet} prominent but about to be, only 75 of 2,017 cases. Table~\ref{tab:h1} shows that the learned models are far ahead of Chronos-2 \citep{ansari2025chronos2univariateuniversalforecasting} and BERTrend. The model with all features, however, is not significantly different from a regression-to-the-mean formula (difference 0.020; −0.052 to 0.055). In this table a prominent claim needs at least 5 people and 3 threads, and claims tied for fifth place all count; the figure 3.60 requires only the condition on people.
+
+\subsection{Number of People and Direction}
+
+\begin{table}[t]
+\caption{Error Reduction (\%) on the 2026 Test Period}
+\label{tab:main}
+\centering\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Compared with & 28 days & 14 days & 7 days \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Direction (RPS)}}\\
+Base rate & +16.3 & +11.1 & +9.1 \\[-2pt]
+ & \kt{11.7, 21.0} & \kt{8.5, 14.3} & \kt{7.4, 10.9} \\
+Persistence & +19.7 & +13.8 & +7.7 \\[-2pt]
+ & \kt{16.2, 23.4} & \kt{11.7, 16.2} & \kt{6.5, 8.9} \\
+\textbf{Blend} & \textbf{+11.5} & \textbf{+5.2} & \textbf{+2.4} \\[-2pt]
+ & \kt{9.6, 13.0} & \kt{3.5, 6.6} & \kt{1.6, 3.2} \\
+Blend + features & +5.5 & +2.0 & +1.4 \\[-2pt]
+ & \kt{4.0, 7.0} & \kt{1.1, 3.0} & \kt{0.7, 1.9} \\
+Without semantics & +2.9 & +1.0 & +0.4 \\[-2pt]
+ & \kt{2.0, 4.0} & \kt{0.3, 1.8} & \kt{0.1, 0.7} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Number of people (CRPS)}}\\
+Persistence & +12.1 & +9.5 & +5.7 \\[-2pt]
+ & \kt{8.1, 16.5} & \kt{6.9, 12.1} & \kt{4.1, 7.5} \\
+Blend & +7.8 & +4.6 & +3.2 \\[-2pt]
+ & \kt{6.4, 9.3} & \kt{4.0, 5.2} & \kt{2.6, 3.8} \\
+\bottomrule
+\end{tabular}
+\note{Labels from the main labeler. At 28 days there are 47 weeks, 1,924 rows from 130 narratives for direction and 5,645 rows for the number of people. Persistence has no probability calibration.}
+\end{table}
+
+By the system's own counts, it beats every rival at all three horizons, and the longer the horizon, the larger the gain (Table~\ref{tab:main}). The direction advantage over the blend also appears on validation (+8.2\%; 5.8 to 10.2) and does not come from a few lucky cases: without the five narratives that gain most, it is still +10.1\%. The forecast intervals are too cautious; nominal 80\% intervals actually contain 93\% of the counts.
+
+\subsection{Measured Differently, Direction No Longer Beats a Constant}
+\label{sec:rulers}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/rulers_en.pdf}
+\caption{The same direction question, 28 days, test, with different ways of measuring the baseline $n_i$; the horizontal axis is the error reduction over a constant. The ``379 arbiter rows'' line keeps only rows that the arbiter also scored. The arbiter number is adjusted for label frequencies, the others are not. Bars are 95\% confidence intervals; for the reduced version they are the minimum and maximum over 8 author splits.}
+\label{fig:rulers}
+\end{figure}
+
+Fig.~\ref{fig:rulers} compares the system with a constant forecast, which is favored because it uses the exact direction frequencies of the labels being scored. When the label baseline is the count the model has seen, the system clearly wins. When the baseline is measured separately, all three checks are negative. The arbiter gives −11.3\% if the stored probabilities are scored as they are, and −3.7\% (−10.5 to 3.4) after adjusting for label frequencies as the rule fixed in advance allows. That adjustment also borrows time points after $T$; using only the past, a check we added later, gives −6.6\% (−14.0 to 0.9). On exactly the same 379 rows, the main labeler gives +17.5\%. Against the blend, the gain under the arbiter is only 1.4\% (−2.7 to 5.4).
+
+\begin{table}[t]
+\caption{Author Split: Changing Where the Baseline Is Counted}
+\label{tab:halves}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cclll@{}}
+\toprule
+Baseline & Outcome & vs. constant & vs. blend & $\rho$ \\
+\midrule
+A & A & +10.0 \kt{9.4, 10.4} & +7.2 \kt{5.2, 8.7} & 0.42 \\
+A & B & +10.7 \kt{7.6, 13.1} & +7.3 \kt{6.2, 8.5} & 0.44 \\
+B & A & −2.8 \kt{−6.8, −0.9} & +4.0 \kt{2.3, 5.1} & 0.13 \\
+B & B & −2.4 \kt{−4.7, −0.4} & +4.0 \kt{2.4, 5.0} & 0.15 \\
+\bottomrule
+\end{tabular}
+\note{One set of forecasts learned from half A; only the half used to count the baseline $n_i$ and the outcome $c_i$ changes. Direction, 28 days, test; error reduction (\%), mean of 8 splits with minimum and maximum in parentheses. $\rho$ is the rank correlation between forecast and actual change.}
+\end{table}
+
+The author split shows this most clearly (Table~\ref{tab:halves}). With the forecasts unchanged, switching the group used to count the outcome changes almost nothing, but switching the group used to count the baseline from A to B takes the gain over a constant from +10.7\% to −2.4\%, and the correlation with actual change from 0.44 to 0.15. The gain over a constant is thus tied to the baseline the model has seen; over the blend, more than half remains (7.3\% down to 4.0\%).
+
+One may suspect that the arbiter read too little to see anything. In simulation, if direction according to the main labeler were real and the arbiter were as noisy as the main labeler, this check should give about +15\% to +18\%, far from what we measured. That figure is optimistic: the arbiter read only about 9\% of the posts in each period, from a 25\% sample of authors, and appears noisier than the main labeler.
+
+A short calculation helps to see why. Let the true level of interest be $\theta$, and let the counts be $\ln n=\theta+\varepsilon$ in this period and $\ln c=\theta'+\varepsilon'$ in the next. The measured change is
+\begin{equation}
+\ln c-\ln n=(\theta'-\theta)+\varepsilon'-\varepsilon .
+\end{equation}
+The model sees $n$ and hence part of $\varepsilon$. When a count happens to be high, answering ``falling'' is usually right even if interest has not moved. If the baseline is counted on a different group of people, its error is no longer related to the input and that credit is lost. We consider such regression to the mean the most plausible explanation, although we have not proved it. Two other explanations remain open: group B may have trends of its own, or probabilities learned with baseline A may be miscalibrated when scored with baseline B.
+
+This does not mean that direction cannot be predicted. With the baseline from group B, the reduced version still beats the blend by 4.0\%, and the system's ordering of which narratives are more likely to rise correlates at 0.15 with the arbiter (0.04 to 0.27). However, with baseline B the blend is weak too (6.7\% worse than a constant), and when the second labeler measures both baseline and outcome, the system is 5.1\% worse than the blend (−8.7 to −1.7). With counts as small as ours, direction itself is very hard to measure: two halves of the arbiter's authors correlate at only 0.05 on change.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cases_en.pdf}
+\caption{Three cases picked by machine under a rule written in advance. Grey is the four weeks the system had seen, orange the four weeks after. Numbers above each panel are people in 28 days. Hits and misses follow the main labeler; in the first panel the arbiter says ``unclear''.}
+\label{fig:cases}
+\end{figure*}
+
+\subsection{Discussion Level}
+
+\begin{table}[t]
+\caption{Discussion Level: Error Reduction (\%)}
+\label{tab:level}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Scored by & vs. persistence & vs. blend \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Test 2026}}\\
+Main labeler & +32.9 \kt{27.7, 37.9} & +14.7 \kt{12.0, 17.1} \\
+Other writers & +28.4 \kt{25.7, 32.6} & +8.1 \kt{6.6, 9.2} \\
+Arbiter & +17.6 \kt{14.6, 20.4} & +3.2 \kt{2.3, 4.0} \\
+Second labeler & +11.3 \kt{8.6, 14.2} & +5.8 \kt{4.3, 6.9} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Preregistered round 2026-11-30, preliminary}}\\
+Main labeler & +20.4 & +11.7 \\
+Second labeler & +0.5 & −0.8 \\
+\bottomrule
+\end{tabular}
+\note{The known 28-day total is divided among all narratives. Test rows use 12 time points, except ``other writers'', which uses the reduced version on all 47 weeks with the range over 8 splits.}
+\end{table}
+
+The discussion level needs no baseline and so avoids the trap above, and on test all four scorings favor the system (Table~\ref{tab:level}). The result still has limits. We moved it to the front only after direction had failed; against the blend, the arbiter's confidence interval when resampling narratives still contains 0 (−0.3 to 7.2); and for narratives with three or more people, the system is only level with persistence according to the arbiter (−0.1\%) and 5.3\% worse according to the second labeler (−9.6 to −0.7).
+
+For cleaner evidence, on 2026-12-25 we published forecasts for three rounds, 2026-11-30, 2026-12-07 and 2026-12-14 (\repolink), while all three periods were still in progress; the scoring rule for the discussion level was added one day later. Our data store then already held 21 of the 26 scored days of the first round, although the models did not use them, and that round had not reached 28 days, so the numbers at the bottom of Table~\ref{tab:level} are preliminary. The two labelers do not agree: the main one gives +20.4\% over persistence, the second almost zero. For direction, the system beats the blend by 3.6\% with the main labeler and 3.3\% with the second, but against the base rate it is only 1.1\% better with the main labeler and 2.0\% worse with the second.
+
+\subsection{What Semantics Contributes}
+\label{sec:semantic}
+
+\begin{table}[t]
+\caption{Where Semantics Helps}
+\label{tab:semantic}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\multicolumn{2}{@{}l}{\emph{Finding posts with the same claim}}\\
+BM25, word matching only & 0.203 \\
+Qwen3 4B embedding & 0.373 \\
+Language model choosing among top 10 & 0.623 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Forecasting, gain from semantic features}}\\
+Ranking soon-prominent ($\Delta$AP) & −0.002 \kt{−0.011, 0.012} \\
+Number of people, main labeler (\%) & +0.6 \kt{0.3, 0.9} \\
+Direction, main labeler (\%) & +2.9 \kt{2.0, 4.0} \\
+Direction, main base, second outcome (\%) & +1.2 \kt{0.1, 2.3} \\
+Direction, arbiter (\%) & +0.8 \kt{−1.7, 2.5} \\
+Discussion level, arbiter (\%) & −0.3 \kt{−0.5, 0.0} \\
+\bottomrule
+\end{tabular}
+\note{The first three rows give how often the nearest post makes the same claim, on 300 sample posts; the other rows are at 28 days, test.}
+\end{table}
+
+Our locked hypothesis was that semantic features raise average precision in the ranking task. It failed, with a difference of −0.002 (−0.011 to 0.012), and the test can only detect differences of about 0.06. In the final model, semantics cuts direction error by a further 2.9\% with the main labeler, but only 0.8\% with the arbiter, with an interval containing 0. Its role is in finding narratives (Table~\ref{tab:semantic}). On 300 sample posts from the training period, the nearest post found by BM25 makes the same claim in only 0.203 of cases, against 0.373 for embeddings and 0.623 for a language model choosing among the top 10 posts of the embedding. Understanding meaning helps to recognize what people are saying; how many will soon say it is almost entirely contained in past counts, as far as we could exploit them.
+
+\subsection{Error Analysis}
+
+At probabilities of 0.5 or more, the main labeler finds the system right in 78\% of 122 falling calls but only 53\% of 45 rising calls, while blend + features is also right in 78\% of 67 falling calls and in 65\% of 31 rising calls. According to the arbiter, the system is right in only 40\% of 20 falling calls and 11\% of 9 rising calls. The advantage over the blend is concentrated in young narratives, +21.8\% below 28 days of age and +20.9\% from 28 to 84 days, and is 7.4\% for those of 84 days or more. Fig.~\ref{fig:cases} shows three cases. In the middle one, the system leaned towards rising with probability 0.48 for a claim already at a high level, which then declined. The last went from 5 to 10 people while the system gave a rise only 5\%; with counts this small, a few more writers change the label.
+
+\section{Advice for Using Change Labels}
+\label{sec:advice}
+
+From these results we suggest four steps to anyone who predicts ``rising or falling relative to now'' from counts. (1) Always compare with a regression-to-the-mean formula and with a constant, not only with persistence. (2) Split writers into two halves, show the model one half and score twice, counting the baseline on the half it has seen and on the half it has not. This needs no new labels. (3) If the advantage survives only in the first scoring, treat it as counting error until there is other evidence. (4) Also report a target that needs no baseline, such as the discussion level, and register forecasts before outcomes are known.
+
+\section{Conclusion}
+
+\sysname{} finds the claims a community keeps repeating and, on test and given the total, divides upcoming discussion among them better than simple counting methods, although in the preregistered round only one of the two labelers shows this so far. It does not beat copying when only five names are needed, and it has not been shown to know which claims are about to rise. Our lesson is easy to apply: when the label is ``change relative to now'', measure ``now'' once more with a source the model cannot see. Here, simply splitting the authors in two changed the sign of the result against a constant.
+
+\section*{Limitations}
+
+All labels used for training and scoring are machine-made. People only checked samples at topic filtering, embedding selection and registry quality; no person has checked direction, and the topic filter has not been measured on data after June 2025. The arbiter read just over a third of the planned batches, had to change models midway, and reread posts by the same authors the main labeler had counted. The author split uses a reduced version rather than the whole system, and the list of live narratives still comes from all authors. We count only people who state a claim explicitly, do not see those who read without writing, and cannot anticipate claims nobody has made. This is one platform, one topic and one language, so we have no basis for saying that the results would be the same elsewhere.
+
+\section*{Ethical Considerations}
+
+Hacker News posts are public, but their writers did not expect to be tracked by opinion. Account names are hashed before storage, links, emails and names mentioned in posts are masked, and this paper quotes no post verbatim. Some masked text was sent to services of OpenAI, Google and Anthropic and to rented machines for labeling, without authors. The dataset is licensed under ODC-BY. A tool like this could be used to time the promotion of a line of opinion, so the system forecasts only at the narrative level and reports nothing about individuals.
+
+\section*{Use of AI Tools}
+
+Claude Code was used to write code, run experiments, and draft and edit text; GPT and Gemini were used to critique the design, review code and find literature. These models also labeled topics, blindly graded narrative quality and served as the arbiter. The authors are responsible for the final content.
+
+\bibliographystyle{IEEEtranN}
+\bibliography{paper}
+
+\end{document}
