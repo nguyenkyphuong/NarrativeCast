@@ -130,7 +130,9 @@ def table(got: pl.DataFrame, T: int) -> list[str]:
                 m = by[k]["m"].to_numpy()[z]
                 e[k] = deviance(c[z], m * c[z].sum() / m.sum())
             cells = [gain(e["đủ"], e[k]) for k in ("giữ nguyên", "trộn", "không ngữ nghĩa")]
-            out.append(f"| {who} | Mức thảo luận, {part} | {z.sum()} | " + " | ".join(cells) + " | – |")
+            out.append(
+                f"| {who} | Mức thảo luận, {part} | {z.sum()} | " + " | ".join(cells) + " | – |"
+            )
         size = n if who == "chính" else a["n2"].to_numpy()
         P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
         z = (size >= model.ACTIVE) & (y >= 0) & ~np.isnan(np.stack(list(P.values()))).any((0, 2))

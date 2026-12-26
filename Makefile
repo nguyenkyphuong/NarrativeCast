@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction analysis help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction analysis demo help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -78,6 +78,9 @@ analysis: ## Bảng phân tích S7 từ dự báo và lô đọc đã lưu (~1 p
 	uv run --locked python scripts/s7_arbiter.py report val
 	uv run --locked python scripts/s7_arbiter.py report test
 	uv run --locked python scripts/s7_system.py
+
+demo:    ## Mở demo trong trình duyệt, dựng từ dự báo đã lưu (~6 giây, CPU, không cần mạng)
+	uv run --locked --offline python demo/build.py
 
 test:    ## Chạy toàn bộ test
 	uv run --locked pytest

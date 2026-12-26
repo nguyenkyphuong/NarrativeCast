@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NarrativeCast</title>
+<style>
+:root{color-scheme:light;--page:#f6f7f9;--card:#fff;--ink:#191919;--soft:#5c5f66;--line:#e3e5e9;--axis:#b9bcc3;--fc:#257de0;--band:#cce3fd;--real:#f47230;--down:#257de0;--mid:#dcdee2;--up:#dc3c3d;--pick:#eef5fe;--note:#fff6e0;--noteline:#f0cf85}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0f1012;--card:#191919;--ink:#efefef;--soft:#a3a5aa;--line:#303236;--axis:#4c4f55;--fc:#338ced;--band:#17406f;--real:#e76624;--down:#338ced;--mid:#43464c;--up:#eb6263;--pick:#1b2735;--note:#2c2513;--noteline:#6b5520}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1280px;margin:0 auto;padding:28px 24px 56px}
+header p{margin:0;color:var(--soft);max-width:78ch}
+h1{font-size:30px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:17px;margin:0 0 4px}
+h3{font-size:14px;margin:22px 0 6px}
+.brand{font-weight:600;color:var(--ink)!important}
+.bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:22px 0 12px}
+.bar label,.bar .lab{font-size:13px;color:var(--soft)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--fc);outline-offset:2px;border-radius:6px}
+.week{display:flex;align-items:center;gap:8px;flex:1 1 380px}
+.week input{flex:1;min-width:120px;accent-color:var(--fc)}
+.week output{font-weight:600;min-width:104px;font-variant-numeric:tabular-nums}
+.step{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.step:disabled{opacity:.35;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:2px}
+.seg button{padding:5px 12px;border-radius:7px}
+.seg button[aria-pressed=true]{background:var(--fc);color:#fff}
+.switch{display:inline-flex;align-items:center;gap:9px;padding:6px 12px 6px 8px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
+.switch i{width:36px;height:20px;border-radius:99px;background:var(--axis);position:relative;transition:background .15s}
+.switch i:after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked=true] i{background:var(--real)}
+.switch[aria-checked=true] i:after{left:18px}
+.switch:disabled{opacity:.55;cursor:default}
+.cases{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cases button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 11px}
+.cases button[aria-pressed=true]{border-color:var(--fc);box-shadow:inset 0 0 0 1px var(--fc)}
+.warn{background:var(--note);border:1px solid var(--noteline);border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.side{position:sticky;top:14px}
+.sub{color:var(--soft);font-size:13px;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12.5px;color:var(--soft);margin:10px 0 6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.k{display:inline-block}
+.k.band{width:22px;height:8px;border-radius:4px;background:var(--band)}
+.k.dot{width:10px;height:10px;border-radius:50%;background:var(--fc)}
+.k.past{width:2px;height:13px;background:var(--soft)}
+.k.real{width:9px;height:9px;background:var(--real);transform:rotate(45deg)}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(150px,.85fr) 74px;gap:12px;align-items:center;width:100%;text-align:left;padding:9px 8px;border-radius:9px;border-top:1px solid var(--line)}
+.row:hover{background:var(--pick)}
+.row[aria-pressed=true]{background:var(--pick);box-shadow:inset 3px 0 0 var(--fc)}
+.rank{color:var(--soft);font-variant-numeric:tabular-nums;text-align:right}
+.name{line-height:1.35}
+.nums{display:block;font-size:12.5px;color:var(--soft);margin-top:1px}
+.nums b{color:var(--ink);font-weight:600}
+.plot{position:relative;height:34px}
+.plot>*{position:absolute;top:50%}
+.plot .band{height:10px;margin-top:-5px;border-radius:4px;background:var(--band)}
+.plot .past{width:2px;height:18px;margin:-9px 0 0 -1px;background:var(--soft)}
+.plot .dot{width:11px;height:11px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--fc);box-shadow:0 0 0 2px var(--card)}
+.plot .real{width:9px;height:9px;margin:5px 0 0 -5px;background:var(--real);transform:rotate(45deg);box-shadow:0 0 0 2px var(--card)}
+.pct{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pct small{display:block;font-weight:400;font-size:11.5px;color:var(--soft)}
+.head{border-top:0;padding-bottom:4px;font-size:12px;color:var(--soft);cursor:default}
+.head:hover{background:none}
+.head .pct{font-weight:400}
+.scale{position:relative;height:16px}
+.scale span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.sum{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.en{color:var(--soft);font-size:13px;margin:2px 0 0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.tile span{display:block;font-size:12.5px;color:var(--soft);line-height:1.35}
+.tile b{font-size:26px;font-weight:600;line-height:1.2}
+.tile.r b:before{content:"";display:inline-block;width:10px;height:10px;background:var(--real);transform:rotate(45deg);margin:0 9px 3px 2px}
+.dir{display:flex;gap:2px;height:14px;margin:6px 0 5px}
+.dir div{border-radius:3px;min-width:2px}
+.dirl{display:flex;justify-content:space-between;font-size:12.5px;gap:8px}
+.dirl i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.post{border-left:3px solid var(--axis);padding:2px 0 2px 12px;margin:10px 0;font-size:14px}
+.post.after{border-color:var(--real)}
+.post time{display:block;font-size:12px;color:var(--soft)}
+.case{background:var(--pick);border-radius:9px;padding:9px 12px;margin:12px 0 0;font-size:14px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);font-size:12.5px;padding:6px 9px;border-radius:7px;max-width:260px;white-space:pre-line}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-size:11px;fill:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}.how>:last-child{grid-column:1/-1}
+.how p,.how li{font-size:14px}
+.how p{margin:6px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft)}
+th:first-child,td:first-child{text-align:left}
+details summary{cursor:pointer;font-size:13px;color:var(--soft);margin-top:10px}
+@media (max-width:960px){.cols,.how{grid-template-columns:minmax(0,1fr)}.side{position:static}main{padding:18px 16px 40px}h1{font-size:24px}}
+@media (max-width:560px){.row{grid-template-columns:18px minmax(0,1fr) 62px}.row .plot,.row .scale{grid-column:2/4;grid-row:2}.head .scale{display:block}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="brand">NarrativeCast</p>
+<h1 id="title"></h1>
+<p>Mỗi thứ Hai, hệ thống đọc các bài về AI trong lập trình trên Hacker News, gom thành những ý kiến nhiều người cùng nói (gọi là <em>narrative</em>), rồi dự báo mỗi ý sẽ có bao nhiêu người nói tới trong thời gian tới.</p>
+</header>
+<div class="bar">
+  <div class="week"><label for="week">Dự báo lập ngày</label><button class="step" id="prev" aria-label="Tuần trước">‹</button><input type="range" id="week" min="0"><button class="step" id="next" aria-label="Tuần sau">›</button><output id="date" for="week"></output></div>
+  <div><span class="lab">Nhìn trước&nbsp;</span><span class="seg" id="hs"></span></div>
+  <button class="switch" id="real" role="switch"><i></i><span>Thực tế sau đó</span></button>
+  <div class="cases"><span class="lab">Ba ca mẫu</span><span id="cases" style="display:contents"></span></div>
+</div>
+<p class="warn" id="warn"></p>
+<div class="cols">
+  <div>
+  <section class="card" aria-label="Danh sách dự báo">
+    <h2 id="lt"></h2><p class="sub" id="ls"></p>
+    <div class="legend" id="legend"></div><div id="list"></div><p class="sum" id="sum" hidden></p>
+  </section>
+  <section class="how" id="how"></section>
+  </div>
+  <section class="card side" id="detail" aria-live="polite"></section>
+</div>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script>
+const D=/*DATA*/null;
+const $=id=>document.getElementById(id), DAY=86400;
+const el=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;for(const k of kids)if(k!=null)e.append(k);return e};
+const n1=x=>x.toLocaleString('vi-VN',{maximumFractionDigits:x<10?1:0});
+const pc=x=>x<.01?'<1%':x>.99&&x<1?'>99%':Math.round(100*x)+'%';
+const vn=T=>new Date(T*1000).toLocaleDateString('vi-VN',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'});
+const dm=T=>vn(T).slice(0,5);
+const S={w:D.weeks.length-7,h:28,real:false,n:null,c:null};
+function load(){const q=new URLSearchParams(location.hash.slice(1));const w=D.weeks.findIndex(x=>x[1]===q.get('w'));if(w>=0)S.w=w;if([7,14,28].includes(+q.get('h')))S.h=+q.get('h');S.real=q.get('r')==='1';if(q.get('n')!=null)S.n=+q.get('n')}
+function keep(){history.replaceState(null,'','#'+new URLSearchParams({w:D.weeks[S.w][1],h:S.h,r:S.real?1:0,n:S.n??''}))}
+const T=()=>D.weeks[S.w][0], block=()=>D.table[T()][S.h];
+const tip=$('tip');
+function hover(node,text){const show=e=>{tip.textContent=text;tip.hidden=false;const r=node.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.bottom;tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,x+12))+'px';tip.style.top=Math.min(innerHeight-tip.offsetHeight-6,y+14)+'px'};node.addEventListener('pointermove',show);node.addEventListener('focus',show);for(const v of['pointerleave','blur'])node.addEventListener(v,()=>tip.hidden=true)}
+function nice(max){for(const s of[2,5,10,20,25,50,100,200])if(max/s<=4.5)return s;return 500}
+
+function draw(){
+  const t=T(),b=block(),on=S.real&&b.state!=='chưa',top=b.rows.slice(0,10);
+  if(S.n==null||!b.rows.some(r=>r[0]===S.n))S.n=top[0][0];
+  keep();
+  $('title').textContent=`${S.h} ngày tới, lập trình viên sẽ bàn điều gì nhiều nhất về AI?`;
+  $('week').value=S.w;$('date').textContent=vn(t);$('prev').disabled=S.w===0;$('next').disabled=S.w===D.weeks.length-1;
+  for(const x of $('hs').children)x.setAttribute('aria-pressed',+x.dataset.h===S.h);
+  const sw=$('real');sw.disabled=b.state==='chưa';sw.setAttribute('aria-checked',on);
+  sw.lastElementChild.textContent=b.state==='chưa'?`Thực tế: chưa tới hạn (${vn(t+S.h*DAY)})`:b.state==='sơ bộ'?'Thực tế sau đó (sơ bộ, thiếu 2 ngày)':'Thực tế sau đó';
+  [...$('cases').children].forEach((x,i)=>x.setAttribute('aria-pressed',S.c===i));
+  $('lt').textContent=`Dự báo cho ${dm(t)} đến ${dm(t+(S.h-1)*DAY)}`;
+  $('ls').textContent='Xếp theo số người dự báo. Bấm một dòng để xem đường thời gian và bài viết.';
+  const L=$('legend');L.replaceChildren();
+  for(const [c,s] of[['dot','Dự báo'],['band','Khoảng 80%'],['past',`${S.h} ngày vừa qua`],...(on?[['real','Thực tế']]:[])])L.append(el('span','',el('i','k '+c),s));
+  const max=1.04*Math.max(...top.flatMap(r=>[r[4],r[1],on?r[7]:0])),x=v=>100*v/max+'%';
+  const box=$('list');box.replaceChildren();
+  const sc=el('div','scale');for(let v=0,s=nice(max);v<=max;v+=s){const q=el('span','',String(v));q.style.left=x(v);sc.append(q)}
+  box.append(el('div','row head',el('span'),el('span','','Narrative'),sc,el('span','pct','Vào Top-5')));
+  top.forEach((r,k)=>{
+    const [i,past,m,lo,hi,p,,c,rk]=r,row=el('button','row');row.setAttribute('aria-pressed',i===S.n);
+    const nums=el('span','nums',el('b','',`${n1(m)} người`),` (${lo}–${hi})`);if(on)nums.append(', thật ',el('b','',String(c)),`, hạng ${rk}`);
+    const plot=el('div','plot'),put=(cls,v,w)=>{const e=el('i',cls);e.style.left=x(v);if(w!=null)e.style.width=x(w);plot.append(e)};
+    put('band',lo,hi-lo);put('past',past);put('dot',m);if(on)put('real',c);
+    row.append(el('span','rank',String(k+1)),el('span','name',D.claims[i][0],nums),plot,el('span','pct',pc(p)));
+    hover(row,`Dự báo ${n1(m)} người, khoảng 80% từ ${lo} đến ${hi}\n${S.h} ngày vừa qua: ${past} người`+(on?`\nThực tế: ${c} người, hạng ${rk}`:''));
+    row.onclick=()=>{S.n=i;S.c=null;draw()};box.append(row)});
+  const sum=$('sum');sum.hidden=!on;
+  if(on){const five=top.slice(0,5),hit=five.filter(r=>r[8]<=5&&r[7]>0).length,inside=top.filter(r=>r[7]>=r[3]&&r[7]<=r[4]).length;
+    const miss=b.rows.filter(r=>r[8]<=5&&r[7]>0&&!five.includes(r)).map(r=>D.claims[r[0]][0]);
+    sum.textContent=`${b.state==='sơ bộ'?'Sơ bộ, thiếu 2 ngày: ':''}${hit}/5 narrative đứng đầu dự báo thật sự vào Top-5; ${inside}/${top.length} dòng có số thật nằm trong khoảng 80%.`+(miss.length?` Có trong Top-5 thật nhưng dự báo xếp dưới: ${miss.join('; ')}.`:'')}
+  detail(on);
+}
+
+function detail(on){
+  const box=$('detail'),b=block(),r=b.rows.find(x=>x[0]===S.n),[i,past,m,lo,hi,p,side,c,rk]=r,t=T();
+  box.replaceChildren(el('h2','',D.claims[i][0]),el('p','en','Câu gốc hệ thống dùng: ',D.claims[i][1]));
+  if(S.c!=null)box.append(el('div','case',el('b','',D.cases[S.c][0]+'. '),D.cases[S.c][3]));
+  const tile=(a,v,cls='')=>el('div','tile '+cls,el('span','',a),el('b','',v));
+  const tl=el('div','tiles',tile(`Số người, ${S.h} ngày qua`,String(past)),tile(`Dự báo ${S.h} ngày tới`,n1(m)));
+  tl.append(on?tile(b.state==='sơ bộ'?'Thực tế, sơ bộ':`Thực tế (hạng ${rk})`,String(c),'r'):tile('Khả năng vào Top-5',pc(p)));box.append(tl);
+  box.append(el('p','sub',`Khoảng 80%: từ ${lo} đến ${hi} người. Khả năng vào Top-5: ${pc(p)}.`));
+  box.append(el('h3','','Số người nói tới mỗi tuần'),chart(i,t,on));
+  box.append(el('h3','','Tăng hay giảm, theo cách đếm của hệ thống'));
+  if(side){const names=['Giảm rõ','Chưa rõ','Tăng rõ'],col=['--down','--mid','--up'],d=el('div','dir'),l=el('div','dirl');
+    side.forEach((v,k)=>{const q=el('div');q.style.cssText=`flex:${v};background:var(${col[k]})`;hover(q,`${names[k]}: ${pc(v)}`);d.append(q);const m=el('i');m.style.background=`var(${col[k]})`;l.append(el('span','',m,`${names[k]} ${pc(v)}`))});
+    box.append(d,l)}
+  else box.append(el('p','sub','Không dự báo hướng: 28 ngày qua có dưới 3 người nói tới.'));
+  box.append(el('p','sub','So với thị phần 28 ngày qua. Trọng tài độc lập chưa xác nhận phần này; lời “tăng” đặc biệt kém tin cậy.'));
+  const list=(D.proof[t]?.[i]||[]).map(([k,a])=>[...D.posts[k],a]),end=new Date((t+S.h*DAY)*1000).toISOString().slice(0,10);
+  const add=(name,xs,cls)=>{box.append(el('h3','',name));if(!xs.length)box.append(el('p','sub','Không có bài đủ dài để trích.'));for(const [d,s] of xs)box.append(el('div','post '+cls,el('time','',vn(Date.parse(d)/1000)),s))};
+  add('Người ta đã nói gì trước ngày dự báo',list.filter(x=>!x[2]).slice(0,2),'');
+  if(on)add('Và sau ngày dự báo',list.filter(x=>x[2]&&x[0]<end).slice(0,2),'after');
+}
+
+function chart(i,t,on){
+  const [old,near,ahead]=D.history[t][i],W=460,H=170,L=26,R=8,B=22,A=16,weeks=S.h/7,past=[...old,...near],total=past.length+4;
+  const post=on?ahead.slice(0,weeks).filter(v=>v!=null):[],all=[...past,...post],s=nice(Math.max(4,...all.filter(v=>v!=null))),max=Math.ceil(Math.max(4,...all.filter(v=>v!=null))/s)*s;
+  const X=k=>L+(W-L-R)*(k+.5)/total,Y=v=>A+(H-A-B)*(1-v/max),ns='http://www.w3.org/2000/svg';
+  const g=document.createElementNS(ns,'svg');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.setAttribute('role','img');
+  g.setAttribute('aria-label','Số người mỗi tuần: '+all.filter(v=>v!=null).join(', '));
+  const a=(tag,o,s)=>{const e=document.createElementNS(ns,tag);for(const k in o)e.setAttribute(k,o[k]);if(s!=null)e.textContent=s;g.append(e);return e};
+  for(let v=0;v<=max;v+=s){a('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),stroke:v?'var(--line)':'var(--axis)'});a('text',{x:L-6,y:Y(v)+4,'text-anchor':'end'},v)}
+  const cut=(X(past.length-1)+X(past.length))/2;
+  a('rect',{x:cut,y:A,width:W-R-cut,height:H-A-B,fill:'var(--pick)'});a('line',{x1:cut,x2:cut,y1:A-6,y2:H-B,stroke:'var(--soft)'});
+  a('text',{x:cut-5,y:A-5,'text-anchor':'end'},`ngày dự báo ${dm(t)}`);
+  const line=(v,k0,color)=>{const q=v.map((y,k)=>y==null?null:[X(k+k0),Y(y)]).filter(Boolean);if(q.length)a('polyline',{points:q.map(z=>z.join()).join(' '),fill:'none',stroke:color,'stroke-width':2,'stroke-linejoin':'round'})};
+  line(past,0,'var(--soft)');if(post.length)line([past.at(-1),...post],past.length-1,'var(--real)');
+  post.forEach((v,k)=>a('circle',{cx:X(past.length+k),cy:Y(v),r:4,fill:'var(--real)',stroke:'var(--card)','stroke-width':2}));
+  const start=k=>t+(k-past.length)*7*DAY;
+  for(const k of[0,9,18])a('text',{x:X(k),y:H-5,'text-anchor':'middle'},dm(start(k)));
+  const hair=a('line',{y1:A,y2:H-B,stroke:'var(--soft)',visibility:'hidden'}),hit=a('rect',{x:L,y:0,width:W-L-R,height:H,fill:'transparent'});
+  hit.addEventListener('pointermove',e=>{const q=g.getBoundingClientRect(),k=Math.max(0,Math.min(all.length-1,Math.floor(((e.clientX-q.left)/q.width*W-L)/(W-L-R)*total)));hair.setAttribute('x1',X(k));hair.setAttribute('x2',X(k));hair.setAttribute('visibility','visible');tip.textContent=`${all[k]==null?'Chưa có trong kho':all[k]+' người'}\nTuần từ ${vn(start(k))}`;tip.hidden=false;tip.style.left=Math.min(innerWidth-170,e.clientX+12)+'px';tip.style.top=e.clientY+14+'px'});
+  hit.addEventListener('pointerleave',()=>{hair.setAttribute('visibility','hidden');tip.hidden=true});
+  const wrap=el('div','',g),more=el('details','',el('summary','','Xem bằng số')),tb=el('table');
+  tb.append(el('tr','',el('th','','Tuần từ'),el('th','','Số người')));all.forEach((v,k)=>tb.append(el('tr','',el('td','',vn(start(k))),el('td','',v==null?'–':String(v)))));more.append(tb);wrap.append(more);return wrap;
+}
+
+function how(){
+  const box=$('how'),r=D.record[S.h],f=x=>x.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const tb=el('table');tb.append(el('tr','',el('th','','Hệ thống nói'),el('th','','Thật sự xảy ra'),el('th','','Số lần')));
+  for(const [a,b,n] of r.bins)tb.append(el('tr','',el('td','',pc(a)),el('td','',pc(b)),el('td','',n.toLocaleString('vi-VN'))));
+  const c1=el('div','card',el('h2','','Danh sách Top-5 đúng tới đâu?'),el('p','',`Trên ${r.weeks} tuần của năm 2026 đã biết kết quả, trung bình ${f(r.hit['đủ'])} trong 5 narrative được chọn thật sự vào Top-5.`),el('p','',`Chỉ chép lại Top-5 của 28 ngày vừa qua cũng đúng ${f(r.hit['giữ nguyên'])} trên 5. Theo chính bộ đếm này, phần hơn của hệ thống nằm ở số người và xác suất, không ở việc chọn ra năm cái tên.`));
+  const c2=el('div','card',el('h2','','Xác suất vào Top-5 có đáng tin?'),el('p','sub',`Nhìn trước ${S.h} ngày, mọi narrative được cho từ 5% trở lên.`),tb);
+  const c3=el('div','card',el('h2','','Cần biết khi đọc'),el('p','','Số người là số tài khoản khác nhau, do máy đếm. Máy gán đúng khoảng 3 trong 4 bài và bỏ sót khoảng một nửa.'),el('p','','Bài trích là văn bản công khai trên Hacker News, đã bỏ tên người viết, liên kết và tên tài khoản được nhắc tới.'),el('p','','Các tuần của năm 2026 đã được xem khi phát triển hệ thống, nên kết quả ở đây là mô tả, chưa phải phép thử độc lập.'));
+  box.replaceChildren(c1,c2,c3);
+}
+function all(){draw();how()}
+load();
+$('week').max=D.weeks.length-1;
+$('week').oninput=e=>{S.w=+e.target.value;S.c=null;draw()};
+$('prev').onclick=()=>{S.w--;S.c=null;draw()};$('next').onclick=()=>{S.w++;S.c=null;draw()};
+$('real').onclick=()=>{S.real=!S.real;draw()};
+for(const h of[7,14,28]){const b=el('button','',`${h} ngày`);b.dataset.h=h;b.onclick=()=>{S.h=h;S.c=null;all()};$('hs').append(b)}
+D.cases.forEach(([name,t,n],k)=>{const b=el('button','',name);b.onclick=()=>{Object.assign(S,{w:D.weeks.findIndex(x=>x[0]===t),h:28,real:true,n,c:k});all()};$('cases').append(b)});
+$('warn').append(el('b','','Đọc cho đúng: '),'nên dùng phần mức thảo luận (số người, xác suất vào Top-5). Hướng tăng hay giảm tính theo cách đếm của hệ thống, và trọng tài độc lập chưa xác nhận.');
+all();
+</script>
+</body>
+</html>

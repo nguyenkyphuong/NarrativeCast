@@ -12,3 +12,5 @@ mlruns/
 .ipynb_checkpoints/
 .pytest_cache/
 .ruff_cache/
+/demo/index.html
+/.playwright-mcp/

@@ -104,9 +104,7 @@ def todo(role: str, topic: bool) -> None:
                     raise ValueError("còn cặp judge chưa chấm")
                 if need:
                     wanted.setdefault(post, {})[claim] = None
-    rows = [
-        (p, list(c)[k : k + ASK]) for p, c in wanted.items() for k in range(0, len(c), ASK)
-    ]
+    rows = [(p, list(c)[k : k + ASK]) for p, c in wanted.items() for k in range(0, len(c), ASK)]
     text = {i: (a or "", b) for i, a, b in f.posts.select("id", "root_title", "text").iter_rows()}
     size = sum(len(c) for _, c in rows)
     if role != "phi4":  # cặp train đã khóa, để đo độ lệch giữa hai máy
