@@ -7,7 +7,7 @@
 - Ba AI chấm hai lần (phiên mới, không ký ức): GPT-6.2 8,7 → 8,9; Gemini Neon 8,0 → 8,5; Opus 5.5 8,0 → 8,25. Lỗi lần một đã sửa; **lỗi lần hai chưa sửa**, ghi ở cuối `docs/10_sua_theo_cham.md`.
 - `gui_zalo/` (chỉ trên máy): tài liệu học, câu hỏi, slide mẫu, báo cáo, demo cho thành viên. Nguồn tài liệu học: `reports/hoc/`, dựng bằng `make hoc`.
 ## Giai đoạn tiếp theo
-- **Sửa bảy ý chấm lần hai** (chỉ câu chữ, không chạy mô hình), giữ 6 trang, rồi `make nop`. Đã hỏi người dùng có thay `bao_cao.pdf` trên Drive không, **chưa được trả lời**: sửa trên máy trước, hỏi lại rồi mới tải lên.
+- **Sửa bảy ý chấm lần hai** (chỉ câu chữ, không chạy mô hình), giữ 6 trang, rồi `make nop`. Sửa trên máy trước, hỏi người dùng rồi mới thay `bao_cao.pdf` trên Drive.
 - Đồ án môn học nộp với số sơ bộ (người dùng quyết); chấm chính thức là việc sau khi nộp, số mới dùng cho bản AITI.
 - **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán. Có số mới thì sửa theo thứ tự: `report_facts.md` mục G → `report.tex` (Bảng mức thảo luận, mục "Dự báo đăng ký trước: kết quả sơ bộ", kết luận) → slide 12 và 14, `loi_noi.md` trang 12 và 14 → QA câu 12 → README → demo, rồi `make report slides`.
 - **S9b — bản AITI 2027** (IEEE 6 trang, tiếng Anh, ẩn danh), viết sau 11/01/2027. Hình tiếng Anh đã có: `reports/paper/figures/{rulers,volume}_en.pdf`. Hạn abstract 19/02/2027, toàn văn 26/02/2027. Chi tiết `PLAN.md` S9.
@@ -43,7 +43,7 @@
 - Phải giữ, nên chép ra ổ ngoài: `data/registered/` (nhất là `topic_out/model`, `topic_raw.parquet`), `data/interim/{s4,s5,s6,s6b,s7}`, `data/processed/direction`.
 - **Không sửa** `src/narrativecast/{direction,forecast,narratives}/`, `config.py`, `configs/default.yaml`, `uv.lock`, `scripts/s6b_after.py` (khóa tag `s6b-lock`), các tệp luật và tệp đăng ký. Không `uv add`.
 ## Việc dở dang
-- **Google Drive** (kết nối bằng tài khoản Hạ Vy, người dùng cho phép): thư mục lớp "Nhóm 3" (`1L_xQmGEpYupzccOWlrlUFRS-5Nd8IAk4`) và thư mục riêng "Nộp bài narrative cast" (`1pDNQA_fJQ6IUjXc8Q5vCP6Vp9JiZlnld`) đều có `bao_cao.pdf` bản sửa lần một. Thư mục riêng **chưa có** `ma_nguon.zip`: 8,9 MB vượt giới hạn kết nối, người dùng phải tự kéo từ `dist/ma_nguon.zip`. Thư mục còn riêng tư; bật chia sẻ phải được đồng ý.
+- **Google Drive** (kết nối bằng tài khoản Hạ Vy, người dùng cho phép): thư mục lớp "Nhóm 3" (`1L_xQmGEpYupzccOWlrlUFRS-5Nd8IAk4`) và thư mục riêng "Nộp bài narrative cast" (`1pDNQA_fJQ6IUjXc8Q5vCP6Vp9JiZlnld`) đều có `bao_cao.pdf` bản mới (26/12, sau commit c41e28c; bản cũ trong thùng rác). Thư mục riêng **chưa có** `ma_nguon.zip`: 8,9 MB vượt giới hạn kết nối, người dùng phải tự kéo từ `dist/ma_nguon.zip`. Thư mục còn riêng tư; bật chia sẻ phải được đồng ý.
 - Slide: nhóm tự thiết kế lại; khi gửi về thì đối chiếu số với báo cáo.
 - Bản nộp có mã số và email chỉ trên máy (`make nop`, `reports/nop/`), không commit. Email bốn bạn ngoài người dùng suy theo mẫu mã số sinh viên, cần xác nhận.
 - Báo cáo không cần mục phân công (người dùng quyết, ACL không yêu cầu). Bản AITI (S9b).
