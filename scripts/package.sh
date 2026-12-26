@@ -9,6 +9,8 @@ cd dist/NarrativeCast
 # Tài liệu chuẩn bị thuyết trình và ghi chú làm việc không thuộc bài nộp.
 rm -rf reports/slides reports/QA.md docs/HANDOFF.md docs/PLAN.md docs/GRADING_CHECKLIST.md
 sed -i '' 's/ Slide: \[.*$//' README.md
+# Bỏ đường dẫn máy cá nhân còn trong các ghi chú.
+{ grep -rlI "$HOME" . || true; } | while read -r f; do sed -i '' "s|$HOME/Projects/narrativecast/||g; s|$HOME|~|g" "$f"; done
 mkdir -p data/processed/direction
 cp -p ../../data/processed/direction/forecast_v2_{val,test}.parquet data/processed/direction/
 cp -p ../../demo/index.html demo/
