@@ -35,3 +35,16 @@
 - "Zip thiếu `forecast_v2_test.parquet`" (Opus): chỉ bản gửi lên web bị bỏ thư mục `data/`; gói nộp thật có tệp này.
 - "Bỏ horizon 3 ngày": đề chỉ gợi ý, §3 đã nêu lý do.
 - "Báo cáo không ghi phân công thành viên" (Opus): chuẩn ACL không yêu cầu mục này, nên không đưa vào.
+
+## Chấm lần hai (26/12/2026, bản đã sửa, phiên mới, không ký ức)
+
+Điểm: GPT-6.2 8,9; Gemini Neon 8,5; Opus 5.5 8,25. Bài chấm: `docs/external/s10_cham_lan2_*.md`. Lần này Opus chạy bằng dòng lệnh, chỉ đọc tệp.
+
+Lỗi mới, chưa sửa:
+- Đối thủ "giữ nguyên" không qua khâu hiệu chỉnh xác suất (đã kiểm ở `direction/model.py`, hàm `run`): ghi rõ ở §6 và Bảng 2. Không ảnh hưởng số 11,5% so với trộn.
+- Tóm tắt dùng −3,7%; nên dùng −6,6%, bản chỉ chỉnh bằng quá khứ (GPT, Gemini).
+- "Chia khá tốt mức thảo luận" ở kết luận mạnh hơn bằng chứng (Opus).
+- Bảng 3: hàng "người viết khác" dùng 47 tuần nhưng nằm dưới tiêu đề 12 thời điểm (GPT).
+- Bảng 1: chưa giải thích đặc trưng xã hội; chưa ghi là bảng rút gọn (Opus, Gemini).
+- Chưa nói số narrative: 130 ở phần chấm hướng (Opus).
+- Phương trình (1) là quy ước đặt nhãn, vì một người có thể có mặt ở cả hai kỳ (GPT).
