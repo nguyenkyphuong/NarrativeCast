@@ -5,13 +5,16 @@
 **ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. Trình bày theo hệ thống trước; "ngữ nghĩa có giúp không" chỉ là ablation.
 
 ## Giai đoạn vừa xong
-- S9 — Báo cáo mẫu ACL 6 trang, không phụ lục (bản dài 11 trang ở commit 390124d) (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 21 câu (26/12/2026). Đã sửa theo ba bài chấm của GPT, Gemini, Opus; việc còn treo ở `docs/10_sua_theo_cham.md` (sau 11/01/2027 sửa `mps` và UInt32 trong tệp khóa). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
+- **S9 + phần nộp bài của S10 (26/12/2026).** Báo cáo ACL 6 trang (`reports/paper/report.{tex,pdf}`), slide 15 trang, `reports/QA.md` 21 câu, lệnh gộp `make quick` / `make reproduce`, gói nộp `make package`. Mọi số lấy từ `docs/report_facts.md`, kiểm bằng `scripts/s9_check_numbers.py`.
+- Ba AI chấm hai lần (phiên mới, không ký ức): GPT-6.2 8,7 → 8,9; Gemini Neon 8,0 → 8,5; Opus 5.5 8,0 → 8,25. Lỗi lần một đã sửa; **lỗi lần hai chưa sửa**, ghi ở cuối `docs/10_sua_theo_cham.md`.
+- `gui_zalo/` (chỉ trên máy): tài liệu học, câu hỏi, slide mẫu, báo cáo, demo cho thành viên. Nguồn tài liệu học: `reports/hoc/`, dựng bằng `make hoc`.
 
 ## Giai đoạn tiếp theo
-- **Đồ án môn học đã chốt để nộp ngày 26/12/2026 với số sơ bộ** (người dùng quyết). Bản nộp: `reports/nop/`. Chấm chính thức là việc sau khi nộp, không phải điều kiện để nộp; bản đã nộp không sửa ngược theo số mới, số mới dùng cho bản AITI.
+- **Sửa bảy ý chấm lần hai** (chỉ câu chữ, không chạy mô hình), giữ 6 trang, rồi `make nop`. Đã hỏi người dùng có thay `bao_cao.pdf` trên Drive không, **chưa được trả lời**: sửa trên máy trước, hỏi lại rồi mới tải lên.
+- Đồ án môn học nộp với số sơ bộ (người dùng quyết); chấm chính thức là việc sau khi nộp, số mới dùng cho bản AITI.
 - **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán. Có số mới thì sửa theo thứ tự: `report_facts.md` mục G → `report.tex` (Bảng mức thảo luận, mục "Dự báo đăng ký trước: kết quả sơ bộ", kết luận) → slide 12 và 14, `loi_noi.md` trang 12 và 14 → QA câu 12 → README → demo, rồi `make report slides`.
 - **S9b — bản AITI 2027** (IEEE 6 trang, tiếng Anh, ẩn danh), viết sau 11/01/2027. Hình tiếng Anh đã có: `reports/paper/figures/{rulers,volume}_en.pdf`. Hạn abstract 19/02/2027, toàn văn 26/02/2027. Chi tiết `PLAN.md` S9.
-- **S10 — kiểm toán cuối**: lệnh gộp chạy lại từ đầu (chưa có), clone sạch, checklist.
+- **S10 còn lại**: `leakage-auditor` soát `scripts/s10_shift_past.py` và báo cáo sau khi sửa; tick `docs/GRADING_CHECKLIST.md`. Sau 11/01/2027: sửa `mps` và UInt32 trong tệp khóa.
 
 ## Con số chính
 | h = 28, hệ thống so với | Test 2026, nhãn chính | Sơ bộ 30/11, bộ chính | Sơ bộ 30/11, bộ hai |
@@ -21,7 +24,7 @@
 | Mức thảo luận (biết tổng): giữ nguyên | xem `07_analysis.md` | +20,4% | **+0,5%** |
 | Mức thảo luận: trộn | xem `07_analysis.md` | +11,7% | **−0,8%** |
 
-- Trọng tài độc lập (S7): hướng −3,7% so với hằng số (không xác nhận); mức thảo luận hơn giữ nguyên 17,6%, hơn trộn 3,2% (không đạt).
+- Trọng tài độc lập (S7): hướng −3,7% so với hằng số, **−6,6% (−14,0 đến 0,9) nếu chỉ chỉnh bằng quá khứ** (`s10_shift_past.md`); hơn trộn 1,4% (−2,7 đến 5,4); mức thảo luận hơn giữ nguyên 17,6%, hơn trộn 3,2% (không đạt).
 - Top-5 của hệ thống đúng 3,6/5, **bằng** chép lại Top-5 của 28 ngày trước (h = 7 thì kém hơn chút).
 - **Đã sửa ở S8**: các số theo bộ gán hai của S6b (lỗi tràn số). Dùng số mới trong `09_forecast.md`, không lấy lại từ bản cũ.
 
@@ -30,7 +33,7 @@
 2. **Trả lời trực tiếp cho đề còn yếu**: ý chưa nổi mà sắp nổi chỉ đúng 1 trong 5 (AP 0,245, quay về trung bình 0,216); Top-5 toàn kho ngang chép lại. Đã nói ngay đầu phần kết quả; đừng để lẫn hai bài toán này.
 3. **Nguyên nhân hồi quy về trung bình là giả thuyết hợp lý nhất, chưa chứng minh**, và phép chia đôi dùng bản rút gọn chứ không phải cả hệ thống. Không viết "chứng minh".
 4. **Phần hướng chưa có người nào kiểm nhãn**; người chấm duy nhất là tác giả, ở khâu khác. Hội đồng dễ hỏi.
-5. Chưa có một lệnh chạy lại từ đầu; `make check` không soát `scripts/` (còn khoảng 500 lỗi độ dài dòng ở script cũ).
+5. Đối thủ *giữ nguyên* không qua hiệu chỉnh xác suất (`direction/model.py`, hàm `run`), nên +19,7% về hướng bị đẹp lên; báo cáo chưa ghi. Số so với *trộn* không dính. Chạy lại chỉ từ dữ liệu đã xử lý, không từ dữ liệu thô; mới thử trên macOS.
 6. `s9_check_numbers.py` chỉ kiểm số có mặt trong facts, không kiểm đúng ngữ cảnh: sửa câu có số thì phải tự đối chiếu bảng gốc.
 7. Phạm vi: một nền tảng, khoảng 8% bài được gán, chưa dự báo narrative mới sinh.
 
@@ -47,8 +50,10 @@
 - **Không sửa** `src/narrativecast/{direction,forecast,narratives}/`, `config.py`, `configs/default.yaml`, `uv.lock`, `scripts/s6b_after.py` (khóa tag `s6b-lock`), các tệp luật và tệp đăng ký. Không `uv add`.
 
 ## Việc dở dang
-- Khối tác giả của `report.tex` và trang đầu `slides.tex` đã điền tên năm thành viên, không có mã số và email vì repo công khai. Bản nộp có đủ: `make nop` tạo `reports/nop/*.pdf` từ `report_nop.tex`, `slides_nop.tex`; các tệp này chỉ có trên máy, không commit. Email bốn bạn ngoài người dùng suy theo mẫu mã số sinh viên, cần xác nhận.
-- Bản AITI (S9b).
+- **Google Drive** (kết nối bằng tài khoản Hạ Vy, người dùng cho phép): thư mục lớp "Nhóm 3" (`1L_xQmGEpYupzccOWlrlUFRS-5Nd8IAk4`) và thư mục riêng "Nộp bài narrative cast" (`1pDNQA_fJQ6IUjXc8Q5vCP6Vp9JiZlnld`) đều có `bao_cao.pdf` bản sửa lần một. Thư mục riêng **chưa có** `ma_nguon.zip`: 8,9 MB vượt giới hạn kết nối, người dùng phải tự kéo từ `dist/ma_nguon.zip`. Thư mục còn riêng tư; bật chia sẻ phải được đồng ý.
+- Slide: nhóm tự thiết kế lại; khi gửi về thì đối chiếu số với báo cáo.
+- Bản nộp có mã số và email chỉ trên máy (`make nop`, `reports/nop/`), không commit. Email bốn bạn ngoài người dùng suy theo mẫu mã số sinh viên, cần xác nhận.
+- Báo cáo không cần mục phân công (người dùng quyết, ACL không yêu cầu). Bản AITI (S9b).
 
 ## Đang chờ từ công cụ ngoài
 - Không.
@@ -56,5 +61,6 @@ WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`.
-- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 390124d ngày 26/12/2026 (đủ S8, gồm luật và kết quả sơ bộ, trước lần chấm chính thức 28/12).
+- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 390124d ngày 26/12/2026 (đủ S8, gồm luật và kết quả sơ bộ, trước lần chấm chính thức 28/12). **Các commit sau đó chưa đẩy.**
+- Văn phong và ý người dùng: tự nhiên như sinh viên, gọn theo ACL, không thêm mục thừa; tài liệu cho nhóm làm PDF, không làm trang web.
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.

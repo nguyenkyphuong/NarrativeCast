@@ -104,4 +104,8 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - **Done khi**: báo cáo PDF dạng bài báo, slide, QA; mọi con số khớp `reports/tables/`.
 
 ## S10 — Kiểm toán cuối · Sonnet
+- [x] Lệnh gộp, gói bài nộp, chạy thử từ thư mục trống (26/12/2026).
+- [x] Ba mô hình khác nhau chấm hai lần; lỗi lần một đã sửa.
+- [ ] Sửa lỗi chấm lần hai (`docs/10_sua_theo_cham.md`), soát `leakage-auditor`, tick checklist.
+- [ ] Sau 11/01/2027: sửa `mps`, UInt32 trong tệp khóa.
 - **Done khi**: clone sạch chạy lại được, review độc lập (subagent + agent ngoài) không còn lỗi nghiêm trọng, README hoàn chỉnh, `docs/GRADING_CHECKLIST.md` tick đủ.
