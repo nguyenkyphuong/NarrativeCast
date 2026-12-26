@@ -120,6 +120,7 @@ def report(stage):
     whose = {  # (cặp được nêu, tập bài đã đọc)
         "trọng tài": pool,
         "Gemini một mình": read["gemini"],
+        "Bỏ GPT": ro.reading(folder(stage), *POOL[1:]),
         "Hai người đọc cùng nêu": (both, common),
         "Gemini, bài chung": (read["gemini"][0], common),
         "Opus 5.6, bài chung": (read["opus"][0], common),
@@ -192,7 +193,7 @@ def report(stage):
         late = raw.join(alive.select(KEY), on=KEY)
         early = raw.with_columns(pl.col("T") + H * DAY).join(alive.select(KEY), on=KEY)
         second = measure(counts(pl.concat([early, late]).select(*KEY, "author", "t"), alive))
-        q = z & (week > epoch(cfg["forecast"]["test_first"])) & (second[0] >= model.ACTIVE)
+        q = z & (week > epoch(cfg["forecast"]["test_first"]))
         old = set(zip(week + H * DAY, who, strict=True))
         lived = np.array([(T, k) in old for T, k in zip(week, who, strict=True)])
         pair("Trọng tài và bộ hai", got["trọng tài"], second, q)
@@ -203,6 +204,9 @@ def report(stage):
                 line("Spearman với bộ hai", lambda i: rho(a[i], c[i]), week[q], who[q], "{:.2f}"),
                 line("Chênh (chính trừ hai)", lambda i: rho(a[i], b[i]) - rho(a[i], c[i]), week[q], who[q], "{:+.2f}")]  # fmt: skip  # noqa: E501
         k = q & lived
+        k3 = q & (second[0] >= model.ACTIVE)
+        out.append(f"\nChỉ hàng bộ hai có n ≥ 3 ({k3.sum()} hàng): bộ chính "
+                   f"{rho(got['trọng tài'][1][k3], main[1][k3]):.2f}, bộ hai {rho(got['trọng tài'][1][k3], second[1][k3]):.2f}.")
         out.append(f"\nChỉ narrative đã sống ở T−28 ngày ({k.sum()} hàng): bộ chính "
                    f"{rho(got['trọng tài'][1][k], main[1][k]):.2f}, bộ hai {rho(got['trọng tài'][1][k], second[1][k]):.2f}.")
 
@@ -214,6 +218,7 @@ def report(stage):
         job("Q2, Q3: chấm bằng trọng tài", got["trọng tài"], z),
         job("Đối chiếu: cùng hàng, nhãn bộ chính", main, z),
         job("Độ nhạy: n trọng tài ≥ 10", got["trọng tài"], z & (n >= 10)),
+        job("Độ nhạy: bỏ GPT-6.2", got["Bỏ GPT"], whole & (got["Bỏ GPT"][0] >= model.ACTIVE)),
         job(
             "Độ nhạy: Gemini một mình",
             got["Gemini một mình"],
@@ -229,14 +234,14 @@ def report(stage):
     with ProcessPoolExecutor(4) as pool:
         for lines in pool.map(judge, jobs):
             out += lines
-    # Q4 (luật §6.9): dự báo mức, chia phần theo tổng của người chấm
+    # Q4 (luật §6.9): chia tổng thật của tuần cho các narrative
     m = {k: order.join(saved.filter(pl.col("model") == k), on=KEY, how="left")["m"].to_numpy()
          for k in ("đủ", "trộn", "giữ nguyên", "không ngữ nghĩa")}  # fmt: skip
     fine = ~np.isnan(np.stack(list(m.values()))).any(0)
     judges = {"trọng tài": counts(pairs["trọng tài"], alive), "bộ chính": counts(assigned, alive)}
     if stage == "test":
         judges["bộ hai"] = counts(late.select(*KEY, "author", "t"), alive)
-    out += ["", "| Q4: số tác giả tương lai (độ lệch Poisson, chia phần) | Giá trị | KTC theo origin | KTC theo narrative |", "|---|---|---|---|"]  # noqa: E501
+    out += ["", "| Q4: thị phần tương lai khi biết tổng của tuần (độ lệch Poisson) | Giá trị | KTC theo origin | KTC theo narrative |", "|---|---|---|---|"]  # noqa: E501
     for who_, table in judges.items():
         y = table["c"].to_numpy().astype(float)
         for title, q in (("mọi narrative", fine), ("n ≥ 3", fine & (main[0] >= model.ACTIVE))):

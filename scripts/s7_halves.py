@@ -1,9 +1,8 @@
-"""Vì sao lợi thế của hệ thống có thể không lan sang người đo khác? → reports/tables/s7_halves.md
+"""Lợi thế về hướng có còn khi mốc đo là người khác không? → reports/tables/s7_halves_<val|test>.md
 
-Cùng bộ gán chính, cùng narrative, cùng thời gian. Chia ngẫu nhiên tác giả làm hai nửa A, B. Mô hình chỉ
-thấy nửa A (học và dự báo); chấm hướng bằng số đếm của A (như cách chấm chính: n vừa là đầu vào vừa là mốc
-của nhãn) và của B (mốc đo độc lập). Phần mất đi khi chuyển từ A sang B là phần "đoán được" chỉ nhờ nhiễu
-của chính mốc đo (n lỡ cao thì sau đó giảm). Bản không ngữ nghĩa, logistic, h = 28, validation; không đụng test.
+Cùng bộ gán chính, cùng narrative, cùng thời gian. Chia ngẫu nhiên tác giả làm hai nửa A, B. Mô hình chỉ thấy
+nửa A (học và dự báo). Nhãn hướng cần mốc n và tương lai c; mỗi thứ lấy từ A hoặc B, nên có bốn cách chấm.
+Cột "mốc A" giống cách chấm chính (n vừa là đầu vào vừa là mốc của nhãn). Bản không ngữ nghĩa, logistic, h = 28.
 """
 
 import sys
@@ -19,6 +18,7 @@ from narrativecast.config import load_config
 from narrativecast.direction import model, run, table
 from narrativecast.forecast import labels, panel
 from narrativecast.forecast.intensity import deviance
+from narrativecast.narratives.space import epoch
 
 H, SPLITS = 28, 8
 
@@ -28,12 +28,14 @@ def views(rows, alive, keep):
     return labels.Views(rows.filter(keep), alive)
 
 
-def one(seed):
+def one(job):
+    seed, stage = job
     cfg = load_config()
-    rows, alive = panel.load(cfg, "val")
+    begin = cfg["data"]["dev_end_epoch"] if stage == "val" else epoch(cfg["forecast"]["test_first"])
+    rows, alive = panel.load(cfg, stage)
     people = np.sort(rows["author"].unique().to_numpy())
     half = people[np.random.default_rng(seed).random(len(people)) < 0.5]
-    inside, limit = pl.col("author").is_in(half.tolist()), panel.limit_of(cfg, "val")
+    inside, limit = pl.col("author").is_in(half.tolist()), panel.limit_of(cfg, stage)
     a, b = views(rows, alive, inside), views(rows, alive, ~inside)
     d = table.build(a, cfg["forecast"]).with_columns(
         hard_long=(4 * pl.col("ema64")).log1p(), **{c: pl.lit(0.0) for c in model.SEMANTIC})  # fmt: skip
@@ -47,10 +49,10 @@ def one(seed):
     T = o["T"].to_numpy()
     code = np.unique(T, return_inverse=True)[1]
     P = {k: by[k].select("p0", "p1", "p2").to_numpy() for k in ("không ngữ nghĩa", "trộn")}
-    z = (T >= cfg["data"]["dev_end_epoch"]) & (na >= 3) & (nb >= 3)
+    z = (T >= begin) & (na >= 3) & (nb >= 3)
     z &= ~np.isnan(np.stack(list(P.values()))).any((0, 2)) & ~np.isnan(ca)
     out = []
-    for n, c in ((na, ca), (nb, cb)):
+    for n, c in ((na, ca), (na, cb), (nb, ca), (nb, cb)):
         ratio = (np.bincount(code, np.nan_to_num(c)) / np.maximum(np.bincount(code, n), 1))[code]
         y = model.direction(np.nan_to_num(c), n, ratio)[z]
         delta = (np.log((c + 0.5) / (n + 0.5)) - np.log(ratio))[z]
@@ -62,7 +64,7 @@ def one(seed):
     # Chia phần: dự báo số tác giả tương lai, mỗi tuần quy về đúng tổng của nửa được chấm.
     m = {k: by[k]["m"].to_numpy() for k in ("không ngữ nghĩa", "trộn", "giữ nguyên")}
     for near in (T >= 0, na >= 3):
-        q = (T >= cfg["data"]["dev_end_epoch"]) & ~np.isnan(ca) & ~np.isnan(m["trộn"]) & near
+        q = (T >= begin) & ~np.isnan(ca) & ~np.isnan(m["trộn"]) & near
         q &= ~np.isnan(m["không ngữ nghĩa"])
         for c in (ca, cb):
             loss = {}
@@ -73,22 +75,26 @@ def one(seed):
     return [z.sum(), *out]
 
 
+def cell(got, j, kind="{:+.1%}"):
+    x = got[:, j]
+    return f"{kind.format(x.mean())} ({kind.format(x.min())} đến {kind.format(x.max())})"
+
+
 if __name__ == "__main__":
+    stage = sys.argv[1]
     with ProcessPoolExecutor(4) as pool:
-        got = np.array(list(pool.map(one, range(SPLITS))))
-    lines = ["# S7 — Bao nhiêu phần là đoán nhiễu của chính mốc đo (validation, h = 28)", "",
-             f"Mô hình chỉ thấy nửa tác giả A. {SPLITS} lần chia; trung bình (nhỏ nhất đến lớn nhất); "
+        got = np.array(list(pool.map(one, [(k, stage) for k in range(SPLITS)])))
+    lines = [f"# S7 — Lợi thế về hướng khi mốc đo là người khác ({stage}, h = 28)", "",
+             f"Mô hình chỉ thấy nửa tác giả A. {SPLITS} lần chia; trung bình (nhỏ nhất đến lớn nhất, không phải KTC); "
              f"khoảng {got[:, 0].mean():.0f} hàng mỗi lần, n ≥ 3 ở cả hai nửa.", "",
-             "| Chấm bằng | Hơn hằng số | Hơn trộn | Trộn hơn hằng số | Spearman dự báo–Δ |", "|---|---|---|---|---|"]  # fmt: skip
-    for name, k in (("nửa A (mốc trùng đầu vào)", 1), ("nửa B (mốc độc lập)", 5)):
-        cell = [f"{got[:, j].mean():+.1%} ({got[:, j].min():+.1%} đến {got[:, j].max():+.1%})" for j in range(k, k + 3)]  # fmt: skip  # noqa: E501
-        r = got[:, k + 3]
-        lines.append(f"| {name} | {' | '.join(cell)} | {r.mean():.2f} ({r.min():.2f} đến {r.max():.2f}) |")  # fmt: skip
-    lines += ["", "Cùng dự báo, nhưng đích là **số tác giả tương lai** (chia phần theo tổng thật của tuần, độ lệch Poisson):", "",
+             "| Mốc n | Tương lai c | Hơn hằng số | Hơn trộn | Trộn hơn hằng số | Spearman dự báo–Δ |", "|---|---|---|---|---|---|"]  # fmt: skip  # noqa: E501
+    for i, (n, c) in enumerate((("A (đầu vào)", "A"), ("A (đầu vào)", "B"), ("B (người khác)", "A"), ("B (người khác)", "B"))):  # noqa: E501
+        k = 1 + 4 * i
+        lines.append(f"| {n} | {c} | {cell(got, k)} | {cell(got, k + 1)} | {cell(got, k + 2)} | {cell(got, k + 3, '{:.2f}')} |")  # noqa: E501
+    lines += ["", "Cùng dự báo, đích là **thị phần tương lai** (chia tổng thật của tuần cho các narrative, độ lệch Poisson):", "",
               "| Hàng | Chấm bằng | Hơn giữ nguyên | Hơn trộn |", "|---|---|---|---|"]  # fmt: skip  # noqa: E501
     names = [(r, k) for r in ("mọi narrative", "n ≥ 3 ở nửa A") for k in ("nửa A", "nửa B")]
     for i, (r, k) in enumerate(names):
-        cell = [f"{got[:, j].mean():+.1%} ({got[:, j].min():+.1%} đến {got[:, j].max():+.1%})" for j in (9 + 2 * i, 10 + 2 * i)]  # fmt: skip  # noqa: E501
-        lines.append(f"| {r} | {k} | {cell[0]} | {cell[1]} |")
-    open("reports/tables/s7_halves.md", "w").write("\n".join(lines) + "\n")
+        lines.append(f"| {r} | {k} | {cell(got, 17 + 2 * i)} | {cell(got, 18 + 2 * i)} |")
+    open(f"reports/tables/s7_halves_{stage}.md", "w").write("\n".join(lines) + "\n")
     print("\n".join(lines))

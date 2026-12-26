@@ -84,6 +84,9 @@ if __name__ == "__main__":
         lots = sorted(f.name for f in folder(stage).glob("*__batch_*.json"))
         with open(f"data/interim/s7/frozen_{stage}.json", "x") as f:
             json.dump(lots, f)
+        body = b"".join(f.encode() + (folder(stage) / f).read_bytes() for f in lots)
+        Path(f"reports/tables/s7_frozen_{stage}.txt").write_text(
+            f"sha256 {hashlib.sha256(body).hexdigest()}\n" + "\n".join(lots) + "\n")  # fmt: skip
         print(stage, "khóa", len(lots), "tệp,", len(ro.files(folder(stage), POOL)), "lô")
     elif step == "report":
         if stage == "test" and not Path("data/interim/s7/frozen_test.json").exists():
