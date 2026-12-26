@@ -315,10 +315,14 @@ def whole_pipeline(cfg, last):
 
 
 CORPUS = load_config()["paths"]["processed"] / "topic.parquet"
+UNITS, VECTORS = CORPUS.parent / "units", load_config()["paths"]["embeddings"]
 
 
 @pytest.mark.slow
-@pytest.mark.skipif(not CORPUS.exists(), reason="cần dữ liệu đã xử lý")
+@pytest.mark.skipif(
+    not (CORPUS.exists() and UNITS.exists() and VECTORS.exists()),
+    reason="cần đủ dữ liệu đã xử lý và vector nhúng",
+)
 @pytest.mark.parametrize("day", ["2023-05-08", "2023-07-03"])
 @pytest.mark.parametrize("change", ["delete", "scramble"])
 def test_g5_real_corpus_ignores_everything_after_origin(change, day, tmp_path):
