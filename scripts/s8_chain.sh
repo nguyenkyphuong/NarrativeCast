@@ -35,7 +35,7 @@ topic)
   say "XONG topic" ;;
 assign)
   at="${2:-embed}"
-  case "$at" in embed) wait_for 240 ./scripts/s8_embed.sh status; ./scripts/s8_embed.sh pull > /dev/null; say "XONG embed" ;; esac
+  case "$at" in embed) wait_for 240 ./scripts/s8_embed.sh status; ./scripts/s8_embed.sh pull > /dev/null; $PY -m narrativecast.registered.embed check; say "XONG embed" ;; esac
   case "$at" in embed | judge) judge judge "$M14" 5000 2 ;; esac
   case "$at" in embed | judge | second) judge second "$M32" 2000 1 ;; esac
   judge phi4 "$PHI" 5000 2 ;;

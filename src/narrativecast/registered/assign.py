@@ -11,6 +11,7 @@ python -m $M add judge|second|phi4 <kết quả.parquet>
 from __future__ import annotations
 
 import sys
+from copy import copy
 from functools import cached_property
 
 import numpy as np
@@ -64,6 +65,14 @@ class Fresh:
     @cached_property
     def finder(self) -> so.Finder:
         return so.Finder(self.cfg, True, self.reg)
+
+    def cut(self, T: int, end: int) -> Fresh:
+        """Chỉ giữ bài trong [T, min(end, T+28)): cặp ngoài cửa sổ của T không được chấm."""
+        t = self.batch.t
+        keep = np.flatnonzero((t >= T) & (t < min(end, T + 28 * DAY)))
+        part = copy(self)
+        part.batch, part.small = self.batch.take(keep), self.small[keep]
+        return part
 
     def near(self, T: int, role: str) -> np.ndarray:
         """Mã narrative được hỏi cho từng bài (một cột với bộ chính, hai cột với bộ hai)."""

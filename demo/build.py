@@ -25,6 +25,7 @@ from narrativecast.narratives.space import DAY, epoch
 HERE = Path(__file__).parent
 KEY = ["T", "narrative"]
 SHOW, TOP, HISTORY = 10, 5, 22  # số dòng tối đa của danh sách; Top-5 như định nghĩa; tuần cũ trên đồ thị
+FLOOR = {h: x[0] for h, x in load_config()["forecast"]["floors"].items()}  # số người tối thiểu
 CASES = [  # 07_analysis.md §5, máy chọn theo luật ghi trước
     ("Đoán đúng", "2026-04-27", 0,
      "Bốn tuần trước không có xu hướng rõ, tuần đầu sau dự báo còn giảm, rồi mới tăng gấp đôi. "
@@ -55,6 +56,7 @@ def accounts(cfg: dict, posts: list[str], topic: pl.DataFrame) -> set[str]:
     """Từ trong bài trích trùng tên tài khoản đã biết (so bằng mã băm), trừ các từ thường."""
     key = author_key(Path(cfg["paths"]["author_key"]))
     words = {w for x in posts for w in WORD.findall(x)}
+    words |= {w.lower() for w in words}
     code = {hmac.new(key, w.encode(), hashlib.sha256).hexdigest()[:16]: w for w in words}
     files = pl.scan_parquet(cfg["paths"]["interim"] / "clean" / "*.parquet").select("author")
     found = files.filter(pl.col("author").is_in(list(code))).unique().collect()["author"]
@@ -76,11 +78,11 @@ def forecasts() -> pl.DataFrame:
     return d.filter(pl.col("T") >= first).cast({"T": pl.Int64})
 
 
-def chance(m: np.ndarray, r: np.ndarray, rng) -> np.ndarray:
-    """Xác suất vào Top-5, mô phỏng từ phân phối nhị thức âm của từng narrative (độc lập)."""
+def chance(m: np.ndarray, r: np.ndarray, floor: int, rng) -> np.ndarray:
+    """Xác suất nổi bật như tệp đăng ký trước: vào Top-5 và có từ `floor` người (mô phỏng độc lập)."""
     draw = rng.negative_binomial(r, r / (r + m), size=(4_000, len(m)))
     fifth = np.sort(draw, axis=1)[:, -TOP][:, None]
-    return ((draw >= fifth) & (draw > 0)).mean(0)
+    return ((draw >= fifth) & (draw >= floor)).mean(0)
 
 
 def record(d: pl.DataFrame, p: dict) -> dict:
@@ -94,13 +96,13 @@ def record(d: pl.DataFrame, p: dict) -> dict:
                 x = x.sort("narrative")
                 c, m = x["count"].to_numpy(), x["m"].to_numpy()
                 top = np.argsort(-m, kind="stable")[:TOP]
-                hits.append((c[top] >= max(np.sort(c)[-TOP], 1)).sum())
+                hits.append((c[top] >= max(np.sort(c)[-TOP], FLOOR[h])).sum())
             hit[name] = round(float(np.mean(hits)), 2)
         said, true = [], []
         for (T,), x in g.filter(pl.col("model") == "đủ").group_by("T"):
             c = x.sort("narrative")["count"].to_numpy()
             said += p[T, h].tolist()
-            true += (c >= max(np.sort(c)[-TOP], 1)).tolist()
+            true += (c >= max(np.sort(c)[-TOP], FLOOR[h])).tolist()
         said, true, bins = np.array(said), np.array(true), []
         for a, b in ((0.05, 0.3), (0.3, 0.6), (0.6, 0.9), (0.9, 1.01)):
             z = (said >= a) & (said < b)
@@ -138,7 +140,7 @@ def main() -> None:
     p, table, shown = {}, {}, set()
     for (h, T), g in full.group_by("h", "T", maintain_order=True):
         m, r = g["m"].to_numpy(), g["r"].to_numpy()
-        p[T, h] = chance(m, r, rng)
+        p[T, h] = chance(m, r, FLOOR[h], rng)
         lo, hi = (nbinom.ppf(q, r, r / (r + m)).astype(int) for q in (0.1, 0.9))
         ids, ripe = g["narrative"].to_numpy(), T + h * DAY <= end
         part = not ripe and h == 28 and (T, int(ids[0])) in early
@@ -209,6 +211,7 @@ def main() -> None:
     data = {
         "weeks": [[T, day(T)] for T in sorted(table)],
         "table": table, "history": history, "claims": claims, "posts": posts, "proof": proof,
+        "floor": FLOOR,
         "cases": [[a, epoch(b), c, e] for a, b, c, e in CASES],
         "record": record(d, p),
     }  # fmt: skip

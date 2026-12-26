@@ -167,8 +167,8 @@ function draw(){
     hover(row,`Dự báo ${n1(m)} người, khoảng 80% từ ${lo} đến ${hi}\n${S.h} ngày vừa qua: ${past} người`+(on?`\nThực tế: ${c} người, hạng ${rk}`:''));
     row.onclick=()=>{S.n=i;S.c=null;draw()};box.append(row)});
   const sum=$('sum');sum.hidden=!on;
-  if(on){const five=top.slice(0,5),hit=five.filter(r=>r[8]<=5&&r[7]>0).length,inside=top.filter(r=>r[7]>=r[3]&&r[7]<=r[4]).length;
-    const miss=b.rows.filter(r=>r[8]<=5&&r[7]>0&&!five.includes(r)).map(r=>D.claims[r[0]][0]);
+  if(on){const five=top.slice(0,5),hit=five.filter(r=>r[8]<=5&&r[7]>=D.floor[S.h]).length,inside=top.filter(r=>r[7]>=r[3]&&r[7]<=r[4]).length;
+    const miss=b.rows.filter(r=>r[8]<=5&&r[7]>=D.floor[S.h]&&!five.includes(r)).map(r=>D.claims[r[0]][0]);
     sum.textContent=`${b.state==='sơ bộ'?'Sơ bộ, thiếu 2 ngày: ':''}${hit}/5 narrative đứng đầu dự báo thật sự vào Top-5; ${inside}/${top.length} dòng có số thật nằm trong khoảng 80%.`+(miss.length?` Có trong Top-5 thật nhưng dự báo xếp dưới: ${miss.join('; ')}.`:'')}
   detail(on);
 }
@@ -221,8 +221,8 @@ function how(){
   const box=$('how'),r=D.record[S.h],f=x=>x.toLocaleString('vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1});
   const tb=el('table');tb.append(el('tr','',el('th','','Hệ thống nói'),el('th','','Thật sự xảy ra'),el('th','','Số lần')));
   for(const [a,b,n] of r.bins)tb.append(el('tr','',el('td','',pc(a)),el('td','',pc(b)),el('td','',n.toLocaleString('vi-VN'))));
-  const c1=el('div','card',el('h2','','Danh sách Top-5 đúng tới đâu?'),el('p','',`Trên ${r.weeks} tuần của năm 2026 đã biết kết quả, trung bình ${f(r.hit['đủ'])} trong 5 narrative được chọn thật sự vào Top-5.`),el('p','',`Chỉ chép lại Top-5 của 28 ngày vừa qua cũng đúng ${f(r.hit['giữ nguyên'])} trên 5. Theo chính bộ đếm này, phần hơn của hệ thống nằm ở số người và xác suất, không ở việc chọn ra năm cái tên.`));
-  const c2=el('div','card',el('h2','','Xác suất vào Top-5 có đáng tin?'),el('p','sub',`Nhìn trước ${S.h} ngày, mọi narrative được cho từ 5% trở lên.`),tb);
+  const c1=el('div','card',el('h2','','Danh sách Top-5 đúng tới đâu, tính cả năm?'),el('p','',`Trên ${r.weeks} tuần của năm 2026 đã biết kết quả, trung bình ${f(r.hit['đủ'])} trong 5 narrative được chọn thật sự vào Top-5 (và có ít nhất ${D.floor[S.h]} người).`),el('p','',`Chỉ chép lại Top-5 của 28 ngày vừa qua thì đúng ${f(r.hit['giữ nguyên'])} trên 5, tức hệ thống ${r.hit['đủ']<r.hit['giữ nguyên']-.04?'kém hơn một chút':r.hit['đủ']>r.hit['giữ nguyên']+.04?'hơn một chút':'chỉ ngang'} ở việc chọn năm cái tên. Theo bộ đếm của nó, phần hơn nằm ở việc đoán số người.`));
+  const c2=el('div','card',el('h2','','Xác suất vào Top-5 có đáng tin?'),el('p','sub',`Nhìn trước ${S.h} ngày, tổng hợp cả năm 2026, mọi narrative được cho từ 5% trở lên. Đếm bằng chính bộ gán của hệ thống.`),tb);
   const c3=el('div','card',el('h2','','Cần biết khi đọc'),el('p','','Số người là số tài khoản khác nhau, do máy đếm. Máy gán đúng khoảng 3 trong 4 bài và bỏ sót khoảng một nửa.'),el('p','','Bài trích là văn bản công khai trên Hacker News, đã bỏ tên người viết, liên kết và tên tài khoản được nhắc tới.'),el('p','','Các tuần của năm 2026 đã được xem khi phát triển hệ thống, nên kết quả ở đây là mô tả, chưa phải phép thử độc lập.'));
   box.replaceChildren(c1,c2,c3);
 }
@@ -234,7 +234,7 @@ $('prev').onclick=()=>{S.w--;S.c=null;draw()};$('next').onclick=()=>{S.w++;S.c=n
 $('real').onclick=()=>{S.real=!S.real;draw()};
 for(const h of[7,14,28]){const b=el('button','',`${h} ngày`);b.dataset.h=h;b.onclick=()=>{S.h=h;S.c=null;all()};$('hs').append(b)}
 D.cases.forEach(([name,t,n],k)=>{const b=el('button','',name);b.onclick=()=>{Object.assign(S,{w:D.weeks.findIndex(x=>x[0]===t),h:28,real:true,n,c:k});all()};$('cases').append(b)});
-$('warn').append(el('b','','Đọc cho đúng: '),'nên dùng phần mức thảo luận (số người, xác suất vào Top-5). Hướng tăng hay giảm tính theo cách đếm của hệ thống, và trọng tài độc lập chưa xác nhận.');
+$('warn').append(el('b','','Đọc cho đúng: '),'phần được kiểm nhiều nhất là việc chia mức thảo luận giữa các narrative. Hướng tăng hay giảm tính theo cách đếm của hệ thống, và trọng tài độc lập chưa xác nhận.');
 all();
 </script>
 </body>

@@ -53,24 +53,20 @@ def old_rows(cfg: dict) -> pl.DataFrame:
     return main.join(second, on=["T", "post_id"], how="left")
 
 
-def new_rows(T: int, end: int, both: bool) -> pl.DataFrame:
-    from narrativecast.registered.assign import Fresh
-
-    f = Fresh()
-    b = f.batch
-    keep = (b.t >= T) & (b.t < min(end, T + 28 * DAY))
-    second = f.second(T) if both else np.full(len(b), None)
-    d = pl.DataFrame(
+def new_rows(f, T: int, end: int, both: bool) -> pl.DataFrame:
+    part = f.cut(T, end)
+    b = part.batch
+    second = part.second(T) if both else np.full(len(b), None)
+    return pl.DataFrame(
         {
             "T": np.full(len(b), T),
             "post_id": b.id,
             "t": b.t,
             "author": b.author,
-            "narrative": f.reg.label(T, b),
+            "narrative": part.reg.label(T, b),
             "second": pl.Series(second, dtype=pl.Int64),
         }
     )
-    return d.filter(pl.Series(keep))
 
 
 def outcomes(cfg: dict, T: int, rows: pl.DataFrame, before: pl.DataFrame) -> pl.DataFrame:
@@ -114,40 +110,51 @@ def gain(a: np.ndarray, b: np.ndarray) -> str:
     return f"{1 - a.sum() / b.sum():+.1%}".replace(".", ",")
 
 
-def table(got: pl.DataFrame, T: int) -> list[str]:
-    """Các dòng kết quả của một origin."""
+RIVALS = ("giữ nguyên", "trộn", "không ngữ nghĩa", "tỉ lệ nền")
+
+
+def errors(got: pl.DataFrame, T: int) -> dict:
+    """(bộ gán, thước đo) → mô hình → sai số từng hàng của một origin."""
     f = forecasts().filter(pl.col("T") == T).join(got.drop("n28"), on=KEY).sort("model", *KEY)
     by = {k[0]: v for k, v in f.group_by("model", maintain_order=True)}
-    a, out = by["đủ"], []
-    n = a["n28"].to_numpy()
+    a, out = by["đủ"], {}
+    n, counted = a["n28"].to_numpy(), [k for k in by if k != "tỉ lệ nền"]
+    P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
     for who, c_name, y_name in (("chính", "c", "y"), ("hai", "c2", "y2")):
         c, y = a[c_name].to_numpy().astype(float), a[y_name].to_numpy()
         if not c.sum():
             continue
         for part, z in (("mọi narrative", n >= 0), ("n ≥ 3", n >= 3)):
-            e = {}
-            for k in ("đủ", "giữ nguyên", "trộn", "không ngữ nghĩa"):
-                m = by[k]["m"].to_numpy()[z]
-                e[k] = deviance(c[z], m * c[z].sum() / m.sum())
-            cells = [gain(e["đủ"], e[k]) for k in ("giữ nguyên", "trộn", "không ngữ nghĩa")]
-            out.append(
-                f"| {who} | Mức thảo luận, {part} | {z.sum()} | " + " | ".join(cells) + " | – |"
-            )
+            m = {k: by[k]["m"].to_numpy()[z] for k in counted}
+            out[who, f"Mức thảo luận, {part}"] = {
+                k: deviance(c[z], v * c[z].sum() / v.sum()) for k, v in m.items()
+            }
         size = n if who == "chính" else a["n2"].to_numpy()
-        P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
         z = (size >= model.ACTIVE) & (y >= 0) & ~np.isnan(np.stack(list(P.values()))).any((0, 2))
         if z.any():
-            e = {k: rps(p[z], y[z]) for k, p in P.items()}
-            order = ("giữ nguyên", "trộn", "không ngữ nghĩa", "tỉ lệ nền")
-            cells = [gain(e["đủ"], e[k]) for k in order]
-            out.append(f"| {who} | Hướng (RPS) | {z.sum()} | " + " | ".join(cells) + " |")
+            out[who, "Hướng (RPS)"] = {k: rps(p[z], y[z]) for k, p in P.items()}
         if who == "chính":
-            e = {
+            out[who, "Số người (CRPS)"] = {
                 k: crps(*(by[k][x].to_numpy().astype(float) for x in ("m", "r")), c)
-                for k in ("đủ", "giữ nguyên", "trộn", "không ngữ nghĩa")
+                for k in counted
             }
-            cells = [gain(e["đủ"], e[k]) for k in ("giữ nguyên", "trộn", "không ngữ nghĩa")]
-            out.append(f"| {who} | Số người (CRPS) | {len(c)} | " + " | ".join(cells) + " | – |")
+    return out
+
+
+def table(parts: list[dict]) -> list[str]:
+    """Bảng kết quả; nhiều origin thì cộng sai số (mỗi origin đã quy tổng riêng)."""
+    out = [
+        "| Bộ gán | Thước đo | Hàng | So với giữ nguyên | So với trộn "
+        "| So với bỏ ngữ nghĩa | So với tỉ lệ nền |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for who, what in parts[0]:
+        e = {
+            k: np.concatenate([p[who, what][k] for p in parts if (who, what) in p])
+            for k in parts[0][who, what]
+        }
+        cells = [gain(e["đủ"], e[k]) if k in e else "–" for k in RIVALS]
+        out.append(f"| {who} | {what} | {len(e['đủ'])} | " + " | ".join(cells) + " |")
     return out
 
 
@@ -172,18 +179,23 @@ def cases(got: pl.DataFrame, T: int) -> list[str]:
 
 
 def run(day: str, name: str, days: list[str], both: bool) -> None:
-    cfg, end = load_config(), epoch(day)
-    old, lines, keep = old_rows(cfg), [f"# Chấm dự báo đăng ký trước: {name}", ""], []
+    from narrativecast.registered.assign import Fresh
+
+    cfg, end, fresh = load_config(), epoch(day), Fresh()
+    old, lines, keep, parts = old_rows(cfg), [f"# Chấm dự báo đăng ký trước: {name}", ""], [], []
     for x in days:
         T = epoch(x)
         span = (min(end, T + 28 * DAY) - T) // DAY
         rows = pl.concat(
-            [old.filter(pl.col("T") == T), new_rows(T, end, both)], how="diagonal_relaxed"
+            [old.filter(pl.col("T") == T), new_rows(fresh, T, end, both)], how="diagonal_relaxed"
         )
+        if rows["post_id"].is_duplicated().any():
+            raise ValueError("một bài được đếm hai lần")
         if not both:
             rows = rows.with_columns(second=pl.lit(None, pl.Int64))
         got = outcomes(cfg, T, rows, old)
         keep.append(got)
+        parts.append(errors(got, T))
         note = "" if span == 28 else f" — **sơ bộ, thiếu {28 - span} ngày**"
         lines += [
             f"## Origin {x}: {span}/28 ngày{note}",
@@ -191,10 +203,7 @@ def run(day: str, name: str, days: list[str], both: bool) -> None:
             f"{got['c'].sum()} lượt tác giả theo bộ chính (28 ngày trước: {got['n28'].sum():.0f}). "
             "Dương là hệ thống tốt hơn đối thủ ở cột đó. Một origin: không kiểm định.",
             "",
-            "| Bộ gán | Thước đo | Hàng | So với giữ nguyên | So với trộn "
-            "| So với bỏ ngữ nghĩa | So với tỉ lệ nền |",
-            "|---|---|---|---|---|---|---|",
-            *table(got, T),
+            *table(parts[-1:]),
             "",
         ]
         z = got.filter((pl.col("n28") >= 3) & (pl.col("n2") >= 3) & (pl.col("y2") >= 0))
@@ -202,6 +211,8 @@ def run(day: str, name: str, days: list[str], both: bool) -> None:
             k = cohen_kappa_score(z["y"], z["y2"])
             lines += [f"Hai bộ gán về hướng: κ {k:.2f} trên {len(z)} narrative.", ""]
         lines += [*cases(got, T), ""]
+    if len(days) > 1:
+        lines += ["## Gộp các origin (chồng nhau, không kiểm định)", "", *table(parts), ""]
     text = "\n".join(lines).rstrip() + "\n"
     (ROOT / f"reports/registered/{name}.md").write_text(text)
     pl.concat(keep).write_parquet(HOME / f"outcomes_{name}.parquet")

@@ -5,6 +5,7 @@ Chỉ đọc kho cũ, không ghi vào đó. Dùng lại nguyên hàm của `narr
 python -m narrativecast.registered.collect candidates <ngày cuối, không gồm>
 python -m narrativecast.registered.collect job <thư mục ra>     # gói huấn luyện và chấm chủ đề
 python -m narrativecast.registered.collect topic <raw.parquet> <calibration.json>
+python -m narrativecast.registered.collect more                 # đợt sau: chấm bằng trọng số đã lưu
 """
 
 from __future__ import annotations
@@ -109,14 +110,40 @@ def run_job(out: Path) -> None:
     print(f"học {len(train)}, chấm {len(new)} bài mới và {len(check)} bài đối chứng")
 
 
-def run_topic(raw: str, calibration: str) -> None:
-    """Điểm thô từ GPU → bài đúng chủ đề, bỏ bản lặp so với cả kho cũ."""
+def run_more() -> None:
+    """Chấm chủ đề cho ứng viên tải thêm bằng trọng số ĐÃ LƯU; bài đã chấm giữ nguyên điểm."""
+    cfg = load_config()
+    model, period = HOME / "topic_out/model", cfg["topic"]["periods"][-1]
+    done = pl.read_parquet(HOME / "topic_raw.parquet")
+    new = pl.read_parquet(HOME / "candidates.parquet").join(done, on="id", how="anti")
+    where = HOME / "topic_model" / period
+    where.parent.mkdir(exist_ok=True)
+    if not where.exists():
+        where.symlink_to(model, target_is_directory=True)
+    cfg["paths"]["interim"] = HOME
+    scorer = tp.Scorer(cfg)
+    for name in tp.members(cfg["topic"]):
+        new = new.with_columns(pl.Series(name, scorer.raw(new, period, name), dtype=pl.Float64))
+        print("đã chấm", name, len(new), flush=True)
+    pl.concat([done, new.select(done.columns)]).write_parquet(HOME / "topic_raw.parquet")
+
+
+def run_first(raw: str) -> None:
+    """Điểm thô của lượt học lại (số thứ tự) → id thật, lưu một lần rồi không chấm lại."""
+    got = pl.read_parquet(raw).rename({"id": "n"})
+    ids = pl.read_parquet(HOME / "job_ids.parquet")
+    names = tp.members(load_config()["topic"])
+    got = got.join(ids, on="n").select("id", *(pl.col(n).cast(pl.Float64) for n in names))
+    got.write_parquet(HOME / "topic_raw.parquet")
+
+
+def run_topic(calibration: str) -> None:
+    """Điểm thô → bài đúng chủ đề, bỏ bản lặp so với cả kho cũ."""
     cfg = load_config()
     info = json.loads(Path(calibration).read_text())
     period = cfg["topic"]["periods"][-1]
     names = tp.members(cfg["topic"])
-    got = pl.read_parquet(raw).rename({"id": "n"})
-    got = got.join(pl.read_parquet(HOME / "job_ids.parquet"), on="n").drop("n")
+    got = pl.read_parquet(HOME / "topic_raw.parquet")
     score = tp.apply_stack(got.select(names).to_numpy(), info[period])
     got = got.with_columns(score=pl.Series(score), keep=pl.Series(score >= info[period]["limit"]))
     locked = pl.read_parquet(cfg["paths"]["interim"] / "topic_scores/2026-12.parquet")
@@ -125,6 +152,8 @@ def run_topic(raw: str, calibration: str) -> None:
     print(f"đối chứng {len(both)} bài: khóa giữ {old.sum()}, lần này {now.sum()}, "
           f"trùng quyết định {(old == now).mean():.1%}, tương quan điểm "
           f"{both.select(pl.corr('score', 'topic_score')).item():.4f}")  # fmt: skip
+    if (old == now).mean() < 0.95:
+        print("CẢNH BÁO: dưới 95%, theo luật phải báo thêm bản chỉ dùng 21 ngày đã khóa")
     cand = pl.read_parquet(HOME / "candidates.parquet")
     if cand.join(got, on="id", how="anti").height:
         raise ValueError("có bài mới chưa được chấm")
@@ -142,5 +171,9 @@ if __name__ == "__main__":
         run_candidates(rest[0])
     elif step == "job":
         run_job(Path(rest[0]))
+    elif step == "more":
+        run_more()
+        run_topic(str(HOME / "topic_out/calibration.json"))
     else:
-        run_topic(*rest)
+        run_first(rest[0])
+        run_topic(rest[1])

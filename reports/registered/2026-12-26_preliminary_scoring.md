@@ -16,3 +16,9 @@ Không thay hai luật cũ (`2026-12-25_h28_scoring.md`, `2026-12-26_level_scori
 - **Khác biệt phải khai**: trọng số bộ lọc chủ đề không được lưu ở S2 nên phải học lại, cùng nhãn, tham số và seed; GPU không cho kết quả trùng từng bit. Đo bằng 4.000 bài 01–20/12 đã có quyết định khóa. Nếu trùng quyết định dưới 95% thì báo thêm bản chỉ dùng 21 ngày đã khóa. Trọng số lần này được giữ để chấm mọi đợt sau.
 - Mã chấm được kiểm trước bằng cách dựng lại đúng số đếm và nhãn đã lưu của các origin đã chín.
 - Thấy số rồi thì không đổi mô hình, dự báo hay luật này. Sửa lỗi mã thì khai ở `docs/07_disclosure.md`.
+
+## Làm rõ, ghi 26/12/2026 trưa, vẫn trước khi gán bài mới hay xem số nào
+Theo bản soát của `leakage-auditor`; không đổi phép chấm nào ở trên.
+- Nhóm "n28 ≥ 3" của *mức thảo luận* luôn dùng n của bộ chính, kể cả khi chấm bằng bộ hai (n đó quyết định dự báo có hướng hay không).
+- Bảng có thêm cột ngoài các phép so đã định (bỏ ngữ nghĩa; giữ nguyên ở phần hướng). Các cột đó chỉ để tham khảo, **không dùng để kết luận**.
+- Bài 21–25/12 giữ nguyên quyết định lọc chủ đề của lần này ở mọi lần chấm sau; bài tải thêm được chấm bằng trọng số đã lưu, không học lại.
