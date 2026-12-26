@@ -1,0 +1,235 @@
+% Slide bảo vệ. Dựng: make slides. Lời nói: loi_noi.md
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{Arial}
+\usepackage{booktabs,tikz,graphicx}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../paper/figures/}{../figures/}}
+\definecolor{ink}{HTML}{1C2733}\definecolor{soft}{HTML}{5B6672}
+\definecolor{cam}{HTML}{D9551F}\definecolor{xanh}{HTML}{2A78D6}\definecolor{nen}{HTML}{F3F5F8}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}\setbeamercolor{frametitle}{fg=ink}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamertemplate{frametitle}{\vspace{5mm}\insertframetitle\par}
+\setbeamertemplate{footline}{\hfill\color{soft}\scriptsize\insertframenumber\hspace{9mm}\vspace{3mm}}
+\newcommand{\so}[3]{\begin{minipage}[t]{#1}{\fontsize{24}{27}\selectfont\bfseries\color{cam}#2}\\[1mm]{\small\color{soft}#3}\end{minipage}}
+\newcommand{\nho}[1]{{\small\color{soft}#1}}
+
+\begin{document}
+
+{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=white}\usebeamercolor[fg]{normal text}
+\begin{frame}[plain]
+\vspace{12mm}
+{\fontsize{30}{34}\selectfont\bfseries NarrativeCast}\\[4mm]
+{\Large Dự báo mức thảo luận của narrative trên mạng xã hội,\\[1mm] và cái bẫy trong nhãn ``tăng hay giảm''}\\[14mm]
+{\color{white!75!ink}[Họ và tên], [Mã số sinh viên]\\[1mm] Môn Khai thác dữ liệu truyền thông xã hội}
+\end{frame}}
+
+\begin{frame}{Bốn tuần nữa, lập trình viên sẽ bàn điều gì về AI?}
+\vspace{4mm}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\leavevmode\textcolor{soft}{Chủ đề\vphantom{Ng}}\\[1mm]
+{\large ``AI viết code''}\\[2mm]
+\nho{Không ai đồng ý hay phản đối được một chủ đề.}
+\end{column}
+\begin{column}{0.5\textwidth}
+\leavevmode\textcolor{cam}{Narrative\vphantom{ủg}}\\[1mm]
+{\large ``Mã do AI viết không đáng tin''}\\[2mm]
+\nho{Một nhận định có lập trường, được nhiều người độc lập nhắc lại.}
+\end{column}
+\end{columns}
+\vspace{11mm}
+Mỗi thứ Hai, hệ thống nhìn các bài đã đăng rồi dự báo mỗi narrative sẽ được bao nhiêu người nhắc tới trong 7, 14 và 28 ngày tới.
+\end{frame}
+
+\begin{frame}{Dữ liệu: bốn năm tranh luận trên Hacker News}
+\begin{columns}[c]
+\begin{column}{0.36\textwidth}
+\so{\textwidth}{432.030}{bài về AI trong lập trình, lọc từ 15.844.178 bài}\\[5mm]
+\so{\textwidth}{73.978}{tác giả, tên đã băm trước khi lưu}\\[5mm]
+\nho{Bộ lọc đúng 0,865; giữ được khoảng 0,69 số bài cần giữ.}
+\end{column}
+\begin{column}{0.6\textwidth}
+\includegraphics[width=\textwidth]{volume.pdf}
+\end{column}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Hệ thống đi từ bài đăng tới dự báo}
+\vspace{5mm}\centering
+\begin{tikzpicture}[>={Latex[length=2mm]}, box/.style={fill=nen, rounded corners=3pt, align=center, minimum height=17mm, text width=21.5mm, font=\small}, n/.style={align=center, text width=23mm, font=\footnotesize, text=soft}]
+\node[box] (a) {Lọc bài\\đúng chủ đề};
+\node[box, right=4mm of a] (b) {Kho narrative\\giữ qua các tuần};
+\node[box, right=4mm of b] (c) {Đọc bài,\\đếm số người};
+\node[box, right=4mm of c] (d) {Đặc trưng\\thời gian và\\ngữ nghĩa};
+\node[box, right=4mm of d, fill=cam!14] (e) {Số người,\\Top-5, hướng};
+\foreach \x/\y in {a/b,b/c,c/d,d/e} \draw[->, soft, thick] (\x)--(\y);
+\node[n, below=2mm of a]{mô hình chỉ học nhãn quá khứ};
+\node[n, below=2mm of b]{embedding Qwen3; sinh, nhập, tách, ngủ};
+\node[n, below=2mm of c]{Qwen3 14B và 32B cùng xác nhận};
+\node[n, below=2mm of d]{chỉ dùng bài trước ngày dự báo};
+\node[n, below=2mm of e]{kèm khoảng và xác suất};
+\end{tikzpicture}
+
+\vspace{8mm}\raggedright
+\nho{Đếm người chứ không đếm bài: có tuần một thread chiếm tới 45,2\% số bài.}
+\end{frame}
+
+\begin{frame}{Narrative tìm được có đúng không?}
+\vspace{5mm}
+\so{0.3\textwidth}{0,800}{số bài đúng mệnh đề, chấm mù một lần trên dữ liệu chưa dùng để chỉnh}\hfill
+\so{0.3\textwidth}{0,99}{độ giống nhau của kho giữa hai tuần liền nhau (ARI)}\hfill
+\so{0.3\textwidth}{8\%}{số bài được gán, vì hệ thống chỉ nhận bài nói rõ ý}
+
+\vspace{11mm}
+Lần nghiệm thu đầu đã trượt ở cả độ đúng (0,784, cần 0,80) và độ ổn định, nên khâu viết câu và khâu xác nhận được làm lại rồi thử trên các mốc khác.
+\end{frame}
+
+\begin{frame}{Dự báo được chấm như thế nào}
+\centering\vspace{3mm}
+\begin{tikzpicture}[font=\small]
+\fill[nen] (0,0) rectangle (6,0.9); \fill[cam!16] (6,0) rectangle (12,0.9);
+\node at (3,0.45) {28 ngày qua: hệ thống được thấy};
+\node at (9,0.45) {28 ngày tới: chỉ dùng để chấm};
+\draw[ink, very thick] (6,-0.25)--(6,1.2) node[above]{thứ Hai, ngày dự báo};
+\end{tikzpicture}
+
+\vspace{6mm}\raggedright
+\begin{tabular}{@{}p{0.26\textwidth}p{0.66\textwidth}@{}}
+\textbf{Số người} & bao nhiêu người sẽ nhắc tới, kèm khoảng 80\%\\[2mm]
+\textbf{Mức thảo luận} & phần của mỗi narrative khi biết tổng của kỳ\\[2mm]
+\textbf{Hướng} & thị phần giảm rõ, chưa rõ hay tăng rõ so với 28 ngày qua
+\end{tabular}
+
+\vspace{5mm}
+\nho{Có kiểm thử tự động: xóa hay xáo trộn mọi bài sau ngày dự báo thì dự báo vẫn y nguyên.}
+\end{frame}
+
+\begin{frame}{Demo: dự báo ngày 27/04/2026 đặt cạnh thực tế}
+\centering
+\includegraphics[height=0.76\textheight]{s8_demo_thuc_te.png}
+\end{frame}
+
+\begin{frame}{Ý nào sẽ nổi bật? Hai cách hỏi, hai câu trả lời}
+\vspace{4mm}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+\textcolor{soft}{Năm ý đông nhất trong toàn kho}\\[2mm]
+{\fontsize{24}{27}\selectfont\bfseries 3,60 \textcolor{soft}{trên 5}}\\[2mm]
+\nho{Chép lại Top-5 của 28 ngày trước cũng đúng 3,60. Nhóm dẫn đầu rất ổn định.}
+\end{column}
+\begin{column}{0.47\textwidth}
+\textcolor{cam}{Ý chưa nổi bật mà sắp vươn lên}\\[2mm]
+{\fontsize{24}{27}\selectfont\bfseries khoảng 1 \textcolor{soft}{trên 5}}\\[2mm]
+\nho{Chỉ 75 trong 2.017 trường hợp là như vậy. AP 0,245, ngẫu nhiên 0,037, công thức quay về trung bình 0,216.}
+\end{column}
+\end{columns}
+
+\vspace{10mm}
+Danh sách tên chưa cho thấy nhiều, nên phần sau xét số người và hướng.
+\end{frame}
+
+\begin{frame}{Theo cách đếm của mình, hệ thống hơn mọi đối thủ}
+\centering
+\includegraphics[width=0.82\textwidth]{rivals.pdf}
+
+\raggedright\vspace{2mm}
+\nho{Đối thủ chính là công thức trộn mức gần với mức dài hạn. Vạch đen là khoảng tin cậy 95\%.}
+\end{frame}
+
+\begin{frame}{Đổi người đo thì lợi thế về hướng biến mất}
+\centering
+\includegraphics[height=0.66\textheight]{rulers.pdf}
+
+\raggedright
+\nho{``Có đoán hướng tốt hơn một hằng số không?'' Bản rút gọn chỉ gồm phần đếm, học trên một nửa tác giả. Số của trọng tài đã chỉnh tần suất nhãn; để nguyên thì là −11,3\%.}
+\end{frame}
+
+\begin{frame}{Cách giải thích hợp lý nhất: mốc mang theo sai số đếm}
+\vspace{2mm}\centering
+\begin{tikzpicture}[font=\small]
+\draw[soft, dashed] (0,1.5)--(11.2,1.5) node[right, text=soft]{mức thật};
+\fill[xanh] (2.4,2.6) circle (3.5pt); \node[above] at (2.4,2.75) {tình cờ đếm cao};
+\fill[xanh] (8.2,1.55) circle (3.5pt); \node[below] at (8.2,1.35) {lần sau về gần mức thật};
+\draw[->, cam, very thick] (2.65,2.55)--(7.95,1.65) node[midway, above, sloped]{nhãn ghi là ``giảm''};
+\end{tikzpicture}
+
+\raggedright\vspace{6mm}
+Hệ thống nhìn thấy chính con số đếm cao đó, nên đoán ``giảm'' là trúng, dù không ai đổi ý.
+
+\vspace{4mm}
+Với bản rút gọn, khi mốc được đếm trên một nhóm người khác, phần hơn hằng số đi từ \textcolor{xanh}{\textbf{+10,7\%}} xuống \textcolor{cam}{\textbf{−2,4\%}}.
+
+\vspace{3mm}
+\nho{Phù hợp với cả hai phép đo, nhưng chưa phải chứng minh.}
+\end{frame}
+
+\begin{frame}{Chia mức thảo luận bền hơn, nhưng chưa trọn vẹn}
+\centering\vspace{1mm}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Sai số giảm được (\%), 28 ngày & So với giữ nguyên & So với trộn\\
+\midrule
+Bộ gán chính & +32,9 & +14,7\\
+Người viết khác (bản rút gọn) & +28,4 & +8,1\\
+Trọng tài độc lập & +17,6 & +3,2\\
+Bộ gán hai & +11,3 & +5,8\\
+\midrule
+\textcolor{cam}{Đợt 30/11 đã công khai, sơ bộ}, bộ chính & +20,4 & +11,7\\
+\textcolor{cam}{Đợt 30/11 đã công khai, sơ bộ}, bộ hai & +0,5 & −0,8\\
+\bottomrule
+\end{tabular}
+
+\vspace{4mm}\raggedright
+\nho{Phép chấm cho biết trước tổng của kỳ. Với narrative từ ba người, trọng tài không thấy hơn giữ nguyên (−0,1\%). Hai hàng cuối mới có 26 trong 28 ngày.}
+\end{frame}
+
+\begin{frame}{Ngữ nghĩa giúp ở khâu tìm, ít giúp ở khâu đoán}
+\vspace{4mm}
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+{\fontsize{24}{27}\selectfont\bfseries 0,203 \textcolor{soft}{→} 0,373}\\[2mm]
+tỉ lệ tìm đúng bài cùng ý, từ khớp từ khóa sang embedding. Mô hình ngôn ngữ đọc trực tiếp đạt 0,623.
+\end{column}
+\begin{column}{0.47\textwidth}
+{\fontsize{24}{27}\selectfont\bfseries −0,002}\\[2mm]
+thay đổi của average precision khi thêm ngữ nghĩa để đoán ý sắp nổi (−0,011 đến 0,012).
+\end{column}
+\end{columns}
+
+\vspace{9mm}
+Ở mô hình cuối, ngữ nghĩa giảm thêm 2,9\% sai số hướng theo bộ gán chính; theo trọng tài thì không rõ khác 0.
+\end{frame}
+
+\begin{frame}{Những điều đồ án chưa chứng minh được}
+\vspace{2mm}
+Dữ liệu 2026 đã được xem nhiều lần nên chỉ là mô tả. Ngày 25/12, 361 dự báo được công khai khi cả ba kỳ còn dang dở:
+
+\vspace{2mm}\centering
+\begin{tikzpicture}[font=\footnotesize, x=2.35mm, y=5.5mm]
+\foreach \y/\a/\l/\e in {2/0/{đợt 30/11}/{28/12},1/7/{đợt 07/12}/{04/01},0/14/{đợt 14/12}/{11/01}} {
+ \fill[soft!35] (\a,\y-0.28) rectangle (21,\y+0.28);
+ \fill[cam!75] (21,\y-0.28) rectangle (\a+28,\y+0.28);
+ \node[left] at (-0.5,\y) {\l}; \node[right] at (\a+28,\y) {chấm \e};
+}
+\draw[ink, thick] (25,-0.6)--(25,2.7) node[above]{công khai 25/12};
+\end{tikzpicture}
+
+\raggedright\nho{Xám: ngày đã có trong kho lúc công khai, mô hình không dùng. Cam: ngày chưa có. Đợt 14/12 sạch nhất.}
+
+\vspace{4mm}
+Nhãn chấm dự báo do máy gán. Hai bộ gán gần như không đồng ý về hướng (κ~0,12). Mới thử trên một nền tảng, một chủ đề, một ngôn ngữ.
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=ink}\setbeamercolor{normal text}{fg=white}\usebeamercolor[fg]{normal text}
+\begin{frame}[plain]
+\vspace{14mm}
+{\LARGE\bfseries Điều nên nhớ}\\[8mm]
+{\large Nếu nhãn là ``tăng hay giảm so với hiện tại'',\\[1mm] hãy đo ``hiện tại'' thêm một lần bằng nguồn mà mô hình không thấy.}\\[8mm]
+{\color{white!75!ink}Chỉ cần chia đôi tác giả. Với đồ án này, phép kiểm đó đã đổi kết luận.}\\[12mm]
+Cảm ơn thầy cô đã lắng nghe.
+\end{frame}}
+\end{document}

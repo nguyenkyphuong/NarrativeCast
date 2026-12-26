@@ -38,7 +38,7 @@ def registered() -> pl.DataFrame:
 
 
 def entries(T: int) -> pl.DataFrame:
-    """Dự báo của mọi mô hình tại T; hệ thống lấy đúng số trong tệp đăng ký, không lấy bản chưa làm tròn."""
+    """Dự báo của mọi mô hình tại T; số của hệ thống lấy đúng trong tệp đăng ký (đã làm tròn)."""
     f, name = forecasts().filter(pl.col("T") == T), {"mean": "m", "giảm": "p0", "chưa rõ": "p1"}
     name |= {"tăng": "p2"}
     reg = registered().select(*KEY, *(pl.col(a).cast(pl.Float64).alias(b) for a, b in name.items()))
@@ -185,7 +185,8 @@ def cases(got: pl.DataFrame, T: int) -> list[str]:
         "m", descending=True
     )
     out = [
-        "| Narrative | 28 ngày trước | Dự báo (80%) | Thật | Giảm / chưa rõ / tăng | Nhãn chính | Nhãn hai |",
+        "| Narrative | 28 ngày trước | Dự báo (80%) | Thật "
+        "| Giảm / chưa rõ / tăng | Nhãn chính | Nhãn hai |",
         "|---|---|---|---|---|---|---|",
     ]
     for r in d.iter_rows(named=True):

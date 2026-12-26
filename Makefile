@@ -2,7 +2,7 @@ export PYTHONHASHSEED := 0
 
 PY := uv run --locked python -m
 
-.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction analysis demo help setup test lint format check
+.PHONY: data embed embed-eval narratives narratives-report forecast semantic direction analysis demo report slides help setup test lint format check
 
 help:    ## Liệt kê các lệnh
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST)
@@ -94,3 +94,12 @@ format:  ## Tự sửa định dạng
 	uv run --locked ruff format src tests
 
 check: lint test  ## Lint + test
+
+report:  ## Kiểm số rồi dựng PDF báo cáo (cần tectonic: brew install tectonic)
+	uv run --locked python scripts/s9_top5.py > reports/tables/s9_top5.md
+	uv run --locked python scripts/s9_figures.py
+	uv run --locked python scripts/s9_check_numbers.py
+	cd reports/paper && tectonic -X compile report.tex
+
+slides:  ## Dựng PDF slide
+	cd reports/slides && tectonic -X compile slides.tex

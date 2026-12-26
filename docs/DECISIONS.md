@@ -165,3 +165,11 @@
 2026-12-26 | S8 | `demo/index.html` không commit | Có trích đoạn bài công khai, tìm ngược ra người viết được; repo công khai | Commit để mở được ngay từ GitHub
 2026-12-26 | S8 | Sửa lỗi tràn số không dấu ở nhãn hướng của bộ gán hai, dựng lại `s6b_second.md` và `s6b_ruler.md`, khai ở `07_disclosure.md` | Narrative 0 người bị ghi "tăng rõ"; số cũ sai dù kết luận không đổi (cùng thước vẫn kém trộn, −5,1%) | Để nguyên vì kết luận như cũ; sửa thẳng `s6b_after.py` (đang khóa)
 2026-12-26 | S8 | Thuê 4x RTX 4090 (vast.ai, 1,824 đô/giờ chưa kể mạng) thay cho Kaggle | Kaggle xếp hàng quá 30 phút; người dùng muốn số trong ngày và tự thuê. Chỉ gửi văn bản công khai đã che, số thứ tự và mã nguồn | Chờ Kaggle
+2026-12-26 | S9 | Viết báo cáo, slide, QA ngay với số sơ bộ của đợt 30/11, ghi rõ là sơ bộ | Người dùng yêu cầu không chờ 28/12; không chấm chính thức sớm | Chờ tới lúc chấm chính thức
+2026-12-26 | S9 | Dựng PDF bằng tectonic (XeTeX, Times New Roman), mẫu ACL chính thức; slide bằng beamer | Tiếng Việt đủ dấu, dựng lại bằng một lệnh, slide dùng chung hình với báo cáo; máy không có LibreOffice để soát pptx | Overleaf; pptx
+2026-12-26 | S9 | Kết quả mở đầu bằng hai bài toán Top-5 tách riêng: năm ý đông nhất toàn kho (3,60/5, bằng chép lại) và ý chưa nổi mà sắp nổi (precision@5 0,20–0,21, AP 0,245) | Codex chỉ ra bản đầu nhập hai bài toán làm một, người nghe hiểu quá tốt | Chỉ báo 3,60/5
+2026-12-26 | S9 | Trọng tài: báo cả −11,3% (nguyên xác suất) lẫn −3,7% (đã chỉnh tần suất theo luật) | Chỉ báo −3,7% là giấu điều kiện | Chỉ báo số theo luật
+2026-12-26 | S9 | Gọi dự báo đã công khai là "sạch hơn", không phải "sạch"; vẽ trục ngày | Kho lúc công khai đã chứa 21, 14 và 7 trong 28 ngày của ba đợt | "Bằng chứng sạch"
+2026-12-26 | S9 | Thêm KTC ghép cặp cho Top-5 (`s9_top5.py`), chỉ từ dự báo đã lưu | Câu "ngang chép lại" cần độ bất định | Báo mỗi số trung bình
+2026-12-26 | S9 | Bỏ Utushkin và Davis khỏi luận cứ; sửa ghi chú về Lin trong `01_literature.md` | Hai bài đầu chỉ đọc được tóm tắt; ghi chú Lin nói quá | Trích từ tóm tắt
+2026-12-26 | S9 | Bản AITI để session S9b | Hạn abstract 19/02/2027; ba lần chấm chính thức xong ngày 11/01 sẽ đổi phần kết quả, viết trước thì phải viết lại | Viết ngay với số sơ bộ
