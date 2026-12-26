@@ -2,6 +2,7 @@
 
 import numpy as np
 import polars as pl
+import pytest
 
 from narrativecast.narratives.space import epoch
 from narrativecast.registered import collect, score
@@ -39,3 +40,16 @@ def test_label_with_unsigned_counts_treats_zero_as_a_fall():
     """Lỗi S6b: UInt32 làm 0 − 1 tràn, narrative mất hết người bị ghi là tăng."""
     n = np.array([20, 20, 20], np.uint32)
     assert score.label(n, np.array([40, 20, 0], np.uint32)).tolist()[2] == 0
+
+
+def test_coverage_guard_rejects_data_that_stops_early():
+    end = epoch("2026-12-28")
+    score.covered(end, end - 60)
+    with pytest.raises(ValueError):
+        score.covered(end, epoch("2026-12-26"))
+
+
+def test_pooled_table_keeps_a_measure_missing_from_the_first_origin():
+    e = {"đủ": np.array([1.0]), "trộn": np.array([2.0])}
+    lines = score.table([{("chính", "A"): e}, {("chính", "A"): e, ("chính", "B"): e}])
+    assert any("| B | 1 |" in x for x in lines) and any("| A | 2 |" in x for x in lines)

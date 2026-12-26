@@ -2,6 +2,7 @@
 # Chấm bảng việc trên máy thuê qua SSH, mỗi GPU một bản mô hình và một phần bảng.
 # Dùng: NC_SSH="ssh -p <cổng> -i <khóa> root@<địa chỉ>" s4_ssh.sh <bảng vào.parquet> <thư mục ra> "<repo@revision>"
 # NC_MODULE=<module>: chạy module khác cùng giao diện (vd. narrativecast.reading.ask).
+# NC_GPUS="2 3": chỉ dùng các GPU này (mặc định mọi GPU).
 # Máy của người lạ: chỉ gửi mã nguồn, cấu hình và văn bản đã che; không id bài, tác giả, khóa hay token.
 set -euo pipefail
 IN="$1"; OUT="$2"; M="$3"; R="${NC_SSH:?cần NC_SSH} -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
@@ -14,10 +15,10 @@ set -e
 export PATH="${NC_VENV:-/venv/main}/bin:\$PATH" HF_HOME="${NC_HF:-/dev/shm/hf}" HF_XET_CACHE=/dev/shm/xet HF_XET_CHUNK_CACHE_SIZE_BYTES=0 USE_HUB_KERNELS=NO PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd ~/nc/$JOB
 [ -f ~/nc/ready ] || { { python -m pip --version > /dev/null 2>&1 && P="python -m pip" || P="uv pip"; } && \$P install -q polars==$(ver polars) transformers==$(ver transformers) accelerate bitsandbytes && touch ~/nc/ready; } # cài một lần
-N=\$(nvidia-smi -L | wc -l)
+G=(${NC_GPUS:-\$(nvidia-smi --query-gpu=index --format=csv,noheader)}); N=\${#G[@]}
 python -c "import polars as pl; d = pl.read_parquet('in.parquet'); [d.gather_every(\$N, k).write_parquet(f'in{k}.parquet') for k in range(\$N)]"
 python -c "from huggingface_hub import snapshot_download as s; s('${M%@*}', revision='${M#*@}')"
-pids=""; for k in \$(seq 0 \$((N - 1))); do CUDA_VISIBLE_DEVICES=\$k NC_BITS=${NC_BITS:-} NC_TOKENS=${NC_TOKENS:-} PYTHONPATH=src python -u -W ignore -m ${NC_MODULE:-narrativecast.narratives.verify} in\$k.parquet out\$k.parquet "${M%@*}" "${M#*@}" > gpu\$k.log 2>&1 & pids="\$pids \$!"; done
+pids=""; for k in \$(seq 0 \$((N - 1))); do CUDA_VISIBLE_DEVICES=\${G[\$k]} NC_BITS=${NC_BITS:-} NC_TOKENS=${NC_TOKENS:-} PYTHONPATH=src python -u -W ignore -m ${NC_MODULE:-narrativecast.narratives.verify} in\$k.parquet out\$k.parquet "${M%@*}" "${M#*@}" > gpu\$k.log 2>&1 & pids="\$pids \$!"; done
 for p in \$pids; do wait \$p; done
 python -c "import polars as pl; pl.concat([pl.read_parquet(f'out{k}.parquet') for k in range(\$N)]).sort('i').write_parquet('out.parquet')"
 J

@@ -12,6 +12,7 @@ pull) T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT; K kernels output "$USER_NAME/$S
   B="$(cat "$T/bundle.txt")"; [ -n "$B" ] && grep -qF "$B" "$KERNEL/job.py" || { echo "Error: kết quả của lượt khác"; exit 1; }
   mkdir -p "$OUT/$B"; tar xf "$T/emb.tar" -C "$OUT"; rmdir "$OUT/$B" 2>/dev/null || true; ls -R "$OUT"; exit ;;
 push) ;;
+bundle) KERNEL="${2:?thư mục}" ;;  # chỉ đóng gói, để chạy trên máy thuê (s8_ssh.sh)
 *) echo "Error: lệnh lạ $1"; exit 2 ;;
 esac
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT; mkdir -p "$TMP/data" "$TMP/job/configs" "$KERNEL"
@@ -40,6 +41,7 @@ subprocess.run(["tar", "cf", "/kaggle/working/emb.tar", "-C", str(work / "emb"),
 print("XONG", bad, flush=True)
 if any(bad): raise SystemExit(1)
 PY
+[ "$1" = push ] || { mv "$TMP"/data/*.bin "$KERNEL/"; exit; }
 echo "{\"title\": \"$SLUG-input\", \"id\": \"$USER_NAME/$SLUG-input\", \"licenses\": [{\"name\": \"other\"}]}" > "$TMP/data/dataset-metadata.json"
 echo "{\"id\": \"$USER_NAME/$SLUG\", \"title\": \"$SLUG\", \"code_file\": \"job.py\", \"language\": \"python\", \"kernel_type\": \"script\", \"is_private\": \"true\", \"enable_gpu\": \"true\", \"enable_internet\": \"true\", \"machine_shape\": \"NvidiaTeslaT4\", \"dataset_sources\": [\"$USER_NAME/$SLUG-input\"]}" > "$KERNEL/kernel-metadata.json"
 if K datasets status "$USER_NAME/$SLUG-input" >/dev/null 2>&1; then K datasets version -p "$TMP/data" -m "$MD5"; else K datasets create -p "$TMP/data"; fi

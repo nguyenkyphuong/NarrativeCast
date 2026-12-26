@@ -81,6 +81,8 @@ class Fresh:
         return self.reg.snapshots[T].nearest(self.batch.z, 1)[:, :1]
 
     def second(self, T: int) -> np.ndarray:
+        if not len(self.batch):  # bản chỉ dùng 21 ngày đã khóa không có bài mới
+            return np.empty(0, np.int64)
         picks, known = self.near(T, "phi4"), saved("phi4")
         keys = [
             [pair_key(self.reg.claims[int(i)], int(p)) for i in row]

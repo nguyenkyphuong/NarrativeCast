@@ -22,3 +22,5 @@ Theo bản soát của `leakage-auditor`; không đổi phép chấm nào ở tr
 - Nhóm "n28 ≥ 3" của *mức thảo luận* luôn dùng n của bộ chính, kể cả khi chấm bằng bộ hai (n đó quyết định dự báo có hướng hay không).
 - Bảng có thêm cột ngoài các phép so đã định (bỏ ngữ nghĩa; giữ nguyên ở phần hướng). Các cột đó chỉ để tham khảo, **không dùng để kết luận**.
 - Bài 21–25/12 giữ nguyên quyết định lọc chủ đề của lần này ở mọi lần chấm sau; bài tải thêm được chấm bằng trọng số đã lưu, không học lại.
+- Nhóm "n28 ≥ 3" quy tổng **trong nhóm**, đúng cách của S7 (`s7_arbiter_report.py`, Q4): câu hỏi là chia đúng phần giữa các narrative của nhóm. Sai số phân bổ giữa nhóm và phần còn lại chỉ nằm ở dòng "mọi narrative" (dòng chính).
+- Hệ thống được chấm bằng đúng số đã làm tròn trong tệp đăng ký. CRPS báo cho cả hai bộ gán, vẫn không dùng để kết luận.

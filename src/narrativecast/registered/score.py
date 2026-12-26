@@ -33,6 +33,26 @@ def forecasts() -> pl.DataFrame:
     return pl.read_parquet(ROOT / FORECAST).filter(pl.col("h") == 28).cast({"T": pl.Int64})
 
 
+def registered() -> pl.DataFrame:
+    return pl.DataFrame(json.loads(REGISTERED.read_text())["rows"], infer_schema_length=None)
+
+
+def entries(T: int) -> pl.DataFrame:
+    """Dự báo của mọi mô hình tại T; hệ thống lấy đúng số trong tệp đăng ký, không lấy bản chưa làm tròn."""
+    f, name = forecasts().filter(pl.col("T") == T), {"mean": "m", "giảm": "p0", "chưa rõ": "p1"}
+    name |= {"tăng": "p2"}
+    reg = registered().select(*KEY, *(pl.col(a).cast(pl.Float64).alias(b) for a, b in name.items()))
+    ours = f.filter(pl.col("model") == "đủ")
+    fixed = ours.update(reg, on=KEY, how="left")
+    return pl.concat([fixed.select(f.columns), f.filter(pl.col("model") != "đủ")])
+
+
+def covered(end: int, last: int) -> None:
+    """Dữ liệu phải tới sát `end`: Hacker News không im quá một giờ."""
+    if last < end - 3600:
+        raise ValueError("bài tải về chưa tới ngày cuối được yêu cầu")
+
+
 def people(rows: pl.DataFrame, column: str, name: str) -> pl.DataFrame:
     """Số tác giả khác nhau của mỗi (T, narrative)."""
     got = rows.filter(pl.col(column) >= 0).group_by("T", narrative=column)
@@ -96,7 +116,7 @@ def check(cfg: dict) -> None:
         wrong += int((both["c"] != both["count"]).sum())
         wrong += int(((both["y"] != both["label"]).to_numpy() & shown).sum())
     print("origin kiểm:", done.filter(pl.col("T") >= first)["T"].n_unique(), "| ô lệch:", wrong)
-    reg = pl.DataFrame(json.loads(REGISTERED.read_text())["rows"], infer_schema_length=None)
+    reg = registered()
     mine = forecasts().filter(pl.col("model") == "đủ").join(reg, on=KEY)
     gap = max(
         (mine["m"] - mine["mean"]).abs().max(),
@@ -116,16 +136,18 @@ RIVALS = ("giữ nguyên", "trộn", "không ngữ nghĩa", "tỉ lệ nền")
 
 def errors(got: pl.DataFrame, T: int) -> dict:
     """(bộ gán, thước đo) → mô hình → sai số từng hàng của một origin."""
-    f = forecasts().filter(pl.col("T") == T).join(got.drop("n28"), on=KEY).sort("model", *KEY)
+    f = entries(T).join(got.drop("n28"), on=KEY).sort("model", *KEY)
     by = {k[0]: v for k, v in f.group_by("model", maintain_order=True)}
     a, out = by["đủ"], {}
     n, counted = a["n28"].to_numpy(), [k for k in by if k != "tỉ lệ nền"]
     P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
     for who, c_name, y_name in (("chính", "c", "y"), ("hai", "c2", "y2")):
         c, y = a[c_name].to_numpy().astype(float), a[y_name].to_numpy()
-        if not c.sum():
+        if (y < 0).all():  # chưa có bộ gán này
             continue
         for part, z in (("mọi narrative", n >= 0), ("n ≥ 3", n >= 3)):
+            if not c[z].sum():
+                continue
             m = {k: by[k]["m"].to_numpy()[z] for k in counted}
             out[who, f"Mức thảo luận, {part}"] = {
                 k: deviance(c[z], v * c[z].sum() / v.sum()) for k, v in m.items()
@@ -134,11 +156,9 @@ def errors(got: pl.DataFrame, T: int) -> dict:
         z = (size >= model.ACTIVE) & (y >= 0) & ~np.isnan(np.stack(list(P.values()))).any((0, 2))
         if z.any():
             out[who, "Hướng (RPS)"] = {k: rps(p[z], y[z]) for k, p in P.items()}
-        if who == "chính":
-            out[who, "Số người (CRPS)"] = {
-                k: crps(*(by[k][x].to_numpy().astype(float) for x in ("m", "r")), c)
-                for k in counted
-            }
+        out[who, "Số người (CRPS)"] = {
+            k: crps(*(by[k][x].to_numpy().astype(float) for x in ("m", "r")), c) for k in counted
+        }
     return out
 
 
@@ -149,11 +169,9 @@ def table(parts: list[dict]) -> list[str]:
         "| So với bỏ ngữ nghĩa | So với tỉ lệ nền |",
         "|---|---|---|---|---|---|---|",
     ]
-    for who, what in parts[0]:
-        e = {
-            k: np.concatenate([p[who, what][k] for p in parts if (who, what) in p])
-            for k in parts[0][who, what]
-        }
+    for who, what in dict.fromkeys(k for p in parts for k in p):
+        have = [p[who, what] for p in parts if (who, what) in p]
+        e = {k: np.concatenate([p[k] for p in have]) for k in have[0]}
         cells = [gain(e["đủ"], e[k]) if k in e else "–" for k in RIVALS]
         out.append(f"| {who} | {what} | {len(e['đủ'])} | " + " | ".join(cells) + " |")
     return out
@@ -163,8 +181,9 @@ def cases(got: pl.DataFrame, T: int) -> list[str]:
     """Mọi hàng được chấm hướng, xếp theo mức dự báo."""
     d = forecasts().filter((pl.col("T") == T) & (pl.col("model") == "đủ"))
     d = d.join(got.drop("n28"), on=KEY).filter(pl.col("n28") >= model.ACTIVE)
-    reg = pl.DataFrame(json.loads(REGISTERED.read_text())["rows"], infer_schema_length=None)
-    d = d.join(reg.select(*KEY, "claim", "low80", "high80"), on=KEY).sort("m", descending=True)
+    d = d.join(registered().select(*KEY, "claim", "low80", "high80"), on=KEY).sort(
+        "m", descending=True
+    )
     out = [
         "| Narrative | 28 ngày trước | Dự báo (80%) | Thật | Giảm / chưa rõ / tăng | Nhãn chính | Nhãn hai |",
         "|---|---|---|---|---|---|---|",
@@ -183,12 +202,14 @@ def run(day: str, name: str, days: list[str], both: bool) -> None:
     from narrativecast.registered.assign import Fresh
 
     cfg, end, fresh = load_config(), epoch(day), Fresh()
+    covered(end, pl.read_parquet(HOME / "candidates.parquet")["t"].max())
     old, lines, keep, parts = old_rows(cfg), [f"# Chấm dự báo đăng ký trước: {name}", ""], [], []
     for x in days:
         T = epoch(x)
         span = (min(end, T + 28 * DAY) - T) // DAY
         rows = pl.concat(
-            [old.filter(pl.col("T") == T), new_rows(fresh, T, end, both)], how="diagonal_relaxed"
+            [old.filter((pl.col("T") == T) & (pl.col("t") < end)), new_rows(fresh, T, end, both)],
+            how="diagonal_relaxed",
         )
         if rows["post_id"].is_duplicated().any():
             raise ValueError("một bài được đếm hai lần")

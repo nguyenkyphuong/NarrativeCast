@@ -12,6 +12,7 @@ pull) mkdir -p "$OUT"; K kernels output "$USER_NAME/$SLUG" -p "$OUT" -o
   grep -qF "$(cat "$OUT/bundle.txt")" "$KERNEL/job.py" || { echo "Error: kết quả của lượt khác"; exit 1; }
   ls -R "$OUT"; exit ;;
 push) ;;
+bundle) KERNEL="${2:?thư mục}" ;;  # chỉ đóng gói, để chạy trên máy thuê (s8_ssh.sh)
 *) echo "Error: lệnh lạ $1"; exit 2 ;;
 esac
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT; mkdir -p "$TMP/data" "$KERNEL"
@@ -22,6 +23,7 @@ MD5="$(openssl md5 -r "$TMP/job.bin" | cut -d' ' -f1)"; mv "$TMP/job.bin" "$TMP/
 ver() { .venv/bin/python -c "from importlib.metadata import version as v; print(v('$1'))"; }
 PKGS=""; for p in polars transformers scikit-learn joblib sentencepiece protobuf; do PKGS="$PKGS $p==$(ver $p)"; done
 sed -e "s/@MD5@/$MD5/g" -e "s/@PKGS@/$PKGS/" scripts/s8_topic_job.py > "$KERNEL/job.py"
+[ "$1" = push ] || { mv "$TMP"/data/*.bin "$KERNEL/"; exit; }
 echo "{\"title\": \"$SLUG-input\", \"id\": \"$USER_NAME/$SLUG-input\", \"licenses\": [{\"name\": \"other\"}]}" > "$TMP/data/dataset-metadata.json"
 echo "{\"id\": \"$USER_NAME/$SLUG\", \"title\": \"$SLUG\", \"code_file\": \"job.py\", \"language\": \"python\", \"kernel_type\": \"script\", \"is_private\": \"true\", \"enable_gpu\": \"true\", \"enable_internet\": \"true\", \"machine_shape\": \"NvidiaTeslaT4\", \"dataset_sources\": [\"$USER_NAME/$SLUG-input\"]}" > "$KERNEL/kernel-metadata.json"
 if K datasets status "$USER_NAME/$SLUG-input" >/dev/null 2>&1; then K datasets version -p "$TMP/data" -m "$MD5"; else K datasets create -p "$TMP/data"; fi
