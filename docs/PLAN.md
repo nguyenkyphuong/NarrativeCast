@@ -85,6 +85,7 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - **Done khi**: `docs/07_analysis.md` trả lời câu hỏi trung tâm, `leakage-auditor` sạch, pytest xanh.
 
 ## S8 — Demo · Sonnet
+- [ ] (chuyển từ S7, người dùng đồng ý 26/12/2026) Chấm **sơ bộ** dự báo đăng ký đợt 30/11 bằng dữ liệu tới hết 25/12, luật ghi trước. Chấm chính thức sau 07:00 các ngày 28/12, 04/01, 11/01 là việc riêng, session nào tới ngày thì làm.
 - [ ] Hiện **xác suất** và số người dự báo, không chỉ mũi tên tăng/giảm; ghi rõ "theo cách đếm của hệ thống, trọng tài độc lập chưa xác nhận" (`07_analysis.md` §2).
 - [ ] Chọn tuần và horizon; Top-K, xác suất, câu mệnh đề, văn bản bằng chứng đã ẩn danh; bật/tắt "thực tế sau đó".
 - **Done khi**: chạy bằng một lệnh từ kết quả đã lưu, có ảnh chụp màn hình.
