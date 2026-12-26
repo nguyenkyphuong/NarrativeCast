@@ -35,11 +35,16 @@ Mẫu chấm mù bộ gán (450 cặp) cũng lấy từ bài giai đoạn test, 
 - Sau khi mở test (hậu nghiệm): độ bền theo narrative (`s6b_robust.md`) và phụ thuộc bộ gán (`s6b_ruler.md`, **không xác nhận** P1 bằng nhãn cùng thước của bộ hai).
 
 ## S7 (soát và phân xử, 25–26/12/2026)
-Mọi phép dưới đây dùng dự báo đã lưu và khóa từ trước, không khớp hay chọn mô hình nào theo test.
+Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khóa từ trước; không chọn mô hình nào theo test.
 - `leakage-auditor` soát phần S6 làm lấn: khớp lại C336, C336+S và giả dược ở h = 28 bằng cùng mã (H8 tái lập đúng −0,3%), đếm "bất ngờ" bằng nhị thức âm, tính lại lợi ích theo nhóm khi không biết tổng tuần.
 - `s7_errors.md` sửa **sau khi đã xem test**: khoảng 95% đổi từ Poisson sang nhị thức âm (độ phân tán học trên validation). Số lần "bùng lên" giảm từ 249 xuống 114, "tụt xuống" từ 83 xuống 7. `s7_level.md`: "giữ nguyên" nay dùng cùng mức làm trơn với bảng chính nên lợi ích của V3 giảm từ 22,9% xuống 18,1%.
 - Phân xử nhãn hướng (`07_arbiter.md`): câu hỏi, cách tính và điều kiện "Đạt" ghi ở f9eb50d và không đổi. Người đọc đổi **bốn lần** vì hết hạn mức (§6.3, 6.4, 6.5, 6.8); hai lần cuối diễn ra **sau khi đã thấy validation âm**. Cách đọc khi Q2 trượt được nới theo sức phát hiện (§6.7), cũng sau khi thấy validation.
 - Lỡ nhìn sớm: lúc trọng tài mới đọc 55/854 lô test, một bảng mô tả đã in 31 dòng chấm bằng trọng tài (§6.6).
+- **Chấm một lần lúc 09:01 ngày 26/12/2026**, sau khi commit danh sách 308 lô và mã băm (ccdbd78). Kết quả: **Q2 và Q3 không đạt**, Q1 khớp bộ chính hơn, Q4 đạt so với giữ nguyên nhưng không đạt so với trộn trên mọi narrative.
+- Q4 và Q5 là câu hỏi phụ, **thêm sau khi thấy validation âm** (§6.9, §6.11), ghi trước khi chấm trên test. Trong Q4, nhóm n ≥ 3 và bộ hai chỉ để báo kèm.
+- Gemini web: lúc đầu bị loại vì chạy sai chế độ, sau đó được nhận theo điều kiện ghi khi đã thấy 1 trong 12 phần đối chứng (§6.10).
+- Cách đọc Q2 khi *đạt* bị siết lại trước khi chấm, theo bản soát của `leakage-auditor` (§6.11).
+- `s7_halves_test.md` (Q5): **ngoại lệ duy nhất có khớp lại mô hình**: bản rút gọn (không ngữ nghĩa, logistic) khớp cuốn chiếu trên nửa tác giả, 8 lần chia, không chọn gì. Hướng mất, thị phần giữ.
 - `s7_power.md`: sức phát hiện của phép chấm, chỉ dùng nhãn bộ chính (test đã mở từ S6b).
 - Phân tích lỗi của S6b (`s7_system.md`): luật ghi trước ở `07_arbiter.md` §7.
 

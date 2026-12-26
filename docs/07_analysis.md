@@ -2,11 +2,15 @@
 
 **Câu hỏi: hệ thống đoán hướng thảo luận của một chủ đề tốt tới đâu, và tin được khi nào?**
 
-<!-- TRA-LOI: điền sau khi chấm trọng tài trên test -->
+**Trả lời ngắn.**
+1. **Theo cách đếm của chính nó, hệ thống đoán hướng tốt hơn mọi đối thủ**: h = 28, test, sai số thấp hơn công thức trộn có hiệu chỉnh 11,5% (9,6 đến 13,0), thấp hơn tỉ lệ nền 16,3%.
+2. **Lợi thế đó không đứng vững khi đổi người đo.** Trọng tài độc lập: −3,7% so với hằng số (KTC chứa 0). Đổi mốc sang nhóm người viết khác: −2,4% và −2,8%. Theo luật ghi trước, phải kết luận: **hệ thống chỉ đoán được hướng theo phép đo của chính nó; chưa chứng minh được là đoán được hướng thảo luận thật.**
+3. **Phần còn lại là tín hiệu yếu**: thứ tự "cái nào dễ tăng hơn" tương quan 0,15 với trọng tài (0,04 đến 0,27), công thức trộn chỉ 0,01. Đủ để xếp hạng tham khảo, không đủ để tin từng lời "tăng".
+4. **Chia thị phần tương lai** (khi biết tổng của tuần) bền hơn hướng nhưng cũng chưa đạt trọn tiêu chuẩn ở trọng tài (mục 2).
 
 Mọi số trên test là **mô tả**: test 2026 đã bị xem cho các giả thuyết khác trước đó (`07_disclosure.md`).
 
-## 1. Hệ thống so với các đối thủ (`s6b_v2_test.md`)
+## 1. Hệ thống so với các đối thủ, theo nhãn của bộ gán chính (`s6b_v2_test.md`)
 
 Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngày qua, hệ thống cho xác suất thị phần **giảm rõ / chưa rõ / tăng rõ**. Mỗi ô là phần sai số giảm được trên test, theo nhãn của bộ gán chính (KTC 95%, bootstrap khối 8 tuần).
 
@@ -24,7 +28,38 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 
 ## 2. Hướng đo được có thật không: trọng tài độc lập
 
-<!-- TRONG-TAI: điền sau khi chấm trọng tài trên test -->
+Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11), nên S7 đo lại bằng hai cách. Luật và danh sách lô được commit trước khi chấm (`07_arbiter.md`, `s7_frozen_test.txt`).
+
+**Cách 1: người đọc khác, cùng người viết.** Bốn LLM đọc 12.314 bài của một mẫu 25% tác giả ở 12 thời điểm, mù ngày và mù dự báo, mỗi lô một người đọc (`s7_arbiter_test.md`).
+
+| Câu hỏi ghi trước (test, h = 28) | Kết quả | KTC theo thời điểm | KTC theo narrative | Đạt? |
+|---|---|---|---|---|
+| Q1. Trọng tài khớp bộ chính hơn bộ hai? (Spearman 0,30 và 0,09) | +0,21 | 0,11 đến 0,35 | 0,04 đến 0,36 | Khớp bộ chính hơn |
+| **Q2 (chính). Hệ thống hơn hằng số?** | **−3,7%** | −10,5 đến 3,4 | −9,9 đến 2,4 | **Không** |
+| Q3. Hơn công thức trộn? | +1,4% | −2,7 đến 5,4 | −1,8 đến 4,8 | Không |
+| Q4 (phụ). Thị phần tương lai, mọi narrative, so với giữ nguyên | +17,6% | 14,6 đến 20,4 | 10,6 đến 24,4 | Có |
+| Q4 (phụ). Như trên, so với trộn | +3,2% | 2,3 đến 4,0 | **−0,3** đến 7,2 | Không (sát ngưỡng) |
+
+- **Không phải vì phép chấm quá thưa.** Trọng tài đếm được trung vị 7 người mỗi hàng. Ở cỡ đó, nếu hướng của bộ chính là thật, Q2 phải ra khoảng +15 đến +18% (`s7_power.md`). Trên cùng 379 hàng, nhãn bộ chính cho +17,5%.
+- **Nhưng trọng tài cũng nhiễu**: hai nửa tác giả của chính nó chỉ tương quan 0,05 về hướng. Vậy kết quả này là *không xác nhận được*, không phải *chứng minh hướng không đoán được*.
+- **Q1 yếu hơn vẻ ngoài**: chỉ xét hàng bộ hai có ít nhất 3 người thì còn 0,26 và 0,21.
+- **Validation cũng âm**: Q2 −13,0% (−18,0 đến −8,8). Các độ nhạy định trước (bỏ GPT, Gemini một mình, n ≥ 10) đều không đạt.
+- **Q4 ở narrative có từ 3 người**: hơn trộn 11,1% (cả hai KTC trên 0), nhưng **ngang với giữ nguyên thị phần** (−0,1%). Với bộ hai làm người chấm thì kém giữ nguyên 5,3%. Ở nhóm này công thức trộn là đối thủ yếu.
+
+**Cách 2: cùng bộ gán, người viết khác.** Bản rút gọn của hệ thống (không ngữ nghĩa, chỉ logistic) học và dự báo từ nửa tác giả A; hướng được đo với mốc của A hoặc của B (`s7_halves_test.md`, trung bình 8 lần chia; khoảng là nhỏ nhất đến lớn nhất).
+
+| Mốc so sánh | Hướng, hơn hằng số | Hướng, hơn trộn | Tương quan |
+|---|---|---|---|
+| Nhóm A, số hệ thống đã thấy | +10,0% và +10,7% | +7,2% và +7,3% | 0,42 và 0,44 |
+| Nhóm B, người viết khác | **−2,8% và −2,4%** | +4,0% và +4,0% | 0,13 và 0,15 |
+
+Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn trộn 8,1%, hơn giữ nguyên 28,4% (từ 3 người: 13,2% và 21,2%).
+
+**Cách giải thích hợp lý nhất: hồi quy về trung bình.** "Tăng" hay "giảm" được tính so với số *vừa đếm*. Số đó tình cờ cao thì lần sau dễ "giảm". Hệ thống học được điều này, và nó đúng về mặt thống kê, nhưng là đoán sai số của phép đếm chứ không phải đoán dư luận. Đổi sang mốc không chung sai số thì phần lợi mất. Đây là suy luận phù hợp với cả hai phép đo, chưa phải chứng minh nhân quả.
+
+"Hằng số" ở cả hai cách là tỉ lệ tính từ chính nhãn đem chấm (ở cách 1 lấy từ các thời điểm khác), nên khó thắng hơn tỉ lệ nền ở mục 1.
+
+**Bài học cho người làm sau**: nhãn "tăng/giảm so với hiện tại" lấy từ cùng số đếm với đầu vào sẽ thổi phồng kết quả. Nên chấm bằng mốc đo độc lập.
 
 ## 3. Tin được khi nào (`s7_system.md`, test, h = 28, nhãn bộ gán chính)
 
@@ -39,6 +74,7 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 - **Lợi nhiều nhất với narrative mới và nhỏ.** Một phần là do công thức trộn yếu ở đó, không chỉ do hệ thống giỏi.
 - **Nói "giảm" đáng tin hơn nói "tăng".** Khi cho xác suất từ 0,5: "giảm" đúng rõ 78% (122 lần, nó nêu trung bình 63%), "tăng" đúng rõ 53% (45 lần, nêu 57%). Từ 0,6: 93% (55 lần) và 67% (12 lần).
 - **Nhưng đối thủ cũng làm được gần như vậy.** Trộn + đặc trưng ở ngưỡng 0,5 đúng 78% khi nói giảm (67 lần) và 65% khi nói tăng (31 lần). Điểm hơn của hệ thống là **dám nói nhiều lần hơn với cùng độ đúng khi giảm**, không phải nói đúng hơn. Cho hai bên nói cùng số lần thì chênh 3–4 điểm, KTC chứa 0 (`s6b_calls_v2.md`).
+- **Theo trọng tài thì kém hẳn**: ngưỡng 0,5, nói "giảm" đúng rõ 40% (20 lần; giảm chiếm 17% số hàng), nói "tăng" đúng rõ 11% (9 lần; tăng chiếm 10%). Số lần ít, nhưng không có dấu hiệu nào cho thấy lời "tăng" đáng tin.
 - Khi nói rõ tăng hay giảm mà sai, phần lớn là "chưa rõ" chứ không ngược hẳn (0–3%).
 - **Đầu vào thiếu làm giảm chất lượng từ từ**: với công thức trộn, giữ 75% tác giả thì sai số tăng 5–8%, giữ 50% tăng 18–20%, giữ 25% tăng 48–52% (`s7_review_thin.txt`, train và validation, h = 28).
 
@@ -59,6 +95,7 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 | Số người: trước → dự báo → thật | 29 → 49,4 → 52 | 64 → 78,1 → 51 | 5 → 3,7 → 10 |
 | Theo tuần, 4 trước \| 4 sau | 6, 10, 6, 8 \| 4, 15, 18, 16 | 23, 12, 17, 15 \| 18, 16, 16, 9 | 3, 0, 2, 1 \| 2, 4, 0, 4 |
 
+- Trọng tài (mẫu 25% tác giả) thấy: ca đúng 6 → 9 người, *chưa rõ*; báo động giả 10 → 3, giảm; bỏ sót 7 → 15, tăng.
 - **Đúng**: bốn tuần trước không có xu hướng rõ, tuần đầu sau ngày dự báo còn giảm, rồi mới tăng gấp đôi. Đoán bằng cách kéo dài đường tuần gần nhất sẽ sai.
 - **Báo động giả**: narrative lớn, đang ở mức cao; hệ thống đoán lên thêm nhưng nó hạ dần.
 - **Bỏ sót**: từ 5 lên 10 người. Với số đếm nhỏ như vậy, chênh vài người đã đổi nhãn, nên một phần "bỏ sót" chỉ là may rủi khi đếm.
@@ -69,6 +106,8 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 |---|---|---|
 | Đọc: tìm đúng bài cùng mệnh đề (S@1) | BM25 0,203; embedding 4B 0,373; LLM 0,623 | `s7_ladder.md` |
 | Đoán hướng, h = 28: đủ so với bỏ ngữ nghĩa | train +2,5%; validation +2,9%; test +2,9%; nhãn thứ hai +0,9% (KTC chạm 0) | `s6b_v2_*.md`, `s6b_second.md` |
+| Thị phần tương lai, chấm bằng trọng tài: đủ so với bỏ ngữ nghĩa | mọi narrative −0,3%; từ 3 người +1,1% (0,7 đến 1,5) | `s7_arbiter_test.md` |
+| Đoán hướng, chấm bằng trọng tài | +0,8% (KTC chứa 0) | `s7_arbiter_test.md` |
 | Đếm người (V3 cũ), phần thêm của ngữ nghĩa | train +6,6%; validation +0,9%; test −0,3% (H8, không đạt) | `s7_nested*.md` |
 | Xếp hạng Top-5 (H1, xác nhận) | ΔAP −0,002: không đạt | `s6_test.md` |
 
@@ -76,11 +115,12 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 
 ## 7. Giới hạn
 
-1. Nhãn do máy tạo: precision 0,76, giữ khoảng 49% cặp đúng (450 cặp, `s7_audit.md`). Nhãn hướng rất nhiễu vì số người mỗi narrative nhỏ (mục 2).
-2. Test không sạch. Bằng chứng sạch duy nhất sẽ là dự báo đăng ký trước, chín từ 28/12/2026 (`09_forecast.md` §11).
-3. Một nền tảng (Hacker News), một chủ đề, tiếng Anh; chỉ narrative đã có trong kho, chưa dự báo narrative chưa xuất hiện.
-4. TabPFN có ở cả hệ thống lẫn đối thủ, nên không phải lợi thế riêng.
-5. Nội dung các bài trích dẫn mới được kiểm mã và tên, chưa đọc toàn văn (việc của S9).
+1. Nhãn do máy tạo: precision 0,76, giữ khoảng 49% cặp đúng (450 cặp, `s7_audit.md`). Nhãn hướng rất nhiễu vì số người mỗi narrative nhỏ, và lợi thế về hướng không được trọng tài xác nhận (mục 2).
+2. Trọng tài đọc 308 trong 854 lô, đổi người đọc bốn lần vì hết hạn mức, và dùng chung bộ dò mệnh đề với bộ chính.
+3. Test không sạch. Bằng chứng sạch duy nhất sẽ là dự báo đăng ký trước, chín từ 28/12/2026 (`09_forecast.md` §11).
+4. Một nền tảng (Hacker News), một chủ đề, tiếng Anh; chỉ narrative đã có trong kho, chưa dự báo narrative chưa xuất hiện.
+5. TabPFN có ở cả hệ thống lẫn đối thủ, nên không phải lợi thế riêng.
+6. Nội dung các bài trích dẫn mới được kiểm mã và tên, chưa đọc toàn văn (việc của S9).
 
 ## 8. Soát phần làm lấn của S6
 

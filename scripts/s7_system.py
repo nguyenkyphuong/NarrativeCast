@@ -75,6 +75,8 @@ def pick(d: pl.DataFrame) -> dict:
 
 
 def main():
+    if not Path("data/interim/s7/frozen_test.json").exists():
+        raise SystemExit("chưa khóa danh sách lô: chạy s7_arbiter.py freeze test trước")
     d = scope(saved("test", H), "test", H).with_columns(pl.col("T").cast(pl.Int64)).sort(KEY)
     by = {k[0]: v for k, v in d.group_by("model", maintain_order=True)}
     P = {k: v.select("p0", "p1", "p2").to_numpy() for k, v in by.items()}
