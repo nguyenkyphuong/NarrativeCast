@@ -50,5 +50,5 @@ WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`.
-- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`** (mốc của dự báo đăng ký trước). `master` đang đi trước `origin/main`.
+- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`** (mốc của dự báo đăng ký trước). Đã đẩy tới 111684f sáng 26/12/2026 (gồm luật chấm mức).
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`. Hạn mức GPT và Antigravity mở lại khoảng 10:52 ngày 26/12.
