@@ -5,7 +5,7 @@
 **ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. Trình bày theo hệ thống trước; "ngữ nghĩa có giúp không" chỉ là ablation.
 
 ## Giai đoạn vừa xong
-- S9 — Báo cáo mẫu ACL 11 trang (phần chính 8 trang, đúng quy định ACL: xem DECISIONS) (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
+- S9 — Báo cáo mẫu ACL 6 trang, không phụ lục (bản dài 11 trang ở commit 390124d) (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
 
 ## Giai đoạn tiếp theo
 - **Đồ án môn học đã chốt để nộp ngày 26/12/2026 với số sơ bộ** (người dùng quyết). Bản nộp: `reports/nop/`. Chấm chính thức là việc sau khi nộp, không phải điều kiện để nộp; bản đã nộp không sửa ngược theo số mới, số mới dùng cho bản AITI.
