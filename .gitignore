@@ -14,3 +14,6 @@ mlruns/
 .ruff_cache/
 /demo/index.html
 /.playwright-mcp/
+# thư mục làm việc của agent: chỉ giữ tại máy
+/.claude/
+/prompts/
