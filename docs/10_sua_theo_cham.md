@@ -29,9 +29,9 @@
 | Lỗi tràn UInt32 trong `direction()`; `mps` ghi cứng trong `direction/model.py` và `forecast/run.py` | Các tệp đang khóa bằng mã băm cho dự báo đăng ký trước. Nơi chấm đợt đăng ký đã đổi sang số thực và có test, nên kết quả không dính lỗi | Sau lần chấm 11/01/2027: ép kiểu trong `direction()`, chọn `cuda`/`mps`/`cpu`, thêm test |
 | Chưa có kỳ xác nhận hoàn toàn trong tương lai | Phải chờ thời gian. Đợt 14/12 là đợt sạch nhất | 28/12/2026, 04/01, 11/01/2027 |
 | Chưa có hai người chấm mù nhãn hướng | Cần người thật chấm | Nhóm quyết định |
-| Báo cáo không ghi phân công từng người | Không ai ngoài nhóm biết, không được tự bịa | Chờ nhóm gửi |
 
 ## Không sửa
 
 - "Zip thiếu `forecast_v2_test.parquet`" (Opus): chỉ bản gửi lên web bị bỏ thư mục `data/`; gói nộp thật có tệp này.
 - "Bỏ horizon 3 ngày": đề chỉ gợi ý, §3 đã nêu lý do.
+- "Báo cáo không ghi phân công thành viên" (Opus): chuẩn ACL không yêu cầu mục này, nên không đưa vào.
