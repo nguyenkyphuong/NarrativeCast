@@ -41,6 +41,7 @@
 - Không commit, nên chép ra ổ ngoài: `data/interim/{s4,s5,s6,s6b,s7}`, `data/processed/direction`.
 
 ## Việc dở dang
+- **Bài báo**: báo cáo mẫu ACL, và bản IEEE 6 trang tiếng Anh nộp AITI 2027 (abstract 19/02/2027, toàn văn 26/02/2027). Chi tiết ở `PLAN.md` S9.
 - **Chấm dự báo đăng ký trước** (`reports/registered/2026-12-25_h28.json`, không sửa): chín 28/12/2026, 04/01, 11/01/2027; luật ở `2026-12-25_h28_scoring.md` (hướng) và `2026-12-26_level_scoring.md` (mức). Cần tải bài mới và chạy bộ gán trên GPU. Nên làm trước khi nộp.
 - Nội dung các bài trích mới kiểm mã và tên, chưa đọc toàn văn (S9).
 
