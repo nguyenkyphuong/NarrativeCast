@@ -126,3 +126,6 @@ reproduce: setup test  ## MỘT LỆNH, cần thêm gói dữ liệu: dựng l�
 
 package: ## Đóng gói bài nộp vào dist/
 	./scripts/package.sh
+
+hoc: ## Tài liệu cho thành viên nhóm học (không thuộc bài nộp)
+	cd reports/hoc && tectonic -X compile tai_lieu_hoc.tex

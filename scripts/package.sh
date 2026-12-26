@@ -7,7 +7,7 @@ rm -rf dist && mkdir -p dist/NarrativeCast
 git archive HEAD | tar x -C dist/NarrativeCast
 cd dist/NarrativeCast
 # Tài liệu chuẩn bị thuyết trình và ghi chú làm việc không thuộc bài nộp.
-rm -rf reports/slides reports/QA.md docs/HANDOFF.md docs/PLAN.md docs/GRADING_CHECKLIST.md
+rm -rf reports/hoc reports/slides reports/QA.md docs/HANDOFF.md docs/PLAN.md docs/GRADING_CHECKLIST.md
 rm -f docs/10_sua_theo_cham.md docs/external/s10_cham_*.md
 perl -pi -e 's/ Slide: \[.*$//' README.md
 # Bỏ đường dẫn máy cá nhân còn trong các ghi chú.

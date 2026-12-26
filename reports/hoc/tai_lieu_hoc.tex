@@ -1,0 +1,212 @@
+% Tài liệu cho thành viên nhóm học; không thuộc bài nộp. Dựng: make hoc
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\usepackage{amsmath,booktabs,graphicx,microtype,array,titlesec,parskip,xcolor}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\figurename}{Hình}\renewcommand{\tablename}{Bảng}
+\titleformat{\section}{\Large\bfseries\sffamily}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily}{}{0em}{}
+\setlength{\emergencystretch}{2em}
+\newcommand{\hoi}[1]{\par\medskip\noindent\textbf{#1}\par\nobreak}
+\newcommand{\nho}[1]{\par\medskip\noindent\colorbox{orange!12}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Nhớ câu này.} #1}}\par\medskip}
+\begin{document}
+{\sffamily\LARGE\bfseries Hiểu đồ án NarrativeCast\par}
+\smallskip
+{\large Tài liệu nội bộ để cả nhóm học trước khi vấn đáp. Không cần biết trước về học máy.\par}
+
+\section{Cả đồ án trong một phút}
+
+Trên Hacker News, dân lập trình cãi nhau suốt về chuyện dùng AI để viết code. Trong đó có những ý được nhiều người lặp lại, ví dụ ``mã do AI viết làm tăng gánh nặng bảo trì''. Đồ án tự tìm ra các ý như vậy, đếm mỗi ý có bao nhiêu người nói, rồi mỗi tuần đoán xem trong 7, 14 và 28 ngày tới sẽ có bao nhiêu người nhắc lại.
+
+Lúc đầu kết quả rất đẹp: đoán ý nào tăng, ý nào giảm tốt hơn đối thủ chính 11,5\%. Nhưng khi đổi người đếm thì phần thắng đó gần như biến mất. Nhóm lần theo và thấy lỗi nhiều khả năng nằm ở cách đặt nhãn ``tăng so với hiện tại'', một kiểu nhãn rất nhiều nơi đang dùng. Đó là phần hay nhất của đồ án, và cũng là phần thầy dễ hỏi nhất.
+
+\nho{Hệ thống chia khá tốt mức thảo luận giữa các ý, nhưng chưa chứng minh được là biết ý nào sắp tăng. Nhóm tự tìm ra điều đó và báo cáo thẳng.}
+
+\section{Bài toán}
+
+\subsection{Narrative là gì}
+
+Là một câu khẳng định mà người ta có thể đồng ý hoặc phản đối. ``AI viết code'' chỉ là chủ đề. ``Mã do AI viết không đáng tin'' mới là narrative, vì sẽ có người gật và người cãi. Khi thầy hỏi khác nhau chỗ nào, cứ dùng phép thử đó.
+
+\subsection{Vì sao đếm người, không đếm bài}
+
+Có tuần một thread chiếm tới 45,2\% số bài. Một người hăng có thể viết ba mươi bình luận. Đếm bài thì vài người ồn ào kéo lệch hết, nên một người nói một ý bao nhiêu lần cũng chỉ tính là một.
+
+\subsection{Mỗi thứ Hai chuyện gì xảy ra}
+
+Gọi thứ Hai đó là $T$. Hệ thống chỉ được nhìn bài đăng trước $T$. Nó đếm $n$ là số người nói ý đó trong 28 ngày vừa qua, rồi đoán $c$ là số người sẽ nói trong những ngày tới. Khi thời gian trôi qua, ta đếm $c$ thật và chấm điểm. Từ đó có ba câu hỏi:
+
+\begin{itemize}
+\item \textbf{Số người}: $c$ là bao nhiêu, và ý nào lọt vào Top-5.
+\item \textbf{Mức thảo luận}: nếu đã biết tổng số lượt của cả kỳ thì ý này chiếm phần bao nhiêu.
+\item \textbf{Hướng}: phần của ý này tăng rõ, giảm rõ, hay chưa rõ.
+\end{itemize}
+
+Đề gợi ý 3, 7, 14 ngày. Nhóm lấy 28 ngày làm chính vì khoảng ngắn hơn thì nhãn dễ chạy theo lượng bài chung; 3 ngày thì quá ít trường hợp để chấm.
+
+\section{Hệ thống chạy thế nào}
+
+Hãy đi theo một bình luận từ lúc tải về.
+
+\hoi{Lọc.} Từ 15.844.178 bài (01/2023 đến 20/12/2026), chỉ giữ bài bàn về AI trong lập trình, còn 432.030 bài của 73.978 tác giả. Lọc bằng từ khóa trước, rồi bằng mô hình phân loại. Bộ phân loại đúng 0,865 số bài nó giữ lại (precision) và bắt được 0,786 số bài cần bắt (recall). Tính cả bài rớt ở bước từ khóa thì recall khoảng 0,69, tức là vẫn sót.
+
+\hoi{Embedding.} Mỗi bài được đổi thành một dãy số sao cho bài gần nghĩa thì nằm gần nhau. Nhóm dùng Qwen3-Embedding-4B có sẵn, không huấn luyện lại.
+
+\hoi{Kho narrative.} Chỗ nào có đủ nhiều người khác nhau nói gần giống nhau thì sinh ra một narrative, kèm một câu mệnh đề tóm lại ý đó. Kho được giữ từ tuần này sang tuần sau. Nếu mỗi tuần gom cụm lại từ đầu thì cụm tuần này không biết ứng với cụm nào tuần trước, và chẳng còn gì để theo dõi.
+
+\hoi{Kiểm từng bài.} Gần nhau trong embedding chưa chắc cùng ý: khen và chê AI dùng từ rất giống nhau. Vì vậy hai mô hình ngôn ngữ (Qwen3 14B và 32B) đọc bài cùng câu mệnh đề, tổng điểm đủ cao mới được đếm. Cách này kén, chỉ khoảng 8\% số bài được gán. Khi chấm mù trên dữ liệu chưa dùng để chỉnh, 0,800 số bài đúng mệnh đề.
+
+\hoi{Đặc trưng.} Với mỗi ý, tính các con số mô tả quá khứ: mức gần đây, mức dài hạn, đà tăng, độ thất thường, tuổi, số thread. Thêm nhóm đặc trưng ngữ nghĩa, ví dụ có nhiều bài gần nghĩa mà chưa được xác nhận hay không.
+
+\hoi{Dự báo.} Hệ thống ước lượng tổng số lượt của kỳ tới rồi chia cho các ý. Phần chia là trung bình của năm mô hình: một công thức trộn, một hồi quy Poisson và ba mô hình boosting. Nó cho ra cả phân phối chứ không chỉ một con số, nên tính được xác suất tăng, giảm và vào Top-5.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Khâu & Mã nằm ở & Mở ra để xem gì \\ \midrule
+Lọc chủ đề & \texttt{src/narrativecast/data/topic.py} & chỉ học nhãn của quá khứ \\
+Kho narrative & \texttt{narratives/store.py} & sinh, nhập, tách; không có bước ngẫu nhiên \\
+Đặc trưng & \texttt{direction/table.py} & chỉ dùng bài trước $T$ \\
+Dự báo và nhãn hướng & \texttt{direction/model.py} & hàm \texttt{ripe}, \texttt{direction}, \texttt{implied} \\
+Chia đôi tác giả & \texttt{scripts/s7\_halves.py} & phép kiểm ở mục 6 \\ \bottomrule
+\end{tabular}
+\caption{Năm chỗ đáng mở nếu thầy yêu cầu chỉ mã.}
+\end{table}
+
+\section{Nhãn tăng, giảm được đặt ra sao}
+
+Từ 5 lên 7 người có phải là tăng không? Có thể chỉ do may rủi. Nhóm xử lý như sau. Giả sử phần của ý này không hề đổi. Khi đó trong $n+c$ lượt của cả hai kỳ, mỗi lượt rơi vào kỳ sau với một xác suất cố định, giống tung đồng xu:
+\[ c\sim \mathrm{Bin}\!\left(n+c,\ \tfrac{C}{N+C}\right) \]
+$N$ và $C$ là tổng của mọi ý ở kỳ trước và kỳ sau. Nếu cả hai kỳ sôi nổi như nhau thì đồng xu cân, xác suất là một nửa. Ta hỏi: nếu không có gì đổi, chuyện ra được từ $c$ người trở lên hiếm tới mức nào? Hiếm, tức xác suất không quá 0,2, thì gọi là tăng rõ. Giảm rõ thì xét chiều ngược lại.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}cccl@{}}\toprule
+$n \to c$ & Tổng kỳ sau so với kỳ trước & Xác suất xét & Nhãn \\ \midrule
+5 → 7 & bằng nhau & 0,387 & chưa rõ \\
+5 → 10 & bằng nhau & 0,151 & tăng rõ \\
+20 → 28 & bằng nhau & 0,156 & tăng rõ \\
+20 → 28 & gấp 1,4 lần & 0,561 & chưa rõ, vì cả chủ đề cùng tăng \\
+20 → 12 & bằng nhau & 0,108 & giảm rõ \\ \bottomrule
+\end{tabular}
+\caption{Ví dụ tự tính bằng đúng hàm gán nhãn của đồ án.}
+\end{table}
+
+Hướng chỉ chấm khi $n\ge 3$. Trên test có 21\% giảm, 66\% chưa rõ, 13\% tăng.
+
+\section{Chấm điểm và đối thủ}
+
+\subsection{Đọc con số phần trăm}
+
+Mọi con số kiểu ``+11,5\%'' nghĩa là \emph{sai số nhỏ hơn đối thủ 11,5\%}. Không phải đúng 11,5\%, cũng không phải đúng thêm 11,5 điểm. Số âm là tệ hơn đối thủ.
+
+Sai số về hướng đo bằng RPS. Lấy một ca thật: hệ thống nói giảm 3\%, chưa rõ 26\%, tăng 72\%, và thực tế là tăng. Cộng dồn xác suất từ trái sang thì tới hết ``chưa rõ'' đã dùng khoảng 0,29 mà đáng ra phải là 0, nên RPS khoảng $0{,}03^2+0{,}29^2\approx 0{,}085$. Ai cứ đoán theo tần suất 21, 66, 13 thì bị 0,801. Càng thấp càng tốt. CRPS cùng ý tưởng nhưng dùng cho số người; độ lệch Poisson dùng cho mức thảo luận.
+
+Khoảng trong ngoặc là khoảng tin cậy 95\%. Khoảng chứa số 0 thì chưa kết luận được là hơn hay kém.
+
+\subsection{Đối thủ}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lp{10.5cm}@{}}\toprule
+Tên & Nó làm gì \\ \midrule
+Giữ nguyên & chép lại phần của 28 ngày vừa rồi \\
+Trộn (đối thủ chính) & lấy trung bình giữa mức gần đây và mức dài hạn; đang cao bất thường thì đoán sẽ hạ xuống \\
+Trộn + đặc trưng & như trên, thêm mọi đặc trưng thời gian; đây mới là đối thủ mạnh nhất \\
+Tỉ lệ nền & luôn nói tần suất ba hướng của quá khứ \\
+Hằng số & như tỉ lệ nền nhưng được ưu ái, dùng đúng tần suất của tập đem chấm \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Chống nhìn trộm tương lai}
+
+Tại $T$, mô hình chỉ học những tuần $T'$ đã có kết quả, tức $T'+h\le T$. Trong mã đó là hàm \texttt{ripe}. Có test tự động xóa hoặc xáo mọi bài từ $T$ trở đi rồi dựng lại kho, kết quả phải giống từng bit. Dữ liệu chia theo thời gian: học đến 06/2025, validation là nửa sau 2025, test là năm 2026.
+
+\section{Kết quả và cái bẫy}
+
+\subsection{Những gì trông rất đẹp}
+
+Theo cách đếm của chính mình, ở 28 ngày hệ thống hơn ``trộn'' 11,5\% về hướng (9,6 đến 13,0) và hơn ``giữ nguyên'' 12,1\% về số người. So với đối thủ mạnh nhất thì hơn 5,5\%. Riêng Top-5 thì đúng 3,60 trên 5, bằng y chép lại tháng trước, vì nhóm dẫn đầu ít thay đổi.
+
+\subsection{Cái bẫy}
+
+Tưởng tượng một ý lúc nào cũng có mức quan tâm trung bình 10 người, không bao giờ đổi. Tháng này tình cờ đếm được 14. Tháng sau nhiều khả năng đếm được ít hơn 14, đơn giản vì 14 là hên. Ai biết mức bình thường là 10 thì chỉ cần nói ``giảm'' là thường trúng, dù chẳng có gì giảm cả. Hiện tượng này gọi là \emph{hồi quy về trung bình}.
+
+Nhóm mô phỏng đúng tình huống đó: chỉ dùng mẹo ``cao hơn 10 thì đoán giảm, thấp hơn thì đoán tăng'' đã trúng khoảng 81\%. Nhưng nếu số 14 kia là do nhóm người A đếm ra, còn mốc ``hiện tại'' để chấm lấy từ nhóm người B, thì mẹo này chỉ trúng 50\%, như tung đồng xu. Cái hên của A không còn nằm trong nhãn nữa. (Đây là ví dụ minh họa, không phải số trong báo cáo.)
+
+Vậy phép kiểm là: chia đôi tác giả thật, cho mô hình học trên nửa A, giữ nguyên dự báo, chỉ đổi mốc từ A sang B.
+
+\begin{figure}[h]\centering
+\includegraphics[width=.62\linewidth]{../paper/figures/rulers.pdf}
+\caption{Cùng một câu hỏi về hướng, khác cách đo mốc. Xanh: mốc là số mô hình đã thấy. Cam: mốc đo riêng. Bên phải vạch 0 là hơn hằng số.}
+\end{figure}
+
+Kết quả đi từ +10,7\% xuống −2,4\%. Hai cách đo riêng khác cũng ra số âm: trọng tài −3,7\% (−10,5 đến 3,4), bộ gán hai −11,7\%.
+
+\nho{Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc, phần thắng mất sạch. Hồi quy về trung bình là lời giải thích hợp lý nhất, nhưng nhóm \emph{chưa chứng minh} được.}
+
+\subsection{Ba cách đo lại}
+
+\begin{itemize}
+\item \textbf{Bộ gán hai}: thay hai khâu máy đọc bằng mô hình của hãng khác rồi đếm lại.
+\item \textbf{Trọng tài}: GPT, Opus và Gemini đọc 12.314 bài, không biết ngày đăng, không biết hệ thống đoán gì.
+\item \textbf{Người viết khác}: phép chia đôi tác giả ở trên.
+\end{itemize}
+
+Trọng tài cũng không hoàn hảo: hai nửa tác giả của nó chỉ tương quan 0,05 về thay đổi. Vì vậy nhóm dựa vào phép chia đôi tác giả nhiều hơn.
+
+\subsection{Mức thảo luận thì bền hơn}
+
+Câu hỏi này không cần mốc ``hiện tại'' nên không dính bẫy. Trên test, cả bốn cách đo đều nghiêng về hệ thống: so với giữ nguyên, bộ chính +32,9\%, trọng tài +17,6\%, bộ hai +11,3\%, người viết khác +28,4\%. Nhưng phải nói kèm ba điều. Con số này tính khi đã biết tổng của kỳ. Với ý từ ba người trở lên, trọng tài thấy chỉ ngang giữ nguyên (−0,1\%). Và nhóm đưa nó lên hàng đầu sau khi thấy phần hướng trượt.
+
+\subsection{Dự báo công khai trước}
+
+Ngày 25/12/2026 nhóm công khai dự báo của ba đợt 30/11, 07/12 và 14/12, khi chưa đợt nào đủ 28 ngày. Đợt đầu chấm sơ bộ: hơn giữ nguyên 20,4\% theo bộ chính nhưng chỉ 0,5\% theo bộ hai, tức là chưa thống nhất. Chấm chính thức vào 28/12, 04/01 và 11/01/2027.
+
+\subsection{Ngữ nghĩa giúp ở đâu}
+
+Giúp rõ ở khâu tìm: để tìm một bài cùng ý, khớp từ khóa trúng 20,3\%, embedding trúng 37,3\%, mô hình ngôn ngữ đọc trực tiếp trúng 62,3\%. Còn ở khâu dự báo thì rất ít. Giả thuyết đặt trước là ngữ nghĩa giúp xếp hạng tốt hơn, kết quả chênh −0,002 (−0,011 đến 0,012), không đạt. Nói là ``chưa thấy tác dụng'', đừng nói ``không có tác dụng'', vì test chỉ nhìn ra được mức chênh khoảng 0,06.
+
+\section{Nói thế nào cho đúng}
+
+\begin{table}[h]\small
+\begin{tabular}{@{}p{7.6cm}p{8.2cm}@{}}\toprule
+Đừng nói & Nên nói \\ \midrule
+Hệ thống đúng 11,5\% & Sai số về hướng thấp hơn công thức trộn 11,5\%, theo bộ gán của nhóm \\
+Hơn đối thủ mạnh nhất 11,5\% & Hơn đối thủ chính 11,5\%; hơn đối thủ mạnh nhất 5,5\% \\
+Hệ thống biết ý nào sắp tăng & Phần hướng chưa được xác nhận khi đổi cách đo \\
+Đã chứng minh lỗi do hồi quy về trung bình & Đó là cách giải thích hợp lý nhất, chưa chứng minh \\
+Ngữ nghĩa vô dụng & Giúp rõ khi tìm narrative, rất ít khi dự báo \\
+Test hoàn toàn sạch & Test 2026 đã mở nhiều lần nên số trên đó chỉ là mô tả; danh sách ở \texttt{docs/07\_disclosure.md} \\
+Kho narrative rất ổn định & Ổn định giữa hai tuần (ARI 0,99), nhưng bỏ 10\% tác giả thì chỉ 32\% số bài được gán chung \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tự kiểm tra}
+
+Che phần trả lời lại, nói thành lời rồi hãy đọc.
+
+\hoi{Narrative khác chủ đề ở đâu?} Narrative là câu có thể đồng ý hoặc phản đối.
+
+\hoi{$n$ và $c$ là gì?} Số người khác nhau nói ý đó trong 28 ngày trước $T$, và trong kỳ sau $T$.
+
+\hoi{Từ 20 lên 28 người mà nhãn vẫn là chưa rõ, sao vậy?} Vì cả chủ đề cũng tăng gấp 1,4 lần, phần của ý đó không đổi.
+
+\hoi{Vì sao không chia train/test ngẫu nhiên?} Vì khi đó mô hình học được cả tương lai. Dùng thật thì không ai có tương lai để học.
+
+\hoi{Top-5 chỉ ngang chép lại, vậy hệ thống có ích gì?} Nếu chỉ cần năm cái tên thì chép lại là đủ. Hệ thống cho thêm số người dự kiến và độ chắc chắn, phần đó hơn giữ nguyên 12,1\% theo cách đếm của nhóm.
+
+\hoi{Giải thích phép chia đôi tác giả trong ba câu.} Học và dự báo trên nửa A. Chấm hai lần, một lần mốc đếm trên A, một lần đếm trên B, dự báo giữ nguyên. Phần thắng chỉ có khi mốc là A, nên nó gắn với sai số đếm của A chứ không chắc là đoán được xu hướng.
+
+\hoi{Khoảng −10,5 đến 3,4 nói lên điều gì?} Khoảng chứa 0, nên chưa xác nhận được là hệ thống hơn hay kém hằng số.
+
+\hoi{Ý hoàn toàn mới thì sao?} Hệ thống không đoán được. Nó chỉ dự báo những ý đã có trong kho.
+
+\hoi{Đồ án có dùng AI không?} Có, và báo cáo đã khai: Claude Code viết mã, chạy thí nghiệm và biên tập; GPT và Gemini phản biện; các mô hình cũng gán nhãn và làm trọng tài. Nói đúng như vậy. Mỗi người cần tự giải thích được phần mình trình bày.
+
+\hoi{Hạn chế lớn nhất?} Nhãn do máy tạo và chưa có người kiểm phần hướng; chỉ một nền tảng, một chủ đề, một ngôn ngữ.
+
+\section{Học theo thứ tự nào}
+
+Đọc tài liệu này một lượt, rồi đọc \texttt{bao\_cao.pdf}; lúc đó các bảng sẽ dễ hiểu hơn nhiều. Tiếp theo mở \texttt{demo.html} bằng trình duyệt trên máy tính, bấm thử vài narrative. Cuối cùng luyện 21 câu trong \texttt{cau\_hoi\_van\_dap.pdf}, nên hai người hỏi đáp qua lại. Nếu ít thời gian thì đọc mục 1, mục 6 và bảng ở mục 7.
+\end{document}
