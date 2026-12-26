@@ -131,7 +131,7 @@ def gain(a: np.ndarray, b: np.ndarray) -> str:
     return f"{1 - a.sum() / b.sum():+.1%}".replace(".", ",")
 
 
-RIVALS = ("giữ nguyên", "trộn", "không ngữ nghĩa", "tỉ lệ nền")
+RIVALS = ("giữ nguyên", "trộn", "trộn + đặc trưng", "không ngữ nghĩa", "tỉ lệ nền")
 
 
 def errors(got: pl.DataFrame, T: int) -> dict:
@@ -166,8 +166,8 @@ def table(parts: list[dict]) -> list[str]:
     """Bảng kết quả; nhiều origin thì cộng sai số (mỗi origin đã quy tổng riêng)."""
     out = [
         "| Bộ gán | Thước đo | Hàng | So với giữ nguyên | So với trộn "
-        "| So với bỏ ngữ nghĩa | So với tỉ lệ nền |",
-        "|---|---|---|---|---|---|---|",
+        "| So với trộn + đặc trưng | So với bỏ ngữ nghĩa | So với tỉ lệ nền |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for who, what in dict.fromkeys(k for p in parts for k in p):
         have = [p[who, what] for p in parts if (who, what) in p]
@@ -216,7 +216,7 @@ def run(day: str, name: str, days: list[str], both: bool) -> None:
         if not both:
             rows = rows.with_columns(second=pl.lit(None, pl.Int64))
         got = outcomes(cfg, T, rows, old)
-        keep.append(got)
+        keep.append(got.with_columns(days=pl.lit(span)))
         parts.append(errors(got, T))
         note = "" if span == 28 else f" — **sơ bộ, thiếu {28 - span} ngày**"
         lines += [

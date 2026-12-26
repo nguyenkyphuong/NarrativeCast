@@ -133,9 +133,11 @@ def main() -> None:
         ).iter_rows()} for h in (7, 14, 28)
     }  # fmt: skip
 
-    early = {}  # số thật sơ bộ của dự báo đăng ký trước, nếu đã chấm
-    for f in sorted(Path("data/registered").glob("outcomes_so_bo_*.parquet")):
-        early |= {(T, i): c for T, i, c in pl.read_parquet(f).select(*KEY, "c").iter_rows()}
+    early, days = {}, {}  # số thật của dự báo đăng ký trước; lượt đủ 28 ngày thay lượt sơ bộ
+    made = [pl.read_parquet(f) for f in Path("data/registered").glob("outcomes_*.parquet")]
+    for x in sorted(made, key=lambda x: x["days"].max()):
+        early |= {(T, i): c for T, i, c in x.select(*KEY, "c").iter_rows()}
+        days |= dict(x.select("T", "days").unique().iter_rows())
 
     p, table, shown = {}, {}, set()
     for (h, T), g in full.group_by("h", "T", maintain_order=True):
@@ -162,7 +164,9 @@ def main() -> None:
                 None if np.isnan(side[k]).any() else [round(float(x), 3) for x in side[k]],
                 int(c[k]) if have else None, int(rank[k]) if have else None,
             ])  # fmt: skip
-        table.setdefault(T, {})[h] = {"rows": out, "state": "đủ" if ripe else "sơ bộ" if part else "chưa"}
+        lack = 28 - days[T] if part else 0
+        state = "chưa" if not have else "sơ bộ" if lack else "đủ"
+        table.setdefault(T, {})[h] = {"rows": out, "state": state, "lack": lack, "late": part}
 
     alive = pl.read_parquet(cfg["paths"]["processed"] / "forecast/alive_test.parquet")
     start = dict(alive.group_by("narrative").agg(pl.col("T").min()).iter_rows())
@@ -212,6 +216,7 @@ def main() -> None:
         "weeks": [[T, day(T)] for T in sorted(table)],
         "table": table, "history": history, "claims": claims, "posts": posts, "proof": proof,
         "floor": FLOOR,
+        "stop": end,
         "cases": [[a, epoch(b), c, e] for a, b, c, e in CASES],
         "record": record(d, p),
     }  # fmt: skip

@@ -141,3 +141,21 @@ Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn tr�
 ## 8. Soát phần làm lấn của S6
 
 `leakage-auditor` soát đủ danh sách: không có rò rỉ. Hai lỗi đã sửa: đếm "bất ngờ" bằng Poisson nên dư (249 cú bùng thành 114), và `second_counts` thiếu lọc cửa sổ tương lai. Lợi ích của V3 so với giữ nguyên khi không biết tổng tuần sửa từ 22,9% thành 18,1%. `s7_main.md` nay chỉ là bảng phụ.
+
+## 9. Dự báo đăng ký trước: chấm sơ bộ đợt 30/11/2026 (thiếu 2 ngày)
+
+Bảng: `reports/registered/so_bo_2026-11-30.md`; luật ghi trước: `2026-12-26_preliminary_scoring.md`. Dữ liệu tới hết 25/12/2026 UTC (26/28 ngày). **Kết quả chính thức là lần chấm sau 07:00 ngày 28/12; báo cả hai lần.**
+
+| Hệ thống so với | Bộ gán chính | Bộ gán hai |
+|---|---|---|
+| Mức thảo luận, mọi narrative (119): giữ nguyên | +20,4% | +0,5% |
+| Mức thảo luận, mọi narrative: trộn | +11,7% | −0,8% |
+| Mức thảo luận, n ≥ 3 (39): giữ nguyên | +12,6% | −1,9% |
+| Mức thảo luận, n ≥ 3: trộn | +20,2% | +4,7% |
+| Hướng (39 và 32 narrative): trộn | +3,6% | +3,3% |
+| Hướng: tỉ lệ nền | +1,1% | −2,0% |
+
+- **Bộ gán hai không xác nhận mức thảo luận**: gần 0 so với cả hai đối thủ. Theo luật, hai bộ báo cạnh nhau, không chọn.
+- Hướng hầu như không hơn tỉ lệ nền; hai bộ gán đồng ý ở κ 0,08.
+- Một origin, không kiểm định, không gọi là chứng minh. 21/26 ngày đã nằm trong kho lúc đăng ký (dự báo không dùng). Origin sạch nhất là 14/12, chín ngày 11/01/2027.
+- Kiểm phép đo: bộ lọc chủ đề học lại trùng 97,0% quyết định khóa trên 4.000 bài (giữ 946 so với 921; ngưỡng ghi trước 95%); 14B, 32B, phi-4 chấm lại cặp cũ đều tương quan 1,0000.

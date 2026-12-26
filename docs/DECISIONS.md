@@ -164,3 +164,4 @@
 2026-12-26 | S8 | Demo nói rõ Top-5 của hệ thống đúng 3,6/5, bằng cách giữ nguyên; phần hơn nằm ở số người và xác suất | Đo trên 47 tuần test đã chín; người xem sẽ tự hỏi điều này | Chỉ khoe 3,6/5
 2026-12-26 | S8 | `demo/index.html` không commit | Có trích đoạn bài công khai, tìm ngược ra người viết được; repo công khai | Commit để mở được ngay từ GitHub
 2026-12-26 | S8 | Sửa lỗi tràn số không dấu ở nhãn hướng của bộ gán hai, dựng lại `s6b_second.md` và `s6b_ruler.md`, khai ở `07_disclosure.md` | Narrative 0 người bị ghi "tăng rõ"; số cũ sai dù kết luận không đổi (cùng thước vẫn kém trộn, −5,1%) | Để nguyên vì kết luận như cũ; sửa thẳng `s6b_after.py` (đang khóa)
+2026-12-26 | S8 | Thuê 4x RTX 4090 (vast.ai, 1,824 đô/giờ chưa kể mạng) thay cho Kaggle | Kaggle xếp hàng quá 30 phút; người dùng muốn số trong ngày và tự thuê. Chỉ gửi văn bản công khai đã che, số thứ tự và mã nguồn | Chờ Kaggle

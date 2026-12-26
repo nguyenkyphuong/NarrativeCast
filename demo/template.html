@@ -148,28 +148,28 @@ function draw(){
   $('week').value=S.w;$('date').textContent=vn(t);$('prev').disabled=S.w===0;$('next').disabled=S.w===D.weeks.length-1;
   for(const x of $('hs').children)x.setAttribute('aria-pressed',+x.dataset.h===S.h);
   const sw=$('real');sw.disabled=b.state==='chưa';sw.setAttribute('aria-checked',on);
-  sw.lastElementChild.textContent=b.state==='chưa'?`Thực tế: chưa tới hạn (${vn(t+S.h*DAY)})`:b.state==='sơ bộ'?'Thực tế sau đó (sơ bộ, thiếu 2 ngày)':'Thực tế sau đó';
+  sw.lastElementChild.textContent=b.state==='chưa'?`Thực tế: chưa tới hạn (${vn(t+S.h*DAY)})`:b.state==='sơ bộ'?`Thực tế sau đó (sơ bộ, thiếu ${b.lack} ngày)`:'Thực tế sau đó';
   [...$('cases').children].forEach((x,i)=>x.setAttribute('aria-pressed',S.c===i));
   $('lt').textContent=`Dự báo cho ${dm(t)} đến ${dm(t+(S.h-1)*DAY)}`;
   $('ls').textContent='Xếp theo số người dự báo. Bấm một dòng để xem đường thời gian và bài viết.';
   const L=$('legend');L.replaceChildren();
-  for(const [c,s] of[['dot','Dự báo'],['band','Khoảng 80%'],['past',`${S.h} ngày vừa qua`],...(on?[['real','Thực tế']]:[])])L.append(el('span','',el('i','k '+c),s));
+  for(const [c,s] of[['dot','Dự báo'],['band','Khoảng 80%'],['past',`${S.h} ngày vừa qua`],...(on?[['real',b.state==='sơ bộ'?'Thực tế, sơ bộ':'Thực tế']]:[])])L.append(el('span','',el('i','k '+c),s));
   const max=1.04*Math.max(...top.flatMap(r=>[r[4],r[1],on?r[7]:0])),x=v=>100*v/max+'%';
   const box=$('list');box.replaceChildren();
   const sc=el('div','scale');for(let v=0,s=nice(max);v<=max;v+=s){const q=el('span','',String(v));q.style.left=x(v);sc.append(q)}
   box.append(el('div','row head',el('span'),el('span','','Narrative'),sc,el('span','pct','Vào Top-5')));
   top.forEach((r,k)=>{
     const [i,past,m,lo,hi,p,,c,rk]=r,row=el('button','row');row.setAttribute('aria-pressed',i===S.n);
-    const nums=el('span','nums',el('b','',`${n1(m)} người`),` (${lo}–${hi})`);if(on)nums.append(', thật ',el('b','',String(c)),`, hạng ${rk}`);
+    const nums=el('span','nums',el('b','',`${n1(m)} người`),` (${lo}–${hi})`);if(on)nums.append(b.state==='sơ bộ'?', sơ bộ ':', thật ',el('b','',String(c)),`, hạng ${rk}`);
     const plot=el('div','plot'),put=(cls,v,w)=>{const e=el('i',cls);e.style.left=x(v);if(w!=null)e.style.width=x(w);plot.append(e)};
     put('band',lo,hi-lo);put('past',past);put('dot',m);if(on)put('real',c);
     row.append(el('span','rank',String(k+1)),el('span','name',D.claims[i][0],nums),plot,el('span','pct',pc(p)));
-    hover(row,`Dự báo ${n1(m)} người, khoảng 80% từ ${lo} đến ${hi}\n${S.h} ngày vừa qua: ${past} người`+(on?`\nThực tế: ${c} người, hạng ${rk}`:''));
+    hover(row,`Dự báo ${n1(m)} người, khoảng 80% từ ${lo} đến ${hi}\n${S.h} ngày vừa qua: ${past} người`+(on?`\nThực tế${b.state==='sơ bộ'?' (sơ bộ)':''}: ${c} người, hạng ${rk}`:''));
     row.onclick=()=>{S.n=i;S.c=null;draw()};box.append(row)});
   const sum=$('sum');sum.hidden=!on;
   if(on){const five=top.slice(0,5),hit=five.filter(r=>r[8]<=5&&r[7]>=D.floor[S.h]).length,inside=top.filter(r=>r[7]>=r[3]&&r[7]<=r[4]).length;
     const miss=b.rows.filter(r=>r[8]<=5&&r[7]>=D.floor[S.h]&&!five.includes(r)).map(r=>D.claims[r[0]][0]);
-    sum.textContent=`${b.state==='sơ bộ'?'Sơ bộ, thiếu 2 ngày: ':''}${hit}/5 narrative đứng đầu dự báo thật sự vào Top-5; ${inside}/${top.length} dòng có số thật nằm trong khoảng 80%.`+(miss.length?` Có trong Top-5 thật nhưng dự báo xếp dưới: ${miss.join('; ')}.`:'')}
+    sum.textContent=`${b.state==='sơ bộ'?`Sơ bộ, mới có ${28-b.lack} trên 28 ngày: `:''}${hit}/5 narrative đứng đầu dự báo thật sự vào Top-5; ${inside}/${top.length} dòng có số thật nằm trong khoảng 80%.`+(miss.length?` Có trong Top-5 thật nhưng dự báo xếp dưới: ${miss.join('; ')}.`:'')}
   detail(on);
 }
 
@@ -182,6 +182,7 @@ function detail(on){
   tl.append(on?tile(b.state==='sơ bộ'?'Thực tế, sơ bộ':`Thực tế (hạng ${rk})`,String(c),'r'):tile('Khả năng vào Top-5',pc(p)));box.append(tl);
   box.append(el('p','sub',`Khoảng 80%: từ ${lo} đến ${hi} người. Khả năng vào Top-5: ${pc(p)}.`));
   box.append(el('h3','','Số người nói tới mỗi tuần'),chart(i,t,on));
+  if(on&&b.late)box.append(el('p','sub',`Đường theo tuần chỉ có tới ${vn(D.stop-DAY)}; ô số ở trên tính tới ${vn(t+(28-b.lack)*DAY-DAY)}.`));
   box.append(el('h3','','Tăng hay giảm, theo cách đếm của hệ thống'));
   if(side){const names=['Giảm rõ','Chưa rõ','Tăng rõ'],col=['--down','--mid','--up'],d=el('div','dir'),l=el('div','dirl');
     side.forEach((v,k)=>{const q=el('div');q.style.cssText=`flex:${v};background:var(${col[k]})`;hover(q,`${names[k]}: ${pc(v)}`);d.append(q);const m=el('i');m.style.background=`var(${col[k]})`;l.append(el('span','',m,`${names[k]} ${pc(v)}`))});
@@ -223,7 +224,7 @@ function how(){
   for(const [a,b,n] of r.bins)tb.append(el('tr','',el('td','',pc(a)),el('td','',pc(b)),el('td','',n.toLocaleString('vi-VN'))));
   const c1=el('div','card',el('h2','','Danh sách Top-5 đúng tới đâu, tính cả năm?'),el('p','',`Trên ${r.weeks} tuần của năm 2026 đã biết kết quả, trung bình ${f(r.hit['đủ'])} trong 5 narrative được chọn thật sự vào Top-5 (và có ít nhất ${D.floor[S.h]} người).`),el('p','',`Chỉ chép lại Top-5 của 28 ngày vừa qua thì đúng ${f(r.hit['giữ nguyên'])} trên 5, tức hệ thống ${r.hit['đủ']<r.hit['giữ nguyên']-.04?'kém hơn một chút':r.hit['đủ']>r.hit['giữ nguyên']+.04?'hơn một chút':'chỉ ngang'} ở việc chọn năm cái tên. Theo bộ đếm của nó, phần hơn nằm ở việc đoán số người.`));
   const c2=el('div','card',el('h2','','Xác suất vào Top-5 có đáng tin?'),el('p','sub',`Nhìn trước ${S.h} ngày, tổng hợp cả năm 2026, mọi narrative được cho từ 5% trở lên. Đếm bằng chính bộ gán của hệ thống.`),tb);
-  const c3=el('div','card',el('h2','','Cần biết khi đọc'),el('p','','Số người là số tài khoản khác nhau, do máy đếm. Máy gán đúng khoảng 3 trong 4 bài và bỏ sót khoảng một nửa.'),el('p','','Bài trích là văn bản công khai trên Hacker News, đã bỏ tên người viết, liên kết và tên tài khoản được nhắc tới.'),el('p','','Các tuần của năm 2026 đã được xem khi phát triển hệ thống, nên kết quả ở đây là mô tả, chưa phải phép thử độc lập.'));
+  const c3=el('div','card',el('h2','','Cần biết khi đọc'),el('p','','Số người là số tài khoản khác nhau, do máy đếm. Máy gán đúng khoảng 3 trong 4 bài và bỏ sót khoảng một nửa.'),el('p','','Bài trích là văn bản công khai trên Hacker News, đã bỏ tên người viết, liên kết và tên tài khoản được nhắc tới.'),el('p','','Các tuần của năm 2026 đã được xem khi phát triển hệ thống, nên kết quả ở đây là mô tả, chưa phải phép thử độc lập.'),el('p','','Dự báo ngày 30/11 được đăng ký trước. Chấm sơ bộ về mức thảo luận: hơn cách giữ nguyên 20% theo bộ gán chính, nhưng chỉ ngang theo bộ gán thứ hai.'));
   box.replaceChildren(c1,c2,c3);
 }
 function all(){draw();how()}

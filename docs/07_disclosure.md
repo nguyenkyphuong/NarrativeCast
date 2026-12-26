@@ -59,4 +59,11 @@ Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khó
 - Con số "AUC 0,53" cũ ở `09_forecast.md` (bộ hai tự đoán đợt tăng của nó) không có mã lưu lại nên không dựng lại được; thay bằng 0,57, tính với nhãn đã sửa.
 - **Kết luận không đổi**: bộ gán hai vẫn không xác nhận hướng. Phần nhãn lẫn nay đẹp hơn, nhưng vẫn thua hằng số 10,0% nên vẫn không dùng làm chỗ dựa. `07_arbiter.md` là luật đã ghi trước nên giữ nguyên κ 0,11 cũ.
 
+## S8: chấm sơ bộ dự báo đăng ký trước
+- Luật commit 1bdc0b0 (11:27 ngày 26/12), làm rõ ở f240a35 và 2676d2b, đều **trước khi có số** (12:38, commit badc5c7). Các làm rõ theo bản soát của `leakage-auditor` và Codex; không đổi phép chấm đã định.
+- Bộ lọc chủ đề phải học lại vì S2 không lưu trọng số: chạy trên máy thuê 4x RTX 4090, không phải T4 như dự kiến lúc đầu (DECISIONS). Trùng quyết định khóa 97,0% trên 4.000 bài, tính cả bài bị loại; riêng bài được giữ: chung 873, thêm 73, mất 48. Trọng số lần này dùng cho mọi đợt sau.
+- Hai lượt Kaggle gửi trước đó bị bỏ, quyết định trước khi có số nào; chỉ dùng kết quả máy thuê.
+- Xem số xong không đổi mô hình, dự báo hay cách chấm. Có **thêm cột** "trộn + đặc trưng" vào bảng sau khi thấy số, vì luật 25/12 có liệt kê đối thủ này mà mã bỏ sót (`leakage-auditor` chỉ ra); các ô cũ không đổi.
+- `leakage-auditor` tự tính lại mọi ô bằng mã riêng: khớp.
+
 **Giới hạn của "ghi trước"**: có vài cặp commit luật và commit kết quả cách nhau dưới một phút (3dfd69b và 490c215, b534e1e và f0791af, 66edc38 và a63e689). Git chứng minh thứ tự hai commit, không chứng minh mã chưa được chạy trước commit đầu.
