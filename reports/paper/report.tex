@@ -9,7 +9,8 @@
 \renewcommand{\abstractname}{Tóm tắt}
 \renewcommand{\figurename}{Hình}
 \renewcommand{\tablename}{Bảng}
-\AtBeginDocument{\renewcommand{\refname}{Tài liệu tham khảo}}
+\usepackage{etoolbox}
+\AtBeginDocument{\patchcmd{\thebibliography}{References}{Tài liệu tham khảo}{}{}\renewcommand{\bibsection}{\section*{Tài liệu tham khảo}}}
 \newcommand{\kt}[1]{{\footnotesize (#1)}}
 \setlength{\emergencystretch}{2em}
 
@@ -21,7 +22,7 @@
 \maketitle
 
 \begin{abstract}
-Khi một cộng đồng tranh luận, có những ý kiến được ngày càng nhiều người nhắc lại và có những ý lặng dần. Đồ án này xây một hệ thống theo dõi các ý kiến như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi thứ Hai dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu năm 2026, hệ thống đoán hướng tăng hay giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Kết quả này trông đẹp nhưng không đứng vững: khi một trọng tài độc lập đo lại hướng, hệ thống không hơn nổi một dự báo hằng số, kể cả sau khi đã chỉnh cho khớp tần suất nhãn (−3,7\%; −10,5 đến 3,4). Chúng tôi lần ra nguyên nhân hợp lý nhất nằm ở cách đặt nhãn, vì mốc để gọi là ``tăng'' cũng chính là số đếm mà mô hình được nhìn thấy, nên đoán được sai số của phép đếm cũng được tính là đoán đúng. Phần còn lại bền hơn là việc chia mức thảo luận giữa các narrative, tuy ở đây các phép đo cũng chưa thống nhất. Biểu diễn ngữ nghĩa cần thiết để tìm ra narrative, còn khi dự báo thì chỉ thêm được rất ít.
+Khi một cộng đồng tranh luận, có những ý kiến được ngày càng nhiều người nhắc lại và có những ý lặng dần. Đồ án này xây một hệ thống theo dõi các ý kiến như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi thứ Hai dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu năm 2026, hệ thống đoán hướng tăng hay giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Kết quả này trông đẹp nhưng không đứng vững: khi một trọng tài độc lập đo lại hướng, hệ thống không hơn nổi một dự báo hằng số, kể cả sau khi đã chỉnh cho khớp tần suất nhãn (−3,7\%; −10,5 đến 3,4). Chúng tôi lần ra nguyên nhân hợp lý nhất nằm ở cách đặt nhãn, vì mốc để gọi là ``tăng'' cũng chính là số đếm mà mô hình được nhìn thấy, nên đoán được sai số của phép đếm cũng được tính là đoán đúng. Phần còn lại bền hơn là việc chia mức thảo luận giữa các narrative, tuy ở đây các phép đo cũng chưa thống nhất. Biểu diễn ngữ nghĩa giúp rõ ở khâu tìm narrative, còn khi dự báo thì chỉ thêm được rất ít.
 \end{abstract}
 
 \section{Giới thiệu}
@@ -32,7 +33,7 @@ Chúng tôi chọn một cuộc tranh luận đủ hẹp để hiểu và đủ 
 
 Lúc đầu chúng tôi coi hướng tăng giảm là kết quả chính, và con số nhận được rất đáng mừng. Sau đó chúng tôi thử đổi người đo. Một bộ gán nhãn khác không đồng ý; ba mô hình ngôn ngữ đọc lại bài gốc cũng không xác nhận; và khi mốc so sánh được đếm trên một nhóm người viết khác thì phần hơn dự báo hằng số biến mất. Chúng tôi kể lại chuyện này ngay trong phần kết quả vì cho rằng nó hữu ích hơn bản thân con số 11,5\%: kiểu nhãn ``so với hiện tại'' rất phổ biến, và ai dùng nó với số đếm nhỏ đều có thể gặp đúng cái bẫy này.
 
-Đồ án vì vậy đóng góp một hệ thống dự báo chạy được từ bài đăng thô tới bản demo, một phép đo cho thấy nhãn hướng có thể thổi phồng kết quả đến mức nào, và một bộ dự báo đã công khai trước khi biết kết quả để ai cũng chấm lại được.
+Đồ án vì vậy đóng góp một hệ thống dự báo chạy được từ bài đăng thô tới bản demo, một phép đo cho thấy nhãn hướng có thể thổi phồng kết quả đến mức nào, và một bộ dự báo đã công khai trước khi ba kỳ cuối năm kết thúc để ai cũng chấm lại được.
 
 \section{Công trình liên quan}
 
@@ -155,7 +156,7 @@ Số người của một narrative thường rất nhỏ nên mô hình đượ
 
 Câu hỏi của đề có thể hiểu theo hai cách, và câu trả lời khá khác nhau. Nếu chọn năm ý đông người nhất trong toàn bộ kho, kể cả những ý vốn đang dẫn đầu, thì ở 28 ngày trung bình 3,60 trong 5 ý hệ thống chọn thật sự vào Top-5. Chép nguyên Top-5 của 28 ngày trước cũng đúng 3,60 (chênh 0,00; −0,11 đến 0,23). Ở 14 ngày hai bên cùng 3,33; ở 7 ngày hệ thống còn thấp hơn một chút, 3,20 so với 3,30. Nhóm dẫn đầu rất ổn định, nên ai chỉ cần năm cái tên thì không cần mô hình.
 
-Cách hiểu thứ hai khó hơn hẳn: trong những ý \emph{chưa} nổi bật, ý nào sắp vươn lên? Chỉ 75 trong 2.017 trường hợp trên test là như vậy. Mô hình xếp hạng tốt nhất đạt average precision 0,245, trong khi chọn ngẫu nhiên được 0,037, và trung bình khoảng một trong năm ý nó xếp đầu là đúng (precision@5 từ 0,20 đến 0,21). Đó là khá hơn ngẫu nhiên nhiều, nhưng một công thức quay về trung bình cũng đã đạt 0,216 (Phụ lục~\ref{app:h1}). Vì vậy phần còn lại của mục này xét thứ mà danh sách không cho thấy: bao nhiêu người, và tăng hay giảm.
+Cách hiểu thứ hai khó hơn hẳn: trong những ý \emph{chưa} nổi bật, ý nào sắp vươn lên? Chỉ 75 trong 2.017 trường hợp trên test là như vậy. Mô hình xếp hạng tốt nhất đạt average precision 0,245, trong khi tỉ lệ nền là 0,037, và trung bình đúng một trong năm ý nó xếp đầu (precision@5 0,20). Như vậy là hơn chọn ngẫu nhiên nhiều, nhưng một công thức quay về trung bình cũng đã đạt 0,216 (Phụ lục~\ref{app:h1}). Vì vậy phần còn lại của mục này xét thứ mà danh sách không cho thấy: bao nhiêu người, và tăng hay giảm.
 
 \subsection{Số người và hướng, theo cách đếm của hệ thống}
 
@@ -276,10 +277,10 @@ Bài trên Hacker News là công khai, nhưng người viết không nghĩ tới
 
 \section{Kết luận}
 
-NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và chia khá tốt mức thảo luận sắp tới giữa chúng, nhưng chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra rất dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần nữa bằng nguồn mà mô hình không nhìn thấy. Phép kiểm này rẻ, chỉ cần chia đôi tác giả, và trong trường hợp của chúng tôi nó đã đổi hẳn kết luận. Việc tiếp theo là chấm chính thức ba đợt đã đăng ký, rồi tăng số người đếm được cho mỗi narrative, vì đó mới là chỗ nghẽn của cả hệ thống.
+NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và, trên dữ liệu 2026, chia khá tốt mức thảo luận sắp tới giữa chúng, nhưng chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra rất dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần nữa bằng nguồn mà mô hình không nhìn thấy. Phép kiểm này rẻ, chỉ cần chia đôi tác giả, và trong trường hợp của chúng tôi nó đã đổi hẳn kết luận. Việc tiếp theo là chấm chính thức ba đợt đã đăng ký, rồi tăng số người đếm được cho mỗi narrative, vì đó mới là chỗ nghẽn của cả hệ thống.
 
 \bibliographystyle{acl_natbib}
-\bibliography{paper}
+{\footnotesize\setlength{\itemsep}{1pt}\bibliography{paper}}
 
 \appendix
 \onecolumn
@@ -353,12 +354,12 @@ Bán kính gán bài là cosine 0,55 sau khi trừ vector trung bình của giai
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.8\textwidth]{../figures/s8_demo_thuc_te.png}
+\includegraphics[width=0.68\textwidth]{../figures/s8_demo_thuc_te.png}
 \caption{Demo với dự báo ngày 27/04/2026, đã bật phần thực tế. Chấm xanh là dự báo, dải nhạt là khoảng 80\%, hình thoi cam là số thật.}
 \end{figure}
 
 \section{Khai báo sử dụng AI}
 
-Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, ngữ cảnh của chúng được soát riêng bằng tay và bằng AI, và các công trình dùng làm luận cứ chính được đọc toàn văn, có AI hỗ trợ, trước khi trích. Người nộp chịu trách nhiệm về nội dung cuối cùng.
+Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, còn ngữ cảnh của chúng và nội dung các công trình dùng làm luận cứ chính thì được AI đọc toàn văn, đối chiếu. Người nộp chịu trách nhiệm về nội dung cuối cùng.
 
 \end{document}

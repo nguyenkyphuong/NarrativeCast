@@ -5,11 +5,12 @@
 **ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. Trình bày theo hệ thống trước; "ngữ nghĩa có giúp không" chỉ là ablation.
 
 ## Giai đoạn vừa xong
-- S8 — Demo và chấm sơ bộ dự báo đăng ký trước (26/12/2026). Kết quả: `docs/07_analysis.md` §9; bảng: `reports/registered/so_bo_2026-11-30.md`; khai: `07_disclosure.md` (hai mục S8).
+- S9 — Báo cáo mẫu ACL 10 trang (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
 
 ## Giai đoạn tiếp theo
-- **S9 — Báo cáo, slide, vấn đáp** (Sonnet). Viết từ `docs/07_analysis.md`; không cần GPU.
-- **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán.
+- **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán. Có số mới thì sửa theo thứ tự: `report_facts.md` mục G → `report.tex` (Bảng mức thảo luận, mục "Dự báo đăng ký trước: kết quả sơ bộ", kết luận) → slide 12 và 14, `loi_noi.md` trang 12 và 14 → QA câu 12 → README → demo, rồi `make report slides`.
+- **S9b — bản AITI 2027** (IEEE 6 trang, tiếng Anh, ẩn danh), viết sau 11/01/2027. Hình tiếng Anh đã có: `reports/paper/figures/{rulers,volume}_en.pdf`. Hạn abstract 19/02/2027, toàn văn 26/02/2027. Chi tiết `PLAN.md` S9.
+- **S10 — kiểm toán cuối**: lệnh gộp chạy lại từ đầu (chưa có), clone sạch, checklist.
 
 ## Con số chính
 | h = 28, hệ thống so với | Test 2026, nhãn chính | Sơ bộ 30/11, bộ chính | Sơ bộ 30/11, bộ hai |
@@ -24,14 +25,16 @@
 - **Đã sửa ở S8**: các số theo bộ gán hai của S6b (lỗi tràn số). Dùng số mới trong `09_forecast.md`, không lấy lại từ bản cũ.
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
-1. **Bộ gán hai không xác nhận mức thảo luận ở lần chấm sơ bộ** (+0,5% và −0,8%), trong khi bộ chính cho +20,4% và +11,7%. Đây là phần đang được đưa lên đầu bài. Gợi ý: báo hai số cạnh nhau; giải thích bộ hai nhiễu hơn (precision 0,62 so với 0,76) như một khả năng, không như kết luận.
-2. **Hướng không được đo độc lập nào xác nhận** (trọng tài, bộ hai). Kể như phát hiện phương pháp ở phần kết quả, đừng giấu ở giới hạn.
-3. **Chỉ một origin chấm sơ bộ**, 21/26 ngày đã có trong kho lúc đăng ký. Không gọi là chứng minh.
-4. Bộ lọc chủ đề là bản học lại: trùng 97,0% quyết định cũ, giữ nhiều hơn 2,7% số bài.
-5. Hội đồng sẽ hỏi "Top-5 không hơn chép lại tuần trước thì hệ thống có ích gì?": xác suất (sát thực tế theo bộ đếm của nó) và số người.
-6. Phạm vi: một nền tảng, chỉ 6–8% bài được gán, chưa dự báo narrative mới sinh; H1, H8 âm; test 2026 đã bị xem.
+1. **Số đăng ký trước chỉ là sơ bộ và hai bộ gán không khớp** (+20,4% và +0,5% so với giữ nguyên). Nếu số chính thức cũng gần 0 theo bộ hai thì câu "mức thảo luận bền hơn" ở tóm tắt và kết luận phải viết nhẹ lại.
+2. **Trả lời trực tiếp cho đề còn yếu**: ý chưa nổi mà sắp nổi chỉ đúng 1 trong 5 (AP 0,245, quay về trung bình 0,216); Top-5 toàn kho ngang chép lại. Đã nói ngay đầu phần kết quả; đừng để lẫn hai bài toán này.
+3. **Nguyên nhân hồi quy về trung bình là giả thuyết hợp lý nhất, chưa chứng minh**, và phép chia đôi dùng bản rút gọn chứ không phải cả hệ thống. Không viết "chứng minh".
+4. **Phần hướng chưa có người nào kiểm nhãn**; người chấm duy nhất là tác giả, ở khâu khác. Hội đồng dễ hỏi.
+5. Chưa có một lệnh chạy lại từ đầu; `make check` không soát `scripts/` (còn khoảng 500 lỗi độ dài dòng ở script cũ).
+6. `s9_check_numbers.py` chỉ kiểm số có mặt trong facts, không kiểm đúng ngữ cảnh: sửa câu có số thì phải tự đối chiếu bảng gốc.
+7. Phạm vi: một nền tảng, khoảng 8% bài được gán, chưa dự báo narrative mới sinh.
 
 ## Trạng thái và lệnh
+- **Báo cáo, slide**: `make report`, `make slides` (cần `tectonic`; `pdftoppm` để xem ảnh trang).
 - **Demo**: `make demo` (HTML tự chứa, ~10 giây, không GPU/mạng). Ảnh: `reports/figures/s8_demo_*.png`. `demo/index.html` có trích bài nên **không commit**, không đăng lên mạng.
 - **Chấm chính thức**, ví dụ ngày 28/12 (P = `.venv/bin/python`, M = `narrativecast.registered`):
   1. `P scripts/s8_fetch.py 2026-12-28` rồi `P -m $M.collect candidates 2026-12-28`
@@ -43,8 +46,8 @@
 - **Không sửa** `src/narrativecast/{direction,forecast,narratives}/`, `config.py`, `configs/default.yaml`, `uv.lock`, `scripts/s6b_after.py` (khóa tag `s6b-lock`), các tệp luật và tệp đăng ký. Không `uv add`.
 
 ## Việc dở dang
-- **Bài báo**: báo cáo mẫu ACL, và bản IEEE 6 trang tiếng Anh nộp AITI 2027 (abstract 19/02/2027, toàn văn 26/02/2027). Chi tiết ở `PLAN.md` S9.
-- Nội dung các bài trích mới kiểm mã và tên, chưa đọc toàn văn (S9).
+- **Người dùng điền**: họ tên, mã số, lớp, email ở khối `\author` của `report.tex` và trang đầu `slides.tex`, rồi `make report slides`.
+- Bản AITI (S9b).
 
 ## Đang chờ từ công cụ ngoài
 - Không.

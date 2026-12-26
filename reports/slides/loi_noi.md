@@ -14,11 +14,11 @@ Khoảng 15 phút, mỗi trang chừng một phút. Đây là lời để tập,
 
 **Trang 6.** Khi chấm, em đứng ở một ngày thứ Hai và chỉ cho hệ thống thấy quá khứ. Có ba thứ được chấm: bao nhiêu người, mỗi narrative chiếm bao nhiêu phần, và tăng hay giảm. Để chắc chắn không nhìn trước, em có bài kiểm tra tự động xóa hết tương lai đi rồi chạy lại, kết quả phải y nguyên.
 
-**Trang 7.** Đây là bản demo với dự báo ngày 27/04/2026. Chấm xanh là dự báo, dải nhạt là khoảng 80%, hình thoi cam là số thật. Ở dòng được chọn, hệ thống đoán 49 người và thực tế là 52. Ca này do máy chọn theo luật có sẵn, em không tự chọn ca đẹp. *(Mở demo thật, bấm "Báo động giả" rồi "Bỏ sót": một ý đang ở 64 người, hệ thống đoán lên mà nó hạ còn 51; một ý từ 5 lên 10 người mà hệ thống không thấy trước.)*
+**Trang 7.** Đây là bản demo với dự báo ngày 27/04/2026. Chấm xanh là dự báo, dải nhạt là khoảng 80%, hình thoi cam là số thật. Ở dòng được chọn, trước khi biết kết quả, hệ thống đoán 49 người, 72% khả năng tăng và gần như chắc vào Top-5. Thực tế là 52 người, đứng thứ hai. Ca này do máy chọn theo luật có sẵn, em không tự chọn ca đẹp. *(Mở demo thật, tắt "Thực tế sau đó" để thầy cô xem dự báo trước rồi mới bật lên; sau đó bấm "Báo động giả" rồi "Bỏ sót": một ý đang ở 64 người, hệ thống đoán lên mà nó hạ còn 51; một ý từ 5 lên 10 người mà hệ thống không thấy trước.)*
 
 **Trang 8.** Đề hỏi ý nào sẽ nổi bật, và em thấy có hai cách hiểu. Nếu là năm ý đông nhất thì em đúng 3,6 trên 5, nhưng chép lại tháng trước cũng được đúng như vậy. Nếu hỏi ý nào đang chìm mà sắp nổi lên thì khó hơn nhiều: trong năm ý em xếp đầu chỉ khoảng một ý đúng. Khá hơn ngẫu nhiên, nhưng một công thức đơn giản cũng gần bằng. Vì vậy em đi tiếp vào số người và hướng.
 
-**Trang 9.** Đây là phần hướng, chấm theo cách đếm của chính hệ thống. So với đối thủ mạnh là công thức trộn, sai số giảm được 11,5%. Em xin lưu ý đây là sai số của xác suất, không phải tỉ lệ đoán đúng. Rồi em giữ nguyên bản dự báo đó và đổi người chấm.
+**Trang 9.** Đây là phần hướng, chấm theo cách đếm của chính hệ thống. So với đối thủ mạnh là công thức trộn, sai số giảm được 11,5%. Em xin lưu ý đây là sai số của xác suất, không phải tỉ lệ đoán đúng. Câu hỏi tiếp theo là nếu người khác đếm thì có còn như vậy không.
 
 **Trang 10.** Ba dòng trên dùng mốc mà mô hình đã nhìn thấy, đều dương. Ba dòng dưới đo mốc riêng: chia đôi người dùng rồi cho một bản rút gọn học trên một nửa, nhờ trọng tài đọc lại, hoặc dùng bộ gán khác. Cả ba đều âm. Vậy em không thể nói là hệ thống đoán được hướng.
 
@@ -30,4 +30,4 @@ Khoảng 15 phút, mỗi trang chừng một phút. Đây là lời để tập,
 
 **Trang 14.** Em xin nói thẳng những gì chưa làm được. Dữ liệu 2026 em đã xem nhiều lần nên chỉ coi là mô tả. Ngày 25/12 em công khai trước ba đợt dự báo. Phần xám trên hình là những ngày đã có trong kho lúc đó, tuy mô hình không dùng, còn phần cam là chưa có. Đợt cuối nhiều cam nhất nên đáng tin nhất, chấm vào ngày 11/01. Nhãn để chấm đều do máy gán, và em mới thử trên một nền tảng.
 
-**Trang 15.** Nếu chỉ nhớ một điều, em mong là điều này: khi nhãn là "tăng hay giảm so với hiện tại", hãy đo cái "hiện tại" đó thêm một lần bằng nguồn mà mô hình không thấy. Em cảm ơn thầy cô, em xin nghe câu hỏi.
+**Trang 15.** Lúc em đếm lại mốc hiện tại trên nhóm tác giả còn lại, mô hình mất lợi thế so với dự báo hằng số. Nên nếu thầy cô gặp một bài toán gán nhãn tăng hay giảm so với hiện tại, em nghĩ nên thử phép kiểm này, nó rất rẻ. Em cảm ơn thầy cô, em xin nghe câu hỏi.

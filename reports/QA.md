@@ -16,11 +16,11 @@ Vì với khoảng ngắn hơn, nhãn dễ chạy theo lượng bài chung hơn 
 
 ## 4. Nếu một thread dài tạo ra cả đợt bùng lên thì sao?
 
-Chuyện đó có thật: có tuần một thread chiếm 45,2% số bài. Vì vậy em đếm người chứ không đếm bài, một người viết ba mươi bình luận vẫn chỉ là một. Với bài toán xếp hạng Top-5, narrative còn phải xuất hiện ở ít nhất 3 thread. Riêng phần dự báo số người thì em không có điều kiện về thread, nên một thread rất đông vẫn có thể đẩy số lên.
+Chuyện đó có thật: có tuần một thread chiếm 45,2% số bài. Vì vậy em đếm người chứ không đếm bài, một người viết ba mươi bình luận vẫn chỉ là một. Ở bài toán đoán ý sắp nổi bật, một ý còn phải xuất hiện ở ít nhất 3 thread mới được tính. Phần dự báo số người và Top-5 của cả kho thì không có điều kiện này, nên một thread rất đông vẫn có thể đẩy số lên.
 
 ## 5. Mô hình có phải chỉ học hồi quy về trung bình không?
 
-Đây là câu em lo nhất khi làm, nên đối thủ chính của em chính là một công thức hồi quy về trung bình. Hệ thống hơn nó 11,5% về hướng, nhìn qua thì tưởng xong. Nhưng em thử thêm một phép: chia đôi người dùng, cho một bản rút gọn của hệ thống học trên nửa này rồi đếm mốc "hiện tại" trên nửa kia. Phần hơn dự báo hằng số đi từ +10,7% xuống −2,4%. Nên câu trả lời thật là một phần điểm về hướng nhiều khả năng đến từ đó, em chưa tách được bao nhiêu. Phần chia mức thảo luận thì không dùng mốc, và vẫn hơn công thức trộn 8,1% khi chấm bằng nhóm người khác, với điều kiện biết trước tổng của kỳ.
+Đây là câu em lo nhất khi làm, nên đối thủ chính của em chính là một công thức hồi quy về trung bình. Hệ thống hơn nó 11,5% về hướng, nhìn qua thì tưởng xong. Nhưng em thử thêm một phép: chia đôi người dùng, cho một bản rút gọn của hệ thống học trên nửa này rồi đếm mốc "hiện tại" trên nửa kia. Phần hơn dự báo hằng số đi từ +10,7% xuống −2,4%. Em nghĩ sai số đếm có góp phần vào con số đẹp ban đầu, nhưng em chưa đo được phần đó lớn bao nhiêu. Phần chia mức thảo luận thì không dùng mốc, và vẫn hơn công thức trộn 8,1% khi chấm bằng nhóm người khác, với điều kiện biết trước tổng của kỳ.
 
 ## 6. Nếu ngữ nghĩa thắng chỉ vì chính nó tạo ra nhãn?
 
@@ -40,11 +40,11 @@ Nghĩa là trong nhiều lần hệ thống nói 0,7 thì khoảng bảy phần 
 
 ## 10. Giả thuyết về ngữ nghĩa không đạt thì đồ án còn gì?
 
-Giả thuyết đó không đạt thật: chênh lệch −0,002, khoảng tin cậy từ −0,011 đến 0,012. Nhưng test của em chỉ nhìn ra được mức chênh khoảng 0,06, nên em nói là chưa thấy tác dụng chứ không nói là không có. Cái còn lại là một hệ thống chạy được từ bài thô tới demo, trong đó ngữ nghĩa rất cần ở khâu tìm narrative: khớp từ khóa chỉ tìm đúng bài cùng ý 0,203, embedding 0,373. Và một bài học về cách đặt nhãn mà em nghĩ người khác dùng lại được.
+Giả thuyết đó không đạt thật: chênh lệch −0,002, khoảng tin cậy từ −0,011 đến 0,012. Nhưng test của em chỉ nhìn ra được mức chênh khoảng 0,06, nên em nói là chưa thấy tác dụng chứ không nói là không có. Cái còn lại là một hệ thống chạy được từ bài thô tới demo, đoán được số người tốt hơn các công thức đếm theo bộ gán của nó. Và một bài học về cách đặt nhãn mà em nghĩ người khác dùng lại được.
 
 ## 11. Trọng tài phủ nhận phần hướng, vậy đồ án thất bại à?
 
-Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc tìm ra vì sao nó sai là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận đứng vững hơn: khi biết tổng của kỳ, trọng tài chấm hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
+Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc thấy được kết luận đổi khi đổi cách đo mốc là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận đứng vững hơn: khi biết tổng của kỳ, trọng tài chấm hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
 
 ## 12. Dự báo đăng ký trước được bao nhiêu?
 
@@ -56,7 +56,7 @@ Vì nhóm dẫn đầu rất ổn định. Những ý đông người nhất th�
 
 ## 14. Ngữ nghĩa thêm rất ít, vậy tên đề tài có còn đúng không?
 
-Em nghĩ còn, nhưng phải nói rõ nó đúng ở khâu nào. Cùng một ý được viết bằng rất nhiều cách, nên nếu chỉ khớp từ khóa thì tìm đúng bài cùng ý 20,3% số lần, dùng embedding thì 37,3%. Khi đã đếm được theo từng ý rồi thì lịch sử đếm mang gần hết thông tin để dự báo. Đề tài đặt kỳ vọng vào ngữ nghĩa ở cả hai khâu, còn dữ liệu của em chỉ ủng hộ khâu đầu.
+Em nghĩ còn, nhưng phải nói rõ nó đúng ở khâu nào. Cùng một ý được viết bằng rất nhiều cách, nên nếu chỉ khớp từ khóa thì tìm đúng bài cùng ý 20,3% số lần, dùng embedding thì 37,3%. Mẫu 300 bài đó cũng là mẫu em đã dùng khi chọn mô hình nên con số có thể hơi lạc quan. Khi đã đếm được theo từng ý rồi thì lịch sử đếm mang gần hết thông tin để dự báo. Đề tài đặt kỳ vọng vào ngữ nghĩa ở cả hai khâu, còn dữ liệu của em chỉ ủng hộ khâu đầu.
 
 ## 15. Một người nói hai ý thì tính mấy lần?
 

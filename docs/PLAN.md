@@ -94,12 +94,13 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 **Yêu cầu của người dùng (26/12/2026)**: viết như một paper. Báo cáo môn học theo **mẫu ACL**; nộp hội nghị **AITI 2027** (https://aiti-conf.org) để được cộng 1 điểm (tính khi **nộp**, không cần được nhận).
 - AITI (tra 26/12/2026, xem lại trang trước khi nộp): **không nhận mẫu ACL**. Mẫu IEEE hai cột `\documentclass[conference,a4paper]{IEEEtran}`, tiếng Anh, **tối đa 6 trang gồm cả tài liệu tham khảo**, abstract 150–250 từ, PDF. Hạn (23:59 giờ VN): abstract **19/02/2027**, toàn văn **26/02/2027**, kết quả 12/04, camera-ready 19/04; hội nghị 20–21/05/2027 ở TP.HCM, phải có tác giả trình bày. Nộp qua CMT, hợp nhất là Track 6.
 - **Phản biện kín hai chiều**: bỏ tên, trường, email, lời cảm ơn; repo công khai có tên người dùng nên bài nộp không dẫn link repo, dùng bản ẩn danh; cân nhắc đổi tên hệ thống trong bài.
-- [ ] Viết bản ACL đầy đủ trước (ngôn ngữ: hỏi lại nếu người dùng chưa nói), rồi rút thành bản IEEE 6 trang tiếng Anh. Cả hai lấy số từ `docs/report_facts.md`.
-- [ ] Trục bài: dự báo mức thảo luận của narrative, và cách chấm hướng bằng mốc đo độc lập cho thấy nhãn "tăng/giảm so với số vừa đếm" thổi phồng kết quả.
-- [ ] Đưa kết quả dự báo đăng ký trước (chín 28/12, 04/01, 11/01) vào bài.
+- [x] Bản ACL tiếng Việt (`reports/paper/report.pdf`), slide, QA: xong 26/12/2026.
+- [ ] **S9b**: bản IEEE 6 trang tiếng Anh, viết sau 11/01/2027 khi có đủ ba lần chấm chính thức. Cả hai lấy số từ `docs/report_facts.md`.
+- [x] Trục bài: dự báo mức thảo luận của narrative, và cách chấm hướng bằng mốc đo độc lập cho thấy nhãn "tăng/giảm so với số vừa đếm" thổi phồng kết quả.
+- [ ] (đã có số sơ bộ) Đưa kết quả dự báo đăng ký trước (chín 28/12, 04/01, 11/01) vào bài.
 - [ ] Kiểm chính sách khai báo dùng AI của IEEE; khai đúng mức. Người dùng tự tạo tài khoản CMT và tự nộp.
-- [ ] Đọc toàn văn mọi bài dùng làm luận cứ chính (hiện nhiều bài mới ở mức tóm tắt).
-- [ ] `reports/QA.md` gồm 10 câu hỏi khó trong `docs/external/s1_critique_chatgpt.md`.
+- [x] Đọc toàn văn mọi bài dùng làm luận cứ chính.
+- [x] `reports/QA.md` gồm 10 câu hỏi khó trong `docs/external/s1_critique_chatgpt.md`.
 - **Done khi**: báo cáo PDF dạng bài báo, slide, QA; mọi con số khớp `reports/tables/`.
 
 ## S10 — Kiểm toán cuối · Sonnet
