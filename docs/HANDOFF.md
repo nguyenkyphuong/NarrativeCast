@@ -21,8 +21,9 @@
 - Số người (CRPS, nhãn chính): hơn trộn 7,8%, hơn giữ nguyên 12,1%. Ngữ nghĩa thêm 2,9% (nhãn chính), 0,8% KTC chứa 0 (trọng tài).
 
 ## Được nói gì
+- **Mở đầu bằng điều này**: "dự báo mức thảo luận sắp tới hơn *giữ nguyên* 11–33% theo cả bốn cách chấm (mọi narrative, biết tổng của kỳ)", kèm giới hạn ngay dưới bảng đầu `07_analysis.md`.
 - Được: "theo cách đếm của bộ gán chính, hệ thống hơn đối thủ mạnh 11,5%"; "trọng tài độc lập không xác nhận"; "nhãn tăng/giảm tính so với chính số đầu vào sẽ thổi phồng kết quả, đồ án phát hiện và đo được điều này".
-- Không được: "đoán được hướng thảo luận" không kèm giới hạn; "thị phần tương lai đã được xác nhận"; "phát hiện sớm đợt tăng"; "ngữ nghĩa chắc chắn giúp".
+- Không được: "đoán được hướng thảo luận" không kèm giới hạn; "thị phần tương lai đã được xác nhận" (chưa có phép kiểm sạch); "phát hiện sớm đợt tăng"; "ngữ nghĩa chắc chắn giúp".
 
 ## Điểm yếu có thể gặp ở session sau (xếp theo mức đáng lo)
 1. **Kết quả chính không được đo độc lập xác nhận.** Hội đồng sẽ hỏi "vậy hệ thống có ích gì?". Trả lời thật: số người dự báo và thứ hạng tham khảo (tương quan với trọng tài 0,15 so với 0,01 của trộn), không phải lời "tăng/giảm". Kể nó như phát hiện phương pháp, đặt ngay phần kết quả, đừng giấu ở mục giới hạn.
@@ -40,7 +41,7 @@
 - Không commit, nên chép ra ổ ngoài: `data/interim/{s4,s5,s6,s6b,s7}`, `data/processed/direction`.
 
 ## Việc dở dang
-- **Chấm dự báo đăng ký trước** (`reports/registered/2026-12-25_h28.json`, không sửa): chín 28/12/2026, 04/01, 11/01/2027; luật ở tệp `_scoring.md`. Cần tải bài mới và chạy bộ gán trên GPU. Nên làm trước khi nộp.
+- **Chấm dự báo đăng ký trước** (`reports/registered/2026-12-25_h28.json`, không sửa): chín 28/12/2026, 04/01, 11/01/2027; luật ở `2026-12-25_h28_scoring.md` (hướng) và `2026-12-26_level_scoring.md` (mức). Cần tải bài mới và chạy bộ gán trên GPU. Nên làm trước khi nộp.
 - Nội dung các bài trích mới kiểm mã và tên, chưa đọc toàn văn (S9).
 
 ## Đang chờ từ công cụ ngoài

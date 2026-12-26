@@ -2,7 +2,17 @@
 
 **Câu hỏi: hệ thống đoán hướng thảo luận của một chủ đề tốt tới đâu, và tin được khi nào?**
 
-**Trả lời ngắn.**
+**Trả lời ngắn.** Hệ thống dự báo **mức thảo luận sắp tới** khá tốt và ổn định qua nhiều người chấm; dự báo **tăng hay giảm** thì chưa được xác nhận.
+
+| Chia thị phần 28 ngày tới, mọi narrative, test | So với giữ nguyên | So với trộn |
+|---|---|---|
+| Bộ gán chính | +32,9% (27,7 đến 37,9) | +14,7% (12,0 đến 17,1) |
+| Bộ gán chính, người viết khác (bản rút gọn, khoảng của 8 lần chia) | +28,4% (25,7 đến 32,6) | +8,1% (6,6 đến 9,2) |
+| Bộ gán hai | +11,3% (8,6 đến 14,2) | +5,8% (4,3 đến 6,9) |
+| Trọng tài độc lập | +17,6% (14,6 đến 20,4) | +3,2% (2,3 đến 4,0) |
+
+KTC theo thời điểm. Phải đọc kèm: đây là chia *tổng đã biết* của kỳ, không phải số người tuyệt đối; bảng được đưa lên đầu **sau khi** hướng trượt; so với trộn, KTC theo narrative của trọng tài chạm 0 (−0,3 đến 7,2); và với narrative từ 3 người, hệ thống chỉ ngang giữ nguyên theo trọng tài (−0,1%), kém 5,3% theo bộ hai.
+
 1. **Theo cách đếm của chính nó, hệ thống đoán hướng tốt hơn mọi đối thủ**: h = 28, test, sai số thấp hơn công thức trộn có hiệu chỉnh 11,5% (9,6 đến 13,0), thấp hơn tỉ lệ nền 16,3%.
 2. **Lợi thế đó không đứng vững khi đổi người đo.** Trọng tài độc lập: −3,7% so với hằng số (KTC chứa 0). Đổi mốc sang nhóm người viết khác (bản rút gọn): −2,4% và −2,8% so với hằng số, dù vẫn hơn công thức trộn 4,0%. Theo luật ghi trước, phải kết luận: **hệ thống chỉ đoán được hướng theo phép đo của chính nó; chưa chứng minh được là đoán được hướng thảo luận thật.**
 3. **Phần còn lại là tín hiệu yếu**: thứ tự "cái nào dễ tăng hơn" tương quan 0,15 với trọng tài (0,04 đến 0,27), công thức trộn chỉ 0,01. Đủ để xếp hạng tham khảo, không đủ để tin từng lời "tăng".
@@ -60,6 +70,12 @@ Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn tr�
 "Hằng số" ở cả hai cách là tỉ lệ tính từ chính nhãn đem chấm (biết trước đáp án chung), nên khó thắng hơn tỉ lệ nền ở mục 1.
 
 **Bài học cho người làm sau**: nhãn "tăng/giảm so với hiện tại" lấy từ cùng số đếm với đầu vào sẽ thổi phồng kết quả. Nên chấm bằng mốc đo độc lập.
+
+### Đã thử đặt lại câu hỏi về hướng (thăm dò, chỉ train và validation)
+Đổi mốc từ "số vừa đếm" sang "mức bình thường của chính narrative" (trung bình mũ 32 tuần), chấm bằng nửa tác giả khác (`scripts/explore/s7_{targets_dump,targets,normal,young}.py`):
+- Gộp mọi tuổi, hệ thống hơn hằng số 4,3% và hơn trộn 4,5% (Brier). **Nhưng gần hết là nhờ narrative mới**: từ 32 tuần tuổi chỉ còn +0,8% (KTC chứa 0).
+- Dưới 12 tuần tuổi, việc narrative *tắt dần hay trụ lại* đoán được: hơn hằng số 18,3% (10,1 đến 28,4 theo narrative; 34 narrative). Phần lớn đến từ tuổi và cỡ; hệ thống chỉ hơn trộn 2,5% và không rõ hơn giữ nguyên.
+- 12 đến 32 tuần tuổi thì kém hằng số 20,3%. Kết luận: không dùng câu hỏi này thay câu hỏi chính, không mở test.
 
 ## 3. Tin được khi nào (`s7_system.md`, test, h = 28, nhãn bộ gán chính)
 
