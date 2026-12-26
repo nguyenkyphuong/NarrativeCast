@@ -11,11 +11,11 @@
 | Bộ gán hai | +11,3% (8,6 đến 14,2) | +5,8% (4,3 đến 6,9) |
 | Trọng tài độc lập | +17,6% (14,6 đến 20,4) | +3,2% (2,3 đến 4,0) |
 
-KTC theo thời điểm. Phải đọc kèm: đây là chia *tổng đã biết* của kỳ, không phải số người tuyệt đối; bảng được đưa lên đầu **sau khi** hướng trượt; so với trộn, KTC theo narrative của trọng tài chạm 0 (−0,3 đến 7,2); và với narrative từ 3 người, hệ thống chỉ ngang giữ nguyên theo trọng tài (−0,1%), kém 5,3% theo bộ hai.
+KTC theo thời điểm. Phải đọc kèm: đây là chia *tổng đã biết* của kỳ, không phải số người tuyệt đối; bảng được đưa lên đầu **sau khi** hướng trượt; so với trộn, KTC theo narrative của trọng tài chạm 0 (−0,3 đến 7,2); và với narrative từ 3 người, không thấy hơn giữ nguyên theo trọng tài (−0,1%) và bộ hai (−5,3%); KTC theo narrative của cả hai đều chứa 0. Q4 được chọn sau khi thấy lợi thế trên validation.
 
 1. **Theo cách đếm của chính nó, hệ thống đoán hướng tốt hơn mọi đối thủ**: h = 28, test, sai số thấp hơn công thức trộn có hiệu chỉnh 11,5% (9,6 đến 13,0), thấp hơn tỉ lệ nền 16,3%.
 2. **Lợi thế đó không đứng vững khi đổi người đo.** Trọng tài độc lập: −3,7% so với hằng số (KTC chứa 0). Đổi mốc sang nhóm người viết khác (bản rút gọn): −2,4% và −2,8% so với hằng số, dù vẫn hơn công thức trộn 4,0%. Theo luật ghi trước, phải kết luận: **hệ thống chỉ đoán được hướng theo phép đo của chính nó; chưa chứng minh được là đoán được hướng thảo luận thật.**
-3. **Phần còn lại là tín hiệu yếu**: thứ tự "cái nào dễ tăng hơn" tương quan 0,15 với trọng tài (0,04 đến 0,27), công thức trộn chỉ 0,01. Đủ để xếp hạng tham khảo, không đủ để tin từng lời "tăng".
+3. **Phần còn lại là tín hiệu yếu**: thứ tự "cái nào dễ tăng hơn" tương quan 0,15 với trọng tài (0,04 đến 0,27), công thức trộn chỉ 0,01; phần chênh +0,13 có cả hai KTC trên 0. Có thật trên mẫu chấm, nhưng nhỏ: không đủ để tin từng lời "tăng", và chưa nói gì về độ đúng của Top-K.
 4. **Chia thị phần tương lai** (khi biết tổng của tuần) bền hơn hướng nhưng cũng chưa đạt trọn tiêu chuẩn ở trọng tài (mục 2).
 
 Mọi số trên test là **mô tả**: test 2026 đã bị xem cho các giả thuyết khác trước đó (`07_disclosure.md`).
@@ -38,9 +38,9 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 
 ## 2. Hướng đo được có thật không: trọng tài độc lập
 
-Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11), nên S7 đo lại bằng hai cách. Luật và danh sách lô được commit trước khi chấm (`07_arbiter.md`, `s7_frozen_test.txt`).
+Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11 ở `s6b_ruler.md`; 0,09 trên các hàng trọng tài chấm), nên S7 đo lại bằng hai cách. Luật và danh sách lô được commit trước khi chấm (`07_arbiter.md`, `s7_frozen_test.txt`).
 
-**Cách 1: người đọc khác, cùng người viết.** Ba LLM (GPT-6.2, Opus 5.6, Gemini Neon) đọc 308 trong 854 lô, tức 12.314 bài, khoảng 36% số bài của mẫu 25% tác giả, ở 12 thời điểm; mù ngày và mù dự báo, mỗi lô một người đọc (`s7_arbiter_test.md`).
+**Cách 1: người đọc khác, cùng người viết.** Ba LLM (GPT-6.2, Opus 5.6, Gemini Neon) đọc 308 trong 854 lô, tức 12.314 bài, khoảng 36% số bài của mẫu 25% tác giả, ở 12 thời điểm; mù ngày và mù dự báo, mỗi lô tính theo một người đọc (1.880 bài có thêm người đọc thứ hai, chỉ dùng cho độ nhạy) (`s7_arbiter_test.md`).
 
 | Câu hỏi ghi trước (test, h = 28) | Kết quả | KTC theo thời điểm | KTC theo narrative | Đạt? |
 |---|---|---|---|---|
@@ -50,11 +50,11 @@ Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11), nên S
 | Q4 (phụ). Thị phần tương lai, mọi narrative, so với giữ nguyên | +17,6% | 14,6 đến 20,4 | 10,6 đến 24,4 | Có |
 | Q4 (phụ). Như trên, so với trộn | +3,2% | 2,3 đến 4,0 | **−0,3** đến 7,2 | Không (sát ngưỡng) |
 
-- **Theo luật ghi trước, phép chấm không bị coi là quá thưa.** Trọng tài đếm được trung vị 7 người mỗi hàng. Ở cỡ đó, nếu hướng của bộ chính là thật, Q2 phải ra khoảng +15 đến +18% (`s7_power.md`). Mức kỳ vọng này giả định trọng tài nhiễu ngang bộ chính; nhiễu hơn thì sức thấp hơn. Trên cùng 379 hàng, nhãn bộ chính cho +17,5%.
+- **Theo luật ghi trước, phép chấm không bị coi là quá thưa.** Trọng tài đếm được trung vị 7 người mỗi hàng. Ở cỡ đó, nếu hướng của bộ chính là thật, mô phỏng cho Q2 trung bình khoảng +15 đến +18% (`s7_power.md`). Mức kỳ vọng này giả định trọng tài nhiễu ngang bộ chính; nhiễu hơn thì sức thấp hơn. Ngưỡng 4 người được ghi sau khi thấy validation âm. Trên cùng 379 hàng, nhãn bộ chính cho +17,5%.
 - **Trọng tài cũng nhiễu**: hai nửa tác giả của chính nó chỉ tương quan 0,05 về hướng. Vậy kết quả này là *không xác nhận được*, không phải *chứng minh hướng không đoán được*.
 - **Q1 yếu hơn vẻ ngoài**: chỉ xét hàng bộ hai có ít nhất 3 người thì còn 0,26 và 0,21.
 - **Validation cũng âm**: Q2 −13,0% (−18,0 đến −8,8); với riêng Opus 5.6 là −5,9% (theo thời điểm −11,4 đến −0,0; theo narrative −16,0 đến 3,3). Các độ nhạy định trước (bỏ GPT, Gemini một mình, n ≥ 10) đều không đạt.
-- **Q4 ở narrative có từ 3 người**: hơn trộn 11,1% (cả hai KTC trên 0), nhưng **ngang với giữ nguyên thị phần** (−0,1%). Với bộ hai làm người chấm thì kém giữ nguyên 5,3%. Ở nhóm này công thức trộn là đối thủ yếu.
+- **Q4 ở narrative có từ 3 người**: hơn trộn 11,1% (cả hai KTC trên 0), nhưng **không thấy hơn giữ nguyên thị phần** (−0,1%; theo narrative −8,1 đến 11,0). Với bộ hai làm người chấm thì −5,3% (theo thời điểm −9,6 đến −0,7; theo narrative −11,7 đến 3,2). Ở nhóm này công thức trộn là đối thủ yếu.
 
 **Cách 2: cùng bộ gán, người viết khác.** Bản rút gọn của hệ thống (không ngữ nghĩa, chỉ logistic) học và dự báo từ nửa tác giả A; hướng được đo với mốc của A hoặc của B (`s7_halves_test.md`, trung bình 8 lần chia; khoảng là nhỏ nhất đến lớn nhất).
 
@@ -65,11 +65,11 @@ Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11), nên S
 
 Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn trộn 8,1%, hơn giữ nguyên 28,4% (từ 3 người: 13,2% và 21,2%).
 
-**Cách giải thích hợp lý nhất: hồi quy về trung bình.** "Tăng" hay "giảm" được tính so với số *vừa đếm*. Số đó tình cờ cao thì lần sau dễ "giảm". Hệ thống học được điều này, và nó đúng về mặt thống kê, nhưng phần lớn là đoán sai số của phép đếm, không phải đoán dư luận. Đổi sang mốc không chung sai số thì phần hơn hằng số mất, phần hơn công thức trộn còn khoảng một nửa. Đây là suy luận phù hợp với cả hai phép đo, chưa phải chứng minh nhân quả.
+**Cách giải thích hợp lý nhất: hồi quy về trung bình.** "Tăng" hay "giảm" được tính so với số *vừa đếm*. Số đó tình cờ cao thì lần sau dễ "giảm". Hệ thống học được điều này, và nó đúng về mặt thống kê, nhưng điểm có được từ đó là nhờ sai số của phép đếm, không phải nhờ thấy trước dư luận. Đổi sang mốc không chung sai số thì phần hơn hằng số mất, phần hơn công thức trộn còn khoảng một nửa. Đây là suy luận phù hợp với cả hai phép đo, chưa phải chứng minh, và chưa tách được bao nhiêu phần. Còn hai khả năng khác: nhóm B có xu hướng riêng, hoặc xác suất học theo mốc A kém hiệu chỉnh khi chấm bằng mốc B.
 
 "Hằng số" ở cả hai cách là tỉ lệ tính từ chính nhãn đem chấm (biết trước đáp án chung), nên khó thắng hơn tỉ lệ nền ở mục 1.
 
-**Bài học cho người làm sau**: nhãn "tăng/giảm so với hiện tại" lấy từ cùng số đếm với đầu vào sẽ thổi phồng kết quả. Nên chấm bằng mốc đo độc lập.
+**Bài học cho người làm sau**: nhãn "tăng/giảm so với hiện tại" lấy từ cùng số đếm với đầu vào có thể thổi phồng kết quả. Nên chấm bằng mốc đo độc lập.
 
 ### Đã thử đặt lại câu hỏi về hướng (thăm dò, chỉ train và validation)
 Đổi mốc từ "số vừa đếm" sang "mức bình thường của chính narrative" (trung bình mũ 32 tuần), chấm bằng nửa tác giả khác (`scripts/explore/s7_{targets_dump,targets,normal,young}.py`):

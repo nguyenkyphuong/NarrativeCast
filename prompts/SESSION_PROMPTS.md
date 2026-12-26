@@ -39,6 +39,14 @@ Tự chọn cách làm tốt nhất, kết quả nào cũng báo thật, không 
 ## S4 — giai đoạn khó (Opus)
 Thêm vào mẫu chung: `Vào plan mode trước, trình bày thiết kế ngắn rồi mới làm. Cuối giai đoạn gọi subagent leakage-auditor và sửa mọi lỗi nghiêm trọng.`
 
+## S8 — Demo (dán nguyên khối này)
+```
+Bắt đầu giai đoạn S8. Đọc CLAUDE.md, docs/HANDOFF.md, mục S8 trong docs/PLAN.md và docs/07_analysis.md (phần trả lời ngắn, §2, §3, §5).
+Trước tiên: nếu đã qua 28/12/2026 thì chấm dự báo đăng ký trước theo hai tệp luật trong reports/registered/, kết quả nào cũng báo thật.
+Rồi làm demo: Top-K theo mức thảo luận dự báo, xác suất, bằng chứng đã ẩn danh, bật/tắt "thực tế sau đó", ghi rõ giới hạn của tăng/giảm.
+Không uv add, không sửa tệp khóa. Không dừng chờ tôi. Chỉ làm S8. Xong thì /handoff.
+```
+
 ## S9 — Báo cáo
 Thêm vào mẫu chung: `Viết docs/report_facts.md trước (mọi con số + đường dẫn bảng/hình) làm nguồn sự thật duy nhất. Có thể nhờ ChatGPT/Gemini viết văn qua /web-llm, nhưng phải đối chiếu từng con số.`
 
