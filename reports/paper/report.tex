@@ -27,20 +27,20 @@ Khoa Khoa học và Kỹ thuật thông tin, Trường Đại học Công nghệ
 \maketitle
 
 \begin{abstract}
-Khi một cộng đồng tranh luận, có ý được ngày càng nhiều người nhắc lại và có ý lặng dần. Đồ án này theo dõi các ý như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi tuần dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu 2026, hệ thống đoán hướng tăng giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Nhưng khi một trọng tài độc lập đo lại, hệ thống không hơn nổi dự báo hằng số (−3,7\%; −10,5 đến 3,4). Nguyên nhân hợp lý nhất nằm ở nhãn: mốc để gọi là ``tăng'' cũng là số đếm mà mô hình đã thấy, nên đoán trúng sai số đếm cũng được điểm. Việc chia mức thảo luận giữa các narrative thì bền hơn, tuy các phép đo chưa thống nhất. Ngữ nghĩa giúp rõ khi tìm narrative và rất ít khi dự báo.
+Khi một cộng đồng tranh luận, có ý được ngày càng nhiều người nhắc lại và có ý lặng dần. Đồ án này theo dõi các ý như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi tuần dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu 2026, hệ thống đoán hướng tăng giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Nhưng khi một nhóm mô hình ngôn ngữ khác đọc lại bài gốc, phần hơn ấy chỉ còn 1,4\% (−2,7 đến 5,4), và hệ thống không hơn nổi cả dự báo hằng số (−3,7\%; −10,5 đến 3,4). Nguyên nhân hợp lý nhất nằm ở nhãn: mốc để gọi là ``tăng'' cũng là số đếm mà mô hình đã thấy, nên đoán trúng sai số đếm cũng được điểm. Việc chia mức thảo luận giữa các narrative thì bền hơn, tuy các phép đo chưa thống nhất. Ngữ nghĩa giúp rõ khi tìm narrative và rất ít khi dự báo.
 \end{abstract}
 
 \section{Giới thiệu}
 
 Các công cụ phân tích mạng xã hội thường cho biết mọi người đang bàn điều gì. Câu hỏi khó hơn là vài tuần nữa họ sẽ bàn điều gì. Đồ án này thử trả lời câu hỏi đó cho một cuộc tranh luận cụ thể, chuyện dùng AI để viết phần mềm, trên Hacker News từ đầu năm 2023 đến tháng 12/2026. Ở đó người ta đưa ra những nhận định có thể đồng ý hoặc phản đối, chẳng hạn mã do AI viết làm tăng gánh nặng bảo trì. Một nhận định được nhiều người độc lập lặp lại như thế là một \emph{narrative}. Hệ thống NarrativeCast tìm các narrative, đếm số người nhắc tới chúng, rồi mỗi tuần dự báo số người, khả năng vào Top-5 và hướng tăng giảm trong 7, 14 và 28 ngày tới.
 
-Lúc đầu chúng tôi coi hướng tăng giảm là kết quả chính, vì hệ thống hơn đối thủ mạnh nhất 11,5\%. Nhưng khi đổi người đo thì lợi thế ấy biến mất. Lý do hợp lý nhất nằm ở cách đặt nhãn ``so với hiện tại'', một kiểu nhãn rất phổ biến, nên chúng tôi dành phần lớn bài để phân tích nó. Đồ án có ba đóng góp: một hệ thống dự báo narrative chạy từ bài đăng thô; một phép đo cho thấy nhãn hướng có thể thổi phồng kết quả tới mức nào; và ba đợt dự báo được công khai trước khi có đủ kết quả để ai cũng chấm lại được.
+Lúc đầu chúng tôi coi hướng tăng giảm là kết quả chính, vì hệ thống hơn đối thủ chính 11,5\%. Nhưng khi đổi người đo thì lợi thế ấy biến mất. Lý do hợp lý nhất nằm ở cách đặt nhãn ``so với hiện tại'', một kiểu nhãn rất phổ biến, nên chúng tôi dành phần lớn bài để phân tích nó. Đồ án có ba đóng góp: một hệ thống dự báo narrative chạy từ bài đăng thô; một phép đo cho thấy nhãn hướng có thể thổi phồng kết quả tới mức nào; và ba đợt dự báo được công khai trước khi có đủ kết quả để ai cũng chấm lại được.
 
 \section{Công trình liên quan}
 
 \paragraph{Tìm và theo dõi narrative.} Chúng tôi hiểu narrative gần với \citet{upravitelev2026repetitionrecognitioninductivediscovery}, tức một khẳng định khái quát mà người đọc có thể tán thành hoặc phản đối. \citet{chua2026lookclusterhatenarrative} lập luận rằng gom cụm bằng embedding là chưa đủ, vì một cụm phải nhất quán cả về đối tượng lẫn thái độ. Để theo dõi theo thời gian, các hệ thống thường gom cụm trong từng cửa sổ rồi nối những cụm giống nhau \citep{farr2026temporalnarrativemonitoringdynamic,oliveira2026bertildaexplainabletopiclifecycle}.
 
-\paragraph{Dự báo.} BERTrend phân loại chủ đề thành tín hiệu yếu hay mạnh ở hiện tại \citep{boutaleb2024bertrendneuraltopicmodeling}. \citet{zve2026predictingemergingtopicsoutliers} dự đoán một bài báo lẻ loi có trở thành hạt nhân của chủ đề mới không, còn \citet{gerard2025crossplatformnarrativepredictionleveraging} dự báo narrative có lan sang nền tảng khác không. Gần chúng tôi nhất là DEEP \citep{La_Gatta_2026}, dự báo phong trào \#MeToo với nhãn tăng giảm so với trung bình 28 ngày của chính chuỗi đầu vào. Trong mười bài về narrative và xu hướng mà chúng tôi đọc toàn văn, không bài nào so với việc giữ nguyên mức vừa quan sát, cũng không bài nào đo mốc của nhãn tách khỏi đầu vào.
+\paragraph{Dự báo.} BERTrend phân loại chủ đề thành tín hiệu yếu hay mạnh ở hiện tại \citep{boutaleb2024bertrendneuraltopicmodeling}. \citet{zve2026predictingemergingtopicsoutliers} dự đoán một bài báo lẻ loi có trở thành hạt nhân của chủ đề mới không, còn \citet{gerard2025crossplatformnarrativepredictionleveraging} dự báo narrative có lan sang nền tảng khác không. Gần chúng tôi nhất là DEEP \citep{La_Gatta_2026}, dự báo phong trào \#MeToo với nhãn tăng giảm so với trung bình 28 ngày của chính chuỗi đầu vào. Chúng tôi đọc toàn văn tám công trình vừa nêu; không bài nào so với việc giữ nguyên mức vừa quan sát hay đo mốc của nhãn tách khỏi đầu vào.
 
 \paragraph{Đánh giá.} Lặp lại quá khứ là một đối thủ mạnh trên dữ liệu mạng xã hội \citep{ng2022experimentalevaluationbaselinesforecasting}, và thiếu nó thì khó biết một mô hình phức tạp có ích hay không \citep{Hewamalage_2022}. Rò rỉ dữ liệu cũng là lỗi thường gặp trong nghiên cứu dùng học máy \citep{Kapoor_2023}. Riêng với nhãn thay đổi, thống kê học đã biết từ lâu rằng khi số ban đầu có sai số và nằm sẵn trong phép tính, thay đổi sẽ tương quan âm với nó dù chẳng có gì xảy ra \citep{fontanari2026correctingregressionmeanworse}. \citet{gracia2026sealedbetsemergingresearch} nêu nguy cơ này khi chấm các chủ đề nghiên cứu mới nổi nhưng chưa đo. Chúng tôi đo nó trên một hệ thống dự báo narrative.
 
@@ -49,12 +49,12 @@ Lúc đầu chúng tôi coi hướng tăng giảm là kết quả chính, vì h�
 
 Gọi $A_i(a,b)$ là số tác giả khác nhau khẳng định narrative $i$ trong khoảng $[a,b)$. Chúng tôi đếm người thay vì đếm bài, vì có tuần một thread chiếm tới 45,2\% số bài. Vào mỗi thứ Hai $T$, hệ thống chỉ thấy bài đăng trước $T$ và dự báo cho mọi narrative đã có trong kho. Với horizon $h$ là 7, 14 hoặc 28 ngày, đặt $n_i=A_i(T-28,T)$, $c_i=A_i(T,T+h)$, $N=\sum_i n_i$ và $C=\sum_i c_i$. Horizon chính là 28 ngày, chọn trên giai đoạn học; mức 3 ngày mà đề gợi ý có quá ít trường hợp để chấm.
 
-Chúng tôi dự báo ba đại lượng. Thứ cơ bản nhất là \emph{số người} $c_i$, kèm cả phân phối, từ đó suy ra xác suất vào Top-5. \emph{Mức thảo luận} là phần $c_i/C$ của narrative khi coi tổng $C$ đã biết. Còn \emph{hướng} được xác định từ nhận xét rằng nếu thị phần không đổi thì
+Chúng tôi dự báo ba đại lượng. Thứ cơ bản nhất là \emph{số người} $c_i$, kèm cả phân phối, từ đó suy ra xác suất vào Top-5, tức năm narrative đông người nhất. \emph{Mức thảo luận} là phần $c_i/C$ của narrative khi coi tổng $C$ đã biết. Còn \emph{hướng} được xác định từ nhận xét rằng nếu thị phần không đổi thì
 \begin{equation}
 c_i \sim \mathrm{Bin}\!\left(n_i+c_i,\; \tfrac{C}{N+C}\right).
 \label{eq:binom}
 \end{equation}
-Narrative \emph{tăng rõ} khi đuôi trên của phân phối này không quá 0,2, \emph{giảm rõ} khi đuôi dưới không quá 0,2, còn lại là \emph{chưa rõ}. Nhờ vậy những thay đổi nhỏ do nhiễu đếm, như từ 5 lên 7 người khi tổng không đổi, không bị gọi là tăng. Hướng chỉ được chấm khi $n_i\ge 3$.
+Narrative \emph{tăng rõ} khi đuôi trên của phân phối này không quá 0,2, \emph{giảm rõ} khi đuôi dưới không quá 0,2, còn lại là \emph{chưa rõ}. Nhờ vậy những thay đổi nhỏ do nhiễu đếm không bị gọi là tăng. Hướng chỉ được chấm khi $n_i\ge 3$.
 
 \section{Dữ liệu}
 
@@ -96,14 +96,14 @@ Bài đúng chủ đề được lọc bằng từ khóa rồi bằng các mô h
 
 \paragraph{Kho narrative.} Nếu mỗi tuần gom cụm lại từ đầu thì danh tính của narrative thay đổi theo seed và không còn gì để dự báo. Vì vậy hệ thống giữ một kho bền (Hình~\ref{fig:pipeline}): tuần sau thừa hưởng các tâm cụm của tuần trước, ý mới sinh ra ở vùng có đủ nhiều tác giả khác nhau mà chưa thuộc tâm nào, và hai tâm được nhập khi vừa gần nhau vừa chia sẻ đủ bài theo cả hai chiều. Bài đăng được biểu diễn bằng Qwen3-Embedding-4B \citep{zhang2025qwen3embeddingadvancingtext} kèm chỉ dẫn chú ý lập trường.
 
-\paragraph{Xác nhận.} Hai bài gần nhau trong không gian embedding chưa chắc nói cùng một ý. Do đó mỗi bài còn được Qwen3 14B và 32B \citep{yang2025qwen3technicalreport} đọc cùng câu mệnh đề, và chỉ được đếm khi cả hai cho tổng điểm đủ cao. Cách này chính xác nhưng kén, chỉ khoảng 8\% số bài được gán. Trên validation, khi chấm mù một lần sau khi khóa hệ thống, 0,800 số bài đúng mệnh đề (0,746 đến 0,873). Lần nghiệm thu đầu tiên đã trượt ở 0,784 nên hai khâu viết câu và xác nhận phải làm lại. Kho gần như không đổi giữa hai tuần liền nhau (ARI 0,99), nhưng nhạy hơn khi bỏ ngẫu nhiên 10\% tác giả (ARI 0,80 trên những bài cả hai lần cùng gán).
+\paragraph{Xác nhận.} Hai bài gần nhau trong không gian embedding chưa chắc nói cùng một ý. Do đó mỗi bài còn được Qwen3 14B và 32B \citep{yang2025qwen3technicalreport} đọc cùng câu mệnh đề, và chỉ được đếm khi cả hai cho tổng điểm đủ cao. Cách này chính xác nhưng kén, chỉ khoảng 8\% số bài được gán. Trên validation, khi chấm mù một lần sau khi khóa hệ thống, 0,800 số bài đúng mệnh đề (0,746 đến 0,873). Kho gần như không đổi giữa hai tuần liền nhau (ARI 0,99), nhưng nhạy hơn nhiều khi bỏ ngẫu nhiên 10\% tác giả: hai lần chạy chỉ cùng gán 32\% số bài, ARI là 0,80 trên phần chung đó và 0,42 nếu tính cả bài không khớp.
 
 \paragraph{Dự báo.} Hệ thống ước lượng tổng $C$ từ 26 tuần gần nhất đã có kết quả rồi chia cho các narrative. Phần chia là trung bình hình học của năm dự báo: công thức trộn mức gần với mức dài hạn, một hồi quy Poisson trên các trung bình trượt, và ba mô hình boosting. Gộp dự báo cho chuỗi đếm thưa là cách làm đã được \citet{wang2024combiningprobabilisticforecastsintermittent} khảo sát. Quanh giá trị dự báo là phân phối nhị thức âm; xác suất ba hướng suy từ đó được lấy trung bình với một hồi quy logistic và TabPFN \citep{Hollmann_2025}. Đặc trưng thời gian gồm mức, đà, độ biến động, tuổi và số thread. Đặc trưng ngữ nghĩa khai thác những bài gần nghĩa nhưng chưa được xác nhận, các narrative lân cận và độ chặt của cụm.
 
 \section{Thiết lập đánh giá}
 \label{sec:eval}
 
-\paragraph{Đối thủ và thước đo.} \emph{Giữ nguyên} lặp lại thị phần của 28 ngày qua. \emph{Trộn} lấy trung bình có trọng số giữa mức gần và mức dài hạn, qua cùng khâu hiệu chỉnh xác suất như hệ thống; về bản chất nó là hồi quy về trung bình và là đối thủ chính, định trước khi mở validation. \emph{Trộn + đặc trưng} được thêm mọi đặc trưng thời gian. \emph{Tỉ lệ nền} đưa ra tần suất ba hướng của quá khứ. Hướng được chấm bằng RPS, số người bằng CRPS \citep{Gneiting_2007}, mức thảo luận bằng độ lệch Poisson. Chúng tôi báo phần sai số giảm được, số âm là kém hơn; trong ngoặc là khoảng tin cậy 95\%, tính bằng bootstrap theo khối 8 tuần, riêng với trọng tài là theo 12 thời điểm rời nhau.
+\paragraph{Đối thủ và thước đo.} \emph{Giữ nguyên} lặp lại thị phần của 28 ngày qua. \emph{Trộn} lấy trung bình có trọng số giữa mức gần và mức dài hạn, qua cùng khâu hiệu chỉnh xác suất như hệ thống; về bản chất nó là hồi quy về trung bình và là đối thủ chính, định trước khi mở validation. \emph{Trộn + đặc trưng} được thêm mọi đặc trưng thời gian. \emph{Tỉ lệ nền} đưa ra tần suất ba hướng của quá khứ. Hướng được chấm bằng RPS và số người bằng CRPS \citep{Gneiting_2007}, đều là tổng bình phương chênh lệch giữa xác suất tích lũy dự báo và kết quả thật; mức thảo luận được chấm bằng độ lệch Poisson. Tham số của mọi khâu nằm ở \texttt{configs/default.yaml} trong mã nguồn. Chúng tôi báo phần sai số giảm được, số âm là kém hơn; trong ngoặc là khoảng tin cậy 95\%, tính bằng bootstrap theo khối 8 tuần, riêng với trọng tài là theo 12 thời điểm rời nhau.
 
 \paragraph{Chống rò rỉ.} Tại $T$, mô hình chỉ học những tuần $T'$ có $T'+h\le T$; kho và phép chuẩn hóa cũng chỉ dùng bài trước $T$. Kiểm thử tự động xóa hoặc xáo trộn mọi bài từ $T$ trở đi rồi dựng lại, và kho phải giống từng bit. Dù vậy tập test không còn sạch: trước mô hình cuối, năm 2026 đã được mở nhiều lần cho các giả thuyết khác, nên chúng tôi coi số trên test là mô tả. Danh sách mọi giả thuyết và mọi lần mở nằm ở tệp \texttt{docs/07\_disclosure.md} trong mã nguồn.
 
@@ -116,27 +116,27 @@ Bài đúng chủ đề được lọc bằng từ khóa rồi bằng các mô h
 
 \begin{table}[t]
 \centering\small
-\begin{tabular}{@{}lc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-Phương pháp & AP \\
+Phương pháp & AP & Hơn tỉ lệ nền \\
 \midrule
-Logistic, đặc trưng thời gian & 0,245 \\
-Logistic, thêm xã hội & 0,238 \\
-Logistic, thêm ngữ nghĩa & 0,236 \\
-TabPFN, đặc trưng thời gian & 0,227 \\
-Quay về trung bình & 0,216 \\
-Mức 28 ngày & 0,157 \\
-Chronos-2 \citep{ansari2025chronos2univariateuniversalforecasting} & 0,112 \\
-BERTrend (phỏng theo) & 0,046 \\
-Đà tăng & 0,037 \\
-Tỉ lệ nền & 0,037 \\
+Logistic, đặc trưng thời gian & 0,245 & 0,208 \kt{0,168; 0,307} \\
+Logistic, thêm xã hội & 0,238 & 0,201 \kt{0,157; 0,304} \\
+Logistic, thêm ngữ nghĩa & 0,236 & 0,199 \kt{0,154; 0,305} \\
+TabPFN, đặc trưng thời gian & 0,227 & 0,190 \kt{0,152; 0,304} \\
+Quay về trung bình & 0,216 & 0,179 \kt{0,153; 0,324} \\
+Mức 28 ngày & 0,157 & 0,120 \kt{0,096; 0,209} \\
+Chronos-2 & 0,112 & 0,075 \kt{0,062; 0,117} \\
+BERTrend (phỏng theo) & 0,046 & 0,009 \kt{0,007; 0,013} \\
+Đà tăng & 0,037 & 0,000 \kt{−0,003; 0,006} \\
 \bottomrule
 \end{tabular}
-\caption{Xếp hạng narrative sắp vào Top-5: average precision ở 28 ngày, test 2026. BERTrend được phỏng lại thành điểm xếp hạng, không phải bản gốc.}
+\caption{Xếp hạng narrative sắp vào Top-5: average precision (AP) ở 28 ngày, test 2026; tỉ lệ nền là 0,037. BERTrend được phỏng lại thành điểm xếp hạng, không phải bản gốc.}
 \label{tab:h1}
 \end{table}
 
-Nếu chọn năm ý đông người nhất trong toàn kho thì ở 28 ngày hệ thống đúng trung bình 3,60 trên 5, bằng đúng cách chép lại Top-5 của 28 ngày trước. Nhóm dẫn đầu rất ổn định nên việc này không cần mô hình. Khó hơn nhiều là tìm ý \emph{chưa} nổi bật mà sắp vươn lên, chỉ có 75 trong 2.017 trường hợp. Bảng~\ref{tab:h1} cho thấy các mô hình học được đều hơn xa Chronos-2 và BERTrend, nhưng chỉ nhỉnh hơn một công thức quay về trung bình. Thêm đặc trưng ngữ nghĩa cũng không giúp gì.
+Nếu chọn năm ý đông người nhất trong toàn kho thì ở 28 ngày hệ thống đúng trung bình 3,60 trên 5, bằng đúng cách chép lại Top-5 của 28 ngày trước. Khó hơn nhiều là tìm ý \emph{chưa} nổi bật mà sắp vươn lên, chỉ có 75 trong 2.017 trường hợp. Bảng~\ref{tab:h1} cho thấy các mô hình học được đều hơn xa Chronos-2 \citep{ansari2025chronos2univariateuniversalforecasting} và BERTrend. Nhưng mô hình đủ đặc trưng không khác có ý nghĩa thống kê so với một công thức quay về trung bình (chênh 0,020; −0,052 đến 0,055). Ở bảng này, ý nổi bật phải có ít nhất 5 người và 3 thread, và những ý đồng hạng thứ năm đều được tính; con số 3,60 chỉ đòi điều kiện về người.
 
 \subsection{Số người và hướng}
 
@@ -182,20 +182,20 @@ Theo cách đếm của chính hệ thống, nó hơn mọi đối thủ ở c�
 \label{fig:rulers}
 \end{figure}
 
-Hình~\ref{fig:rulers} so hệ thống với một dự báo hằng số, vốn được ưu ái vì dùng đúng tỉ lệ ba hướng của tập nhãn đem chấm. Khi mốc của nhãn là số đếm mà mô hình đã thấy, hệ thống thắng rõ. Khi mốc được đo riêng, cả ba phép đều cho số âm. Trọng tài cho −11,3\% nếu chấm nguyên xác suất đã lưu, và −3,7\% (−10,5 đến 3,4) sau khi chỉnh theo tần suất nhãn như luật ghi trước cho phép, trong khi trên đúng 379 hàng đó nhãn của bộ chính cho +17,5\%. Phép chia đôi tác giả cho thấy điều này rõ nhất. Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc từ A sang B, kết quả đi từ +10,7\% xuống −2,4\%.
+Hình~\ref{fig:rulers} so hệ thống với một dự báo hằng số, vốn được ưu ái vì dùng đúng tỉ lệ ba hướng của tập nhãn đem chấm. Khi mốc của nhãn là số đếm mà mô hình đã thấy, hệ thống thắng rõ. Khi mốc được đo riêng, cả ba phép đều cho số âm. Trọng tài cho −11,3\% nếu chấm nguyên xác suất đã lưu, và −3,7\% (−10,5 đến 3,4) sau khi chỉnh theo tần suất nhãn như luật ghi trước cho phép. Phép chỉnh ấy mượn cả những thời điểm sau $T$; nếu chỉ dùng quá khứ thì còn −6,6\% (−14,0 đến 0,9). Trên đúng 379 hàng đó, nhãn của bộ chính cho +17,5\%. So với công thức trộn, phần hơn theo trọng tài chỉ còn 1,4\% (−2,7 đến 5,4). Phép chia đôi tác giả cho thấy điều này rõ nhất. Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc từ A sang B, kết quả đi từ +10,7\% xuống −2,4\%.
 
 Một phép tính ngắn giúp hiểu vì sao. Giả sử mức quan tâm thật là $\theta$, còn số đếm được là $\ln n=\theta+\varepsilon$ ở kỳ này và $\ln c=\theta'+\varepsilon'$ ở kỳ sau. Thay đổi đo được là
 \begin{equation}
 \ln c-\ln n=(\theta'-\theta)+\varepsilon'-\varepsilon .
 \end{equation}
-Mô hình nhìn thấy $n$, tức nhìn thấy một phần của $\varepsilon$. Khi số đếm tình cờ cao, chỉ cần đoán ``giảm'' là thường đúng dù mức quan tâm không hề đổi. Nếu mốc được đếm trên nhóm người khác thì sai số của mốc không còn liên quan tới đầu vào và phần điểm ấy mất đi. Chúng tôi cho rằng hồi quy về trung bình như vậy là cách giải thích hợp lý nhất, dù chưa chứng minh được. Đáng ngại là nó vẫn lọt qua dù nhãn đã có vùng ``chưa rõ'' và đối thủ chính cũng là một công thức hồi quy về trung bình.
+Mô hình nhìn thấy $n$, tức nhìn thấy một phần của $\varepsilon$. Khi số đếm tình cờ cao, chỉ cần đoán ``giảm'' là thường đúng dù mức quan tâm không hề đổi. Nếu mốc được đếm trên nhóm người khác thì sai số của mốc không còn liên quan tới đầu vào và phần điểm ấy mất đi. Chúng tôi cho rằng hồi quy về trung bình như vậy là cách giải thích hợp lý nhất, dù chưa chứng minh được.
 
 Điều này không có nghĩa là hướng không thể đoán được. Khi mốc lấy từ nhóm B, bản rút gọn vẫn hơn công thức trộn 4,0\%, và thứ tự ``narrative nào dễ tăng hơn'' của hệ thống tương quan 0,15 với trọng tài (0,04 đến 0,27). Nhưng với số người nhỏ như ở đây, bản thân hướng đã rất khó đo: hai nửa tác giả của trọng tài chỉ tương quan 0,05 về thay đổi.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/cases.pdf}
-\caption{Ba trường hợp do máy chọn theo luật ghi trước. Đường xám là bốn tuần hệ thống đã thấy, đường cam là bốn tuần sau đó. Số ở đầu mỗi ô là số người trong 28 ngày.}
+\caption{Ba trường hợp do máy chọn theo luật ghi trước. Đường xám là bốn tuần hệ thống đã thấy, đường cam là bốn tuần sau đó. Số ở đầu mỗi ô là số người trong 28 ngày. Đúng sai xét theo bộ chính; ở ô đầu, trọng tài xếp vào ``chưa rõ''.}
 \label{fig:cases}
 \end{figure*}
 
@@ -225,7 +225,7 @@ Bộ gán hai & +0,5 & −0,8 \\
 
 Mức thảo luận không cần mốc so sánh nên tránh được cái bẫy trên, và trên test cả bốn cách chấm đều nghiêng về hệ thống (Bảng~\ref{tab:level}). Kết quả này vẫn có giới hạn. Chúng tôi chỉ đưa nó lên hàng đầu sau khi hướng đã trượt; so với công thức trộn, khoảng tin cậy của trọng tài khi lấy mẫu theo narrative còn chứa 0 (−0,3 đến 7,2); và với những narrative có từ ba người trở lên, theo trọng tài hệ thống chỉ ngang giữ nguyên (−0,1\%).
 
-Để có bằng chứng sạch hơn, ngày 25/12/2026 chúng tôi công khai dự báo cho ba đợt 30/11, 07/12 và 14/12, khi cả ba kỳ đều còn dang dở. Kho dữ liệu lúc đó đã chứa 21 trong 26 ngày đã chấm của đợt đầu, dù mô hình không dùng tới, và đợt này chưa đủ 28 ngày nên số ở cuối Bảng~\ref{tab:level} là sơ bộ. Hai bộ gán chưa thống nhất: bộ chính cho +20,4\% so với giữ nguyên, bộ hai gần như bằng không.
+Để có bằng chứng sạch hơn, ngày 25/12/2026 chúng tôi công khai dự báo cho ba đợt 30/11, 07/12 và 14/12, khi cả ba kỳ đều còn dang dở. Kho dữ liệu lúc đó đã chứa 21 trong 26 ngày đã chấm của đợt đầu, dù mô hình không dùng tới, và đợt này chưa đủ 28 ngày nên số ở cuối Bảng~\ref{tab:level} là sơ bộ. Hai bộ gán chưa thống nhất: bộ chính cho +20,4\% so với giữ nguyên, bộ hai gần như bằng không. Về hướng, hệ thống hơn công thức trộn 3,6\% theo bộ chính và 3,3\% theo bộ hai, nhưng so với tỉ lệ nền thì chỉ hơn 1,1\% theo bộ chính và kém 2,0\% theo bộ hai.
 
 \subsection{Ngữ nghĩa giúp được gì}
 \label{sec:semantic}
@@ -234,15 +234,15 @@ Giả thuyết khóa trước của chúng tôi là đặc trưng ngữ nghĩa n
 
 \subsection{Phân tích lỗi}
 
-Lời ``tăng'' của hệ thống nên được nghe dè dặt. Khi xác suất từ 0,5 trở lên, theo bộ chính nó đúng 78\% trong 122 lần nói giảm nhưng chỉ 53\% trong 45 lần nói tăng. Lợi thế trước công thức trộn tập trung ở narrative dưới 28 ngày tuổi (+21,8\%) và còn 7,4\% ở narrative từ 84 ngày. Hình~\ref{fig:cases} cho ba trường hợp. Ở trường hợp đầu, số người đi ngang rồi còn giảm trong tuần kế tiếp, nhưng hệ thống vẫn đoán đúng là sẽ tăng. Ở trường hợp thứ hai nó đoán một ý đang ở mức cao sẽ lên tiếp, còn thực tế ý đó hạ dần. Trường hợp cuối đi từ 5 lên 10 người trong khi hệ thống chỉ cho 5\% khả năng tăng; với số nhỏ như vậy, thêm vài người viết là nhãn đã đổi.
+Khi xác suất từ 0,5 trở lên, theo bộ chính nó đúng 78\% trong 122 lần nói giảm nhưng chỉ 53\% trong 45 lần nói tăng, trong khi trộn + đặc trưng đúng 65\% trong 31 lần nói tăng. Theo trọng tài, hệ thống chỉ đúng 40\% trong 20 lần nói giảm và 11\% trong 9 lần nói tăng. Lợi thế trước công thức trộn tập trung ở narrative dưới 28 ngày tuổi (+21,8\%) và còn 7,4\% ở narrative từ 84 ngày. Hình~\ref{fig:cases} cho ba trường hợp. Ở ô giữa, hệ thống nghiêng về tăng với xác suất 0,48 cho một ý đang ở mức cao, còn thực tế ý đó hạ dần. Ô cuối đi từ 5 lên 10 người trong khi hệ thống chỉ cho 5\% khả năng tăng; với số nhỏ như vậy, thêm vài người viết là nhãn đã đổi.
 
 \section{Kết luận}
 
-NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và chia khá tốt mức thảo luận sắp tới giữa chúng. Nó chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra khá dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần bằng nguồn mà mô hình không nhìn thấy. Chỉ cần chia đôi tác giả, và ở đây phép kiểm đó đã đổi hẳn kết luận.
+NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và chia khá tốt mức thảo luận sắp tới giữa chúng. Nó chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra khá dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần bằng nguồn mà mô hình không nhìn thấy. Ở đây, chỉ chia đôi tác giả đã đổi hẳn kết luận.
 
 \section*{Hạn chế (Limitations)}
 
-Nhãn dùng để học và chấm đều do máy tạo. Người kiểm chỉ có một thành viên của nhóm, kiểm mẫu ở khâu lọc chủ đề, chọn embedding và chất lượng kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc hơn một phần ba số lô dự kiến, phải đổi mô hình giữa chừng, và đọc lại bài của chính những tác giả mà bộ chính đã đếm. Phép chia đôi tác giả dùng bản rút gọn chứ không phải cả hệ thống. Chúng tôi chỉ đếm người nói rõ một ý, không thấy người đọc mà không viết, và không đoán được ý chưa ai nói tới. Đây là một nền tảng, một chủ đề và một ngôn ngữ, nên chưa có cơ sở để nói kết quả sẽ giống vậy ở nơi khác.
+Nhãn dùng để học và chấm đều do máy tạo. Người kiểm chỉ có một thành viên của nhóm, kiểm mẫu ở khâu lọc chủ đề, chọn embedding và chất lượng kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc hơn một phần ba số lô dự kiến, phải đổi mô hình giữa chừng, và đọc lại bài của chính những tác giả mà bộ chính đã đếm. Phép chia đôi tác giả dùng bản rút gọn chứ không phải cả hệ thống, và danh sách narrative còn sống vẫn lấy từ mọi tác giả. Chúng tôi chỉ đếm người nói rõ một ý, không thấy người đọc mà không viết, và không đoán được ý chưa ai nói tới. Đây là một nền tảng, một chủ đề và một ngôn ngữ, nên chưa có cơ sở để nói kết quả sẽ giống vậy ở nơi khác.
 
 \section*{Đạo đức (Ethical Considerations)}
 

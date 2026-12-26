@@ -28,6 +28,7 @@ def cells(line: str) -> list[str]:
 
 
 def numbers(text: str, english: bool = False) -> list[str]:
+    text = re.sub(r"(?m)^## \d+\.", " ", text)  # số thứ tự câu hỏi
     text = text.replace("−", "-").replace("–", " ")
     text = re.sub(r"\d{1,2}/\d{1,2}/\d{4}|\d{1,2}/\d{4}|\d{4}-\d{2}-\d{2}", " ", text)
     text = re.sub(r"(?<!\d)([0-3]?\d/(?:0\d|1[0-2]))(?![\d/])", " ", text)  # ngày/tháng

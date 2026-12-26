@@ -132,6 +132,11 @@ Quy ước: "+x%" là phần sai số giảm được so với đối thủ, âm
 | H14 | H8 theo bộ hai +3,3% | docs/07_disclosure.md | nhãn thứ hai +3,3% | Phụ lục |
 | H15 | dạng phần trăm của S@1: 20,3% và 37,3% | reports/tables/s7_ladder.md | \| BM25 \| 0,203 \| ;; \| Qwen3 4B \| 0,373 \| | |
 | H4 | AP: logistic T 0,245; T+X 0,238; T+X+S 0,236; TabPFN 0,227; quay về trung bình 0,216; mức 28 ngày 0,157; Chronos-2 0,112; BERTrend phỏng theo 0,046; đà 0,037 | reports/tables/s6_test.md | \| logistic T \| 0,245 \| ;; \| logistic TX \| 0,238 \| ;; \| logistic TXS \| 0,236 \| ;; \| TabPFN T \| 0,227 \| ;; \| Quay về trung bình \| 0,216 \| ;; \| Mức 28 ngày \| 0,157 \| ;; \| Chronos-2 \| 0,112 \| ;; \| BERTrend phỏng theo \| 0,046 \| ;; \| Đà \| 0,037 \| | BERTrend là bản phỏng theo, không phải bản gốc |
+| H16 | AP hơn tỉ lệ nền (KTC khối 8): 0,208 (0,168; 0,307); 0,201 (0,157; 0,304); 0,199 (0,154; 0,305); 0,190 (0,152; 0,304); 0,179 (0,153; 0,324); 0,120 (0,096; 0,209); 0,075 (0,062; 0,117); 0,009 (0,007; 0,013); 0,000 (−0,003; 0,006) | reports/tables/s6_test.md | 0,208 \| 0,164 đến 0,320 \| 0,168 đến 0,307 ;; 0,009 \| 0,006 đến 0,014 \| 0,007 đến 0,013 |  |
+| H17 | AP logistic đủ đặc trưng trừ quay về trung bình: 0,020 (−0,052 đến 0,055) | reports/tables/s6_test.md | logistic TXS trừ Quay về trung bình \| 0,020 \| -0,052 đến 0,055 | Không khác có ý nghĩa |
+| E21 | chỉnh tần suất chỉ bằng quá khứ: −6,6% (−14,0 đến 0,9) so với hằng số | reports/tables/s10_shift_past.md | -6.6% \| -14.0% đến +0.9% | Phép kiểm thêm ở S10, không thay −3,7% |
+| E22 | ca báo động giả ở Hình 4: xác suất tăng 0,48 | reports/tables/s7_system.md | 10% / 42% / 48% | Chưa tới 0,5 |
+| E23 | sức phát hiện khi chỉ giữ một nửa tác giả: vẫn hơn hằng số 10,9%, đạt 95% số lần | reports/tables/s7_power.md | \| test \| 50% \| 344 \| 4 \| +10.9% \| 95% \| | Giả định nhãn bộ chính là thật |
 | H5 | tìm bài cùng mệnh đề (S@1): BM25 0,203; Qwen3 4B 0,373; LLM 0,623; 300 bài | reports/tables/s7_ladder.md | \| BM25 \| 0,203 \| ;; \| Qwen3 4B \| 0,373 \| ;; \| LLM \| 0,623 \| | 4B hơn BM25 0,170 (0,103 đến 0,237) |
 | H6 | chênh 0,170 (0,103 đến 0,237) | reports/tables/s7_ladder.md | 0,103 đến 0,237 | |
 | H7 | hướng, bộ hai: ngữ nghĩa +1,2% (0,1 đến 2,3) | reports/tables/s6b_second.md | \| +1.2% \| +0.3% đến +2.2% \| +0.1% đến +2.3% \| | |

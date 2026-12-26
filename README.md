@@ -23,7 +23,7 @@ make report     # dựng PDF báo cáo (cần tectonic)
 make help       # các lệnh khác, theo từng khâu
 ```
 
-`make quick` chỉ cần gói mã nguồn của bài nộp. `make reproduce` cần thêm gói dữ liệu, giải nén đè vào cùng thư mục để có `data/`. Kho mã trên GitHub không kèm dữ liệu lẫn trang demo dựng sẵn, nên ở đó hai lệnh này chỉ chạy được khi đã có `data/`. Các lệnh đã thử trên macOS.
+`make quick` chỉ cần gói mã nguồn của bài nộp. `make reproduce` cần thêm gói dữ liệu, giải nén đè vào cùng thư mục để có `data/`. Kho mã trên GitHub không kèm dữ liệu lẫn trang demo dựng sẵn, nên ở đó hai lệnh này chỉ chạy được khi đã có `data/`. Các lệnh đã thử trên macOS. Hai lệnh này dùng dự báo đã lưu nên không cần GPU; riêng việc học lại TabPFN (`direction/model.py`, `forecast/run.py`) đang ghi cứng thiết bị `mps`, tức cần máy Apple Silicon. Hai tệp đó nằm trong danh sách khóa của dự báo đăng ký trước nên chỉ sửa sau lần chấm cuối, 11/01/2027.
 
 Làm lại từ dữ liệu thô thì chạy lần lượt `make data`, `embed`, `narratives`, `forecast`, `semantic`, `direction`. Khâu lọc, nhúng và xác nhận cần GPU và mất nhiều giờ. Kết quả huấn luyện trên GPU không trùng từng bit, trong khi kho narrative đã khóa bằng mã băm ở `configs/s4_lock.json`; kho dựng lại sẽ bị khóa này chặn ở phần test, muốn chạy tiếp phải tự khóa kho mới.
 

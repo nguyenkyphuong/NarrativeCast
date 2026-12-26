@@ -77,6 +77,7 @@ analysis: ## Bảng phân tích S7 từ dự báo và lô đọc đã lưu (~1 p
 	uv run --locked python scripts/s7_level.py
 	uv run --locked python scripts/s7_arbiter.py report val
 	uv run --locked python scripts/s7_arbiter.py report test
+	uv run --locked python scripts/s10_shift_past.py
 	uv run --locked python scripts/s7_system.py
 
 demo:    ## Mở demo trong trình duyệt, dựng từ dự báo đã lưu (~10 giây, CPU, không cần mạng)

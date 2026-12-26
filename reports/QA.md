@@ -69,3 +69,19 @@ Không ạ, đó là hai chuyện. Một ý ít người có thể tăng rất r
 ## 17. Khoảng 80% có thật sự chứa 80% không?
 
 Nó chứa nhiều hơn. Ở 28 ngày, khoảng này chứa 93% số đếm trên toàn kho, và 88% ở những ý được dự báo từ ba người trở lên. Tức là hệ thống đang quá dè dặt, khoảng rộng hơn mức cần. Một phần vì số người là số nguyên nhỏ, nên khoảng khó cắt cho vừa khít. Em để nguyên chứ không chỉnh lại, vì chỉnh sau khi đã xem test thì không còn công bằng.
+
+## 18. Trọng tài nhiễu như vậy thì sao biết lợi thế biến mất là thật?
+
+Em không dám nói chắc, và báo cáo cũng ghi là chưa chứng minh được. Hai nửa tác giả của trọng tài chỉ tương quan 0,05 về thay đổi, nên một mình trọng tài thì chưa đủ. Em tin hơn vào phép chia đôi tác giả vì nó không dùng trọng tài: vẫn bộ gán chính, vẫn những dự báo ấy, chỉ đổi nhóm người đếm mốc mà kết quả đi từ +10,7% xuống −2,4%. Em cũng thử bỏ ngẫu nhiên một nửa tác giả rồi chấm lại bằng nhãn chính. Hệ thống vẫn hơn hằng số 10,9%, vậy ít người đi chưa đủ làm mất lợi thế.
+
+## 19. Bỏ 10% tác giả mà chỉ 32% số bài được gán giống nhau, vậy số đếm có tin được không?
+
+Tin được trong cùng một kho, còn đổi kho thì phải dè dặt. Trong một lần chạy, kho giữ nguyên qua các tuần (ARI 0,99) nên n và c được đếm cùng một cách. Nhưng nếu dựng lại từ một nhóm tác giả khác, nhiều ý sẽ được viết khác đi hoặc không xuất hiện. Vì thế dự báo của em là dự báo cho kho này, và em phải đo lại bằng bộ gán hai với trọng tài chứ không chỉ dựa vào nhãn của mình.
+
+## 20. Khi dùng thật thì đâu biết trước tổng số người, vậy mức thảo luận có ích gì?
+
+Nó trả lời câu "ý nào chiếm phần lớn hơn", không trả lời "có bao nhiêu người". Muốn có số người thì hệ thống tự ước lượng tổng từ 26 tuần gần nhất, và phần đó được chấm riêng bằng CRPS, hơn giữ nguyên 12,1% theo bộ gán chính. Với những ý từ ba người trở lên, trọng tài chấm mức thảo luận chỉ ngang giữ nguyên, −0,1%, nên em không khuyên dựa vào nó để ra quyết định lớn.
+
+## 21. Hàm `implied` trong `model.py` làm gì?
+
+Nó đổi dự báo số người thành xác suất ba hướng. Với mỗi narrative, hàm thử mọi số người có thể xảy ra ở kỳ sau, hỏi luật gán nhãn xem số đó là giảm, chưa rõ hay tăng, rồi cộng xác suất của các số cùng một hướng theo phân phối nhị thức âm. Nhờ vậy hướng và số người không mâu thuẫn nhau. Sau đó mới lấy trung bình với hồi quy logistic và TabPFN.
