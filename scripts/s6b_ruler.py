@@ -21,7 +21,7 @@ raw = raw.filter(pl.col("second") >= 0)
 
 def people(days, name, shift=0):
     got = raw.filter(pl.col("t") < pl.col("T") + days * DAY)
-    got = got.group_by("T", narrative="second").agg(pl.col("author").n_unique().alias(name))
+    got = got.group_by("T", narrative="second").agg(pl.col("author").n_unique().cast(pl.Int64).alias(name))
     return got.with_columns(pl.col("T") + shift * DAY)
 
 

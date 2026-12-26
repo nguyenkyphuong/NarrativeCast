@@ -38,7 +38,7 @@ Mỗi thứ Hai, với mỗi narrative có ít nhất 3 tác giả trong 28 ngà
 
 ## 2. Hướng đo được có thật không: trọng tài độc lập
 
-Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,11 ở `s6b_ruler.md`; 0,09 trên các hàng trọng tài chấm), nên S7 đo lại bằng hai cách. Luật và danh sách lô được commit trước khi chấm (`07_arbiter.md`, `s7_frozen_test.txt`).
+Hai bộ gán nhãn gần như không đồng ý về hướng (κ 0,12 đến 0,15 ở `s6b_ruler.md`, đã sửa ở S8; 0,09 trên các hàng trọng tài chấm), nên S7 đo lại bằng hai cách. Luật và danh sách lô được commit trước khi chấm (`07_arbiter.md`, `s7_frozen_test.txt`).
 
 **Cách 1: người đọc khác, cùng người viết.** Ba LLM (GPT-6.2, Opus 5.6, Gemini Neon) đọc 308 trong 854 lô, tức 12.314 bài, khoảng 36% số bài của mẫu 25% tác giả, ở 12 thời điểm; mù ngày và mù dự báo, mỗi lô tính theo một người đọc (1.880 bài có thêm người đọc thứ hai, chỉ dùng cho độ nhạy) (`s7_arbiter_test.md`).
 
@@ -121,7 +121,7 @@ Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn tr�
 | Việc | Kết quả | Nguồn |
 |---|---|---|
 | Đọc: tìm đúng bài cùng mệnh đề (S@1) | BM25 0,203; embedding 4B 0,373; LLM 0,623 | `s7_ladder.md` |
-| Đoán hướng, h = 28: đủ so với bỏ ngữ nghĩa | train +2,5%; validation +2,9%; test +2,9%; nhãn thứ hai +0,9% (KTC chạm 0) | `s6b_v2_*.md`, `s6b_second.md` |
+| Đoán hướng, h = 28: đủ so với bỏ ngữ nghĩa | train +2,5%; validation +2,9%; test +2,9%; nhãn thứ hai +1,2% (0,1 đến 2,3) | `s6b_v2_*.md`, `s6b_second.md` |
 | Thị phần tương lai, chấm bằng trọng tài: đủ so với bỏ ngữ nghĩa | mọi narrative −0,3%; từ 3 người +1,1% (0,7 đến 1,5) | `s7_arbiter_test.md` |
 | Đoán hướng, chấm bằng trọng tài | +0,8% (KTC chứa 0) | `s7_arbiter_test.md` |
 | Đếm người (V3 cũ), phần thêm của ngữ nghĩa | train +6,6%; validation +0,9%; test −0,3% (H8, không đạt) | `s7_nested*.md` |

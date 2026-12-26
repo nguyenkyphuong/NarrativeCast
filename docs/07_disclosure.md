@@ -51,4 +51,12 @@ Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khó
 - `s7_power.md`: sức phát hiện của phép chấm, chỉ dùng nhãn bộ chính (test đã mở từ S6b).
 - Phân tích lỗi của S6b (`s7_system.md`): luật ghi trước ở `07_arbiter.md` §7.
 
+## S8 (26/12/2026): sửa lỗi mã ở hai bảng của S6b
+- **Lỗi**: `scripts/s6b_after.py` và `scripts/s6b_ruler.py` đưa số đếm kiểu không dấu (UInt32) của bộ gán hai vào luật hướng. Phép `0 − 1` tràn thành số rất lớn, nên narrative có 0 người theo bộ hai bị ghi "tăng rõ" thay vì "giảm rõ". Tìm ra khi đối chiếu κ trong lúc thử mã chấm, **trước khi có số nào của dự báo đăng ký trước**.
+- **Phạm vi**: chỉ các số theo bộ gán hai trong `s6b_second.md` và `s6b_ruler.md`. Không dính: dự báo, mọi kết quả theo nhãn chính, phép phân xử bằng trọng tài và phép chia nửa tác giả ở S7 (đều đổi sang số thực hoặc số có dấu trước), mã chấm S8.
+- **Sửa**: `s6b_ruler.py` đổi kiểu số. `s6b_after.py` đang khóa nên giữ nguyên; `scripts/s8_second_fixed.py` gọi lại nó với số có dấu.
+- **Trước → sau**, h = 28. Nhãn cùng thước: đủ so với trộn −5,4% → −5,1% (−8,7 đến −1,7); so với hằng số −10,8% → −11,7%; κ 0,10 → 0,12. Nhãn lẫn: so với trộn +3,2% → +4,9%; so với tỉ lệ nền +0,5% → +3,5%; so với bỏ ngữ nghĩa +0,9% → +1,2% (0,1 đến 2,3); κ 0,11 → 0,15.
+- Con số "AUC 0,53" cũ ở `09_forecast.md` (bộ hai tự đoán đợt tăng của nó) không có mã lưu lại nên không dựng lại được; thay bằng 0,57, tính với nhãn đã sửa.
+- **Kết luận không đổi**: bộ gán hai vẫn không xác nhận hướng. Phần nhãn lẫn nay đẹp hơn, nhưng vẫn thua hằng số 10,0% nên vẫn không dùng làm chỗ dựa. `07_arbiter.md` là luật đã ghi trước nên giữ nguyên κ 0,11 cũ.
+
 **Giới hạn của "ghi trước"**: có vài cặp commit luật và commit kết quả cách nhau dưới một phút (3dfd69b và 490c215, b534e1e và f0791af, 66edc38 và a63e689). Git chứng minh thứ tự hai commit, không chứng minh mã chưa được chạy trước commit đầu.

@@ -93,14 +93,14 @@ Bảng: `reports/tables/s6b_v2_{val,test}.md`, bản 1 ở `s6b_{val,test}.md`. 
 
 | So với | Train | Validation | Test | Test, nhãn thứ hai |
 |---|---|---|---|---|
-| Tỉ lệ nền | +13,2% (8,7 đến 18,7) | +14,6% (7,9 đến 20,2) | +16,3% (11,7 đến 21,0) | **+0,5% (−0,9 đến 2,0)** |
-| **Trộn có hiệu chỉnh (P1)** | +5,1% (2,8 đến 7,8) | +8,2% (5,8 đến 10,2) | **+11,5% (9,6 đến 13,0)** | +3,2% (1,3 đến 4,9) |
-| Trộn + đặc trưng | +3,1% (1,3 đến 5,4) | +4,6% (2,8 đến 6,5) | +5,5% (4,0 đến 7,0) | +1,3% (−0,3 đến 2,4) |
-| Không ngữ nghĩa | +2,5% (0,7 đến 4,9) | +2,9% (1,5 đến 4,4) | +2,9% (2,0 đến 4,0) | +0,9% (0,0 đến 1,9; cận dưới hơi âm) |
+| Tỉ lệ nền | +13,2% (8,7 đến 18,7) | +14,6% (7,9 đến 20,2) | +16,3% (11,7 đến 21,0) | **+3,5% (1,7 đến 5,5)** |
+| **Trộn có hiệu chỉnh (P1)** | +5,1% (2,8 đến 7,8) | +8,2% (5,8 đến 10,2) | **+11,5% (9,6 đến 13,0)** | +4,9% (2,6 đến 6,7) |
+| Trộn + đặc trưng | +3,1% (1,3 đến 5,4) | +4,6% (2,8 đến 6,5) | +5,5% (4,0 đến 7,0) | +1,8% (−0,0 đến 3,3) |
+| Không ngữ nghĩa | +2,5% (0,7 đến 4,9) | +2,9% (1,5 đến 4,4) | +2,9% (2,0 đến 4,0) | +1,2% (0,1 đến 2,3) |
 
 - **P1 đạt.** h = 14: +5,2% (3,5 đến 6,6); h = 7: +2,4% (1,6 đến 3,2).
 - **P2 đạt**: CRPS số người, h = 28, hơn trộn 7,8% (6,4 đến 9,3), hơn giữ nguyên 12,1% (8,1 đến 16,5).
-- **Ngữ nghĩa ở h = 28**: dương ở cả bốn cột nên đạt luật "giúp ổn định" theo đúng chữ, nhưng nhỏ, và với nhãn thứ hai KTC chạm 0; luật này quá dễ nếu xét bảng ngay dưới, nên **không coi là xác nhận**. Chưa loại được lợi thế sân nhà (đặc trưng và nhãn chính cùng qua embedding Qwen). Ở h = 14 và 7, nhãn thứ hai cho +0,1%, KTC chứa 0. Không trái với H1: H1 là xếp hạng Top-5, đây là hướng thị phần.
+- **Ngữ nghĩa ở h = 28**: dương ở cả bốn cột nên đạt luật "giúp ổn định" theo đúng chữ, nhưng nhỏ, và cận dưới với nhãn thứ hai chỉ là 0,1%; luật này quá dễ nếu xét bảng ngay dưới, nên **không coi là xác nhận**. Chưa loại được lợi thế sân nhà (đặc trưng và nhãn chính cùng qua embedding Qwen). Ở h = 14 và 7, nhãn thứ hai cho +0,3% và −0,1%, KTC chứa 0. Không trái với H1: H1 là xếp hạng Top-5, đây là hướng thị phần.
 - **Không dựa vào vài narrative** (`s6b_robust.md`, nghĩ ra sau khi mở test): bootstrap theo narrative +11,5% (8,4 đến 14,8) so với trộn, +2,9% (1,1 đến 5,0) cho ngữ nghĩa; 75% narrative được lợi; bỏ 5 narrative lợi nhất còn 10,1%; hai nửa năm +9,9% và +13,2%.
 - **Khi hệ thống tự nói** (lớp có xác suất cao nhất, test, h = 28): tăng 35/70, giảm 105/140; trộn + đặc trưng 20/41 và 67/98. Cho cùng số lần nói (precision@k): tăng 32% so với 28%, giảm 49% so với 46%, hai KTC đều chứa 0.
 - **Hiệu chỉnh trên test**: giảm rất sát (48% nói, 50% thật); **tăng bị nói quá ở nhóm cao nhất: 38% nói, 27% thật**.
@@ -112,16 +112,18 @@ Bảng: `reports/tables/s6b_v2_{val,test}.md`, bản 1 ở `s6b_{val,test}.md`. 
 
 | Test, h = 28 | Nhãn chính | n chính, c bộ hai | n và c đều của bộ hai (1.299 hàng) |
 |---|---|---|---|
-| κ với nhãn chính | 1 | 0,11 | 0,10 |
-| Đủ so với trộn | +11,5% | +3,2% | **−5,4% (−7,9 đến −2,8)** |
-| Đủ so với hằng số tốt nhất của nhãn đó | +16,1% | −10,3% | −10,8% |
-| AUC tăng / giảm | 0,74 / 0,80 | 0,52 / 0,62 | 0,46 / 0,57 |
+| κ với nhãn chính | 1 | 0,15 | 0,12 |
+| Đủ so với trộn | +11,5% | +4,9% | **−5,1% (−8,7 đến −1,7)** |
+| Đủ so với hằng số tốt nhất của nhãn đó | +16,1% | −10,0% | −11,7% |
+| AUC tăng / giảm | 0,74 / 0,80 | 0,60 / 0,64 | 0,52 / 0,58 |
 
-Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải do tập con. Con số +3,2% là so hai mô hình đều thua hằng số, **không được dùng làm chỗ dựa**.
+Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải do tập con. Con số +4,9% là so hai mô hình đều thua hằng số, **không được dùng làm chỗ dựa**.
 - **Kết luận được**: mô hình đoán được hướng *theo cách đo của bộ gán chính*. Đáp án "tăng hay giảm" phụ thuộc mạnh vào bộ gán. Chưa có bằng chứng độc lập rằng hệ thống thấy trước được đợt tăng của thảo luận thật.
-- **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision 0,62 so với 0,76 (đủ 450 cặp, `s7_audit.md`; chênh 0,14, KTC 0,02 đến 0,27), và chính số của nó cũng gần như không đoán được đợt tăng của nó (AUC 0,53). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
+- **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision 0,62 so với 0,76 (đủ 450 cặp, `s7_audit.md`; chênh 0,14, KTC 0,02 đến 0,27), và chính số đếm của nó cũng khó đoán được đợt tăng của nó (AUC 0,57 khi xếp theo n nhỏ trước, 1.299 hàng, tính lại ở S8). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
 - Phép chấm 450 cặp ủng hộ (b) một phần: bộ chính gán đúng hơn. Nhưng nó chấm từng cặp bài–câu, không chấm hướng, và bộ chính bỏ sót nhiều hơn (giữ 49% cặp đúng, bộ hai 60%); bỏ sót không đều giữa hai cửa sổ cũng làm sai hướng.
-- **Đã phân xử ở S7** (`07_arbiter.md`, `07_analysis.md` §2): trọng tài độc lập không xác nhận. Hơn hằng số −3,7% (−10,5 đến 3,4), hơn trộn +1,4% (KTC chứa 0). Khi mốc n là người viết khác, vẫn bộ gán chính (bản rút gọn): −2,8% và −2,4% so với hằng số, +4,0% so với trộn. Cách giải thích hợp lý nhất là hồi quy về trung bình: lợi thế đến từ sai số của số vừa đếm, vì số đó vừa là đầu vào vừa là mốc của nhãn. Khi đọc κ 0,11, nhớ mốc nhiễu: hai nửa tác giả của *cùng* bộ chính chỉ đồng ý κ 0,05 (validation, `s7_noise.md`).
+- **Đã phân xử ở S7** (`07_arbiter.md`, `07_analysis.md` §2): trọng tài độc lập không xác nhận. Hơn hằng số −3,7% (−10,5 đến 3,4), hơn trộn +1,4% (KTC chứa 0). Khi mốc n là người viết khác, vẫn bộ gán chính (bản rút gọn): −2,8% và −2,4% so với hằng số, +4,0% so với trộn. Cách giải thích hợp lý nhất là hồi quy về trung bình: lợi thế đến từ sai số của số vừa đếm, vì số đó vừa là đầu vào vừa là mốc của nhãn. Khi đọc κ 0,12 đến 0,15, nhớ mốc nhiễu: hai nửa tác giả của *cùng* bộ chính chỉ đồng ý κ 0,05 (validation, `s7_noise.md`).
+
+**Đã sửa ở S8 (26/12/2026)**: các số theo bộ hai ở mục này và ở cột "nhãn thứ hai" phía trên từng bị sai do lỗi tràn số không dấu (narrative có 0 người bị ghi "tăng rõ"). Kết luận không đổi; bản cũ và bản mới ở `07_disclosure.md`.
 
 ### Được nói gì
 - Được: "đoán hướng **theo nhãn của bộ gán chính** tốt hơn công thức đếm có hiệu chỉnh ở cả ba horizon trên test" (kèm: trên train ở h = 7 là −0,3%); "lợi ích trải trên nhiều narrative"; "xác suất giảm sát thực tế".

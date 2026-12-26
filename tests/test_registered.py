@@ -33,3 +33,9 @@ def test_gain_sign():
 def test_month_boundary_is_utc():
     assert collect.month_of(epoch("2027-01-01") - 1) == "2026-12"
     assert collect.month_of(epoch("2027-01-01")) == "2027-01"
+
+
+def test_label_with_unsigned_counts_treats_zero_as_a_fall():
+    """Lỗi S6b: UInt32 làm 0 − 1 tràn, narrative mất hết người bị ghi là tăng."""
+    n = np.array([20, 20, 20], np.uint32)
+    assert score.label(n, np.array([40, 20, 0], np.uint32)).tolist()[2] == 0

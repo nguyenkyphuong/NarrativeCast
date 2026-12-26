@@ -41,6 +41,7 @@ def people(rows: pl.DataFrame, column: str, name: str) -> pl.DataFrame:
 
 def label(n: np.ndarray, c: np.ndarray) -> np.ndarray:
     """Hướng của một origin; tỉ lệ mốc tính trên mọi narrative còn sống."""
+    n, c = np.asarray(n, float), np.asarray(c, float)  # số không dấu làm 0 − 1 tràn
     return model.direction(c, n, c.sum() / n.sum())
 
 
