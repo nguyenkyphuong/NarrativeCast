@@ -90,7 +90,7 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - **Done khi**: chạy bằng một lệnh từ kết quả đã lưu, có ảnh chụp màn hình.
 
 ## S9 — Báo cáo, slide, vấn đáp · Sonnet
-**Yêu cầu của người dùng (26/12/2026)**: viết như một paper. Báo cáo môn học theo **mẫu ACL**; nộp hội nghị **AITI 2027** (https://aiti-conf.org) để được cộng 1 điểm.
+**Yêu cầu của người dùng (26/12/2026)**: viết như một paper. Báo cáo môn học theo **mẫu ACL**; nộp hội nghị **AITI 2027** (https://aiti-conf.org) để được cộng 1 điểm (tính khi **nộp**, không cần được nhận).
 - AITI (tra 26/12/2026, xem lại trang trước khi nộp): **không nhận mẫu ACL**. Mẫu IEEE hai cột `\documentclass[conference,a4paper]{IEEEtran}`, tiếng Anh, **tối đa 6 trang gồm cả tài liệu tham khảo**, abstract 150–250 từ, PDF. Hạn (23:59 giờ VN): abstract **19/02/2027**, toàn văn **26/02/2027**, kết quả 12/04, camera-ready 19/04; hội nghị 20–21/05/2027 ở TP.HCM, phải có tác giả trình bày. Nộp qua CMT, hợp nhất là Track 6.
 - **Phản biện kín hai chiều**: bỏ tên, trường, email, lời cảm ơn; repo công khai có tên người dùng nên bài nộp không dẫn link repo, dùng bản ẩn danh; cân nhắc đổi tên hệ thống trong bài.
 - [ ] Viết bản ACL đầy đủ trước (ngôn ngữ: hỏi lại nếu người dùng chưa nói), rồi rút thành bản IEEE 6 trang tiếng Anh. Cả hai lấy số từ `docs/report_facts.md`.
