@@ -17,15 +17,15 @@ Ba đợt dự báo đã công khai trước nằm ở `reports/registered/`, ch
 Cần [uv](https://docs.astral.sh/uv/) và `make`; uv tự tải Python 3.12 và thư viện đúng phiên bản trong `uv.lock`.
 
 ```bash
-make setup      # môi trường
-make check      # lint và test
-make demo       # mở demo từ dự báo đã lưu, không cần mạng
-make analysis   # dựng lại bảng phân tích từ dự báo đã lưu, khoảng một phút
-make report     # kiểm mọi con số rồi dựng PDF báo cáo (cần tectonic)
-make slides     # dựng PDF slide (cần tectonic)
+make quick      # một lệnh: cài đặt, chạy test, vẽ lại hình, kiểm mọi con số, mở demo
+make reproduce  # một lệnh: dựng lại mọi bảng phân tích rồi so với bảng gốc, khoảng 5 phút
+make report     # dựng PDF báo cáo (cần tectonic)
+make help       # các lệnh khác, theo từng khâu
 ```
 
-Làm lại từ dữ liệu thô thì chạy lần lượt `make data`, `embed`, `narratives`, `forecast`, `semantic`, `direction`. Khâu lọc, nhúng và xác nhận cần GPU và mất nhiều giờ; `make help` ghi thời gian từng khâu. Kho mã không chứa nội dung bài đăng, nên `demo` và `analysis` cần thư mục `data/` đã dựng.
+`make quick` chỉ cần gói mã nguồn của bài nộp. `make reproduce` cần thêm gói dữ liệu, giải nén đè vào cùng thư mục để có `data/`. Kho mã trên GitHub không kèm dữ liệu lẫn trang demo dựng sẵn, nên ở đó hai lệnh này chỉ chạy được khi đã có `data/`. Các lệnh đã thử trên macOS.
+
+Làm lại từ dữ liệu thô thì chạy lần lượt `make data`, `embed`, `narratives`, `forecast`, `semantic`, `direction`. Khâu lọc, nhúng và xác nhận cần GPU và mất nhiều giờ. Kết quả huấn luyện trên GPU không trùng từng bit, trong khi kho narrative đã khóa bằng mã băm ở `configs/s4_lock.json`; kho dựng lại sẽ bị khóa này chặn ở phần test, muốn chạy tiếp phải tự khóa kho mới.
 
 Mã chính ở `src/narrativecast/`, kiểm thử ở `tests/`, bảng số ở `reports/tables/`. Mọi quyết định kèm lý do nằm trong [`docs/DECISIONS.md`](docs/DECISIONS.md), danh sách giả thuyết và các lần xem tập test ở [`docs/07_disclosure.md`](docs/07_disclosure.md).
 

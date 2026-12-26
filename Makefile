@@ -109,3 +109,19 @@ nop: ## bản nộp có mã số và email (cần hai tệp *_nop.tex chỉ có 
 	mkdir -p reports/nop
 	cd reports/paper && tectonic -X compile report_nop.tex --outdir ../nop
 	cd reports/slides && tectonic -X compile slides_nop.tex --outdir ../nop
+
+.PHONY: quick reproduce package numbers
+numbers:
+	uv run --locked python scripts/s9_top5.py > reports/tables/s9_top5.md
+	uv run --locked python scripts/s9_figures.py
+	uv run --locked python scripts/s9_check_numbers.py
+
+quick: setup test numbers demo  ## MỘT LỆNH, chỉ cần gói mã nguồn: cài đặt, test, vẽ lại hình, kiểm số, mở demo
+
+reproduce: setup test  ## MỘT LỆNH, cần thêm gói dữ liệu: dựng lại mọi bảng phân tích rồi so với bảng gốc (~5 phút)
+	rm -rf logs/tables_goc && mkdir -p logs && cp -R reports/tables logs/tables_goc
+	$(MAKE) analysis numbers
+	diff -r logs/tables_goc reports/tables && echo "ĐẠT: mọi bảng dựng lại giống hệt bảng gốc"
+
+package: ## Đóng gói bài nộp vào dist/
+	./scripts/package.sh

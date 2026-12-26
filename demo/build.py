@@ -239,7 +239,9 @@ def fresh() -> bool:
 
 
 if __name__ == "__main__":
-    if not fresh():
+    if (HERE / "index.html").exists() and not Path("data/processed/topic.parquet").exists():
+        print("Không có dữ liệu bài đăng: mở trang demo đã dựng sẵn.")
+    elif not fresh():
         main()
     if "--no-open" not in sys.argv:
         webbrowser.open((HERE / "index.html").as_uri())

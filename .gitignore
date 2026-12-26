@@ -28,3 +28,5 @@ mlruns/
 reports/nop/
 reports/paper/report_nop.tex
 reports/slides/slides_nop.tex
+
+/dist/
