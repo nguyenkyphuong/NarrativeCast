@@ -21,7 +21,7 @@ cp -R src "$TMP/job/"
 COPYFILE_DISABLE=1 tar cf "$TMP/job.bin" --exclude __pycache__ -C "$TMP/job" .
 MD5="$(openssl md5 -r "$TMP/job.bin" | cut -d' ' -f1)"; mv "$TMP/job.bin" "$TMP/data/topic_$MD5.bin"
 ver() { .venv/bin/python -c "from importlib.metadata import version as v; print(v('$1'))"; }
-PKGS=""; for p in polars transformers scikit-learn joblib sentencepiece protobuf; do PKGS="$PKGS $p==$(ver $p)"; done
+PKGS=""; for p in polars transformers scikit-learn joblib sentencepiece protobuf requests pyyaml; do PKGS="$PKGS $p==$(ver $p)"; done
 sed -e "s/@MD5@/$MD5/g" -e "s/@PKGS@/$PKGS/" scripts/s8_topic_job.py > "$KERNEL/job.py"
 [ "$1" = push ] || { mv "$TMP"/data/*.bin "$KERNEL/"; exit; }
 echo "{\"title\": \"$SLUG-input\", \"id\": \"$USER_NAME/$SLUG-input\", \"licenses\": [{\"name\": \"other\"}]}" > "$TMP/data/dataset-metadata.json"
