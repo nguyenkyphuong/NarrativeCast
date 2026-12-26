@@ -8,6 +8,7 @@
 - S9 — Báo cáo mẫu ACL 11 trang (phần chính 8 trang, đúng quy định ACL: xem DECISIONS) (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
 
 ## Giai đoạn tiếp theo
+- **Đồ án môn học đã chốt để nộp ngày 26/12/2026 với số sơ bộ** (người dùng quyết). Bản nộp: `reports/nop/`. Chấm chính thức là việc sau khi nộp, không phải điều kiện để nộp; bản đã nộp không sửa ngược theo số mới, số mới dùng cho bản AITI.
 - **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán. Có số mới thì sửa theo thứ tự: `report_facts.md` mục G → `report.tex` (Bảng mức thảo luận, mục "Dự báo đăng ký trước: kết quả sơ bộ", kết luận) → slide 12 và 14, `loi_noi.md` trang 12 và 14 → QA câu 12 → README → demo, rồi `make report slides`.
 - **S9b — bản AITI 2027** (IEEE 6 trang, tiếng Anh, ẩn danh), viết sau 11/01/2027. Hình tiếng Anh đã có: `reports/paper/figures/{rulers,volume}_en.pdf`. Hạn abstract 19/02/2027, toàn văn 26/02/2027. Chi tiết `PLAN.md` S9.
 - **S10 — kiểm toán cuối**: lệnh gộp chạy lại từ đầu (chưa có), clone sạch, checklist.
@@ -55,5 +56,5 @@ WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`.
-- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 842af4c ngày 26/12/2026 (đủ S8, gồm luật và kết quả sơ bộ, trước lần chấm chính thức 28/12).
+- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 390124d ngày 26/12/2026 (đủ S8, gồm luật và kết quả sơ bộ, trước lần chấm chính thức 28/12).
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.
