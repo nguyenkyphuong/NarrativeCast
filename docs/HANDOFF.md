@@ -35,7 +35,7 @@
 - **Demo**: `make demo` (HTML tự chứa, ~10 giây, không GPU/mạng). Ảnh: `reports/figures/s8_demo_*.png`. `demo/index.html` có trích bài nên **không commit**, không đăng lên mạng.
 - **Chấm chính thức**, ví dụ ngày 28/12 (P = `.venv/bin/python`, M = `narrativecast.registered`):
   1. `P scripts/s8_fetch.py 2026-12-28` rồi `P -m $M.collect candidates 2026-12-28`
-  2. `P -m $M.collect more` (chấm chủ đề bằng trọng số đã lưu, tại máy; **không học lại**)
+  2. `P -m $M.collect more` (chấm chủ đề bằng trọng số đã lưu, tại máy; **không học lại**; đã thử 300 bài, khớp GPU, 77 giây, nên 2 ngày bài mất khoảng 30 phút, 7 ngày khoảng 1,5–2 giờ: chạy nền)
   3. `./scripts/s8_chain.sh assign` khi đã `s8_embed.sh push` (Kaggle), hoặc máy thuê: `NC_SSH="ssh -p … root@…" ./scripts/s8_ssh.sh embed`, rồi `judge judge`, `judge second`, `judge phi4`
   4. `P -m $M.score check` rồi `P -m $M.score run 2026-12-28 chinh_thuc_2026-11-30 2026-11-30`
   - Ngày 04/01 và 11/01: đổi ngày và origin; ngày 11/01 chạy cả ba origin để có bảng gộp. Sau đó sửa câu "Chấm sơ bộ về mức thảo luận" ở cuối `demo/template.html` theo số mới, `make demo`, `pytest tests/test_demo.py`.
