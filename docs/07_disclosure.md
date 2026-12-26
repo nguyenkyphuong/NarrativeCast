@@ -68,5 +68,5 @@ Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khó
 
 **Giới hạn của "ghi trước"**: có vài cặp commit luật và commit kết quả cách nhau dưới một phút (3dfd69b và 490c215, b534e1e và f0791af, 66edc38 và a63e689). Git chứng minh thứ tự hai commit, không chứng minh mã chưa được chạy trước commit đầu.
 
-## S10 (26/12/2026): phép kiểm thêm sau bài chấm
+## S10 (26/12/2026): phép kiểm thêm sau vòng phản biện cuối
 - `s10_shift_past.md`: Gemini Neon chỉ ra phép chỉnh tần suất của trọng tài mượn nhãn của cả origin sau T. Luật đã khóa cho phép nên số chính giữ −3,7%. Tính lại chỉ bằng quá khứ, làm **sau khi đã thấy kết quả**: −6,6% (−14,0 đến 0,9) so với hằng số, +1,0% (−3,4 đến 5,1) so với trộn. Kết luận không đổi, chỉ bất lợi hơn cho hệ thống; báo cáo ghi cả hai số.
