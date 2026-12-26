@@ -44,7 +44,8 @@ Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khó
 - Q4 và Q5 là câu hỏi phụ, **thêm sau khi thấy validation âm** (§6.9, §6.11), ghi trước khi chấm trên test. Trong Q4, nhóm n ≥ 3 và bộ hai chỉ để báo kèm.
 - Gemini web: lúc đầu bị loại vì chạy sai chế độ, sau đó được nhận theo điều kiện ghi khi đã thấy 1 trong 12 phần đối chứng (§6.10).
 - Cách đọc Q2 khi *đạt* bị siết lại trước khi chấm, theo bản soát của `leakage-auditor` (§6.11).
-- `s7_halves_test.md` (Q5): **ngoại lệ duy nhất có khớp lại mô hình**: bản rút gọn (không ngữ nghĩa, logistic) khớp cuốn chiếu trên nửa tác giả, 8 lần chia, không chọn gì. Hướng mất, thị phần giữ.
+- `s7_halves_test.md` (Q5): **ngoại lệ duy nhất có khớp lại mô hình**: bản rút gọn (không ngữ nghĩa, logistic) khớp cuốn chiếu trên nửa tác giả, 8 lần chia, không chọn gì. Danh sách narrative còn sống và ngày sinh vẫn tính từ mọi tác giả. Hướng: mất phần hơn hằng số, còn hơn trộn 4,0%; thị phần giữ.
+- Bảng validation với riêng Opus 5.6, thấy trước khi đổi người đọc (§6.5): Q2 −5,9%, báo ở `07_analysis.md` §2.
 - `s7_power.md`: sức phát hiện của phép chấm, chỉ dùng nhãn bộ chính (test đã mở từ S6b).
 - Phân tích lỗi của S6b (`s7_system.md`): luật ghi trước ở `07_arbiter.md` §7.
 

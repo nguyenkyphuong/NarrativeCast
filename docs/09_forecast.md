@@ -121,12 +121,12 @@ Trên đúng 1.299 hàng đó, nhãn chính vẫn cho +9,5%, nên không phải 
 - **Kết luận được**: mô hình đoán được hướng *theo cách đo của bộ gán chính*. Đáp án "tăng hay giảm" phụ thuộc mạnh vào bộ gán. Chưa có bằng chứng độc lập rằng hệ thống thấy trước được đợt tăng của thảo luận thật.
 - **Chưa kết luận được** là vì sao. (a) Mô hình học thói quen dai dẳng của bộ chính; hoặc (b) bộ hai quá nhiễu: precision 0,62 so với 0,76 (đủ 450 cặp, `s7_audit.md`; chênh 0,14, KTC 0,02 đến 0,27), và chính số của nó cũng gần như không đoán được đợt tăng của nó (AUC 0,53). Phép "cùng thước" còn bất lợi cho mô hình vì đầu vào vẫn là số đếm của bộ chính.
 - Phép chấm 450 cặp ủng hộ (b) một phần: bộ chính gán đúng hơn. Nhưng nó chấm từng cặp bài–câu, không chấm hướng, và bộ chính bỏ sót nhiều hơn (giữ 49% cặp đúng, bộ hai 60%); bỏ sót không đều giữa hai cửa sổ cũng làm sai hướng.
-- **Đã phân xử ở S7** (`07_arbiter.md`, `07_analysis.md` §2): trọng tài độc lập không xác nhận. Hơn hằng số −3,7% (−10,5 đến 3,4), hơn trộn +1,4% (KTC chứa 0). Khi mốc n là người viết khác, vẫn bộ gán chính: −2,8% và −2,4%. Vậy khả năng (a) không chỉ là "thói quen của bộ gán": phần lợi chủ yếu là đoán sai số của chính phép đếm vừa rồi. Khi đọc κ 0,11, nhớ mốc nhiễu: hai nửa tác giả của *cùng* bộ chính chỉ đồng ý κ 0,05 (validation, `s7_noise.md`).
+- **Đã phân xử ở S7** (`07_arbiter.md`, `07_analysis.md` §2): trọng tài độc lập không xác nhận. Hơn hằng số −3,7% (−10,5 đến 3,4), hơn trộn +1,4% (KTC chứa 0). Khi mốc n là người viết khác, vẫn bộ gán chính (bản rút gọn): −2,8% và −2,4% so với hằng số, +4,0% so với trộn. Cách giải thích hợp lý nhất là hồi quy về trung bình: phần lớn lợi thế là đoán sai số của số vừa đếm, vì số đó vừa là đầu vào vừa là mốc của nhãn. Khi đọc κ 0,11, nhớ mốc nhiễu: hai nửa tác giả của *cùng* bộ chính chỉ đồng ý κ 0,05 (validation, `s7_noise.md`).
 
 ### Được nói gì
 - Được: "đoán hướng **theo nhãn của bộ gán chính** tốt hơn công thức đếm có hiệu chỉnh ở cả ba horizon trên test" (kèm: trên train ở h = 7 là −0,3%); "lợi ích trải trên nhiều narrative"; "xác suất giảm sát thực tế".
 - Phải nói kèm: test đã bị xem cho giả thuyết khác nên là mô tả; **bộ gán thứ hai không xác nhận**; đoán "tăng" chỉ đúng một nửa và bị nói quá.
-- Phải nói kèm từ S7: **trọng tài độc lập không xác nhận lợi thế về hướng**, và lợi thế mất khi mốc đo là người viết khác.
+- Phải nói kèm từ S7: **trọng tài độc lập không xác nhận lợi thế về hướng**, và lợi thế *so với hằng số* mất khi mốc đo là người viết khác.
 - Chưa được: "đoán được hướng thảo luận" mà không nói theo nhãn nào; "ngữ nghĩa chắc chắn giúp"; "phát hiện sớm đợt tăng"; "đã dự báo đúng tương lai".
 
 ## 11. Dự báo đăng ký trước
