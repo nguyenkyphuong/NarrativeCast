@@ -1,7 +1,8 @@
 """Chỉnh tần suất của trọng tài mà chỉ dùng origin trước T → reports/tables/s10_shift_past.md
 
 Luật đã khóa (07_arbiter.md) chỉnh bằng các origin khác, gồm cả origin sau T. Bảng này là phép
-kiểm độ nhạy làm sau khi đã thấy kết quả; không thay số chính. Origin đầu không có quá khứ nên giữ nguyên.
+kiểm độ nhạy làm sau khi đã thấy kết quả; không thay số chính. Origin đầu không có
+quá khứ nên giữ nguyên.
 """
 
 import sys

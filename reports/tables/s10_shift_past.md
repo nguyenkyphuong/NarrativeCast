@@ -1,7 +1,8 @@
 # S10 — Chỉnh tần suất trọng tài chỉ bằng quá khứ, h = 28
 
-Luật đã khóa (07_arbiter.md) chỉnh bằng các origin khác, gồm cả origin sau T. Bảng này là phép kiểm
-độ nhạy làm sau khi đã thấy kết quả; không thay số chính. Origin đầu không có quá khứ nên giữ nguyên.
+Luật đã khóa (07_arbiter.md) chỉnh bằng các origin khác, gồm cả origin sau T. Bảng này là phép
+kiểm độ nhạy làm sau khi đã thấy kết quả; không thay số chính. Origin đầu không có
+quá khứ nên giữ nguyên.
 
 
 | val (141 hàng) | Giá trị | KTC theo origin | KTC theo narrative |
