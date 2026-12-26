@@ -1,7 +1,0 @@
-{
-  "mcpServers": {
-    "context7": { "type": "http", "url": "https://mcp.context7.com/mcp" },
-    "hf": { "type": "http", "url": "https://huggingface.co/mcp" },
-    "playwright": { "type": "stdio", "command": "npx", "args": ["-y", "@playwright/mcp@latest"] }
-  }
-}
