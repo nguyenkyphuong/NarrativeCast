@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Nối các lượt GPU của việc chấm dự báo đăng ký trước. Chạy lại được từ bước bất kỳ.
-#   s8_chain.sh assign [embed|judge|second|phi4]   nhúng → 14B → 32B → phi-4, trên mọi ứng viên (không chờ bộ lọc)
+#   s8_chain.sh assign [embed|judge|second|control|phi4]   nhúng → 14B → 32B → đối chứng nhúng → phi-4, trên mọi ứng viên
 #   s8_chain.sh topic                              chờ bộ lọc chủ đề rồi lập data/registered/topic.parquet
 set -euo pipefail
 PY=.venv/bin/python; D=data/registered
@@ -27,17 +27,27 @@ judge() { # <vai> <mô hình> <token> <số phần>
   local name="${2%@*}"; $PY -m narrativecast.registered.assign add "$1" "$D/out_$1/${name##*/}.parquet"
   say "XONG $1"
 }
-case "${1:?assign | topic}" in
-topic)
-  wait_for 480 ./scripts/s8_topic.sh status
-  ./scripts/s8_topic.sh pull > /dev/null
-  $PY -m narrativecast.registered.collect topic $D/topic_out/raw.parquet $D/topic_out/calibration.json
-  say "XONG topic" ;;
-assign)
-  at="${2:-embed}"
-  case "$at" in embed) wait_for 240 ./scripts/s8_embed.sh status; ./scripts/s8_embed.sh pull > /dev/null; $PY -m narrativecast.registered.embed check; say "XONG embed" ;; esac
-  case "$at" in embed | judge) judge judge "$M14" 5000 2 ;; esac
-  case "$at" in embed | judge | second) judge second "$M32" 2000 1 ;; esac
-  judge phi4 "$PHI" 5000 2 ;;
-*) echo "Error: lệnh lạ $1"; exit 2 ;;
-esac
+embedded() {
+  wait_for 240 ./scripts/s8_embed.sh status
+  ./scripts/s8_embed.sh pull > /dev/null
+  $PY -m narrativecast.registered.embed check
+}
+main() { # trong hàm để bash đọc hết tệp trước khi chạy: sửa tệp giữa chừng không làm hỏng lượt đang chạy
+  case "${1:?assign | topic}" in
+  topic)
+    wait_for 480 ./scripts/s8_topic.sh status
+    ./scripts/s8_topic.sh pull > /dev/null
+    $PY -m narrativecast.registered.collect topic $D/topic_out/raw.parquet $D/topic_out/calibration.json
+    say "XONG topic" ;;
+  assign)
+    local at="${2:-embed}"
+    case "$at" in embed) embedded; say "XONG embed" ;; esac
+    case "$at" in embed | judge) judge judge "$M14" 5000 2 ;; esac
+    case "$at" in embed | judge | second) judge second "$M32" 2000 1 ;; esac
+    case "$at" in embed | judge | second | control) # chỉ còn 300 bài đối chứng chưa nhúng ở đây
+      ./scripts/s8_embed.sh push 2>&1 | tail -1; sleep 20; embedded; say "XONG control" ;; esac
+    judge phi4 "$PHI" 5000 2 ;;
+  *) echo "Error: lệnh lạ $1"; exit 2 ;;
+  esac
+}
+main "$@"; exit
