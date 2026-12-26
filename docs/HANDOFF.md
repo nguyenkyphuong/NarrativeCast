@@ -46,7 +46,7 @@
 - **Không sửa** `src/narrativecast/{direction,forecast,narratives}/`, `config.py`, `configs/default.yaml`, `uv.lock`, `scripts/s6b_after.py` (khóa tag `s6b-lock`), các tệp luật và tệp đăng ký. Không `uv add`.
 
 ## Việc dở dang
-- **Người dùng điền**: họ tên, mã số, lớp, email ở khối `\author` của `report.tex` và trang đầu `slides.tex`, rồi `make report slides`.
+- Khối tác giả của `report.tex` và trang đầu `slides.tex` đã điền tên năm thành viên, không có mã số và email vì repo công khai. Bản nộp có đủ: `make nop` tạo `reports/nop/*.pdf` từ `report_nop.tex`, `slides_nop.tex`; các tệp này chỉ có trên máy, không commit. Email bốn bạn ngoài người dùng suy theo mẫu mã số sinh viên, cần xác nhận.
 - Bản AITI (S9b).
 
 ## Đang chờ từ công cụ ngoài

@@ -103,3 +103,9 @@ report:  ## Kiểm số rồi dựng PDF báo cáo (cần tectonic: brew install
 
 slides:  ## Dựng PDF slide
 	cd reports/slides && tectonic -X compile slides.tex
+
+.PHONY: nop
+nop: ## bản nộp có mã số và email (cần hai tệp *_nop.tex chỉ có trên máy)
+	mkdir -p reports/nop
+	cd reports/paper && tectonic -X compile report_nop.tex --outdir ../nop
+	cd reports/slides && tectonic -X compile slides_nop.tex --outdir ../nop

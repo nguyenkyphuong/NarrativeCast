@@ -15,8 +15,11 @@
 \setlength{\emergencystretch}{2em}
 
 \title{NarrativeCast: dự báo mức thảo luận của narrative trên mạng xã hội,\\ và cái bẫy trong nhãn ``tăng hay giảm''}
-% NGƯỜI NỘP ĐIỀN: họ tên, mã số, lớp, giảng viên
-\author{{[Họ và tên]} \\ {[Mã số sinh viên, lớp]} \\ Môn Khai thác dữ liệu truyền thông xã hội \\ \texttt{[email]}}
+% Bản nộp (make nop) thêm email từ tệp không đưa lên git
+\providecommand{\emailnhom}{}
+\author{Nguyễn Kỳ Phương \quad Nguyễn Thị Ngọc Phước \quad Nguyễn Thành Trung \\
+{\bf Mạc Nguyễn Gia Huy \quad Võ Tấn Đạt} \\
+Khoa Khoa học và Kỹ thuật thông tin, Trường Đại học Công nghệ thông tin, ĐHQG TP.HCM\emailnhom}
 
 \begin{document}
 \maketitle
@@ -274,7 +277,7 @@ NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp 
 
 \section*{Hạn chế (Limitations)}
 
-Nhãn dùng để học và để chấm dự báo đều do máy tạo. Người chấm chỉ có một, là tác giả đồ án, và chỉ kiểm mẫu ở khâu lọc chủ đề, khâu chọn embedding và chất lượng của kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc hơn một phần ba số lô dự kiến và phải đổi người đọc giữa chừng vì hết hạn mức. Nó đọc lại bài của chính những tác giả mà bộ chính đã đếm, dùng chung danh sách mệnh đề và bộ dò câu nêu ý kiến, nên nó độc lập về cách đọc chứ không độc lập về mẫu người.
+Nhãn dùng để học và để chấm dự báo đều do máy tạo. Người chấm chỉ có một, là một thành viên của nhóm, và chỉ kiểm mẫu ở khâu lọc chủ đề, khâu chọn embedding và chất lượng của kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc hơn một phần ba số lô dự kiến và phải đổi người đọc giữa chừng vì hết hạn mức. Nó đọc lại bài của chính những tác giả mà bộ chính đã đếm, dùng chung danh sách mệnh đề và bộ dò câu nêu ý kiến, nên nó độc lập về cách đọc chứ không độc lập về mẫu người.
 
 Năm 2026 đã được mở nhiều lần cho các giả thuyết khác nhau, còn bằng chứng từ những dự báo công khai trước mới chỉ là sơ bộ. Cách giải thích bằng hồi quy về trung bình hợp với những gì quan sát được nhưng chưa được chứng minh, và phép chia đôi tác giả dùng một bản rút gọn chứ không phải cả hệ thống.
 
@@ -286,9 +289,8 @@ Bài trên Hacker News là công khai, nhưng người viết không nghĩ tới
 
 \section*{Lời cảm ơn và khai báo dùng AI (Acknowledgments)}
 
-Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, còn ngữ cảnh của chúng và nội dung các công trình dùng làm luận cứ chính thì được AI đọc toàn văn, đối chiếu. Người nộp chịu trách nhiệm về nội dung cuối cùng.
+Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, còn ngữ cảnh của chúng và nội dung các công trình dùng làm luận cứ chính thì được AI đọc toàn văn, đối chiếu. Nhóm tác giả chịu trách nhiệm về nội dung cuối cùng.
 
-\bibliographystyle{acl_natbib}
 \bibliography{paper}
 
 \appendix

@@ -2,7 +2,7 @@
 
 Khoảng 15 phút, mỗi trang chừng một phút. Đây là lời để tập, không cần đọc nguyên văn.
 
-**Trang 1.** Em chào thầy cô. Đồ án của em tên là NarrativeCast. Em thử dự báo xem trong vài tuần tới một cộng đồng sẽ bàn nhiều về ý nào. Trong lúc làm, em gặp một cái bẫy ở cách đặt nhãn, và hôm nay em xin kể cả hai chuyện.
+**Trang 1.** Em chào thầy cô. Đồ án của nhóm em tên là NarrativeCast. Nhóm em thử dự báo xem trong vài tuần tới một cộng đồng sẽ bàn nhiều về ý nào. Trong lúc làm, em gặp một cái bẫy ở cách đặt nhãn, và hôm nay em xin kể cả hai chuyện.
 
 **Trang 2.** Trước hết là chữ narrative. "AI viết code" là một chủ đề, mình không thể đồng ý hay phản đối nó. Còn "mã do AI viết không đáng tin" là một nhận định, có người tin, có người cãi. Em theo dõi những nhận định như vậy. Cứ mỗi thứ Hai, hệ thống đoán xem mỗi nhận định sẽ có bao nhiêu người nhắc tới.
 

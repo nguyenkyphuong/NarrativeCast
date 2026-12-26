@@ -23,3 +23,8 @@ mlruns/
 /.mcp.json
 /HUONG_DAN.md
 /setup.sh
+
+# Bản nộp có mã số sinh viên và email, chỉ giữ trên máy
+reports/nop/
+reports/paper/report_nop.tex
+reports/slides/slides_nop.tex
