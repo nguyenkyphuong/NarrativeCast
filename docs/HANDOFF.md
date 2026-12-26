@@ -52,5 +52,5 @@ WAITING_FOR_USER: no
 
 ## Ghi chú cho session sau
 - Apple M4, 16 GB, dùng chung; đặt `OMP_NUM_THREADS=2`.
-- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 111684f; mọi commit S8 **chưa đẩy**.
+- GitHub **công khai**: `master` đẩy vào `main` bằng `git push` thường, chỉ khi người dùng bảo. **Không ghi đè lịch sử `main`**. Đã đẩy tới 842af4c ngày 26/12/2026 (đủ S8, gồm luật và kết quả sơ bộ, trước lần chấm chính thức 28/12).
 - Cấm GPT-6.3 Astra; script ghim `gpt-6.2-astra`.
