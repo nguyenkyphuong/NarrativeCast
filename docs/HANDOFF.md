@@ -5,7 +5,7 @@
 **ĐIỂM 10**, bằng **một hệ thống dự đoán hướng thảo luận của một chủ đề**. Trình bày theo hệ thống trước; "ngữ nghĩa có giúp không" chỉ là ablation.
 
 ## Giai đoạn vừa xong
-- S9 — Báo cáo mẫu ACL 10 trang (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
+- S9 — Báo cáo mẫu ACL 11 trang (phần chính 8 trang, đúng quy định ACL: xem DECISIONS) (`reports/paper/report.{tex,pdf}`), slide 15 trang (`reports/slides/slides.{tex,pdf}`, lời nói `loi_noi.md`), `reports/QA.md` 17 câu (26/12/2026). Mọi số lấy từ `docs/report_facts.md`; `scripts/s9_check_numbers.py` kiểm. Đã qua hai vòng phản biện Codex và một vòng `leakage-auditor`, các lỗi nêu ra đã sửa.
 
 ## Giai đoạn tiếp theo
 - **Việc có hẹn giờ, session nào tới ngày thì làm**: chấm chính thức **sau 07:00 giờ VN ngày 28/12/2026 (origin 30/11), 04/01/2027 (07/12), 11/01/2027 (14/12, sạch nhất)**. Lệnh ở dưới. Báo cả lần sơ bộ lẫn chính thức, cả hai bộ gán. Có số mới thì sửa theo thứ tự: `report_facts.md` mục G → `report.tex` (Bảng mức thảo luận, mục "Dự báo đăng ký trước: kết quả sơ bộ", kết luận) → slide 12 và 14, `loi_noi.md` trang 12 và 14 → QA câu 12 → README → demo, rồi `make report slides`.

@@ -11,7 +11,7 @@
 \renewcommand{\tablename}{Bảng}
 \usepackage{etoolbox}
 \AtBeginDocument{\patchcmd{\thebibliography}{References}{Tài liệu tham khảo}{}{}\renewcommand{\bibsection}{\section*{Tài liệu tham khảo}}}
-\newcommand{\kt}[1]{{\footnotesize (#1)}}
+\newcommand{\kt}[1]{(#1)}
 \setlength{\emergencystretch}{2em}
 
 \title{NarrativeCast: dự báo mức thảo luận của narrative trên mạng xã hội,\\ và cái bẫy trong nhãn ``tăng hay giảm''}
@@ -22,7 +22,7 @@
 \maketitle
 
 \begin{abstract}
-Khi một cộng đồng tranh luận, có những ý kiến được ngày càng nhiều người nhắc lại và có những ý lặng dần. Đồ án này xây một hệ thống theo dõi các ý kiến như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi thứ Hai dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu năm 2026, hệ thống đoán hướng tăng hay giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Kết quả này trông đẹp nhưng không đứng vững: khi một trọng tài độc lập đo lại hướng, hệ thống không hơn nổi một dự báo hằng số, kể cả sau khi đã chỉnh cho khớp tần suất nhãn (−3,7\%; −10,5 đến 3,4). Chúng tôi lần ra nguyên nhân hợp lý nhất nằm ở cách đặt nhãn, vì mốc để gọi là ``tăng'' cũng chính là số đếm mà mô hình được nhìn thấy, nên đoán được sai số của phép đếm cũng được tính là đoán đúng. Phần còn lại bền hơn là việc chia mức thảo luận giữa các narrative, tuy ở đây các phép đo cũng chưa thống nhất. Biểu diễn ngữ nghĩa giúp rõ ở khâu tìm narrative, còn khi dự báo thì chỉ thêm được rất ít.
+Khi một cộng đồng tranh luận, có ý được ngày càng nhiều người nhắc lại và có ý lặng dần. Đồ án này theo dõi các ý như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi tuần dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu 2026, hệ thống đoán hướng tăng giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Nhưng khi một trọng tài độc lập đo lại, hệ thống không hơn nổi dự báo hằng số (−3,7\%; −10,5 đến 3,4). Nguyên nhân hợp lý nhất nằm ở nhãn: mốc để gọi là ``tăng'' cũng là số đếm mà mô hình đã thấy, nên đoán trúng sai số đếm cũng được điểm. Việc chia mức thảo luận giữa các narrative thì bền hơn, tuy các phép đo chưa thống nhất. Ngữ nghĩa giúp rõ khi tìm narrative và rất ít khi dự báo.
 \end{abstract}
 
 \section{Giới thiệu}
@@ -41,12 +41,11 @@ Lúc đầu chúng tôi coi hướng tăng giảm là kết quả chính, và co
 
 \paragraph{Từ theo dõi sang dự báo.} BERTrend phân loại chủ đề thành tín hiệu yếu hay mạnh ở hiện tại \citep{boutaleb2024bertrendneuraltopicmodeling}, chưa đưa ra xác suất cho tương lai. \citet{zve2026predictingemergingtopicsoutliers} dự đoán một bài báo lẻ loi có trở thành hạt nhân của chủ đề mới không, và cho thấy điểm F1 khi đánh giá theo thời gian thấp hơn hẳn khi kiểm chứng chéo. DEEP \citep{La_Gatta_2026} dự báo khối lượng và cảm xúc của phong trào \#MeToo, trong đó tăng hay giảm được định nghĩa so với trung bình 28 ngày của chính chuỗi đầu vào. \citet{gerard2025crossplatformnarrativepredictionleveraging} dự báo narrative có lan sang nền tảng khác không. Bảng~\ref{tab:related} đặt các công trình này cạnh đồ án. Hai cột cuối là chỗ khác nhau rõ nhất: trong mười bài về narrative và xu hướng mà chúng tôi đọc toàn văn, không bài nào so với ``giữ nguyên'' đúng nghĩa hay đo mốc của nhãn tách khỏi đầu vào.
 
-\begin{table}[t]
-\centering\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{1.75cm}>{\raggedright\arraybackslash}p{1.75cm}cc@{}}
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3cm}>{\raggedright\arraybackslash}p{5.2cm}cc@{}}
 \toprule
- & Đơn vị & Dự báo & \shortstack{Giữ\\nguyên} & \shortstack{Mốc\\riêng} \\
+ & Đơn vị & Dự báo & Giữ nguyên & Mốc riêng \\
 \midrule
 BERTrend & chủ đề & không & -- & -- \\
 Farr & narrative & không & -- & -- \\
@@ -58,7 +57,7 @@ Gerard & narrative & lan nền tảng, 3 đến 14 ngày & không & không \\
 \end{tabular}
 \caption{So với các công trình gần nhất. ``Giữ nguyên'': có so với việc lặp lại mức vừa quan sát. ``Mốc riêng'': có đo mốc của nhãn tách khỏi đầu vào.}
 \label{tab:related}
-\end{table}
+\end{table*}
 
 \paragraph{Đánh giá và cái bẫy của mốc.} Lặp lại quá khứ là một đối thủ khó chịu hơn vẻ ngoài: trên hoạt động theo chủ đề ở Twitter và YouTube, nó có sai số trung bình thấp nhất trong các baseline của \citet{ng2022experimentalevaluationbaselinesforecasting}, dù không thắng ở mọi thước đo. \citet{Hewamalage_2022} cũng nhấn mạnh rằng thiếu phép so đó thì không đánh giá được một mô hình phức tạp. Về rò rỉ, \citet{Kapoor_2023} tìm thấy lỗi này ở 17 lĩnh vực dùng học máy, còn \citet{zhang2026temporalleakagellmbacktesting} cho thấy với mô hình ngôn ngữ, so điểm trước và sau mốc huấn luyện chưa đủ để kết luận là sạch. Thước đo cũng có thể tự sinh ra điểm: \citet{upadhyay2026timeseriesfoundationmodelsforecast} gặp một luật tầm thường xếp hạng trông rất tốt trong khi không dự báo được gì.
 
@@ -86,7 +85,7 @@ Chúng tôi chọn Hacker News vì ở đó chính những lập trình viên b�
 
 Dữ liệu gồm 15.844.178 bài Hacker News từ 01/2023 đến 20/12/2026, lấy từ bản sao công khai trên Hugging Face và nối dài bằng API chính thức. Kho gốc thiếu ba dải, mỗi dải 10.001 bài, cùng một khoảng nhỏ 97 bài, nên chúng tôi tải bù; sau đó không ngày nào trong 1.450 ngày bị trống. Điểm bình chọn và số bình luận bị loại từ đầu, vì kho chỉ lưu giá trị ở lúc thu thập chứ không phải ở thời điểm dự báo.
 
-Việc lọc ra bài nói về AI trong lập trình làm theo hai bước. Bước từ khóa cho 1.878.540 bài ứng viên, với danh sách từ chỉ gồm tên có trước 2023 và tự mở rộng hằng tháng từ các tháng đã qua. Bước sau là bốn mô hình phân loại học trên 35.967 nhãn, được cập nhật theo kỳ và luôn chỉ học nhãn của quá khứ. Kết quả còn 432.030 bài của 73.978 tác giả (Hình~\ref{fig:volume}). Trên 1.200 bài do ba họ mô hình gán mù, bộ lọc có precision 0,865 (0,828 đến 0,895) và recall 0,786 (0,733 đến 0,841) trong tập ứng viên; tính cả bài bị loại ở bước từ khóa thì recall chỉ khoảng 0,69 (0,54 đến 0,73). Một người chấm mù 80 bài ở mỗi trong hai phiên bản trước của bộ lọc, khớp với nhãn máy 75 và 72 bài.
+Việc lọc ra bài nói về AI trong lập trình làm theo hai bước. Bước từ khóa cho 1.878.540 bài ứng viên, với danh sách từ chỉ gồm tên có trước 2023 và tự mở rộng hằng tháng từ các tháng đã qua. Bước sau là bốn mô hình phân loại học trên 35.967 nhãn, được cập nhật theo kỳ và luôn chỉ học nhãn của quá khứ. Kết quả còn 432.030 bài của 73.978 tác giả (Hình~\ref{fig:volume}). Trên 1.200 bài do ba họ mô hình gán mù, bộ lọc có precision 0,865 (0,828 đến 0,895) và recall 0,786 (0,733 đến 0,841) trong tập ứng viên; tính cả bài bị loại ở bước từ khóa thì recall chỉ khoảng 0,69 (0,54 đến 0,73). Một người chấm mù 80 bài ở mỗi trong hai phiên bản trước của bộ lọc, khớp với nhãn máy 75 và 72 bài. Ở các mốc đổi mô hình, lượng bài lọt qua có nhảy một bậc nhỏ, tỉ số từ 0,94 đến 1,13.
 
 \begin{figure}[t]
 \centering
@@ -147,7 +146,7 @@ Số người của một narrative thường rất nhỏ nên mô hình đượ
 
 \paragraph{Test không còn sạch.} Trước khi có mô hình cuối, năm 2026 đã được mở để kiểm những giả thuyết khác, trong đó có giả thuyết về ngữ nghĩa ở mục~\ref{sec:semantic}. Chúng tôi liệt kê mọi lần mở trong Phụ lục~\ref{app:disclosure} và coi mọi con số trên test là mô tả. Để có bằng chứng sạch hơn, ngày 25/12/2026 chúng tôi công khai 361 dự báo kèm mã băm cho ba đợt 30/11, 07/12 và 14/12, lúc cả ba kỳ 28 ngày đều còn dang dở. Dữ liệu trong kho khi đó dừng ở 20/12, tức đã chứa một phần kết quả của cả ba đợt dù mô hình không dùng tới.
 
-\paragraph{Ba cách đo lại.} \emph{Bộ gán hai} thay cả hai khâu bằng mô hình khác họ, MiniLM chọn mệnh đề và phi-4 \citep{abdin2024phi4technicalreport} xác nhận. \emph{Trọng tài} gồm ba mô hình GPT-6.2, Opus 5.6 và Gemini Neon, đọc 12.314 bài ở 12 thời điểm không chồng nhau. Bài lấy từ một mẫu 25\% tác giả, và trọng tài đọc mỗi bài cùng toàn bộ danh sách mệnh đề, không qua embedding, không biết ngày đăng và dự báo. \emph{Người viết khác} thì giữ nguyên bộ gán chính nhưng chia tác giả ngẫu nhiên thành hai nửa A và B; một bản rút gọn của hệ thống, chỉ gồm phần đếm và hồi quy logistic, được học trên nửa A, còn mốc $n_i$ có thể đếm trên A hoặc trên B. Câu hỏi và điều kiện đạt của trọng tài được ghi trước khi có số; những chỗ sửa về sau nằm trong Phụ lục~\ref{app:disclosure}.
+\paragraph{Ba cách đo lại.} \emph{Bộ gán hai} thay cả hai khâu bằng mô hình khác họ, MiniLM chọn mệnh đề và phi-4 \citep{abdin2024phi4technicalreport} xác nhận. \emph{Trọng tài} gồm ba mô hình GPT-6.2, Opus 5.6 và Gemini Neon, đọc 12.314 bài ở 12 thời điểm không chồng nhau, tức 308 trong 854 lô dự kiến. Bài lấy từ một mẫu 25\% tác giả, và trọng tài đọc mỗi bài cùng toàn bộ danh sách mệnh đề, không qua embedding, không biết ngày đăng và dự báo. \emph{Người viết khác} thì giữ nguyên bộ gán chính nhưng chia tác giả ngẫu nhiên thành hai nửa A và B; một bản rút gọn của hệ thống, chỉ gồm phần đếm và hồi quy logistic, được học trên nửa A, còn mốc $n_i$ có thể đếm trên A hoặc trên B. Câu hỏi và điều kiện đạt của trọng tài được ghi trước khi có số; những chỗ sửa về sau nằm trong Phụ lục~\ref{app:disclosure}.
 
 \section{Kết quả}
 
@@ -198,7 +197,7 @@ Bảng~\ref{tab:main} cho thấy hệ thống hơn mọi đối thủ ở cả b
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/rulers.pdf}
-\caption{Cùng câu hỏi về hướng, 28 ngày, test, khác cách đo mốc $n_i$. Thanh là khoảng tin cậy 95\%; riêng bản rút gọn là giá trị nhỏ nhất và lớn nhất của 8 lần chia tác giả.}
+\caption{Cùng câu hỏi về hướng, 28 ngày, test, khác cách đo mốc $n_i$; trục ngang là phần sai số giảm được so với hằng số. Dòng ``379 hàng'' chỉ gồm những hàng mà trọng tài cũng chấm. Thanh là khoảng tin cậy 95\%; riêng bản rút gọn là giá trị nhỏ nhất và lớn nhất của 8 lần chia tác giả.}
 \label{fig:rulers}
 \end{figure}
 
@@ -245,6 +244,13 @@ Dự báo phần của từng narrative không cần mốc so sánh nên tránh 
 
 Đợt 30/11 mới có 26 trong 28 ngày khi báo cáo này được viết, nên các số ở nửa dưới Bảng~\ref{tab:level} là sơ bộ. Theo bộ chính, hệ thống chia mức thảo luận tốt hơn giữ nguyên 20,4\%. Theo bộ gán hai, phần hơn gần như bằng không. Về hướng, hệ thống hơn tỉ lệ nền 1,1\% theo bộ chính và kém 2,0\% theo bộ hai. Bộ hai nhiễu hơn nên có thể đã làm mờ lợi thế, nhưng với một đợt duy nhất chúng tôi không thể phân biệt điều đó với khả năng lợi thế chỉ có trong mắt bộ chính. Ngoài ra, 21 trong 26 ngày đã nằm trong kho dữ liệu lúc đăng ký, dù dự báo không dùng tới. Ba đợt sẽ được chấm chính thức vào 28/12/2026, 04/01 và 11/01/2027 theo luật đã công bố; đợt cuối sạch nhất vì phần lớn kết quả lúc đăng ký chưa xảy ra.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/cases.pdf}
+\caption{Ba trường hợp do máy chọn theo luật ghi trước. Đường xám là bốn tuần hệ thống đã thấy, đường cam là bốn tuần sau đó. Số ở đầu mỗi ô là số người trong 28 ngày.}
+\label{fig:cases}
+\end{figure*}
+
 \subsection{Ngữ nghĩa giúp được gì}
 \label{sec:semantic}
 
@@ -256,42 +262,44 @@ Tên đề tài đặt kỳ vọng vào biểu diễn ngữ nghĩa, nên chúng 
 
 Lời ``tăng'' của hệ thống nên được nghe dè dặt. Khi hệ thống cho xác suất từ 0,5 trở lên, theo nhãn bộ chính nó đúng 78\% trong 122 lần nói giảm nhưng chỉ 53\% trong 45 lần nói tăng. Nhóm narrative được cho xác suất tăng cao nhất nhận trung bình 38\%, trong khi thực tế chỉ 27\% tăng. Đối thủ trộn + đặc trưng cũng đúng 78\% khi nói giảm (67 lần) và còn đúng hơn khi nói tăng, 65\% trong 31 lần, nên cái hơn của hệ thống là dám nói nhiều hơn chứ không phải nói trúng hơn. Theo trọng tài thì cả hai lời đều yếu: đúng 40\% trong 20 lần nói giảm và 11\% trong 9 lần nói tăng. Lợi thế trước công thức trộn tập trung ở narrative dưới 28 ngày tuổi (+21,8\%) và còn 7,4\% ở narrative từ 84 ngày, một phần vì công thức trộn chưa có lịch sử để dựa vào khi narrative còn mới. Về số người, những lần thực tế vượt hẳn khoảng dự báo 95\% chỉ chiếm 1,6\% số hàng và 8\% tổng sai số; phần lớn sai số là những lệch nhỏ rải đều.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/cases.pdf}
-\caption{Ba trường hợp do máy chọn theo luật ghi trước. Đường xám là bốn tuần hệ thống đã thấy, đường cam là bốn tuần sau đó. Số ở đầu mỗi ô là số người trong 28 ngày.}
-\label{fig:cases}
-\end{figure*}
-
 Hình~\ref{fig:cases} minh họa bằng ba trường hợp. Ngày 27/04/2026, narrative ``AI tăng năng suất cho việc không cần sáng tạo'' có 29 người và bốn tuần trước đó đi ngang. Hệ thống dự báo 49,4 người với 72\% khả năng tăng, thực tế là 52. Tuần đầu tiên sau dự báo số người còn giảm, nên ai kéo dài đường gần nhất sẽ đoán sai. Ngày 02/03, ``mã AI viết không đáng tin'' đang ở mức cao là 64 người; hệ thống đoán lên 78,1 nhưng nó hạ dần còn 51. Ngày 02/02, ``mã AI làm tăng gánh nặng bảo trì'' đi từ 5 lên 10 người trong khi hệ thống chỉ cho 5\% khả năng tăng. Với số nhỏ như vậy, thêm vài người viết là nhãn đã đổi, và khó nói đó là lỗi của mô hình hay chỉ là may rủi. Ngay cả trường hợp đoán đúng cũng không được trọng tài gọi là tăng: trên mẫu tác giả của mình, trọng tài đếm từ 6 lên 9 người và xếp vào ``chưa rõ''.
 
-\section{Độ tin cậy của narrative và các giới hạn}
+\section{Narrative tìm được có đáng tin không}
 
 Mọi kết quả ở trên dựa vào việc narrative được tìm đúng. Lần nghiệm thu đầu tiên của kho đã trượt ở cả độ đúng mệnh đề (0,784, cần 0,80) lẫn độ ổn định giữa hai lần chạy (ARI 0,56, cần 0,60). Sau khi sửa khâu viết câu và khâu xác nhận, lần thứ hai trên các thời điểm khác đạt 0,940; một người chấm mù 100 mục trong số đó cũng cho 0,94. Con số này hơi đẹp vì phần lớn câu mệnh đề đã gặp trong lúc chỉnh. Phép thử công bằng hơn là validation, chấm một lần sau khi khóa: 0,800 (0,746 đến 0,873) số bài đúng mệnh đề và 0,800 (0,680 đến 0,907) số phần tử là narrative thật, tính cả trường hợp hai người chấm bất đồng là sai. Kho gần như không đổi giữa hai tuần liền nhau (ARI 0,99). Khi bỏ ngẫu nhiên 10\% tác giả rồi dựng lại, ARI là 0,80, nhưng chỉ tính trên 32\% số bài mà cả hai lần cùng gán; kể cả bài không khớp thì còn 0,42.
-
-Nhãn dùng để học và để chấm dự báo đều do máy tạo. Người chấm chỉ có một, là tác giả đồ án, và chỉ kiểm mẫu ở khâu lọc chủ đề, khâu chọn embedding và chất lượng của kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc 308 trong 854 lô dự kiến và phải đổi người đọc bốn lần vì hết hạn mức, hai lần trong số đó sau khi đã thấy kết quả validation bất lợi. Trọng tài đọc lại bài của chính những tác giả mà bộ chính đã đếm, lại dùng chung danh sách mệnh đề và bộ dò câu nêu ý kiến, nên nó độc lập về cách đọc chứ không độc lập về mẫu người. Bộ lọc chủ đề còn tạo những bậc nhỏ ở các mốc đổi mô hình, tỉ số từ 0,94 đến 1,13. Cuối cùng, đây là một nền tảng, một chủ đề, một ngôn ngữ; chúng tôi chưa có cơ sở để nói kết quả sẽ giống vậy ở nơi khác.
-
-\section{Đạo đức và dữ liệu}
-
-Bài trên Hacker News là công khai, nhưng người viết không nghĩ tới việc bị theo dõi theo quan điểm. Tên tài khoản được băm bằng khóa bí mật trước khi ghi xuống đĩa; liên kết, email và tên được nhắc trong bài bị che. Hệ thống chỉ báo số người ở mức narrative, không lập hồ sơ cá nhân. Kho mã công khai không chứa nội dung bài, và báo cáo này không trích nguyên văn bài nào, vì chỉ cần một câu trích là tìm ngược ra người viết. Dữ liệu vẫn chỉ là giả danh, chưa phải ẩn danh tuyệt đối. Để gán nhãn và tính toán, một phần văn bản đã che được gửi tới dịch vụ của OpenAI, Google, Anthropic và tới máy thuê, không kèm tác giả. Bộ dữ liệu trên Hugging Face ghi giấy phép ODC-BY. Một công cụ như thế này cũng có thể bị dùng để canh lúc đẩy một luồng ý kiến lên, nên chúng tôi giữ nó ở dạng phân tích sau và luôn hiện độ không chắc chắn trong demo (Phụ lục~\ref{app:demo}).
 
 \section{Kết luận}
 
 NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và, trên dữ liệu 2026, chia khá tốt mức thảo luận sắp tới giữa chúng, nhưng chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra rất dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần nữa bằng nguồn mà mô hình không nhìn thấy. Phép kiểm này rẻ, chỉ cần chia đôi tác giả, và trong trường hợp của chúng tôi nó đã đổi hẳn kết luận. Việc tiếp theo là chấm chính thức ba đợt đã đăng ký, rồi tăng số người đếm được cho mỗi narrative, vì đó mới là chỗ nghẽn của cả hệ thống.
 
+\section*{Hạn chế (Limitations)}
+
+Nhãn dùng để học và để chấm dự báo đều do máy tạo. Người chấm chỉ có một, là tác giả đồ án, và chỉ kiểm mẫu ở khâu lọc chủ đề, khâu chọn embedding và chất lượng của kho; phần hướng chưa có người nào kiểm. Trọng tài mới đọc hơn một phần ba số lô dự kiến và phải đổi người đọc giữa chừng vì hết hạn mức. Nó đọc lại bài của chính những tác giả mà bộ chính đã đếm, dùng chung danh sách mệnh đề và bộ dò câu nêu ý kiến, nên nó độc lập về cách đọc chứ không độc lập về mẫu người.
+
+Năm 2026 đã được mở nhiều lần cho các giả thuyết khác nhau, còn bằng chứng từ những dự báo công khai trước mới chỉ là sơ bộ. Cách giải thích bằng hồi quy về trung bình hợp với những gì quan sát được nhưng chưa được chứng minh, và phép chia đôi tác giả dùng một bản rút gọn chứ không phải cả hệ thống.
+
+Chúng tôi chỉ đếm người nói rõ một ý, nên bỏ qua phần lớn bài có liên quan, và không thấy được những người đọc mà không viết. Hệ thống cũng không đoán được ý chưa ai nói tới. Cuối cùng, đây là một nền tảng, một chủ đề và một ngôn ngữ, tiếng Anh; chúng tôi chưa có cơ sở để nói kết quả sẽ giống vậy ở nơi khác.
+
+\section*{Đạo đức và dữ liệu (Ethical Considerations)}
+
+Bài trên Hacker News là công khai, nhưng người viết không nghĩ tới việc bị theo dõi theo quan điểm. Tên tài khoản được băm bằng khóa bí mật trước khi ghi xuống đĩa; liên kết, email và tên được nhắc trong bài bị che. Hệ thống chỉ báo số người ở mức narrative, không lập hồ sơ cá nhân. Kho mã công khai không chứa nội dung bài, và báo cáo này không trích nguyên văn bài nào, vì chỉ cần một câu trích là tìm ngược ra người viết. Dữ liệu vẫn chỉ là giả danh, chưa phải ẩn danh tuyệt đối. Để gán nhãn và tính toán, một phần văn bản đã che được gửi tới dịch vụ của OpenAI, Google, Anthropic và tới máy thuê, không kèm tác giả. Bộ dữ liệu trên Hugging Face ghi giấy phép ODC-BY. Một công cụ như thế này cũng có thể bị dùng để canh lúc đẩy một luồng ý kiến lên, nên chúng tôi giữ nó ở dạng phân tích sau và luôn hiện độ không chắc chắn trong demo (Phụ lục~\ref{app:demo}).
+
+\section*{Lời cảm ơn và khai báo dùng AI (Acknowledgments)}
+
+Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, còn ngữ cảnh của chúng và nội dung các công trình dùng làm luận cứ chính thì được AI đọc toàn văn, đối chiếu. Người nộp chịu trách nhiệm về nội dung cuối cùng.
+
 \bibliographystyle{acl_natbib}
-{\footnotesize\setlength{\itemsep}{1pt}\bibliography{paper}}
+\bibliography{paper}
 
 \appendix
-\onecolumn
 
 \section{Mọi giả thuyết và mọi lần xem test}
 \label{app:disclosure}
 
 Bảng~\ref{tab:hyp} ghi các giả thuyết đã đặt ra, kể cả những cái thất bại hay bị bỏ giữa chừng. ``Ghi trước'' nghĩa là tiêu chuẩn đạt hay trượt đã được commit trước khi có số.
 
-\begin{table}[h]
-\centering\footnotesize
+\begin{table*}[t]
+\centering\small
 \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
 \toprule
 Mã & Phát biểu & Ghi trước & Kết quả \\
@@ -315,7 +323,7 @@ Q5 & Hướng còn khi mốc là người viết khác & Có, thêm sau khi vali
 \end{tabular}
 \caption{Bảng khai giả thuyết.}
 \label{tab:hyp}
-\end{table}
+\end{table*}
 
 Test được mở lần đầu cho H1, H2 cùng các phép so và độ nhạy đi kèm. Sau đó chúng tôi xem lại nó cho H6, cho nhóm narrative 28 đến 84 ngày tuổi (giả thuyết này bị bác) và phần tìm nguyên nhân, rồi chấm lại H1 và H6 bằng bộ gán hai. Bảng kết quả của mô hình cũ, độ bền, phân tích lỗi và độ nhạy theo mức tuần của nó cũng tính trên test, tiếp theo là H8. Hệ thống cuối được chấm một lần sau khi khóa mã, cả bản dùng trong báo cáo lẫn bản trước đó; phép kiểm phụ thuộc bộ gán và độ bền làm sau khi đã thấy kết quả. Cuối cùng là phép đo sức phát hiện, trọng tài và phép chia đôi tác giả, trong đó phép cuối là chỗ duy nhất phải khớp lại mô hình.
 
@@ -328,22 +336,34 @@ Hai chỗ được sửa sau khi đã xem test. Khoảng dự báo dùng trong p
 
 Ở bài toán này, một narrative là ứng viên khi có ít nhất 2 người nhắc trong 28 ngày qua và chưa nổi bật. Nổi bật nghĩa là có ít hơn 5 narrative đông người hơn hẳn nó, và có từ 5 người thuộc 3 thread (4 người ở horizon 7 ngày). Test có 47 thời điểm, 2.017 ứng viên và 75 ca dương. Bảng~\ref{tab:h1} cho thấy ba tầng đặc trưng gần như bằng nhau, và đơn giản nhất lại đứng đầu. Bài toán này vốn cũng nhiễu: khi xáo thời điểm theo từng thread trên giai đoạn học, số lần nổi bật thật chỉ bằng 0,8 đến 1,2 lần số sinh ra do ngẫu nhiên. Đó là một lý do chúng tôi chuyển sang dự báo số người.
 
-\begin{table}[h]
-\centering\footnotesize
-\begin{tabular}{@{}lc@{\hspace{2.5em}}lc@{}}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lc@{}}
 \toprule
-Phương pháp & AP & Phương pháp & AP \\
+Phương pháp & AP \\
 \midrule
-Logistic, đặc trưng thời gian & 0,245 & Mức 28 ngày & 0,157 \\
-Logistic, thêm xã hội & 0,238 & Chronos-2 \citep{ansari2025chronos2univariateuniversalforecasting} & 0,112 \\
-Logistic, thêm ngữ nghĩa & 0,236 & BERTrend phỏng theo & 0,046 \\
-TabPFN, đặc trưng thời gian & 0,227 & Đà tăng & 0,037 \\
-Quay về trung bình & 0,216 & Tỉ lệ nền & 0,037 \\
+Logistic, đặc trưng thời gian & 0,245 \\
+Logistic, thêm xã hội & 0,238 \\
+Logistic, thêm ngữ nghĩa & 0,236 \\
+TabPFN, đặc trưng thời gian & 0,227 \\
+Quay về trung bình & 0,216 \\
+Mức 28 ngày & 0,157 \\
+Chronos-2 \citep{ansari2025chronos2univariateuniversalforecasting} & 0,112 \\
+BERTrend phỏng theo & 0,046 \\
+Đà tăng & 0,037 \\
+Tỉ lệ nền & 0,037 \\
 \bottomrule
 \end{tabular}
 \caption{Average precision ở 28 ngày, test 2026. BERTrend được chúng tôi phỏng lại thành điểm xếp hạng, không phải bản gốc.}
 \label{tab:h1}
 \end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{../figures/s8_demo_thuc_te.png}
+\caption{Demo với dự báo ngày 27/04/2026, đã bật phần thực tế. Chấm xanh là dự báo, dải nhạt là khoảng 80\%, hình thoi cam là số thật.}
+\label{fig:demo}
+\end{figure*}
 
 \section{Tham số và chạy lại}
 
@@ -352,14 +372,7 @@ Bán kính gán bài là cosine 0,55 sau khi trừ vector trung bình của giai
 \section{Bản demo}
 \label{app:demo}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.68\textwidth]{../figures/s8_demo_thuc_te.png}
-\caption{Demo với dự báo ngày 27/04/2026, đã bật phần thực tế. Chấm xanh là dự báo, dải nhạt là khoảng 80\%, hình thoi cam là số thật.}
-\end{figure}
+Lệnh \texttt{make demo} dựng một trang tự chứa từ dự báo đã lưu và mở nó trong trình duyệt. Người xem chọn ngày dự báo và horizon, bấm vào một narrative để xem số người theo tuần, rồi bật phần thực tế để so với dự báo như ở Hình~\ref{fig:demo}.
 
-\section{Khai báo sử dụng AI}
-
-Trong đồ án này AI vừa là công cụ vừa là một phần của phương pháp. Claude Code được dùng để viết mã, chạy thí nghiệm, soạn thảo và biên tập văn bản; GPT và Gemini được dùng để phản biện thiết kế, soát mã và tìm tài liệu. Mô hình của ba hãng cũng gán nhãn chủ đề, chấm mù chất lượng narrative và làm trọng tài, như đã mô tả ở trên. Một chương trình kiểm rằng mọi con số trong báo cáo đều có trong bảng kết quả sinh từ mã, còn ngữ cảnh của chúng và nội dung các công trình dùng làm luận cứ chính thì được AI đọc toàn văn, đối chiếu. Người nộp chịu trách nhiệm về nội dung cuối cùng.
 
 \end{document}

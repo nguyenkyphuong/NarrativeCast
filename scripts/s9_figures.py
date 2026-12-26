@@ -15,7 +15,7 @@ T = Path("reports/tables")
 PAPER = Path("reports/paper/figures")
 INK, SOFT, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 BLUE, ORANGE = "#2a78d6", "#eb6834"
-plt.rcParams |= {"font.family": "Arial", "pdf.fonttype": 42, "font.size": 8}
+plt.rcParams |= {"font.family": "Arial", "pdf.fonttype": 42, "font.size": 9}
 
 
 def bare(ax, axis: str) -> None:
@@ -44,20 +44,21 @@ def volume(en: bool = False) -> None:
     )
     y = [int(n.replace(",", "")) / 1000 for _, n in rows]
     names = [m for m, _ in rows]
-    fig, ax = plt.subplots(figsize=(3.3, 1.75))
+    fig, ax = plt.subplots(figsize=(3.03, 1.9))
     bare(ax, "y")
     top = max(y) * 1.22
     marks = [("2023-04", "train"), ("2025-07", "val."), ("2026-01", "test")]
     for m, label in marks:
         i = names.index(m)
         ax.axvline(i - 0.5, color=SOFT, lw=0.8, ls=(0, (3, 3)))
-        ax.text(i, top * 0.99, label, color=SOFT, va="top", fontsize=7.5)
+        ax.text(i, top * 0.99, label, color=SOFT, va="top", fontsize=9)
     ax.plot(range(len(y)), y, color=BLUE, lw=1.8)
     ax.set(ylim=(0, top), xlim=(-0.5, len(y) - 0.5))
     ax.set_xticks(
         [names.index(f"20{k}-01") for k in (23, 24, 25, 26)], ["01/23", "01/24", "01/25", "01/26"]
     )
     ax.set_ylabel("Nghìn bài mỗi tháng" if not en else "Thousand posts/month", color=SOFT)
+    ax.tick_params(axis="x", pad=6)
     save(fig, "volume" + ("_en" if en else ""))
 
 
@@ -70,17 +71,17 @@ def rulers(en: bool = False) -> None:
             find("s6b_ruler.md", rf"\| 28 \| chính \|.*?\| \+16.3%[^|]*\| {num} {gap}"),
         ),
         (
-            "Bộ chính, 379 hàng của trọng tài",
+            "Bộ chính, 379 hàng",
             find("s7_arbiter_test.md", rf"cùng hàng[\s\S]*?đủ so với hằng số \| {num} \| {gap}"),
         ),
         (
-            "Bản rút gọn, mốc nhóm A",
+            "Rút gọn, mốc nhóm A",
             find("s7_halves_test.md", rf"A \(đầu vào\) \| B \| {num} {gap}"),
         ),
     ]
     other = [
         (
-            "Bản rút gọn, mốc nhóm B",
+            "Rút gọn, mốc nhóm B",
             find("s7_halves_test.md", rf"B \(người khác\) \| B \| {num} {gap}"),
         ),
         ("Trọng tài đọc lại", find("s7_arbiter_test.md", rf"đủ so với hằng số \| {num} \| {gap}")),
@@ -96,7 +97,7 @@ def rulers(en: bool = False) -> None:
                 [
                     "Main labeler, 1,924 rows",
                     "Main labeler, 379 arbiter rows",
-                    "Reduced model, base = group A",
+                    "Reduced, base = group A",
                 ],
                 same,
                 strict=True,
@@ -105,18 +106,18 @@ def rulers(en: bool = False) -> None:
         other = [
             (k, v)
             for k, (_, v) in zip(
-                ["Reduced model, base = group B", "Independent arbiter", "Second labeler"],
+                ["Reduced, base = group B", "Independent arbiter", "Second labeler"],
                 other,
                 strict=True,
             )
         ]
-    fig, ax = plt.subplots(figsize=(3.3, 2.15))
+    fig, ax = plt.subplots(figsize=(3.03, 2.6))
     bare(ax, "x")
     ax.axvline(0, color=INK, lw=0.9)
     heads = (
-        ("Mốc chính là số đếm đầu vào", "Mốc đo riêng")
+        ("Mốc là số đầu vào", "Mốc đo riêng")
         if not en
-        else ("Base count is the model's own input", "Base count measured separately")
+        else ("Base = model input", "Base = separate count")
     )
     y, ticks = 0.0, []
     for head, rows, color, mark in ((heads[0], same, BLUE, "o"), (heads[1], other, ORANGE, "D")):
@@ -129,31 +130,30 @@ def rulers(en: bool = False) -> None:
             va="center",
             color=INK,
             fontweight="bold",
-            fontsize=7.5,
+            fontsize=9,
         )
         y += 1
         for name, (v, a, b) in rows:
             ax.plot([a, b], [y, y], color=color, lw=1.8, solid_capstyle="round")
             ax.plot(v, y, mark, color=color, ms=6, mec="white", mew=1)
             ax.text(
-                b + 0.9,
+                max(b, 0) + 1.5,
                 y,
                 f"{v:+.1f}".replace(".", "." if en else ",").replace("-", "−"),
                 va="center",
                 color=INK,
-                fontsize=7.5,
+                fontsize=9,
             )
             ticks.append((y, name))
             y += 1
         y += 0.3
     ax.set_yticks([t for t, _ in ticks], [n for _, n in ticks])
-    ax.set(ylim=(y - 0.6, -0.6), xlim=(-17, 28))
+    ax.set(ylim=(y - 0.6, -0.6), xlim=(-17, 36))
     ax.set_xlabel(
-        "Sai số giảm được so với hằng số (%)"
-        if not en
-        else "Error reduction over a constant forecast (%)",
+        "Hơn hằng số (%)" if not en else "Error reduction over a constant forecast (%)",
         color=SOFT,
     )
+    fig.subplots_adjust(left=0.5, right=0.98)  # nhãn nằm trong khổ hình, chữ không bị thu nhỏ
     save(fig, "rulers" + ("_en" if en else ""))
 
 
@@ -166,12 +166,13 @@ def rivals() -> None:
         "trộn + đặc trưng": "Trộn + đặc trưng",
         "không ngữ nghĩa": "Chính nó, bỏ ngữ nghĩa",
     }
-    fig, ax = plt.subplots(figsize=(3.6, 1.7))
+    fig, ax = plt.subplots(figsize=(4.2, 2.0))
     bare(ax, "x")
     for y, key in enumerate(names):
         v, a, b = find(
             "s6b_v2_test.md",
-            rf"hướng \| 28 [^\n]*đủ so với {re.escape(key)} \| \+([\d.]+)% \| [^|]*\| \+([\d.]+)% đến \+([\d.]+)%",
+            rf"hướng \| 28 [^\n]*đủ so với {re.escape(key)} \| \+([\d.]+)% "
+            r"\| [^|]*\| \+([\d.]+)% đến \+([\d.]+)%",
         )
         color = ORANGE if key == "trộn" else BLUE
         ax.barh(y, v, height=0.55, color=color)
@@ -190,7 +191,7 @@ def cases() -> None:
         "báo động giả": "Báo động giả: mã không đáng tin",
         "bỏ sót": "Bỏ sót: gánh nặng bảo trì",
     }
-    fig, axes = plt.subplots(1, 3, figsize=(6.8, 1.7))
+    fig, axes = plt.subplots(1, 3, figsize=(6.3, 1.9))
     for ax, (key, title) in zip(axes, names.items(), strict=True):
         line = next(x for x in text.splitlines() if x.startswith(f"| {key} |"))
         week = [int(x) for x in re.findall(r"\d+", line.split("|")[-3] + "," + line.split("|")[-2])]
@@ -211,16 +212,16 @@ def cases() -> None:
             zorder=3,
         )
         ax.plot(3, week[3], "o", color=SOFT, ms=4)
-        ax.set(ylim=(0, max(week) * 1.3), xlim=(-0.4, 7.4))
-        ax.set_title(title, loc="left", fontsize=8, color=INK)
+        ax.set(ylim=(0, max(week) * 1.45), xlim=(-0.4, 7.4))
+        ax.set_title(title, loc="left", fontsize=9, color=INK)
         ax.set_xticks([0, 3, 4, 7], ["−4", "−1", "+1", "+4"])
         ax.text(
             3.6,
-            max(week) * 1.27,
+            max(week) * 1.43,
             f"{before} → dự báo {guess.replace('.', ',')}, thật {after}",
             va="top",
             ha="center",
-            fontsize=7.5,
+            fontsize=9,
             color=INK,
         )
         ax.set_xlabel("Tuần so với ngày dự báo", color=SOFT)
