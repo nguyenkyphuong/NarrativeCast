@@ -23,7 +23,7 @@ Trên Hacker News, dân lập trình cãi nhau suốt về chuyện dùng AI đ�
 
 Lúc đầu kết quả rất đẹp: đoán ý nào tăng, ý nào giảm tốt hơn đối thủ chính 11,5\%. Nhưng khi đổi người đếm thì phần thắng đó gần như biến mất. Nhóm lần theo và thấy lỗi nhiều khả năng nằm ở cách đặt nhãn ``tăng so với hiện tại'', một kiểu nhãn rất nhiều nơi đang dùng. Đó là phần hay nhất của đồ án, và cũng là phần thầy dễ hỏi nhất.
 
-\nho{Trên test, hệ thống chia mức thảo luận giữa các ý tốt hơn các cách đếm đơn giản, nhưng chưa chứng minh được là biết ý nào sắp tăng. Nhóm tự tìm ra điều đó và báo cáo thẳng.}
+\nho{Trên test, hệ thống chia mức thảo luận giữa các ý tốt hơn các cách đếm đơn giản, nhưng ở đợt công khai trước đầu tiên chỉ một trong hai bộ gán còn thấy vậy, và nhóm chưa chứng minh được là hệ thống biết ý nào sắp tăng. Nhóm tự tìm ra điều đó và báo cáo thẳng.}
 
 \section{Bài toán}
 
@@ -143,7 +143,7 @@ Vậy phép kiểm là: chia đôi tác giả thật, cho mô hình học trên 
 
 Kết quả đi từ +10,7\% xuống −2,4\%. Hai cách đo riêng khác cũng ra số âm: trọng tài −3,7\% (−10,5 đến 3,4; nếu chỉ chỉnh bằng quá khứ thì −6,6\%), bộ gán hai −11,7\%.
 
-\nho{Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc, phần thắng mất sạch. Hồi quy về trung bình là lời giải thích hợp lý nhất, nhưng nhóm \emph{chưa chứng minh} được.}
+\nho{Vẫn những dự báo ấy, chỉ đổi nhóm người dùng để đếm mốc, phần hơn hằng số không còn; so với công thức trộn thì còn hơn một nửa. Hồi quy về trung bình là lời giải thích hợp lý nhất, nhưng nhóm \emph{chưa chứng minh} được.}
 
 \subsection{Ba cách đo lại}
 
@@ -155,13 +155,13 @@ Kết quả đi từ +10,7\% xuống −2,4\%. Hai cách đo riêng khác cũng 
 
 Trọng tài cũng không hoàn hảo: hai nửa tác giả của nó chỉ tương quan 0,05 về thay đổi. Vì vậy nhóm dựa vào phép chia đôi tác giả nhiều hơn.
 
-\subsection{Mức thảo luận thì bền hơn}
+\subsection{Mức thảo luận: tốt trên test, chưa chắc ở đợt mới}
 
 Câu hỏi này không cần mốc ``hiện tại'' nên không dính bẫy. Trên test, cả bốn cách đo đều nghiêng về hệ thống: so với giữ nguyên, bộ chính +32,9\%, trọng tài +17,6\%, bộ hai +11,3\%, người viết khác +28,4\%. Nhưng phải nói kèm ba điều. Con số này tính khi đã biết tổng của kỳ. Với ý từ ba người trở lên, trọng tài thấy chỉ ngang giữ nguyên (−0,1\%). Và nhóm đưa nó lên hàng đầu sau khi thấy phần hướng trượt.
 
 \subsection{Dự báo công khai trước}
 
-Ngày 25/12/2026 nhóm công khai dự báo của ba đợt 30/11, 07/12 và 14/12, khi chưa đợt nào đủ 28 ngày. Đợt đầu chấm sơ bộ: hơn giữ nguyên 20,4\% theo bộ chính nhưng chỉ 0,5\% theo bộ hai, tức là chưa thống nhất. Chấm chính thức vào 28/12, 04/01 và 11/01/2027.
+Ngày 25/12/2026 nhóm công khai dự báo của ba đợt 30/11, 07/12 và 14/12, khi chưa đợt nào đủ 28 ngày. Đợt đầu đã chấm chính thức ngày 28/12: về mức thảo luận, hơn giữ nguyên 18,9\% theo bộ chính nhưng chỉ 0,3\% theo bộ hai, tức là chưa thống nhất; về hướng, kém tỉ lệ nền theo cả hai bộ (2,5\% và 5,8\%). Lần chấm sơ bộ trước đó hai ngày, khi mới có 26 ngày, cho 20,4\% và 0,5\%. Hai đợt còn lại chấm vào 04/01 và 11/01/2027.
 
 \subsection{Ngữ nghĩa giúp ở đâu}
 
@@ -196,7 +196,7 @@ Che phần trả lời lại, nói thành lời rồi hãy đọc.
 
 \hoi{Top-5 chỉ ngang chép lại, vậy hệ thống có ích gì?} Nếu chỉ cần năm cái tên thì chép lại là đủ. Hệ thống cho thêm số người dự kiến và độ chắc chắn, phần đó hơn giữ nguyên 12,1\% theo cách đếm của nhóm.
 
-\hoi{Giải thích phép chia đôi tác giả trong ba câu.} Học và dự báo trên nửa A. Chấm hai lần, một lần mốc đếm trên A, một lần đếm trên B, dự báo giữ nguyên. Phần thắng chỉ có khi mốc là A, nên nó gắn với sai số đếm của A chứ không chắc là đoán được xu hướng.
+\hoi{Giải thích phép chia đôi tác giả trong ba câu.} Học và dự báo trên nửa A. Chấm hai lần, một lần mốc đếm trên A, một lần đếm trên B, dự báo giữ nguyên. Hệ thống chỉ hơn hằng số khi mốc là A, nên phần hơn đó gắn với sai số đếm của A chứ không chắc là đoán được xu hướng.
 
 \hoi{Khoảng −10,5 đến 3,4 nói lên điều gì?} Khoảng chứa 0, nên chưa xác nhận được là hệ thống hơn hay kém hằng số.
 

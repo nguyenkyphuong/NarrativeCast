@@ -70,3 +70,11 @@ Trừ khi ghi khác, các phép dưới đây dùng dự báo đã lưu và khó
 
 ## S10 (26/12/2026): phép kiểm thêm sau vòng phản biện cuối
 - `s10_shift_past.md`: Gemini Neon chỉ ra phép chỉnh tần suất của trọng tài mượn nhãn của cả origin sau T. Luật đã khóa cho phép nên số chính giữ −3,7%. Tính lại chỉ bằng quá khứ, làm **sau khi đã thấy kết quả**: −6,6% (−14,0 đến 0,9) so với hằng số, +1,0% (−3,4 đến 5,1) so với trộn. Kết luận không đổi, chỉ bất lợi hơn cho hệ thống; báo cáo ghi cả hai số.
+
+## S10 (28/12/2026): chấm chính thức đợt 30/11
+- Chạy sau 07:00 giờ Việt Nam ngày 28/12, dữ liệu [30/11, 28/12) giờ UTC. Không đổi luật, mô hình, dự báo hay mã chấm. Trước khi chạy, mã chấm dựng lại trùng khớp bảng sơ bộ và 47 origin cũ.
+- Kết quả **kém hơn lần sơ bộ**: hướng theo bộ chính đổi dấu, từ +3,6% thành −0,3% so với trộn và từ +1,1% thành −2,5% so với tỉ lệ nền. Mức thảo luận theo bộ hai vẫn gần 0. Báo cả hai lần, lấy lần đủ 28 ngày làm số chính.
+- Phần đã chấm ở lần sơ bộ giữ nguyên quyết định lọc chủ đề. Hai ngày mới có 6.249 ứng viên, 1.974 bài đúng chủ đề, chấm bằng trọng số đã lưu. Một ứng viên cũ đổi chữ thành `[flagged]` sau lần sơ bộ; bài đó không thuộc tập đúng chủ đề nên không ảnh hưởng số.
+- Tỉ lệ ứng viên qua bộ lọc của 21–27/12 là 30%, cao hơn 23% của 01–20/12. Từng ngày từ tháng 10 dao động 17–37%, và ngày 22/12 có một thread về AI với 683 bài đúng chủ đề, nên đây là biến động dữ liệu chứ chưa thấy dấu hiệu lỗi xử lý.
+- `leakage-auditor` tính lại bằng mã riêng: mọi ô khớp, không có lỗi nghiêm trọng. Hướng theo bộ hai rất mong manh: nếu tỉ lệ mốc bỏ các narrative chưa sống ở 02/11 thì +2,8% so với trộn thành −1,8%, −5,8% so với tỉ lệ nền thành −13,2%. Cách tính trong bảng là cách của luật, giữ nguyên; không dùng +2,8% làm chỗ dựa.
+- Khâu GPU chạy trên Kaggle 2x T4, không phải máy thuê 4x RTX 4090 như lần sơ bộ. 100 cặp đối chứng của 14B và 100 cặp của 32B đều tương quan 1,0000 với điểm khóa; phi-4 lần này không có cặp đối chứng. phi-4 chạy song song với nhánh 14B và 32B, và bỏ lượt nhúng đối chứng riêng vì lượt nhúng chính đã gồm các bài đối chứng (cosine nhỏ nhất 0,9995).

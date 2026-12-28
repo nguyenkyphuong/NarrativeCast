@@ -2,7 +2,7 @@
 
 **Câu hỏi: hệ thống đoán hướng thảo luận của một chủ đề tốt tới đâu, và tin được khi nào?**
 
-**Trả lời ngắn.** Hệ thống dự báo **mức thảo luận sắp tới** khá tốt và ổn định qua nhiều người chấm; dự báo **tăng hay giảm** thì chưa được xác nhận.
+**Trả lời ngắn.** Trên test, khi biết tổng của kỳ, hệ thống chia **mức thảo luận sắp tới** tốt hơn giữ nguyên theo cả bốn cách chấm, nhưng ở đợt đăng ký trước đầu tiên bộ gán hai không xác nhận (mục 9); dự báo **tăng hay giảm** thì chưa được xác nhận.
 
 | Chia thị phần 28 ngày tới, mọi narrative, test | So với giữ nguyên | So với trộn |
 |---|---|---|
@@ -16,7 +16,7 @@ KTC theo thời điểm. Phải đọc kèm: đây là chia *tổng đã biết*
 1. **Theo cách đếm của chính nó, hệ thống đoán hướng tốt hơn mọi đối thủ**: h = 28, test, sai số thấp hơn công thức trộn có hiệu chỉnh 11,5% (9,6 đến 13,0), thấp hơn tỉ lệ nền 16,3%.
 2. **Lợi thế đó không đứng vững khi đổi người đo.** Trọng tài độc lập: −3,7% so với hằng số (KTC chứa 0). Đổi mốc sang nhóm người viết khác (bản rút gọn): −2,4% và −2,8% so với hằng số, dù vẫn hơn công thức trộn 4,0%. Theo luật ghi trước, phải kết luận: **hệ thống chỉ đoán được hướng theo phép đo của chính nó; chưa chứng minh được là đoán được hướng thảo luận thật.**
 3. **Phần còn lại là tín hiệu yếu**: thứ tự "cái nào dễ tăng hơn" tương quan 0,15 với trọng tài (0,04 đến 0,27), công thức trộn chỉ 0,01; phần chênh +0,13 có cả hai KTC trên 0. Có thật trên mẫu chấm, nhưng nhỏ: không đủ để tin từng lời "tăng", và chưa nói gì về độ đúng của Top-K.
-4. **Chia thị phần tương lai** (khi biết tổng của tuần) bền hơn hướng nhưng cũng chưa đạt trọn tiêu chuẩn ở trọng tài (mục 2).
+4. **Chia thị phần tương lai** (khi biết tổng của tuần) được trọng tài thấy trên test nhưng chưa đạt trọn tiêu chuẩn (mục 2), và ở đợt đăng ký trước 30/11 thì hai bộ gán không thống nhất (mục 9).
 
 Mọi số trên test là **mô tả**: test 2026 đã bị xem cho các giả thuyết khác trước đó (`07_disclosure.md`).
 
@@ -142,7 +142,26 @@ Thị phần tương lai thì giữ được khi chấm bằng nhóm B: hơn tr�
 
 `leakage-auditor` soát đủ danh sách: không có rò rỉ. Hai lỗi đã sửa: đếm "bất ngờ" bằng Poisson nên dư (249 cú bùng thành 114), và `second_counts` thiếu lọc cửa sổ tương lai. Lợi ích của V3 so với giữ nguyên khi không biết tổng tuần sửa từ 22,9% thành 18,1%. `s7_main.md` nay chỉ là bảng phụ.
 
-## 9. Dự báo đăng ký trước: chấm sơ bộ đợt 30/11/2026 (thiếu 2 ngày)
+## 9. Dự báo đăng ký trước: đợt 30/11/2026
+
+### Chấm chính thức (28/12/2026, đủ 28 ngày)
+
+Bảng: `reports/registered/chinh_thuc_2026-11-30.md`. Trong ngoặc là số sơ bộ.
+
+| Hệ thống so với | Bộ gán chính | Bộ gán hai |
+|---|---|---|
+| Mức thảo luận, mọi narrative (119): giữ nguyên | +18,9% (+20,4%) | +0,3% (+0,5%) |
+| Mức thảo luận, mọi narrative: trộn | +10,6% (+11,7%) | −0,4% (−0,8%) |
+| Mức thảo luận, n ≥ 3 (39): giữ nguyên | +11,6% (+12,6%) | −1,7% (−1,9%) |
+| Mức thảo luận, n ≥ 3: trộn | +16,5% (+20,2%) | +5,3% (+4,7%) |
+| Hướng (39 và 32 narrative): trộn | −0,3% (+3,6%) | +2,8% (+3,3%) |
+| Hướng: tỉ lệ nền | −2,5% (+1,1%) | −5,8% (−2,0%) |
+
+- **Mức thảo luận**: trên mọi narrative, vẫn chỉ bộ chính thấy lợi thế. Theo luật 26/12, "cùng dấu" xét trên gộp ba origin nên chưa kết luận được.
+- **Hướng kém tỉ lệ nền theo cả hai bộ gán**, và theo bộ chính thì không còn hơn trộn. Hai ngày cuối đủ đổi dấu hai số, cho thấy một đợt khoảng 40 narrative nhiễu tới mức nào. κ giữa hai bộ là 0,20. Con số +2,8% của bộ hai không vững: đổi cách tính tỉ lệ mốc là đổi dấu (`07_disclosure.md`, S10).
+- Một origin, không kiểm định. 21/28 ngày đã nằm trong kho lúc đăng ký.
+
+### Chấm sơ bộ (26/12/2026, thiếu 2 ngày)
 
 Bảng: `reports/registered/so_bo_2026-11-30.md`; luật ghi trước: `2026-12-26_preliminary_scoring.md`. Dữ liệu tới hết 25/12/2026 UTC (26/28 ngày). **Kết quả chính thức là lần chấm sau 07:00 ngày 28/12; báo cả hai lần.**
 

@@ -27,7 +27,7 @@
 | Việc | Vì sao | Khi nào |
 |---|---|---|
 | Lỗi tràn UInt32 trong `direction()`; `mps` ghi cứng trong `direction/model.py` và `forecast/run.py` | Các tệp đang khóa bằng mã băm cho dự báo đăng ký trước. Nơi chấm đợt đăng ký đã đổi sang số thực và có test, nên kết quả không dính lỗi | Sau lần chấm 11/01/2027: ép kiểu trong `direction()`, chọn `cuda`/`mps`/`cpu`, thêm test |
-| Chưa có kỳ xác nhận hoàn toàn trong tương lai | Phải chờ thời gian. Đợt 14/12 là đợt sạch nhất | 28/12/2026, 04/01, 11/01/2027 |
+| Chưa có kỳ xác nhận hoàn toàn trong tương lai | Phải chờ thời gian. Đợt 30/11 đã chấm 28/12/2026: hai bộ gán không thống nhất về mức thảo luận, hướng kém tỉ lệ nền. Đợt 14/12 là đợt sạch nhất | 04/01, 11/01/2027 |
 | Chưa có hai người chấm mù nhãn hướng | Cần người thật chấm | Nhóm quyết định |
 
 ## Không sửa

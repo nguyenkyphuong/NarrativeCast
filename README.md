@@ -8,9 +8,9 @@ Báo cáo (mẫu IEEE): [tiếng Việt](reports/paper/report.pdf), [tiếng Anh
 
 ## Kết quả, nói ngắn
 
-Trên dữ liệu 2026, hệ thống chia mức thảo luận giữa các narrative tốt hơn cách giữ nguyên tháng trước theo cả bốn cách chấm. Với danh sách Top-5, nó chỉ ngang việc chép lại. Với câu hỏi "tăng hay giảm", nó hơn mọi đối thủ theo cách đếm của mình, nhưng khi mốc so sánh được đo độc lập thì lợi thế biến mất; báo cáo giải thích vì sao và đề nghị một phép kiểm rẻ cho loại nhãn này. Đặc trưng ngữ nghĩa cần để tìm ra narrative, còn khi dự báo chỉ thêm rất ít.
+Trên tập test 2026, khi biết tổng của kỳ, hệ thống chia mức thảo luận giữa các narrative tốt hơn cách giữ nguyên tháng trước theo cả bốn cách chấm, nhưng ở đợt dự báo công khai trước đầu tiên thì chỉ một trong hai bộ gán còn thấy vậy. Với danh sách Top-5, nó chỉ ngang việc chép lại. Với câu hỏi "tăng hay giảm", trên test nó hơn mọi đối thủ theo cách đếm của mình, nhưng khi mốc so sánh được đo độc lập thì lợi thế biến mất; báo cáo giải thích vì sao và đề nghị một phép kiểm rẻ cho loại nhãn này. Đặc trưng ngữ nghĩa cần để tìm ra narrative, còn khi dự báo chỉ thêm rất ít.
 
-Ba đợt dự báo đã công khai trước nằm ở `reports/registered/`, chấm chính thức vào 28/12/2026, 04/01 và 11/01/2027. Số hiện có của đợt đầu là sơ bộ.
+Ba đợt dự báo đã công khai trước nằm ở `reports/registered/`, chấm chính thức vào 28/12/2026, 04/01 và 11/01/2027. Đợt đầu đã chấm đủ 28 ngày ([bảng chính thức](reports/registered/chinh_thuc_2026-11-30.md), [bảng sơ bộ](reports/registered/so_bo_2026-11-30.md)): về mức thảo luận, hơn giữ nguyên 18,9% theo bộ gán chính và 0,3% theo bộ gán hai; về hướng, kém tỉ lệ nền 2,5% và 5,8%. Lúc công khai, 21 trong 28 ngày của đợt này đã có trong kho dữ liệu, dù mô hình không dùng.
 
 ## Chạy
 

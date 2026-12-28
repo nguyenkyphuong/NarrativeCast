@@ -1,6 +1,6 @@
 # Câu hỏi vấn đáp
 
-Mỗi câu có phần trả lời để nói thành lời, khoảng nửa phút. Mọi con số lấy từ `docs/report_facts.md`. Mười câu đầu là các câu khó mà phản biện ở giai đoạn thiết kế đã đặt ra, bốn câu tiếp theo gần như chắc chắn sẽ gặp, và ba câu cuối do người đọc thử bản nháp hỏi.
+Mỗi câu có phần trả lời để nói thành lời, khoảng nửa phút. Mọi con số lấy từ `docs/report_facts.md`.
 
 ## 1. Làm sao biết đây là narrative chứ không phải chủ đề?
 
@@ -20,7 +20,7 @@ Chuyện đó có thật: có tuần một thread chiếm 45,2% số bài. Vì v
 
 ## 5. Mô hình có phải chỉ học hồi quy về trung bình không?
 
-Đây là câu em lo nhất khi làm, nên đối thủ chính của em chính là một công thức hồi quy về trung bình. Hệ thống hơn nó 11,5% về hướng, nhìn qua thì tưởng xong. Nhưng em thử thêm một phép: chia đôi người dùng, cho một bản rút gọn của hệ thống học trên nửa này rồi đếm mốc "hiện tại" trên nửa kia. Phần hơn dự báo hằng số đi từ +10,7% xuống −2,4%. Em nghĩ sai số đếm có góp phần vào con số đẹp ban đầu, nhưng em chưa đo được phần đó lớn bao nhiêu. Phần chia mức thảo luận thì không dùng mốc, và vẫn hơn công thức trộn 8,1% khi chấm bằng nhóm người khác, với điều kiện biết trước tổng của kỳ.
+Đây là câu em lo nhất khi làm, nên đối thủ chính của em chính là một công thức hồi quy về trung bình. Hệ thống hơn nó 11,5% về hướng, nhìn qua thì tưởng xong. Nhưng em thử thêm một phép: chia đôi người dùng, cho một bản rút gọn của hệ thống học trên nửa này rồi đếm mốc "hiện tại" trên nửa kia. Phần hơn dự báo hằng số đi từ +10,7% xuống −2,4%. Em nghĩ sai số đếm có góp phần vào con số đẹp ban đầu, nhưng em chưa đo được phần đó lớn bao nhiêu. Phần chia mức thảo luận thì không dùng mốc, và vẫn hơn công thức trộn 8,1% khi chấm bằng nhóm người khác, với điều kiện biết trước tổng của kỳ. Có điều ở đợt công khai trước đầu tiên, chỉ một trong hai bộ gán còn thấy phần này hơn.
 
 ## 6. Nếu ngữ nghĩa thắng chỉ vì chính nó tạo ra nhãn?
 
@@ -44,11 +44,11 @@ Giả thuyết đó không đạt thật: chênh lệch −0,002, khoảng tin c
 
 ## 11. Trọng tài phủ nhận phần hướng, vậy đồ án thất bại à?
 
-Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Phép chỉnh đó có mượn cả những thời điểm về sau; em thử lại chỉ bằng quá khứ thì là −6,6%, từ −14,0 đến 0,9, kết luận không đổi. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc thấy được kết luận đổi khi đổi cách đo mốc là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận đứng vững hơn: khi biết tổng của kỳ, trọng tài chấm hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
+Phần hướng thì chưa chứng minh được, em nhận. Chấm nguyên xác suất đã lưu, trọng tài thấy hệ thống kém một dự báo hằng số 11,3%. Trọng tài ít gọi "tăng" và "giảm" hơn nên luật cho chỉnh lại tần suất, chỉnh xong vẫn là −3,7%, khoảng tin cậy từ −10,5 đến 3,4. Phép chỉnh đó có mượn cả những thời điểm về sau; em thử lại chỉ bằng quá khứ thì là −6,6%, từ −14,0 đến 0,9, kết luận không đổi. Nhưng nếu em dừng ở con số 11,5% thì báo cáo sẽ đẹp mà sai. Em coi việc thấy được kết luận đổi khi đổi cách đo mốc là phần đáng giá nhất, vì rất nhiều bài toán cũng gán nhãn kiểu "tăng so với hiện tại". Phần chia mức thảo luận thì trọng tài có thấy: khi biết tổng của kỳ, hơn giữ nguyên 17,6%. Nhưng so với công thức trộn thì chỉ hơn 3,2% và chưa đạt chuẩn em đặt ra, còn khi chỉ xét narrative từ ba người thì ngang với giữ nguyên, −0,1%.
 
 ## 12. Dự báo đăng ký trước được bao nhiêu?
 
-Hiện mới có số sơ bộ của đợt 30/11, với 26 trong 28 ngày. Theo bộ gán chính, hệ thống chia mức thảo luận tốt hơn giữ nguyên 20,4%. Theo bộ gán thứ hai thì chỉ 0,5%, tức gần như không hơn. Hai kết quả này không khớp nhau và một đợt thì chưa đủ để nói bên nào đúng. Em cũng phải nói thêm là 21 trong 26 ngày đó đã nằm trong kho dữ liệu lúc em đăng ký, tuy mô hình không dùng. Đợt sạch nhất là 14/12, chấm vào 11/01/2027, vì phần lớn 28 ngày của nó chưa có trong kho lúc em công khai.
+Đợt 30/11 đã chấm chính thức ngày 28/12, đủ 28 ngày. Theo bộ gán chính, hệ thống chia mức thảo luận tốt hơn giữ nguyên 18,9%. Theo bộ gán thứ hai thì chỉ 0,3%, tức gần như không hơn. Hai kết quả này không khớp nhau và một đợt thì chưa đủ để nói bên nào đúng. Về hướng thì kém dự báo theo tỉ lệ nền ở cả hai bộ gán, 2,5% và 5,8%. Trước đó hai ngày em có chấm sơ bộ và số đẹp hơn một chút: mức thảo luận 20,4% và 0,5%, hướng hơn tỉ lệ nền 1,1% theo bộ chính. Em báo cả hai lần, và lấy lần đủ ngày làm số chính. Em cũng phải nói thêm là 21 trong 28 ngày đó đã nằm trong kho dữ liệu lúc em đăng ký, tuy mô hình không dùng. Đợt sạch nhất là 14/12, chấm vào 11/01/2027, vì phần lớn 28 ngày của nó chưa có trong kho lúc em công khai.
 
 ## 13. Vì sao Top-5 chỉ ngang việc chép lại?
 

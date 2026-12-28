@@ -113,7 +113,9 @@ Quy ước: "+x%" là phần sai số giảm được so với đối thủ, âm
 | F6 | từ 3 người, so với trộn: trọng tài +11,1% (9,6 đến 12,6) | reports/tables/s7_arbiter_test.md | \| +11.1% \| +9.6% đến +12.6% \| | Ở nhóm này trộn là đối thủ yếu |
 | F7 | 1.432 hàng; 480 hàng từ 3 người | reports/tables/s7_arbiter_test.md | mọi narrative (1432 hàng) ;; n ≥ 3 (480 hàng) | |
 
-## G. Dự báo đăng ký trước, **chấm sơ bộ** đợt 30/11/2026 (26/28 ngày)
+## G. Dự báo đăng ký trước, đợt 30/11/2026: sơ bộ (G1–G5, 26/28 ngày) và **chính thức** (G9–G14, đủ 28 ngày, chấm 28/12/2026)
+
+Số chính thức là số để nói; số sơ bộ báo kèm vì luật yêu cầu báo cả hai lần.
 
 | Mã | Viết trong bài | Tệp nguồn | Chuỗi trong nguồn | Câu được phép nói |
 |---|---|---|---|---|
@@ -125,6 +127,12 @@ Quy ước: "+x%" là phần sai số giảm được so với đối thủ, âm
 | G6 | 361 dự báo, 3 đợt 30/11, 07/12, 14/12/2026; chín 28/12/2026, 04/01 và 11/01/2027; 21/26 ngày đã có trong kho lúc đăng ký | docs/09_forecast.md | 361 dòng, origin 30/11, 07/12, 14/12/2026 | Đợt sạch nhất là 14/12 |
 | G7 | 21/26 ngày | docs/07_analysis.md | 21/26 ngày đã nằm trong kho | |
 | G8 | bộ lọc học lại trùng 97,0% quyết định cũ | docs/07_analysis.md | trùng 97,0% quyết định khóa | |
+| G9 | chính thức, bộ chính, mức thảo luận: +18,9% so với giữ nguyên, +10,6% so với trộn | reports/registered/chinh_thuc_2026-11-30.md | \| chính \| Mức thảo luận, mọi narrative \| 119 \| +18,9% \| +10,6% \| | Một đợt, không kiểm định |
+| G10 | chính thức, bộ hai, mức thảo luận: +0,3% và −0,4% | reports/registered/chinh_thuc_2026-11-30.md | \| hai \| Mức thảo luận, mọi narrative \| 119 \| +0,3% \| -0,4% \| | Phải đứng cạnh G9 |
+| G11 | chính thức, hướng, bộ chính: −0,3% so với trộn, −2,5% so với tỉ lệ nền | reports/registered/chinh_thuc_2026-11-30.md | \| chính \| Hướng (RPS) \| 39 \| +8,2% \| -0,3% \| -1,2% \| -1,1% \| -2,5% \| | Kém tỉ lệ nền ở cả hai bộ |
+| G12 | chính thức, hướng, bộ hai: +2,8% và −5,8% | reports/registered/chinh_thuc_2026-11-30.md | \| hai \| Hướng (RPS) \| 32 \| +5,2% \| +2,8% \| +1,0% \| +1,2% \| -5,8% \| | Phải đứng cạnh G11 |
+| G13 | chính thức, từ 3 người, so với giữ nguyên: +11,6% (bộ chính) và −1,7% (bộ hai) | reports/registered/chinh_thuc_2026-11-30.md | \| 39 \| +11,6% \| +16,5% \| ;; \| 39 \| -1,7% \| +5,3% \| | |
+| G14 | 21/28 ngày của đợt 30/11 đã có trong kho lúc đăng ký | reports/registered/2026-12-25_h28_scoring.md | 21/28 ngày của origin 30/11 | Dự báo không dùng phần đó |
 
 ## H. Ngữ nghĩa (ablation và giả thuyết)
 

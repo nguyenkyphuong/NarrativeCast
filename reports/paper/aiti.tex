@@ -26,7 +26,7 @@
 \nocite{IEEEexample:BSTcontrol}
 
 \begin{abstract}
-When a community argues, some claims are repeated by more and more people while others fade. We track such claims, called narratives, in the Hacker News debate about programming with AI, and every week forecast how many people will voice each one over the next 7, 14 and 28 days. On 2026 data, the system predicts rising or falling direction 11.5\% better than a calibrated counting formula (95\% confidence interval 9.6 to 13.0). When a separate group of language models rereads the original posts, that advantage shrinks to 1.4\% (−2.7 to 5.4), and the system does not even beat a constant forecast (−3.7\% under the rule fixed in advance, −6.6\% if adjusted with past data only; both intervals contain 0). The most plausible cause is the label: the baseline that defines ``rising'' is the same count the model has already seen, so guessing the counting error earns credit. Splitting authors into two halves exposes the problem without any new labels. Forecasts of how discussion is shared among narratives hold up better, although our measurements do not fully agree. Semantics clearly helps to find narratives and helps very little to forecast them.
+When a community argues, some claims are repeated by more and more people while others fade. We track such claims, called narratives, in the Hacker News debate about programming with AI, and every week forecast how many people will voice each one over the next 7, 14 and 28 days. On the 2026 test period, the system predicts rising or falling direction 11.5\% better than a calibrated counting formula (95\% confidence interval 9.6 to 13.0). When a separate group of language models rereads the original posts, that advantage shrinks to 1.4\% (−2.7 to 5.4), and the system does not even beat a constant forecast (−3.7\% under the rule fixed in advance, −6.6\% if adjusted with past data only; both intervals contain 0). The most plausible cause is the label: the baseline that defines ``rising'' is the same count the model has already seen, so guessing the counting error earns credit. Splitting authors into two halves exposes the problem without any new labels. Given the period's total, the system divides discussion among narratives better than persistence on test, but in the first preregistered round only one of our two labelers still shows this. Semantics clearly helps to find narratives and helps very little to forecast them.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -68,7 +68,7 @@ A narrative is \emph{clearly rising} when the upper tail of this distribution is
 \label{fig:volume}
 \end{figure}
 
-The data contain 15,844,178 Hacker News posts from January 2023 to 20 December 2026, taken from a public mirror on Hugging Face and the official API. We chose this platform because its archive is complete, timestamps are exact to the second, and its writers are largely the programmers whom the debate affects. Votes and comment counts are discarded, because the archive stores only their values at collection time.
+The data contain 15,844,178 Hacker News posts from January 2023 to 20 December 2026, taken from a public mirror on Hugging Face and the official API; the scored preregistered round also uses posts up to 27 December. We chose this platform because its archive is complete, timestamps are exact to the second, and its writers are largely the programmers whom the debate affects. Votes and comment counts are discarded, because the archive stores only their values at collection time.
 
 On-topic posts are selected by keywords and then by classifiers trained only on past labels, leaving 432,030 posts by 73,978 authors (Fig.~\ref{fig:volume}). Training labels were divided among three families of language models ($\kappa$ from 0.82 to 0.90 on shared posts), and evaluation labels were assigned independently by all three ($\kappa$ from 0.87 to 0.92); in two blind checks on two earlier versions of the filter, human judgment matched the model majority on 75/80 and 72/80 posts. On 1,200 blindly labeled posts the classifier reaches precision 0.865 and recall 0.786; counting posts lost at the keyword step, recall is only about 0.69. Training runs from April 2023 to June 2025, validation is the second half of 2025, and the test period is 2026.
 
@@ -252,7 +252,10 @@ Other writers & +28.4 \kt{25.7, 32.6} & +8.1 \kt{6.6, 9.2} \\
 Arbiter & +17.6 \kt{14.6, 20.4} & +3.2 \kt{2.3, 4.0} \\
 Second labeler & +11.3 \kt{8.6, 14.2} & +5.8 \kt{4.3, 6.9} \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Preregistered round 2026-11-30, preliminary}}\\
+\multicolumn{3}{@{}l}{\emph{Preregistered round 2026-11-30, all 28 days}}\\
+Main labeler & +18.9 & +10.6 \\
+Second labeler & +0.3 & −0.4 \\
+\multicolumn{3}{@{}l}{\emph{Same round, preliminary, first 26 days}}\\
 Main labeler & +20.4 & +11.7 \\
 Second labeler & +0.5 & −0.8 \\
 \bottomrule
@@ -262,7 +265,7 @@ Second labeler & +0.5 & −0.8 \\
 
 The discussion level needs no baseline and so avoids the trap above, and on test all four scorings favor the system (Table~\ref{tab:level}). The result still has limits. We moved it to the front only after direction had failed; against the blend, the arbiter's confidence interval when resampling narratives still contains 0 (−0.3 to 7.2); and for narratives with three or more people, the system is only level with persistence according to the arbiter (−0.1\%) and 5.3\% worse according to the second labeler (−9.6 to −0.7).
 
-For cleaner evidence, on 2026-12-25 we published forecasts for three rounds, 2026-11-30, 2026-12-07 and 2026-12-14 (\repolink), while all three periods were still in progress; the scoring rule for the discussion level was added one day later. Our data store then already held 21 of the 26 scored days of the first round, although the models did not use them, and that round had not reached 28 days, so the numbers at the bottom of Table~\ref{tab:level} are preliminary. The two labelers do not agree: the main one gives +20.4\% over persistence, the second almost zero. For direction, the system beats the blend by 3.6\% with the main labeler and 3.3\% with the second, but against the base rate it is only 1.1\% better with the main labeler and 2.0\% worse with the second.
+For cleaner evidence, on 2026-12-25 we published forecasts for three rounds, 2026-11-30, 2026-12-07 and 2026-12-14 (\repolink), while all three periods were still in progress; the scoring rule for the discussion level was added one day later. Our data store then already held 21 of the 28 days of the first round, although the models did not use them. We scored this round provisionally on 2026-12-26 and officially on 2026-12-28, once all 28 days were available (bottom of Table~\ref{tab:level}). The two labelers still disagree on the discussion level: the main one gives +18.9\% over persistence, the second almost zero. The primary measure registered on 2026-12-25 was direction against the blend, and it shows no clear advantage in this round: 0.3\% worse with the main labeler, 2.8\% better with the second. Against the base rate, the system is worse with both labelers, by 2.5\% and 5.8\%. The provisional scoring had given +1.1\% and −2.0\% against the base rate, and +3.6\% and +3.3\% against the blend. Two more days of data were enough to flip the sign of two of these four numbers, so a single round settles nothing.
 
 \subsection{What Semantics Contributes}
 \label{sec:semantic}
@@ -304,7 +307,7 @@ From these results we suggest four steps to anyone who predicts ``rising or fall
 
 \section{Conclusion}
 
-\sysname{} finds the claims a community keeps repeating and, on test and given the total, divides upcoming discussion among them better than simple counting methods, although in the preregistered round only one of the two labelers shows this so far. It does not beat copying when only five names are needed, and it has not been shown to know which claims are about to rise. Our lesson is easy to apply: when the label is ``change relative to now'', measure ``now'' once more with a source the model cannot see. Here, simply splitting the authors in two changed the sign of the result against a constant.
+\sysname{} finds the claims a community keeps repeating and, on test and given the total, divides upcoming discussion among them better than simple counting methods, but in the first preregistered round only one of the two labelers shows this. It does not beat copying when only five names are needed, and it has not been shown to know which claims are about to rise. Our lesson is easy to apply: when the label is ``change relative to now'', measure ``now'' once more with a source the model cannot see. Here, simply splitting the authors in two changed the sign of the result against a constant.
 
 \section*{Limitations}
 

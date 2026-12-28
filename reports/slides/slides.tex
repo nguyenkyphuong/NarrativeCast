@@ -133,7 +133,7 @@ Lần nghiệm thu đầu đã trượt ở cả độ đúng (0,784, cần 0,80
 Danh sách tên chưa cho thấy nhiều, nên phần sau xét số người và hướng.
 \end{frame}
 
-\begin{frame}{Theo cách đếm của mình, hệ thống hơn mọi đối thủ}
+\begin{frame}{Trên test, tự đếm tự chấm: hơn mọi đối thủ}
 \centering
 \includegraphics[width=0.82\textwidth]{rivals.pdf}
 
@@ -168,7 +168,7 @@ Với bản rút gọn, khi mốc được đếm trên một nhóm người kh�
 \nho{Phù hợp với cả hai phép đo, nhưng chưa phải chứng minh.}
 \end{frame}
 
-\begin{frame}{Chia mức thảo luận bền hơn, nhưng chưa trọn vẹn}
+\begin{frame}{Chia mức thảo luận: tốt trên test, chưa chắc ở đợt mới}
 \centering\vspace{1mm}
 \small
 \begin{tabular}{@{}lcc@{}}
@@ -180,13 +180,13 @@ Người viết khác (bản rút gọn, 47 tuần) & +28,4 & +8,1\\
 Trọng tài độc lập & +17,6 & +3,2\\
 Bộ gán hai & +11,3 & +5,8\\
 \midrule
-\textcolor{cam}{Đợt 30/11 đã công khai, sơ bộ}, bộ chính & +20,4 & +11,7\\
-\textcolor{cam}{Đợt 30/11 đã công khai, sơ bộ}, bộ hai & +0,5 & −0,8\\
+\textcolor{cam}{Đợt 30/11 đã công khai, đủ 28 ngày}, bộ chính & +18,9 & +10,6\\
+\textcolor{cam}{Đợt 30/11 đã công khai, đủ 28 ngày}, bộ hai & +0,3 & −0,4\\
 \bottomrule
 \end{tabular}
 
 \vspace{4mm}\raggedright
-\nho{Phép chấm cho biết trước tổng của kỳ. Với narrative từ ba người, trọng tài không thấy hơn giữ nguyên (−0,1\%). Hai hàng cuối mới có 26 trong 28 ngày.}
+\nho{Phép chấm cho biết trước tổng của kỳ. Với narrative từ ba người, trọng tài không thấy hơn giữ nguyên (−0,1\%). Đợt 30/11 lúc chấm sơ bộ, mới có 26 ngày: bộ chính +20,4 và +11,7; bộ hai +0,5 và −0,8. Về hướng, đợt này kém tỉ lệ nền 2,5\% (bộ chính) và 5,8\% (bộ hai).}
 \end{frame}
 
 \begin{frame}{Ngữ nghĩa giúp ở khâu tìm, ít giúp ở khâu đoán}
@@ -212,10 +212,10 @@ Dữ liệu 2026 đã được xem nhiều lần nên chỉ là mô tả. Ngày 
 
 \vspace{2mm}\centering
 \begin{tikzpicture}[font=\footnotesize, x=2.35mm, y=5.5mm]
-\foreach \y/\a/\l/\e in {2/0/{đợt 30/11}/{28/12},1/7/{đợt 07/12}/{04/01},0/14/{đợt 14/12}/{11/01}} {
+\foreach \y/\a/\l/\e in {2/0/{đợt 30/11}/{đã chấm 28/12},1/7/{đợt 07/12}/{chấm 04/01},0/14/{đợt 14/12}/{chấm 11/01}} {
  \fill[soft!35] (\a,\y-0.28) rectangle (21,\y+0.28);
  \fill[cam!75] (21,\y-0.28) rectangle (\a+28,\y+0.28);
- \node[left] at (-0.5,\y) {\l}; \node[right] at (\a+28,\y) {chấm \e};
+ \node[left] at (-0.5,\y) {\l}; \node[right] at (\a+28,\y) {\e};
 }
 \draw[ink, thick] (25,-0.6)--(25,2.7) node[above]{công khai 25/12};
 \end{tikzpicture}

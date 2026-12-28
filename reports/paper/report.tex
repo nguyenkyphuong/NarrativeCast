@@ -28,7 +28,7 @@
 \nocite{IEEEexample:BSTcontrol}
 
 \begin{abstract}
-Khi một cộng đồng tranh luận, có ý được ngày càng nhiều người nhắc lại và có ý lặng dần. Bài này theo dõi các ý như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi tuần dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên dữ liệu 2026, hệ thống đoán hướng tăng giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Nhưng khi một nhóm mô hình ngôn ngữ khác đọc lại bài gốc, phần hơn ấy chỉ còn 1,4\% (−2,7 đến 5,4), và hệ thống không hơn nổi cả dự báo hằng số (−3,7\% theo luật ghi trước, −6,6\% nếu chỉ chỉnh bằng quá khứ; cả hai khoảng đều chứa 0). Nguyên nhân hợp lý nhất nằm ở nhãn: mốc để gọi là ``tăng'' cũng là số đếm mà mô hình đã thấy, nên đoán trúng sai số đếm cũng được điểm. Chia đôi tác giả là đủ để lộ ra điều này mà không cần thêm nhãn. Việc chia mức thảo luận giữa các narrative thì bền hơn, tuy các phép đo chưa thống nhất. Ngữ nghĩa giúp rõ khi tìm narrative và rất ít khi dự báo.
+Khi một cộng đồng tranh luận, có ý được ngày càng nhiều người nhắc lại và có ý lặng dần. Bài này theo dõi các ý như vậy, gọi là narrative, trong cuộc tranh luận về dùng AI để lập trình trên Hacker News, rồi mỗi tuần dự báo số người sẽ nhắc tới từng ý trong 7, 14 và 28 ngày tới. Trên tập test 2026, hệ thống đoán hướng tăng giảm tốt hơn một công thức đếm đã hiệu chỉnh 11,5\% (khoảng tin cậy 95\%: 9,6 đến 13,0). Nhưng khi một nhóm mô hình ngôn ngữ khác đọc lại bài gốc, phần hơn ấy chỉ còn 1,4\% (−2,7 đến 5,4), và hệ thống không hơn nổi cả dự báo hằng số (−3,7\% theo luật ghi trước, −6,6\% nếu chỉ chỉnh bằng quá khứ; cả hai khoảng đều chứa 0). Nguyên nhân hợp lý nhất nằm ở nhãn: mốc để gọi là ``tăng'' cũng là số đếm mà mô hình đã thấy, nên đoán trúng sai số đếm cũng được điểm. Chia đôi tác giả là đủ để lộ ra điều này mà không cần thêm nhãn. Khi biết tổng của kỳ, hệ thống chia mức thảo luận giữa các narrative tốt hơn cách giữ nguyên trên test, nhưng ở đợt dự báo đăng ký trước đầu tiên, chỉ một trong hai bộ gán còn thấy điều đó. Ngữ nghĩa giúp rõ khi tìm narrative và rất ít khi dự báo.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -70,7 +70,7 @@ Narrative \emph{tăng rõ} khi đuôi trên của phân phối này không quá 
 \label{fig:volume}
 \end{figure}
 
-Dữ liệu gồm 15.844.178 bài Hacker News từ 01/2023 đến 20/12/2026, lấy từ bản sao công khai trên Hugging Face và API chính thức. Chúng tôi chọn nền tảng này vì kho bài đầy đủ, ghi giờ đăng tới từng giây và người viết chính là lập trình viên bị cuộc tranh luận đụng tới. Điểm bình chọn và số bình luận bị bỏ, vì kho chỉ lưu giá trị lúc thu thập.
+Dữ liệu gồm 15.844.178 bài Hacker News từ 01/2023 đến 20/12/2026, lấy từ bản sao công khai trên Hugging Face và API chính thức; riêng đợt đăng ký trước đã chấm dùng thêm bài tới hết 27/12. Chúng tôi chọn nền tảng này vì kho bài đầy đủ, ghi giờ đăng tới từng giây và người viết chính là lập trình viên bị cuộc tranh luận đụng tới. Điểm bình chọn và số bình luận bị bỏ, vì kho chỉ lưu giá trị lúc thu thập.
 
 Bài đúng chủ đề được lọc bằng từ khóa rồi bằng các mô hình phân loại chỉ học nhãn của quá khứ, còn lại 432.030 bài của 73.978 tác giả (Hình~\ref{fig:volume}). Nhãn học do ba họ mô hình ngôn ngữ chia nhau gán ($\kappa$ từ 0,82 đến 0,90 trên các bài gán chung), nhãn kiểm do cả ba gán độc lập ($\kappa$ từ 0,87 đến 0,92); ở hai mẫu kiểm mù trên hai bản trước của bộ lọc, người đồng ý với đa số mô hình ở 75/80 và 72/80 bài. Trên 1.200 bài được gán mù, bộ phân loại đạt precision 0,865 và recall 0,786; tính cả bài bị loại ở bước từ khóa thì recall chỉ khoảng 0,69. Giai đoạn học kéo dài từ 04/2023 đến 06/2025, validation là nửa sau 2025 và test là năm 2026.
 
@@ -254,7 +254,10 @@ Người viết khác & +28,4 \kt{25,7; 32,6} & +8,1 \kt{6,6; 9,2} \\
 Trọng tài & +17,6 \kt{14,6; 20,4} & +3,2 \kt{2,3; 4,0} \\
 Bộ gán hai & +11,3 \kt{8,6; 14,2} & +5,8 \kt{4,3; 6,9} \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{Đợt 30/11/2026 đăng ký trước, chấm sơ bộ}}\\
+\multicolumn{3}{@{}l}{\emph{Đợt 30/11/2026 đăng ký trước, đủ 28 ngày}}\\
+Bộ chính & +18,9 & +10,6 \\
+Bộ gán hai & +0,3 & −0,4 \\
+\multicolumn{3}{@{}l}{\emph{Cùng đợt, chấm sơ bộ khi mới có 26 ngày}}\\
 Bộ chính & +20,4 & +11,7 \\
 Bộ gán hai & +0,5 & −0,8 \\
 \bottomrule
@@ -264,7 +267,7 @@ Bộ gán hai & +0,5 & −0,8 \\
 
 Mức thảo luận không cần mốc so sánh nên tránh được cái bẫy trên, và trên test cả bốn cách chấm đều nghiêng về hệ thống (Bảng~\ref{tab:level}). Kết quả này vẫn có giới hạn. Chúng tôi chỉ đưa nó lên hàng đầu sau khi hướng đã trượt; so với công thức trộn, khoảng tin cậy của trọng tài khi lấy mẫu theo narrative còn chứa 0 (−0,3 đến 7,2); và với những narrative có từ ba người trở lên, hệ thống chỉ ngang giữ nguyên theo trọng tài (−0,1\%) và kém 5,3\% theo bộ gán hai (−9,6 đến −0,7).
 
-Để có bằng chứng sạch hơn, ngày 25/12/2026 chúng tôi công khai dự báo cho ba đợt 30/11, 07/12 và 14/12 (\url{https://github.com/nguyenkyphuong/NarrativeCast}, commit \texttt{6e6c010}), khi cả ba kỳ đều còn dang dở; luật chấm mức thảo luận được ghi thêm một ngày sau. Kho dữ liệu lúc đó đã chứa 21 trong 26 ngày đã chấm của đợt đầu, dù mô hình không dùng tới, và đợt này chưa đủ 28 ngày nên số ở cuối Bảng~\ref{tab:level} là sơ bộ. Hai bộ gán chưa thống nhất: bộ chính cho +20,4\% so với giữ nguyên, bộ hai gần như bằng không. Về hướng, hệ thống hơn công thức trộn 3,6\% theo bộ chính và 3,3\% theo bộ hai, nhưng so với tỉ lệ nền thì chỉ hơn 1,1\% theo bộ chính và kém 2,0\% theo bộ hai.
+Để có bằng chứng sạch hơn, ngày 25/12/2026 chúng tôi công khai dự báo cho ba đợt 30/11, 07/12 và 14/12 (\url{https://github.com/nguyenkyphuong/NarrativeCast}, commit \texttt{6e6c010}), khi cả ba kỳ đều còn dang dở; luật chấm mức thảo luận được ghi thêm một ngày sau. Kho dữ liệu lúc đó đã chứa 21 trong 28 ngày của đợt đầu, dù mô hình không dùng tới. Đợt này được chấm sơ bộ ngày 26/12 và chấm chính thức ngày 28/12, khi đã đủ 28 ngày (cuối Bảng~\ref{tab:level}). Hai bộ gán vẫn không thống nhất về mức thảo luận: bộ chính cho +18,9\% so với giữ nguyên, bộ hai gần như bằng không. Thước đo chính đăng ký ngày 25/12 là hướng so với công thức trộn, và ở đợt này không thấy lợi thế rõ: kém 0,3\% theo bộ chính, hơn 2,8\% theo bộ hai. So với tỉ lệ nền, hệ thống kém theo cả hai bộ gán, 2,5\% và 5,8\%. Lần sơ bộ còn cho +1,1\% và −2,0\% so với tỉ lệ nền, +3,6\% và +3,3\% so với công thức trộn. Thêm hai ngày dữ liệu đã đủ đổi dấu hai trong bốn số ấy, nên một đợt chưa nói được gì chắc chắn.
 
 \subsection{Ngữ nghĩa giúp được gì}
 \label{sec:semantic}
@@ -306,7 +309,7 @@ Từ những kết quả trên, chúng tôi đề nghị bốn bước cho ai d�
 
 \section{Kết luận}
 
-NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và trên test, khi biết tổng của kỳ, chia mức thảo luận sắp tới giữa chúng tốt hơn các cách đếm đơn giản, dù ở đợt đăng ký trước mới chỉ một trong hai bộ gán cho thấy điều đó. Nó chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra khá dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần bằng nguồn mà mô hình không nhìn thấy. Ở đây, chỉ chia đôi tác giả đã đổi dấu kết quả so với hằng số.
+NarrativeCast tìm được các ý kiến mà một cộng đồng đang lặp lại và trên test, khi biết tổng của kỳ, chia mức thảo luận sắp tới giữa chúng tốt hơn các cách đếm đơn giản, nhưng ở đợt đăng ký trước đầu tiên chỉ một trong hai bộ gán cho thấy điều đó. Nó chưa hơn được cách chép lại khi chỉ cần năm cái tên, và chưa chứng minh được là biết ý nào sắp tăng. Bài học chúng tôi rút ra khá dễ áp dụng: khi nhãn là ``thay đổi so với hiện tại'', hãy đo ``hiện tại'' thêm một lần bằng nguồn mà mô hình không nhìn thấy. Ở đây, chỉ chia đôi tác giả đã đổi dấu kết quả so với hằng số.
 
 \section*{Hạn chế}
 

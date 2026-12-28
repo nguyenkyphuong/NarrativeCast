@@ -24,10 +24,10 @@ Khoảng 15 phút, mỗi trang chừng một phút. Đây là lời để tập,
 
 **Trang 11.** Theo em, lý do nằm ở đây. Giả sử tháng này tình cờ đếm được cao hơn bình thường. Tháng sau số đếm về gần mức thật, và nhãn ghi là "giảm". Mô hình nhìn thấy đúng con số cao đó nên đoán giảm là trúng, dù thật ra chẳng ai đổi ý. Khi mốc được đếm trên nhóm người khác thì lợi thế biến mất. Đây là cách giải thích hợp lý nhất em tìm được, chưa phải chứng minh.
 
-**Trang 12.** Phần chia mức thảo luận không dùng mốc đó nên đứng vững hơn: trên năm 2026 cả bốn cách chấm đều dương. Nhưng em xin chỉ vào hai dòng cuối. Đó là dự báo em đã công khai trước, mới chấm sơ bộ. Bộ gán chính thấy hơn 20%, bộ thứ hai thấy gần như bằng không. Một đợt thì em chưa kết luận được.
+**Trang 12.** Phần chia mức thảo luận không dùng mốc đó nên tránh được cái bẫy vừa rồi: trên năm 2026 cả bốn cách chấm đều dương. Nhưng em xin chỉ vào hai dòng cuối. Đó là dự báo em đã công khai trước, chấm khi đủ 28 ngày. Bộ gán chính thấy hơn giữ nguyên 18,9%, bộ thứ hai thấy gần như bằng không. Cũng đợt đó, phần hướng kém cả tỉ lệ nền. Một đợt thì em chưa kết luận được, nên em không dám nói phần này đã chắc.
 
 **Trang 13.** Còn ngữ nghĩa, phần nằm ngay trong tên đề tài. Để nhận ra hai bài cùng một ý thì embedding hơn hẳn khớp từ khóa, và mô hình ngôn ngữ còn hơn nữa. Nhưng khi đoán ý nào sắp nổi thì thêm ngữ nghĩa không thay đổi gì đáng kể. Có thể vẫn có tác dụng nhỏ mà dữ liệu của em không đủ để thấy.
 
-**Trang 14.** Em xin nói thẳng những gì chưa làm được. Dữ liệu 2026 em đã xem nhiều lần nên chỉ coi là mô tả. Ngày 25/12 em công khai trước ba đợt dự báo. Phần xám trên hình là những ngày đã có trong kho lúc đó, tuy mô hình không dùng, còn phần cam là chưa có. Đợt cuối nhiều cam nhất nên đáng tin nhất, chấm vào ngày 11/01. Nhãn để chấm đều do máy gán, và em mới thử trên một nền tảng.
+**Trang 14.** Em xin nói thẳng những gì chưa làm được. Dữ liệu 2026 em đã xem nhiều lần nên chỉ coi là mô tả. Ngày 25/12 em công khai trước ba đợt dự báo. Phần xám trên hình là những ngày đã có trong kho lúc đó, tuy mô hình không dùng, còn phần cam là chưa có. Đợt đầu đã chấm ngày 28/12, là hai dòng em vừa chỉ. Đợt cuối nhiều cam nhất nên đáng tin nhất, chấm vào ngày 11/01. Nhãn để chấm đều do máy gán, và em mới thử trên một nền tảng.
 
 **Trang 15.** Lúc em đếm lại mốc hiện tại trên nhóm tác giả còn lại, mô hình mất lợi thế so với dự báo hằng số. Nên nếu thầy cô gặp một bài toán gán nhãn tăng hay giảm so với hiện tại, em nghĩ nên thử phép kiểm này, nó rất rẻ. Em cảm ơn thầy cô, em xin nghe câu hỏi.

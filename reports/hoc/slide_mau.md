@@ -102,7 +102,7 @@ Mô hình thấy con số cao đó nên đoán "giảm" là dễ trúng.
 Đây là hồi quy về trung bình. Phải nói là cách giải thích hợp lý nhất, chưa chứng minh được. Khi làm lại: vẽ một đường ngang và hai chấm, một chấm cao, một chấm về gần đường.
 :::
 
-## Phần chia mức thảo luận thì ổn hơn
+## Chia mức thảo luận: tốt trên test, chưa chắc ở đợt mới
 
 | Ai đếm | Hơn giữ nguyên | Hơn công thức trộn |
 |:-------|:--------------:|:------------------:|
@@ -112,7 +112,7 @@ Mô hình thấy con số cao đó nên đoán "giảm" là dễ trúng.
 | Bộ gán hai | 11,3% | 5,8% |
 
 ::: notes
-Phải nói kèm: tính khi đã biết tổng của kỳ; với ý từ ba người trở lên thì trọng tài thấy chỉ ngang giữ nguyên (-0,1%). Đợt công khai trước 30/11 chấm sơ bộ: +20,4% theo bộ chính, chỉ +0,5% theo bộ hai.
+Phải nói kèm: tính khi đã biết tổng của kỳ; với ý từ ba người trở lên thì trọng tài thấy chỉ ngang giữ nguyên (-0,1%). Đợt công khai trước 30/11, chấm chính thức đủ 28 ngày: +18,9% theo bộ chính, chỉ +0,3% theo bộ hai (sơ bộ là +20,4% và +0,5%). Đừng nói phần này đã chắc.
 :::
 
 ## Ngữ nghĩa có giúp không?
@@ -131,7 +131,7 @@ Phải nói kèm: tính khi đã biết tổng của kỳ; với ý từ ba ngư
 - Mới thử một nền tảng, một chủ đề
 
 ::: notes
-Ba đợt dự báo đã công khai sẽ chấm chính thức ngày 28/12, 04/01 và 11/01/2027. Nếu trình bày sau các ngày đó thì phải cập nhật số.
+Ba đợt dự báo đã công khai: đợt 30/11 đã chấm ngày 28/12, hai đợt sau chấm ngày 04/01 và 11/01/2027. Nếu trình bày sau các ngày đó thì phải cập nhật số.
 :::
 
 ## Tụi em rút ra được gì?
@@ -141,5 +141,5 @@ Muốn nói một ý "đang tăng" so với hiện tại, hãy đo "hiện tại
 Cảm ơn thầy và các bạn!
 
 ::: notes
-Nếu được hỏi có dùng AI không: có, báo cáo đã ghi rõ ở phần Lời cảm ơn.
+Nếu được hỏi có dùng AI không: có, báo cáo đã ghi rõ ở mục Khai báo dùng AI.
 :::

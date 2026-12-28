@@ -78,7 +78,7 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - [x] **Đặt lại trọng tâm**: câu hỏi chính là "hệ thống dự đoán hướng thảo luận của chủ đề tốt tới đâu, tin được khi nào"; ngữ nghĩa có giúp dự báo không là ablation. Sửa `docs/07_analysis.md` theo đó.
 - [x] Phân tích mô hình của S6b.
 - [x] Bảng chính: lấy từ S6b (`s6b_v2_*.md`: hướng và số tác giả, đối thủ trộn có hiệu chỉnh), kèm `s6b_ruler.md`; trên test ghi rõ là mô tả. `s7_main.md` chỉ còn là phụ.
-- [ ] (chưa tới hạn, chuyển sang session sau) Chấm dự báo đăng ký trước khi chín (28/12/2026, 04/01, 11/01/2027) theo `reports/registered/2026-12-25_h28_scoring.md`.
+- [ ] (đợt 30/11 đã chấm 28/12; còn hai đợt) Chấm dự báo đăng ký trước khi chín (28/12/2026, 04/01, 11/01/2027) theo `reports/registered/2026-12-25_h28_scoring.md`.
 - [x] Bảng khai mọi lần mở test và mọi giả thuyết (H1–H8, D1), tách xác nhận với thăm dò.
 - [x] Ablation gọn từ kết quả đã có; đường làm thưa đầu vào.
 - [x] Phân tích lỗi: tuổi, kích thước, "sự kiện bất ngờ" và "lỗi gán"; 3 case study: đúng, báo động giả, bỏ sót.
@@ -98,7 +98,7 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 - [x] Đổi cả bản Việt sang mẫu IEEE và viết bản Anh cùng nội dung (26/12/2026, người dùng yêu cầu): `report.tex`, `aiti.tex`, `report_en.tex`.
 - [ ] **S9b**: sau 11/01/2027 thay số chính thức vào cả hai bản; lấy số từ `docs/report_facts.md`.
 - [x] Trục bài: dự báo mức thảo luận của narrative, và cách chấm hướng bằng mốc đo độc lập cho thấy nhãn "tăng/giảm so với số vừa đếm" thổi phồng kết quả.
-- [ ] (đã có số sơ bộ) Đưa kết quả dự báo đăng ký trước (chín 28/12, 04/01, 11/01) vào bài.
+- [ ] Đưa kết quả dự báo đăng ký trước vào bài: đợt 30/11 đã xong (28/12); còn 07/12 (chấm 04/01) và 14/12 (chấm 11/01).
 - [ ] Kiểm chính sách khai báo dùng AI của IEEE; khai đúng mức. Người dùng tự tạo tài khoản CMT và tự nộp.
 - [x] Đọc toàn văn mọi bài dùng làm luận cứ chính.
 - [x] `reports/QA.md` gồm 10 câu hỏi khó trong `docs/external/s1_critique_chatgpt.md`.
@@ -107,6 +107,7 @@ S6 đã làm lấn sang và để lại **bản nháp**: `docs/07_analysis.md`, 
 ## S10 — Kiểm toán cuối · Sonnet
 - [x] Lệnh gộp, gói bài nộp, chạy thử từ thư mục trống (26/12/2026).
 - [x] Ba mô hình khác nhau chấm hai lần; lỗi lần một đã sửa.
-- [ ] Sửa lỗi chấm lần hai (`docs/10_sua_theo_cham.md`), soát `leakage-auditor`, tick checklist.
+- [x] Sửa lỗi chấm lần hai (`docs/10_sua_theo_cham.md`), soát `leakage-auditor`, tick checklist (28/12/2026).
+- [x] Chấm chính thức đợt 30/11, thay số ở mọi tài liệu (28/12/2026).
 - [ ] Sau 11/01/2027: sửa `mps`, UInt32 trong tệp khóa.
 - **Done khi**: clone sạch chạy lại được, review độc lập (subagent + agent ngoài) không còn lỗi nghiêm trọng, README hoàn chỉnh, `docs/GRADING_CHECKLIST.md` tick đủ.
