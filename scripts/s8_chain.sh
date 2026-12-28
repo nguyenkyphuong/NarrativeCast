@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Nối các lượt GPU của việc chấm dự báo đăng ký trước. Chạy lại được từ bước bất kỳ.
 #   s8_chain.sh assign [embed|judge|second|control|phi4]   nhúng → 14B → 32B → đối chứng nhúng → phi-4, trên mọi ứng viên
+#   s8_chain.sh fast                               như assign, phi-4 chạy song song với 14B → 32B (dùng ngày 28/12)
 #   s8_chain.sh topic                              chờ bộ lọc chủ đề rồi lập data/registered/topic.parquet
 set -euo pipefail
 PY=.venv/bin/python; D=data/registered
@@ -33,12 +34,19 @@ embedded() {
   $PY -m narrativecast.registered.embed check
 }
 main() { # trong hàm để bash đọc hết tệp trước khi chạy: sửa tệp giữa chừng không làm hỏng lượt đang chạy
-  case "${1:?assign | topic}" in
+  case "${1:?assign | fast | topic}" in
   topic)
     wait_for 480 ./scripts/s8_topic.sh status
     ./scripts/s8_topic.sh pull > /dev/null
     $PY -m narrativecast.registered.collect topic $D/topic_out/raw.parquet $D/topic_out/calibration.json
     say "XONG topic" ;;
+  fast)
+    embedded; say "XONG embed"; local p j bad=0
+    (judge phi4 "$PHI" 5000 2) > logs/s8_fast_phi4.log 2>&1 & p=$!
+    (judge judge "$M14" 5000 2; judge second "$M32" 2000 1) > logs/s8_fast_judge.log 2>&1 & j=$!
+    wait $p || { echo "Error phi4, xem logs/s8_fast_phi4.log"; bad=1; }
+    wait $j || { echo "Error judge, xem logs/s8_fast_judge.log"; bad=1; }
+    return $bad ;;
   assign)
     local at="${2:-embed}"
     case "$at" in embed) embedded; say "XONG embed" ;; esac
